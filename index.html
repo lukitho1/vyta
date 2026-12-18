@@ -250,6 +250,27 @@ body:has(#tour[open]) .tour-target{outline:3px solid var(--acc);outline-offset:2
 .imp-o{background:var(--soft);border-radius:10px;padding:8px;font-size:12.5px;line-height:1.4;overflow-wrap:anywhere;align-self:start}
 .imp-a{display:flex;flex-direction:column;gap:3px;min-width:0;overflow-wrap:anywhere}
 .imp-f{font-size:11.5px;color:var(--warn-ink);background:var(--warn-bg);border-radius:8px;padding:3px 6px;display:flex;gap:4px;align-items:center}
+.wr{position:fixed;inset:0;z-index:400;display:flex;flex-direction:column;max-width:480px;margin:0 auto;box-shadow:0 0 0 100vmax rgba(0,0,0,.65);transition:background .4s,color .4s}
+.wr-bars{display:flex;gap:4px;padding:calc(12px + env(safe-area-inset-top)) 14px 0;position:relative;z-index:2}
+.wr-bars i{flex:1;height:3px;border-radius:2px;background:color-mix(in srgb,currentColor 25%,transparent);position:relative;overflow:hidden}
+.wr-bars b{position:absolute;top:0;bottom:0;left:0;width:0;background:currentColor}
+.wr-bars i.done b{width:100%}.wr-bars i.on b{animation:wrbar 6s linear forwards}
+@keyframes wrbar{to{width:100%}}
+.wr-top{display:flex;justify-content:space-between;align-items:center;padding:10px 16px 0;position:relative;z-index:2}
+.wr-x{background:none;border:0;color:inherit;padding:6px;cursor:pointer;display:flex}
+.wr-tap{position:absolute;top:64px;bottom:0;z-index:1;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.wr-tap.l{left:0;width:30%}.wr-tap.r{right:0;width:70%}
+.wr-s{flex:1;display:flex;flex-direction:column;justify-content:flex-start;gap:12px;padding:20px 28px calc(32px + env(safe-area-inset-bottom));overflow:auto;animation:wrin .45s ease both}
+.wr-s>:first-child{margin-top:auto}.wr-s>:last-child{margin-bottom:auto}
+@keyframes wrin{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.wr-k{font-size:13px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+.wr-big{font:800 96px/1 Manrope,sans-serif;letter-spacing:-.02em}
+.wr-h{font:800 30px/1.15 Manrope,sans-serif}
+.wr-p{font-size:17px;line-height:1.45;opacity:.9}
+.wr-card{background:color-mix(in srgb,currentColor 12%,transparent);border-radius:20px;padding:14px 18px;display:flex;flex-direction:column;gap:4px}
+.shelf{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.shelf button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 4px;border:1px solid var(--line);border-radius:16px;background:none;color:var(--ink);cursor:pointer;font:inherit}
+@media (prefers-reduced-motion:reduce){.wr-s{animation:none}.wr{transition:none}}
 </style>
 </head>
 <body>
@@ -714,7 +735,7 @@ R.inicio=()=>{
 <a href="#conquistas" class="hero" style="flex-direction:row;align-items:center;justify-content:space-between;text-decoration:none" aria-label="Seu dia: ${dn} de ${tl.length}. Nível ${lv.name}, ${pts} pontos"><div style="display:flex;flex-direction:column;gap:6px"><div class="lbl">Seu dia</div><div class="big" style="font-size:32px;font-weight:800;line-height:1.05">${S.track==='dia'?(S.dayLog[tday()]?dayL(S.dayLog[tday()].a):tl.length+' lembretes'):dn+' de '+tl.length}</div><span class="pill" style="background:var(--hero2);color:var(--lime);align-self:flex-start">${ic('award',14)} ${lv.name} · ${pts} pontos</span></div>${ring(S.track==='dia'?dayPct(tday()):pc)}</a>${fsCard()}${yCard()}${(()=>{const v=S.rx&&vialStatus();return v&&v.alert?vialHome():''})()}
 ${FEAT.sensores?`<div class="grid2">${tile('sono',1)}${tile('fc')}${tile('passos')}${tile('hrv')}</div>`:''}
 ${nx?`<section class="card" style="gap:10px;border:2px solid var(--lime)"><div class="between"><span class="lbl" style="color:var(--pri)">${up?'Agora':'Ainda dá tempo'}</span><span class="pill">${nx.at}</span></div><div class="row" style="align-items:center;gap:12px"><span class="tic" style="width:44px;height:44px;border-radius:14px">${ic(nx.icn,22)}</span><button class="tb" style="flex:1;background:none;border:0;text-align:left;padding:0;color:var(--ink);font:inherit" ${nx.k==='supg'?`data-supg="${nx.id}"`:nx.k==='hab'?`data-hinfo="${nx.id}"`:nx.k==='meal'?`data-mslot="${nx.slot}"`:''}><b style="font-size:18px;display:block">${nx.t}</b><span class="sub">${nx.s}</span></button>${S.track==='dia'?'':ckBtn(nx,1)}</div></section>`:timed.length?`<section class="card" style="flex-direction:row;align-items:center;gap:12px"><span class="tic">${ic('check',18)}</span><div><b>Tudo o que tinha horário hoje está feito</b><div class="sub">Constância, não perfeição. Amanhã tem mais.</div></div></section>`:''}
-${dayCard()}${d2Card()}${chs.map(c=>`<button class="card" data-chs="${c.id}" style="border:0;flex-direction:row;align-items:center;gap:12px;text-align:left;color:var(--ink)"><span class="tic">${ic('award',18)}</span><div style="flex:1"><div class="lbl" style="color:var(--mut)">Desafio · ${esc(CREATORS.find(k=>k.id===c.cr).h)}${S.duo[c.id]&&!S.duo[c.id].pend?' · em dupla':''}</div><b>${c.t}</b><div class="sub">${c.done} de ${c.days} dias feitos${S.duo[c.id]?'':' · toque para fazer em dupla'}</div></div>${ic('chev',16)}</button>`).join('')}${helpCard()}${retroCard()}
+${dayCard()}${d2Card()}${chs.map(c=>`<button class="card" data-chs="${c.id}" style="border:0;flex-direction:row;align-items:center;gap:12px;text-align:left;color:var(--ink)"><span class="tic">${ic('award',18)}</span><div style="flex:1"><div class="lbl" style="color:var(--mut)">Desafio · ${esc(CREATORS.find(k=>k.id===c.cr).h)}${S.duo[c.id]&&!S.duo[c.id].pend?' · em dupla':''}</div><b>${c.t}</b><div class="sub">${c.done} de ${c.days} dias feitos${S.duo[c.id]?'':' · toque para fazer em dupla'}</div></div>${ic('chev',16)}</button>`).join('')}${helpCard()}${seasonCard()||retroCard()}
 ${sec('Manhã',timed.filter(x=>T(x.at)>=4&&T(x.at)<12))}${sec('Tarde',timed.filter(x=>T(x.at)>=12&&T(x.at)<18))}${sec('Noite',timed.filter(x=>T(x.at)>=18||T(x.at)<4))}
 <section class="card" style="gap:0;padding-top:12px;padding-bottom:6px"><h2 style="font-size:15px;color:var(--mut);font-weight:700;margin-bottom:2px">Ao longo do dia</h2>
 ${agua?`<div class="tl ${agua.done?'done':''}"><span class="tt"></span><span class="tic">${ic('drop',18)}</span><div class="tb" style="cursor:default"><b>Água</b><span class="sub">${br(w/1000,2)} de ${br(g.water/1000,1)} L</span></div><button class="ib" id="aguaM" aria-label="Remover um copo" style="width:40px;height:40px">${ic('minus',16)}</button><button class="ib" id="aguaP" aria-label="Adicionar um copo de 250 mL" style="width:40px;height:40px">${ic('plus',16)}</button></div>`:''}
@@ -766,6 +787,7 @@ M.inicio=()=>{bindFs();
   V.querySelectorAll('[data-supg]').forEach(b=>b.addEventListener('click',()=>supgSheet(b.dataset.supg)));
   V.querySelectorAll('[data-chs]').forEach(b=>b.addEventListener('click',()=>chSheet(b.dataset.chs)));
   on('hlpgo',()=>{S.inv.ask=tday().slice(0,7);save();shareInvite().then(route)});on('hlpno',()=>{S.inv.ask=tday().slice(0,7);save();route()});
+  on('scp',()=>{const k=V.querySelector('#scp').dataset.k;S.retroSeen=S.retroSeen||{};S.retroSeen[k]=1;save();route();seasonStory(k)});
   on('rcp',()=>{const mk=ymd(addDays(today(),-today().getDate())).slice(0,7);S.inv.recap=mk;save();retroSheet(mk)});
   if(S.pendRot&&S.pendRot.length)setTimeout(rotSheet,300);
   on('d2go',d2Sheet);on('d2no',()=>{O().d2skip=tday();save();route()});
@@ -783,17 +805,17 @@ M.inicio=()=>{bindFs();
 const LEVELS=[['Semente',0],['Broto',100],['Raiz',300],['Tronco',700],['Copa',1500],['Floresta',3000]];
 const wkKey=dk=>{const x=parse(dk);return ymd(addDays(x,-((x.getDay()+6)%7)))};
 function activeDays(){const s=new Set(),g=G().water;Object.keys(S.habLog||{}).forEach(d=>{if(S.habLog[d].length)s.add(d)});Object.keys(S.meals||{}).forEach(d=>{if((S.meals[d]||[]).length)s.add(d)});Object.keys(S.water||{}).forEach(d=>{if(S.water[d]>=g)s.add(d)});Object.keys(S.workouts||{}).forEach(d=>{if((S.workouts[d]||[]).length)s.add(d)});Object.keys(S.dayLog||{}).forEach(d=>{const a=S.dayLog[d].a;if(a==='tudo'||a==='parte')s.add(d)});return s}
-function points(){let p=0;const g=G().water;
-  Object.values(S.habLog||{}).forEach(L=>p+=L.length*5);
-  Object.values(S.meals||{}).forEach(L=>p+=Math.min((L||[]).length,5)*5);
-  Object.keys(S.water||{}).forEach(d=>{if(S.water[d]>=g)p+=5});
-  Object.values(S.workouts||{}).forEach(L=>{if((L||[]).length)p+=10});
-  p+=new Set((S.weights||[]).map(w=>wkKey(w.date))).size*10;
-  p+=(S.exams||[]).length*20;
-  p+=Object.values(S.lessons||{}).filter(Boolean).length*10;
-  p+=new Set((S.reports||[]).map(d=>d.slice(0,7))).size*15;
-  p+=chDone().length*50;
-  p+=Object.values(S.dayLog||{}).filter(d=>d.a==='tudo'||d.a==='parte').length*10;
+function points(f,t){const inR=d=>(!f||d>=f)&&(!t||d<=t);let p=0;const g=G().water;
+  Object.keys(S.habLog||{}).forEach(d=>{if(inR(d))p+=S.habLog[d].length*5});
+  Object.keys(S.meals||{}).forEach(d=>{if(inR(d))p+=Math.min((S.meals[d]||[]).length,5)*5});
+  Object.keys(S.water||{}).forEach(d=>{if(inR(d)&&S.water[d]>=g)p+=5});
+  Object.keys(S.workouts||{}).forEach(d=>{if(inR(d)&&(S.workouts[d]||[]).length)p+=10});
+  p+=new Set((S.weights||[]).filter(w=>inR(w.date)).map(w=>wkKey(w.date))).size*10;
+  p+=(S.exams||[]).filter(e=>!(f||t)||inR(String(e.date||'').slice(0,10))).length*20;
+  if(!f)p+=Object.values(S.lessons||{}).filter(Boolean).length*10;
+  p+=new Set((S.reports||[]).filter(d=>inR(String(d).slice(0,10))).map(d=>String(d).slice(0,7))).size*15;
+  if(!f)p+=chDone().length*50;
+  p+=Object.keys(S.dayLog||{}).filter(d=>inR(d)&&(S.dayLog[d].a==='tudo'||S.dayLog[d].a==='parte')).length*10;
   return p}
 const levelOf=p=>{let i=0;LEVELS.forEach((l,k)=>{if(p>=l[1])i=k});return {i,name:LEVELS[i][0],next:LEVELS[i+1]||null}};
 function streak(){const A=activeDays(),cnt=w=>{let n=0;for(let i=0;i<7;i++)if(A.has(ymd(addDays(parse(w),i))))n++;return n};const w=wkKey(tday()),cur=cnt(w);let s=0,k=cur>=5?w:ymd(addDays(parse(w),-7)),guard=0;while(cnt(k)>=5&&guard<200){s++;k=ymd(addDays(parse(k),-7));guard++}return {weeks:s,cur}}
@@ -862,12 +884,13 @@ R.conquistas=()=>{
 <button class="btn bl" id="shach" style="flex:none">${ic('share',18)}Compartilhar conquista</button></section>
 <section class="card" style="gap:10px"><div class="between"><h2 style="font-size:17px">Semanas completas</h2><b style="font-size:20px">${st.weeks}</b></div><div class="sub">Uma semana conta como completa com 5 dias ativos de 7. Perder um dia não zera nada.</div><div class="row" style="gap:6px;justify-content:space-between">${dots}</div><div class="sub">Esta semana: ${st.cur} de 5 dias${st.cur>=5?' · semana completa!':''}</div></section>
 <button class="card" id="retro" style="border:0;flex-direction:row;align-items:center;gap:12px;text-align:left;color:var(--ink)"><span class="tic">${ic('cal',18)}</span><div style="flex:1"><b>Retrospectiva de ${MOL[today().getMonth()]}</b><div class="sub">Seu mês num cartão para postar, com o seu código de convite.</div></div>${ic('chev',16)}</button>
+${trophyShelf()}
 <a href="#convite" class="card" style="flex-direction:row;align-items:center;gap:12px;text-decoration:none;color:var(--ink)"><span class="tic">${ic('user',18)}</span><div style="flex:1"><b>Convide amigos</b><div class="sub">1 mês de Vyta Plus por amigo ativo, até 12 meses.</div></div>${ic('chev',16)}</a>
 <section style="display:flex;flex-direction:column;gap:10px"><h2 style="font-size:17px">Conquistas (${on.length} de ${BADGES.length})</h2><div class="grid2" style="grid-template-columns:repeat(3,1fr)">${BADGES.map(b=>`<div class="badge ${on.includes(b[0])?'':'off'}"><span class="tic" style="${on.includes(b[0])?'background:var(--lime);color:var(--lime-ink)':''}">${ic(b[3],18)}</span><b style="font-size:13px;line-height:1.2">${b[1]}</b><span class="sub" style="font-size:11px;line-height:1.3">${b[2]}</span></div>`).join('')}</div></section>
 <details class="card"><summary style="cursor:pointer;font-weight:700">Como ganhar pontos</summary><div class="list" style="font-size:14px;margin-top:8px">${[['Hábito feito','5'],['Refeição registrada','5'],['Meta de água do dia','5'],['Dia com treino','10'],['Peso da semana','10'],['Exame registrado','20'],['Aula concluída','10'],['Resumo para a consulta (1 por mês)','15'],['Desafio concluído','50'],['Dia respondido em "Como foi hoje?"','10']].map(([a,b])=>`<div class="between"><span>${a}</span><b>+${b}</b></div>`).join('')}</div>
 <div class="sub" style="margin-top:8px">Aplicação de remédio, doses e quilos perdidos <b>não</b> valem pontos. Aqui a conquista é cuidar de você com constância, no seu ritmo.</div></details>`;
 };
-M.conquistas=()=>{on('shach',shareAchievement);on('retro',()=>retroSheet(tday().slice(0,7)))};
+M.conquistas=()=>{on('shach',shareAchievement);V.querySelectorAll('[data-sk]').forEach(b=>b.addEventListener('click',()=>seasonStory(b.dataset.sk)));on('retro',()=>retroSheet(tday().slice(0,7)))};
 
 R.rotina=()=>{
   const it=routine(tday()),pc=rPct(it),dn=it.filter(x=>x.done).length;
@@ -2710,6 +2733,97 @@ function retroCanvas(mk){const W=1080,H=1350,c=document.createElement('canvas');
 function retroSheet(mk){const m=parse(mk+'-01');sheet(`<h2 style="font-size:20px">Retrospectiva de ${MOL[m.getMonth()]}</h2><div class="sub">${mk===tday().slice(0,7)?'O mês até hoje. ':''}O cartão leva o seu código: quem entrar com ele ganha 1 mês de Plus.</div><img id="rprev" alt="Cartão da retrospectiva do mês" style="width:100%;border-radius:16px;display:block"><button class="btn b1" id="rgo" style="flex:none">${ic('share',18)}Compartilhar</button><button class="btn b3" data-close style="flex:none">Fechar</button>`,(el)=>{
     let cv;(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{cv=retroCanvas(mk);el.querySelector('#rprev').src=cv.toDataURL('image/png')});
     el.querySelector('#rgo').addEventListener('click',()=>shareCanvas(cv||retroCanvas(mk),'vyta-retrospectiva.png','Minha retrospectiva no Vyta'))})}
+/* ---------- Retrospectiva da temporada (a cada 3 meses) e do ano, em formato de stories, com troféu ---------- */
+const QN=['1º trimestre','2º trimestre','3º trimestre','4º trimestre'];
+const TIERS=[['Diamante',.9,'#8FD8D2'],['Ouro',.7,'#E2B84A'],['Prata',.45,'#B9C2CC'],['Bronze',.25,'#C98A55']];
+const TIER_TXT={Diamante:'Quase todos os dias, a temporada inteira. Isso é raro.',Ouro:'A maior parte dos dias, do começo ao fim. Constância de verdade.',Prata:'Você voltou sempre. É assim que um hábito se firma.',Bronze:'Você começou e não largou. O próximo troféu está perto.'};
+const TR_CUP='M50 20h140v40c0 55-30 92-70 92S50 115 50 60z',TR_HAN='M50 36H26c0 38 12 58 32 62M190 36h24c0 38-12 58-32 62',TR_STAR='M120 46l9 18 20 3-14 14 3 20-18-9-18 9 3-20-14-14 20-3z';
+const TURNO={m:['da manhã','A maior parte dos seus hábitos acontece cedo. O dia começa com você cuidando de você.'],t:['da tarde','Seu cuidado acontece mais à tarde, no meio da correria. Isso tem mérito.'],n:['da noite','Você fecha o dia cuidando de você. A noite é o seu momento.']};
+const tierOf=p=>TIERS.find(t=>p>=t[1])||null;
+const fmtN=n=>String(n).replace('.',',');
+const seasonKey=(dk,ano)=>{const d=parse(dk);return ano?'A'+d.getFullYear():'T'+d.getFullYear()+'-'+(Math.floor(d.getMonth()/3)+1)};
+function seasonInfo(k){if(k[0]==='A'){const y=+k.slice(1);return {k,ano:1,y,from:y+'-01-01',to:y+'-12-31',name:'Seu '+y,title:'Meu '+y,short:String(y),per:'janeiro a dezembro de '+y}}
+  const [y,q]=k.slice(1).split('-').map(Number),m0=(q-1)*3;return {k,y,q,from:ymd(new Date(y,m0,1)),to:ymd(new Date(y,m0+3,0)),name:'Seu '+QN[q-1],title:'Meu '+QN[q-1]+' de '+y,short:q+'º tri '+y,per:MOL[m0]+' a '+MOL[m0+2]+' de '+y}}
+function habName(id){const h=(S.habits||[]).find(x=>x.id===id);if(!h)return null;const d=HABS.find(k=>k.id===h.hid);return {n:h.n||(d&&d.n)||'Hábito',cat:HAB_CAT[h.hid]||'',time:h.time||(d?habTime(d):null)}}
+function seasonStats(k){const si=seasonInfo(k),A=activeDays(),td=tday(),end=si.to<td?si.to:td,inR=d=>d>=si.from&&d<=end;
+  const inA=[...A].filter(inR).sort();let start=si.from;const j=S.joined||inA[0];if(j&&j>start)start=j;if(inA[0]&&inA[0]<start)start=inA[0];
+  const nDays=end>=start?Math.round((parse(end)-parse(start))/864e5)+1:0,days=inA;
+  const hc={},tu={m:0,t:0,n:0};let hab=0;Object.keys(S.habLog||{}).forEach(d=>{if(!inR(d))return;S.habLog[d].forEach(id=>{hc[id]=(hc[id]||0)+1;hab++;const h=habName(id),hh=h&&typeof h.time==='string'?parseInt(h.time,10):NaN;if(!isNaN(hh))tu[hh<12?'m':hh<18?'t':'n']++})});
+  const top=Object.entries(hc).map(([id,c])=>Object.assign({},habName(id)||{n:'Hábito',cat:''},{c})).sort((a,b)=>b.c-a.c);
+  let run=0,best=0,prev=null;days.forEach(d=>{run=prev&&ymd(addDays(parse(prev),1))===d?run+1:1;if(run>best)best=run;prev=d});
+  const wk={},mo={};days.forEach(d=>{const w=wkKey(d);wk[w]=(wk[w]||0)+1;mo[d.slice(0,7)]=(mo[d.slice(0,7)]||0)+1});
+  const tuT=tu.m+tu.t+tu.n,g=G().water,cnt=(o,f)=>Object.keys(o||{}).filter(d=>inR(d)&&f(o[d])).length;
+  const W=(S.weights||[]).filter(w=>inR(w.date)).sort((a,b)=>a.date<b.date?-1:1);
+  const pct=nDays?days.length/nDays:0;
+  return Object.assign({},si,{ongoing:si.to>=td,start,end,nDays,dias:days.length,pct,tier:tierOf(pct),hab,champ:top[0]||null,champPub:top.find(h=>h.cat!=='trat')||null,best,
+    sem:Object.values(wk).filter(n=>n>=5).length,bm:Object.keys(mo).length>1?Object.entries(mo).sort((a,b)=>b[1]-a[1])[0]:null,fav:tuT>=10?Object.entries(tu).sort((a,b)=>b[1]-a[1])[0][0]:null,
+    ref:Object.keys(S.meals||{}).filter(inR).reduce((s,d)=>s+(S.meals[d]||[]).length,0),trei:cnt(S.workouts,L=>(L||[]).length>0),agua:cnt(S.water,v=>v>=g),
+    exa:(S.exams||[]).filter(e=>inR(String(e.date||'').slice(0,10))).length,
+    peso:W.length>=2?{a:W[0].kg,b:W[W.length-1].kg,d:Math.round((W[W.length-1].kg-W[0].kg)*10)/10}:null,
+    pts:points(si.from,end),lv0:levelOf(points(null,ymd(addDays(parse(si.from),-1)))),lv1:levelOf(points(null,end))})}
+function trophySvg(tr,s){const c=tr?tr[2]:'#8FAE9B';return `<svg viewBox="0 0 240 240" width="${s}" height="${s}" aria-hidden="true"><path d="${TR_CUP}" fill="${c}"/><path d="${TR_HAN}" fill="none" stroke="${c}" stroke-width="12" stroke-linecap="round"/><rect x="106" y="150" width="28" height="40" fill="${c}"/><rect x="66" y="188" width="108" height="28" rx="10" fill="${c}"/><path d="${TR_STAR}" fill="#203D35" opacity=".3"/></svg>`}
+function seasonSlides(st){const F='#203D35',I='#F7F5EF',L='#C9E879',D='#2E5146',out=[],add=(bg,fg,html)=>out.push({bg,fg,html});
+  add(F,I,`<span class="wr-k" style="color:${L}">Retrospectiva</span><div class="wr-h" style="font-size:46px">${st.name}<br>no Vyta</div><div class="wr-p">${st.per}${st.ongoing?' · até agora':''}</div><div class="wr-p" style="opacity:.6;margin-top:28px;font-size:14px">Toque na tela para avançar</div>`);
+  add(L,F,`<span class="wr-k">Constância</span><div class="wr-p">Você apareceu para você em</div><div class="wr-big" data-n="${st.dias}">${st.dias}</div><div class="wr-h">${st.dias===1?'dia':'dias'}</div><div class="wr-p">de ${st.nDays} ${st.start>st.from?'desde que você começou':'da temporada'}: ${Math.round(st.pct*100)}% dos dias.</div>`);
+  if(st.hab)add(D,I,`<span class="wr-k" style="color:${L}">Hábitos</span><div class="wr-big" style="color:${L}" data-n="${st.hab}">${st.hab}</div><div class="wr-h">${st.hab===1?'hábito feito':'hábitos feitos'}</div>${st.champ?`<div class="wr-card"><span class="wr-k" style="font-size:11px">Seu hábito campeão</span><b style="font-size:22px;line-height:1.2">${esc(st.champ.n)}</b><span>${st.champ.c} ${st.champ.c===1?'vez':'vezes'}</span></div>`:''}`);
+  add(I,F,`<span class="wr-k">Ritmo</span><div class="wr-p">Sua maior sequência</div><div class="wr-big" data-n="${st.best}">${st.best}</div><div class="wr-h">${st.best===1?'dia':'dias seguidos'}</div><div class="wr-p">${st.sem} ${st.sem===1?'semana completa':'semanas completas'} (5 dias ativos ou mais).${st.bm?` Seu melhor mês foi ${MOL[+st.bm[0].slice(5)-1]}, com ${st.bm[1]} dias ativos.`:''}</div>`);
+  if(st.fav)add(L,F,`<span class="wr-k">Seu jeito</span><div class="wr-h" style="font-size:42px">Você é da turma ${TURNO[st.fav][0]}</div><div class="wr-p">${TURNO[st.fav][1]}</div>`);
+  const rg=[[st.ref,'refeições registradas','refeição registrada'],[st.trei,'dias com treino','dia com treino'],[st.agua,'dias com a meta de água','dia com a meta de água'],[st.exa,'exames registrados','exame registrado']].filter(r=>r[0]);
+  if(rg.length)add(D,I,`<span class="wr-k" style="color:${L}">Seus registros</span><div class="wr-h">Tudo o que você anotou</div>${rg.map(r=>`<div class="wr-card" style="flex-direction:row;align-items:baseline;gap:12px"><b style="font:800 40px/1 Manrope,sans-serif;color:${L}">${r[0]}</b><span>${r[0]===1?r[2]:r[1]}</span></div>`).join('')}`);
+  add(F,I,`<span class="wr-k" style="color:${L}">Pontos</span><div class="wr-big" style="color:${L}">+<span data-n="${st.pts}">${st.pts}</span></div><div class="wr-h">pontos de constância</div><div class="wr-p">${st.lv1.i>st.lv0.i?`Você foi de <b>${st.lv0.name}</b> a <b>${st.lv1.name}</b>.`:`Seu nível: <b>${st.lv1.name}</b>.`}</div>`);
+  if(st.peso||st.exa){const p=st.peso,sg=p?(p.d<0?'−':p.d>0?'+':''):'';add(I,F,`<span class="wr-k">Só você vê</span><div class="wr-h">Seus resultados registrados</div>${p?`<div class="wr-card"><span class="wr-k" style="font-size:11px">Variação do peso</span><b style="font:800 40px/1.1 Manrope,sans-serif">${p.d?sg+fmtN(Math.abs(p.d))+' kg':'Estável'}</b><span>De ${fmtN(p.a)} kg para ${fmtN(p.b)} kg nos seus registros.</span></div>`:''}${st.exa?`<div class="wr-card"><b>${st.exa} ${st.exa===1?'exame registrado':'exames registrados'}</b><span>Os valores ficam em Saúde › Exames.</span></div>`:''}<div class="wr-p" style="font-size:14px">O resultado depende de muitos fatores. O que está nas suas mãos é a constância. Esta tela não vai para o cartão.</div>`)}
+  add(F,I,`<div style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px">${trophySvg(st.tier,130)}<span class="wr-k" style="color:${L}">${st.tier?'Troféu Constância':'Temporada de recomeço'}</span><div class="wr-h" style="font-size:40px">${st.tier?st.tier[0]:'Recomeço'}</div><div class="wr-p">${st.tier?TIER_TXT[st.tier[0]]:'Toda temporada é um recomeço. A próxima começa hoje.'}</div>${st.ongoing?`<div class="wr-p" style="font-size:13px;opacity:.7">Temporada em andamento: o troféu ainda pode subir até ${fmtD(st.to)}.</div>`:''}</div>
+<img id="wrimg" alt="Cartão da retrospectiva para compartilhar" style="width:58%;align-self:center;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.35)">
+${st.peso?`<label style="display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.4"><input type="checkbox" id="wrpeso" style="margin-top:3px;width:18px;height:18px"><span>Mostrar a variação de peso no cartão<br><span style="opacity:.7">Desligado por padrão. O cartão nunca mostra remédio nem dose.</span></span></label>`:''}
+<button class="btn bl" id="wrsh" style="flex:none">${ic('share',18)}Compartilhar</button><button class="btn" id="wrre" style="flex:none;background:rgba(247,245,239,.12);color:${I}">Ver de novo</button>`);
+  return out}
+function seasonCanvas(st,opt){const W=1080,H=1920,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),F='Manrope, Inter, system-ui, sans-serif',col=st.tier?st.tier[2]:'#8FAE9B';
+  const t=(s,f,cl,X,y,al)=>{x.font=f;x.fillStyle=cl;x.textAlign=al||'center';x.fillText(s,X,y)};
+  const fit=(s,f,max)=>{x.font=f;if(x.measureText(s).width<=max)return s;while(s.length>3&&x.measureText(s+'…').width>max)s=s.slice(0,-1);return s+'…'};
+  x.fillStyle='#203D35';x.fillRect(0,0,W,H);
+  t('vyta.','800 50px '+F,'#F7F5EF',80,130,'left');t('RETROSPECTIVA','700 28px '+F,'#C9E879',W-80,126,'right');
+  t(fit(st.title,'800 64px '+F,W-160),'800 64px '+F,'#F7F5EF',W/2,260);if(st.ongoing)t('até agora','500 32px '+F,'#8FAE9B',W/2,310);
+  x.fillStyle='#2E5146';x.beginPath();x.arc(W/2,640,320,0,Math.PI*2);x.fill();
+  x.save();x.translate(W/2-240,400);x.scale(2,2);x.fillStyle=col;x.fill(new Path2D(TR_CUP));x.strokeStyle=col;x.lineWidth=12;x.lineCap='round';x.stroke(new Path2D(TR_HAN));x.fillRect(106,150,28,40);x.beginPath();x.roundRect?x.roundRect(66,188,108,28,10):x.rect(66,188,108,28);x.fill();x.globalAlpha=.3;x.fillStyle='#203D35';x.fill(new Path2D(TR_STAR));x.restore();
+  t(st.tier?'TROFÉU CONSTÂNCIA':'TEMPORADA DE RECOMEÇO','700 30px '+F,'#C9E879',W/2,1040);t(st.tier?st.tier[0]:'Recomeço','800 96px '+F,'#F7F5EF',W/2,1140);
+  const box=(X,Y,n,l)=>{x.fillStyle='#2E5146';x.beginPath();x.roundRect?x.roundRect(X,Y,440,200,32):x.rect(X,Y,440,200);x.fill();t(String(n),'800 96px '+F,'#C9E879',X+40,Y+112,'left');t(l,'600 30px '+F,'#F7F5EF',X+40,Y+164,'left')};
+  box(80,1200,st.dias,'dias ativos');box(560,1200,st.hab,st.hab===1?'hábito feito':'hábitos feitos');box(80,1420,st.best,st.best===1?'dia na sequência':'dias seguidos');box(560,1420,st.sem,st.sem===1?'semana completa':'semanas completas');
+  let y=1690;if(st.champPub){t(fit('Hábito campeão: '+st.champPub.n,'600 32px '+F,W-160),'600 32px '+F,'#DCE7D8',W/2,y);y+=50}
+  if(opt&&opt.peso&&st.peso&&st.peso.d){t((st.peso.d<0?'−':'+')+fmtN(Math.abs(st.peso.d))+' kg na temporada','600 32px '+F,'#DCE7D8',W/2,y)}
+  t('Constância, não perfeição.','700 38px '+F,'#C9E879',W/2,1810);t('Use meu código '+myCode()+' e ganhe 1 mês de Vyta Plus','600 28px '+F,'#8FAE9B',W/2,1865);
+  return c}
+function seasonStory(k){const st=seasonStats(k);if(!st.dias){toast('Marque alguns itens da rotina e a sua retrospectiva começa a se formar');return}
+  S.retroSeen=S.retroSeen||{};if(!S.retroSeen[k]){S.retroSeen[k]=1;save()}
+  const sl=seasonSlides(st),rm=matchMedia('(prefers-reduced-motion:reduce)').matches,opt={peso:false};let i=0,tm=null,cv=null;
+  const el=document.createElement('div');el.className='wr';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Retrospectiva '+st.short);document.body.appendChild(el);
+  const ov=document.body.style.overflow;document.body.style.overflow='hidden';
+  const kd=e=>{if(e.key==='Escape')close();else if(e.key==='ArrowRight')go(i+1);else if(e.key==='ArrowLeft')go(i-1)};
+  const close=()=>{clearTimeout(tm);el.remove();document.body.style.overflow=ov;document.removeEventListener('keydown',kd)};
+  const go=n=>{i=Math.max(0,Math.min(sl.length-1,n));draw()};
+  const bindLast=()=>{const img=el.querySelector('#wrimg'),mk=()=>{cv=seasonCanvas(st,opt);if(img.isConnected)img.src=cv.toDataURL('image/png')};(document.fonts?document.fonts.ready:Promise.resolve()).then(mk);
+    const pz=el.querySelector('#wrpeso');if(pz)pz.addEventListener('change',()=>{opt.peso=pz.checked;mk()});
+    el.querySelector('#wrsh').onclick=()=>shareCanvas(cv||seasonCanvas(st,opt),'vyta-retrospectiva-'+st.short.replace(/\W+/g,'-')+'.png','Minha retrospectiva no Vyta');
+    el.querySelector('#wrre').onclick=()=>go(0)};
+  const draw=()=>{clearTimeout(tm);const s=sl[i],last=i===sl.length-1;el.style.background=s.bg;el.style.color=s.fg;
+    el.innerHTML=`<div class="wr-bars">${sl.map((_,j)=>`<i class="${j<i||(j===i&&(last||rm))?'done':j===i?'on':''}"><b></b></i>`).join('')}</div><div class="wr-top"><b style="font:800 20px Manrope,sans-serif">vyta.</b><button class="wr-x" aria-label="Fechar">${ic('x',22)}</button></div>${last?'':'<button class="wr-tap l" aria-label="Voltar"></button><button class="wr-tap r" aria-label="Avançar"></button>'}<div class="wr-s">${s.html}</div>`;
+    el.querySelector('.wr-x').onclick=close;
+    if(!last){el.querySelector('.wr-tap.l').onclick=()=>go(i-1);el.querySelector('.wr-tap.r').onclick=()=>go(i+1);if(!rm)tm=setTimeout(()=>go(i+1),6000)}
+    if(!rm)el.querySelectorAll('[data-n]').forEach(b=>{const n=+b.dataset.n,t0=performance.now(),f=now=>{const p=Math.min(1,(now-t0)/900);b.textContent=Math.round(n*(1-Math.pow(1-p,3)));if(p<1&&b.isConnected)requestAnimationFrame(f)};requestAnimationFrame(f)});
+    if(last)bindLast()};
+  draw()}
+const seasonCard=()=>{const t=today(),m=t.getMonth(),d=t.getDate(),seen=S.retroSeen||{};let k=null,min=10;
+  if((m===11&&d>=15)||(m===0&&d<=10)){k='A'+(m===11?t.getFullYear():t.getFullYear()-1);min=20}
+  else if([3,6,9].includes(m)&&d<=10)k=seasonKey(ymd(addDays(t,-d)));
+  if(!k||seen[k])return '';const st=seasonStats(k);if(st.dias<min)return '';
+  return `<button class="card" id="scp" data-k="${k}" style="border:0;flex-direction:row;align-items:center;gap:12px;text-align:left;color:var(--ink)"><span class="tic" style="background:var(--hero);color:var(--lime)">${ic('award',18)}</span><div style="flex:1"><b>${st.ano?'Seu '+st.y+' no Vyta está pronto':'Sua retrospectiva do '+QN[st.q-1]+' está pronta'}</b><div class="sub">${st.tier?'Você ganhou o troféu '+st.tier[0]+'. ':''}Veja a sua temporada e compartilhe.</div></div>${ic('chev',16)}</button>`};
+function trophyShelf(){const td=tday(),A=[...activeDays()].sort(),j0=A[0]||td,j=S.joined&&S.joined<j0?S.joined:j0,ks=[];
+  let d=parse(j);d=new Date(d.getFullYear(),Math.floor(d.getMonth()/3)*3,1);let g=0;while(ymd(d)<=td&&g<80){ks.push(seasonKey(ymd(d)));d=new Date(d.getFullYear(),d.getMonth()+3,1);g++}
+  const ys=[...new Set(ks.map(k=>+k.slice(1,5)))].filter(y=>y<today().getFullYear()||today().getMonth()===11).map(y=>'A'+y);
+  const it=[...ks,...ys].map(seasonStats).filter(s=>s.dias).sort((a,b)=>a.to<b.to?1:a.to>b.to?-1:(a.ano?-1:1));
+  const nx=seasonInfo(seasonKey(td));
+  return `<section class="card" style="gap:10px"><div class="between"><h2 style="font-size:17px">Estante de troféus</h2><span class="sub">a cada 3 meses</span></div><div class="sub">Cada trimestre vira uma retrospectiva com troféu, pelos dias ativos: Bronze (25%), Prata (45%), Ouro (70%) e Diamante (90%). Em dezembro, vem a do ano.</div>
+${it.length?`<div class="shelf">${it.map(s=>`<button data-sk="${s.k}" aria-label="Retrospectiva ${s.short}">${trophySvg(s.tier,46)}<b style="font-size:13px">${s.ano?'Ano '+s.y:s.short}</b><span class="sub" style="font-size:11px">${s.ongoing?(s.tier?s.tier[0]+' até agora':'Em andamento'):(s.tier?s.tier[0]:'Recomeço')}</span></button>`).join('')}</div>`:`<div class="sub">Seu primeiro troféu fecha em ${fmtD(nx.to)}. Marque seus itens e ele começa a tomar forma.</div>`}</section>`}
+
 R.convite=()=>{const code=myCode(),fr=S.inv.friends,mo=invMonths(),used=Math.min(fr.length,5);
   return `${header('Convide amigos','Os dois ganham, e os meses se somam','perfil')}
 <section class="hero" style="gap:10px">${S.inv.founder?`<span class="pill" style="align-self:flex-start;background:var(--lime);color:var(--lime-ink)">${ic('award',14)} Membro fundador</span>`:''}
