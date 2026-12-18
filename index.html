@@ -216,7 +216,7 @@ S.meu=S.meu||{titulo:'',objetivo:'',desde:''};S.exams=S.exams||[];S.habits=S.hab
 /* Fase 1: sensores (sono, FC, HRV, passos, relógios) ficam para depois. Trocar para true reativa tudo. */
 const FEAT={sensores:false};
 const applyTheme=()=>{const t=S.theme||'auto';if(t==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t};applyTheme();
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){return false}};
 const V=document.getElementById('view');
 function toast(t){const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),Math.max(2400,t.length*55))}
 function sheet(html,onMount){
@@ -606,7 +606,7 @@ R.inicio=()=>{
   const tip=dicaDoDia(),chs=chActive();
   return `<div class="brandrow"><span class="wm" style="font-size:24px">vyta.</span><a href="#perfil" class="ib" aria-label="Meu perfil">${ic('user',20)}</a></div>
 <div><h1 style="font-size:23px;line-height:1.15;font-weight:800">${greet()}</h1><div class="sub" style="font-size:14px">${longDate()}</div></div>
-<a href="#conquistas" class="hero" style="flex-direction:row;align-items:center;justify-content:space-between;text-decoration:none" aria-label="Seu dia: ${dn} de ${tl.length}. Nível ${lv.name}, ${pts} pontos"><div style="display:flex;flex-direction:column;gap:6px"><div class="lbl">Seu dia</div><div class="big" style="font-size:32px;font-weight:800;line-height:1.05">${S.track==='dia'?(S.dayLog[tday()]?dayL(S.dayLog[tday()].a):tl.length+' lembretes'):dn+' de '+tl.length}</div><span class="pill" style="background:var(--hero2);color:var(--lime);align-self:flex-start">${ic('award',14)} ${lv.name} · ${pts} pontos</span></div>${ring(S.track==='dia'?dayPct(tday()):pc)}</a>${yCard()}
+<a href="#conquistas" class="hero" style="flex-direction:row;align-items:center;justify-content:space-between;text-decoration:none" aria-label="Seu dia: ${dn} de ${tl.length}. Nível ${lv.name}, ${pts} pontos"><div style="display:flex;flex-direction:column;gap:6px"><div class="lbl">Seu dia</div><div class="big" style="font-size:32px;font-weight:800;line-height:1.05">${S.track==='dia'?(S.dayLog[tday()]?dayL(S.dayLog[tday()].a):tl.length+' lembretes'):dn+' de '+tl.length}</div><span class="pill" style="background:var(--hero2);color:var(--lime);align-self:flex-start">${ic('award',14)} ${lv.name} · ${pts} pontos</span></div>${ring(S.track==='dia'?dayPct(tday()):pc)}</a>${yCard()}${(()=>{const v=S.rx&&vialStatus();return v&&v.alert?vialHome():''})()}
 ${FEAT.sensores?`<div class="grid2">${tile('sono',1)}${tile('fc')}${tile('passos')}${tile('hrv')}</div>`:''}
 ${nx?`<section class="card" style="gap:10px;border:2px solid var(--lime)"><div class="between"><span class="lbl" style="color:var(--pri)">${up?'Agora':'Ainda dá tempo'}</span><span class="pill">${nx.at}</span></div><div class="row" style="align-items:center;gap:12px"><span class="tic" style="width:44px;height:44px;border-radius:14px">${ic(nx.icn,22)}</span><button class="tb" style="flex:1;background:none;border:0;text-align:left;padding:0;color:var(--ink);font:inherit" ${nx.k==='supg'?`data-supg="${nx.id}"`:nx.k==='hab'?`data-hinfo="${nx.id}"`:nx.k==='meal'?`data-mslot="${nx.slot}"`:''}><b style="font-size:18px;display:block">${nx.t}</b><span class="sub">${nx.s}</span></button>${S.track==='dia'?'':ckBtn(nx,1)}</div></section>`:timed.length?`<section class="card" style="flex-direction:row;align-items:center;gap:12px"><span class="tic">${ic('check',18)}</span><div><b>Tudo o que tinha horário hoje está feito</b><div class="sub">Constância, não perfeição. Amanhã tem mais.</div></div></section>`:''}
 ${dayCard()}${d2Card()}${chs.map(c=>`<button class="card" data-chs="${c.id}" style="border:0;flex-direction:row;align-items:center;gap:12px;text-align:left;color:var(--ink)"><span class="tic">${ic('award',18)}</span><div style="flex:1"><div class="lbl" style="color:var(--mut)">Desafio · ${esc(CREATORS.find(k=>k.id===c.cr).h)}${S.duo[c.id]&&!S.duo[c.id].pend?' · em dupla':''}</div><b>${c.t}</b><div class="sub">${c.done} de ${c.days} dias feitos${S.duo[c.id]?'':' · toque para fazer em dupla'}</div></div>${ic('chev',16)}</button>`).join('')}${helpCard()}${retroCard()}
@@ -807,6 +807,255 @@ function spark(ws){
   const pts=v.map((x,i)=>`${(i/(v.length-1)*126+2).toFixed(1)},${(4+(mx-x.kg)/r*26).toFixed(1)}`).join(' ');
   return `<svg width="100%" height="34" viewBox="0 0 130 34" preserveAspectRatio="none" role="img" aria-label="Evolução do peso"><polyline points="${pts}" fill="none" stroke="var(--pri)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`;
 }
+/* Trazido da entrega do Astra (18/12): saldo do frasco e resumos curtos dos peptídeos. */
+const rxNumber=n=>n.toLocaleString('pt-BR',{maximumFractionDigits:9,useGrouping:false});
+function rxValue(value){
+  const text=String(value).trim();
+  if(!/^(?:\d+(?:[.,]\d{1,9})?|[.,]\d{1,9})$/.test(text))return NaN;
+  const n=Number(text.replace(',','.'));
+  return Number.isFinite(n)?n:NaN;
+}
+/* Saldo do frasco. Um novo volume é um ponto de partida, sem descontar o histórico de novo. */
+function newVial(ml,alertDays=7){
+  return {id:crypto.getRandomValues(new Uint32Array(3)).join('-'),since:tday(),ml,alertDays};
+}
+function vialStatus(){
+  const r=S.rx,v=r?.vial;
+  if(!v||r.form!=='frasco')return null;
+  const usedMg=S.apps.reduce((sum,a)=>sum+(a.vialId===v.id?Number(a.dose):0),0);
+  const initialMg=v.ml*r.conc;
+  const remainingMg=initialMg-usedMg>Number.EPSILON*initialMg*4?initialMg-usedMg:0;
+  const ml=remainingMg/r.conc;
+  let count=null;
+  if(remainingMg===0)count=0;
+  else if(r.dose>0)count=Math.floor(remainingMg/r.dose+1e-9);
+  const volume=ml>0&&ml<0.000001?'<0,000001 mL':rxNumber(+ml.toFixed(6))+' mL';
+  const result={volume,percent:v.ml>0?Math.round(100*ml/v.ml):0,count,alert:false};
+  if(count===null){
+    result.message='Informe a dose da receita para ver a previsão.';
+    return result;
+  }
+  if(count===0){
+    result.alert=true;
+    result.message=ml<1e-10?'Frasco esgotado.':'O saldo não cobre uma aplicação completa.';
+    return result;
+  }
+  const days=nextApp().days+(count-1)*7;
+  if(days>36525){
+    result.message='Previsão acima de 100 anos. Confira as unidades.';
+    return result;
+  }
+  const last=addDays(today(),days);
+  const until=days===0?'hoje':days===1?'amanhã':'em '+days+' dias';
+  const date=last.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric'});
+  result.alert=days<=v.alertDays;
+  result.message=`Última aplicação coberta ${until} (${date}).`;
+  return result;
+}
+function vialHome(){
+  const stock=vialStatus();
+  if(!stock)return '';
+  const title=stock.alert?'Atenção ao frasco':'Seu frasco';
+  return `<a href="#protocolo" class="${stock.alert?'warn':'card'}" style="display:flex;flex-direction:row;align-items:center;gap:10px;text-decoration:none;${stock.alert?'':'color:var(--ink)'}">
+    ${ic(stock.alert?'bell':'flask',20)}
+    <div style="flex:1"><b style="font-size:14px">${title} · ${esc(stock.volume)}</b><div style="font-size:13px">${stock.message}</div></div>
+    ${ic('chev',18)}</a>`;
+}
+function vialCard(){
+  if(S.rx.form!=='frasco')return '';
+  const stock=vialStatus();
+  if(!stock)return `<section class="card">
+    <h2 style="font-size:18px">Quanto resta no frasco?</h2>
+    <div class="sub">Informe o volume de hoje para acompanhar o saldo e receber um aviso antes de acabar.</div>
+    <button class="btn b2" id="vialEdit">Acompanhar frasco</button>
+  </section>`;
+  const count=stock.count===null?'':stock.count===1?'1 aplicação':stock.count+' aplicações';
+  return `<section class="card">
+    <div class="between"><h2 style="font-size:18px">Saldo do frasco</h2><span class="pill">${esc(stock.volume)}</span></div>
+    <div class="bar"><i style="width:${stock.percent}%;background:var(--pri)"></i></div>
+    <div class="${stock.alert?'warn':''}" role="status">
+      ${stock.alert?'<b>Atenção ao saldo</b><br>':''}${stock.message}
+    </div>
+    <div class="sub">${count?count+' · ':''}Estimativa baseada no volume informado e nas aplicações registradas. Aviso no app com ${dayLabel(S.rx.vial.alertDays)} de antecedência.</div>
+    <button class="btn b2" id="vialEdit">Atualizar saldo ou trocar frasco</button>
+  </section>`;
+}
+const dayLabel=n=>n===1?'1 dia':n+' dias';
+function vialSheet(){
+  const v=S.rx.vial;
+  sheet(`<h2 style="font-size:20px">${v?'Atualizar frasco':'Acompanhar frasco'}</h2>
+  <div class="sub">${esc(S.rx.med)} · ${rxNumber(+S.rx.conc)} mg/mL · ${esc(rxLine(false))}</div>
+  <label class="f">Volume atual ou do novo frasco (mL)<input class="in" id="vialBalance" inputmode="decimal" placeholder="${v?'Saldo atual: '+esc(vialStatus().volume):'Volume em mL'}"></label>
+  <div class="sub">Informe o que resta agora. O histórico será mantido e só os novos registros a partir de hoje serão descontados.${v?' Deixe em branco para mudar só o aviso.':''}</div>
+  <label class="f">Avisar no app antes de acabar<select class="in" id="vialLead">
+    ${[1,3,7,14,30].map(n=>`<option value="${n}" ${n===(v?.alertDays??7)?'selected':''}>${dayLabel(n)} antes</option>`).join('')}
+  </select></label>
+  <button class="btn b1" id="vialSave">Salvar frasco</button>
+  ${v?'<button class="link" id="vialOff">Parar de acompanhar o frasco</button>':''}
+  <button class="btn b3" data-close>Cancelar</button>`,(el,close)=>{
+    const finish=(vial,msg)=>{
+      S.rx.vial=vial;
+      if(!save()){toast('Sem espaço. O registro não foi salvo.');S.rx.vial=v;return}
+      close();route();toast(msg);
+    };
+    el.querySelector('#vialSave').onclick=()=>{
+      const field=el.querySelector('#vialBalance').value.trim();
+      const days=+el.querySelector('#vialLead').value;
+      if(v&&!field){finish({...v,alertDays:days},'Aviso atualizado');return}
+      const ml=rxValue(field);
+      if(!(ml>=0)){toast('Confira o volume em mL.');return}
+      finish(newVial(ml,days),'Frasco atualizado');
+    };
+    if(v)el.querySelector('#vialOff').onclick=()=>finish(null,'Acompanhamento encerrado');
+  });
+}
+const PEP_BRIEFS={
+  'semax': [
+    'Um peptídeo estudado na recuperação após um AVC.',
+    'Em ratos, houve mudanças em uma proteína ligada à memória. Ainda é incerto se o Semax melhora o foco de pessoas saudáveis.'
+  ],
+  'n-acetyl-semax': [
+    'Uma versão do Semax modificada para ficar mais estável.',
+    'Ainda faltam dados sobre como essa mudança afeta a atenção e a memória em pessoas.'
+  ],
+  'n-acetyl-selank': [
+    'Uma versão mais estável do Selank, estudado em pesquisas sobre ansiedade.',
+    'Os efeitos dessa versão sobre o estresse e o estado de alerta ainda são incertos.'
+  ],
+  'selank': [
+    'Um peptídeo inspirado em uma molécula do sistema de defesa do corpo.',
+    'Em um estudo com pessoas com ansiedade, os sintomas diminuíram nos dois grupos. Ainda há dúvidas sobre o efeito na rotina.'
+  ],
+  'illumineuro': [
+    'Nome de uma mistura de peptídeos ligados a pesquisas sobre foco e humor.',
+    'Os estudos de cada componente deixam em aberto a eficácia e a segurança da mistura.'
+  ],
+  'dsip': [
+    'O nome vem das ondas delta, que aparecem no sono profundo.',
+    'Em estudos pequenos sobre insônia, algumas pessoas adormeceram mais rápido. Os resultados sobre a duração do sono variaram.'
+  ],
+  'nad': [
+    'Uma molécula que ajuda as células a extrair energia dos alimentos.',
+    'O corpo produz NAD+ naturalmente. Ainda se investiga se elevar seus níveis muda o envelhecimento em pessoas.'
+  ],
+  'mots-c': [
+    'Um peptídeo ligado à forma como os músculos usam energia.',
+    'Em homens jovens, os níveis de MOTS-C subiram após o exercício. Uma questão em aberto é se ele ajuda o músculo a usar glicose ou gordura.'
+  ],
+  'ss-31': [
+    'Também chamado de elamipretida, liga-se à membrana das mitocôndrias.',
+    'Essas estruturas produzem energia para as células. O interesse dos pesquisadores está em doenças que afetam esse processo.'
+  ],
+  'tesamorelin': [
+    'A tesamorelina estimula a liberação do hormônio do crescimento.',
+    'A redução de gordura ao redor dos órgãos foi estudada em adultos com HIV e lipodistrofia, uma alteração na distribuição de gordura.'
+  ],
+  'retatrutida': [
+    'Uma molécula em estudo que atua em três receptores ligados ao apetite e ao metabolismo.',
+    'Ensaios com pessoas com obesidade observaram mudanças no peso. Os pesquisadores também mediram a gordura no fígado.'
+  ],
+  'tirzepatida': [
+    'Um medicamento que atua nos sinais de saciedade e no controle da glicose.',
+    'Age em dois receptores, GIP e GLP-1. Estudos avaliaram os efeitos no diabetes tipo 2 e no controle do peso.'
+  ],
+  'cagrilintide': [
+    'Imita a amilina, um hormônio que sinaliza ao cérebro quando estamos satisfeitos.',
+    'Pesquisadores estudam como esse sinal afeta o apetite e a velocidade com que o estômago se esvazia.'
+  ],
+  'aod-9604': [
+    'Um pequeno trecho modificado do hormônio do crescimento.',
+    'O interesse veio de pesquisas com animais. Em um estudo com pessoas com obesidade, a perda de peso foi semelhante à do grupo placebo.'
+  ],
+  'bpc-157': [
+    'Um peptídeo estudado em lesões de tendões e do intestino.',
+    'Em animais, pesquisadores mediram quanto esforço um tendão suportava após uma lesão. O efeito da substância em pessoas ainda é incerto.'
+  ],
+  'tb-500': [
+    'O nome pode indicar um fragmento da timosina beta-4, proteína ligada ao movimento das células.',
+    'Alguns estudos sobre cicatrização usaram a proteína inteira. O efeito do fragmento precisa ser avaliado separadamente.'
+  ],
+  'bpc-tb': [
+    'Uma mistura de substâncias estudadas separadamente na cicatrização.',
+    'Boa parte da pesquisa usou animais ou moléculas diferentes. A segurança e o efeito da mistura em pessoas seguem incertos.'
+  ],
+  'ipamorelin-cjc': [
+    'Dois compostos que atuam na liberação do hormônio do crescimento.',
+    'Existem versões diferentes do CJC-1295. Os dados de uma versão isolada não comprovam a eficácia da combinação.'
+  ],
+  'thymosin-alpha-1': [
+    'Um peptídeo do timo, órgão onde amadurecem algumas células de defesa.',
+    'Em um estudo com mais de mil adultos com sepse, a mortalidade foi semelhante nos grupos que receberam a forma sintética e o placebo.'
+  ],
+  'cartalax': [
+    'Um pequeno peptídeo estudado em tecidos que dão sustentação ao corpo.',
+    'Parte dos resultados vem de células da pele em laboratório. Ainda falta esclarecer o efeito na cartilagem de pessoas.'
+  ],
+  'kpv': [
+    'Um fragmento de hormônio estudado na inflamação da pele e do intestino.',
+    'Em camundongos com inflamação intestinal, alguns sinais inflamatórios diminuíram. Os efeitos em pessoas seguem em estudo.'
+  ],
+  'glutationa': [
+    'Um antioxidante que o próprio corpo produz e consegue reciclar.',
+    'Estudos mediram a glutationa em amostras de sangue e células. Os resultados variaram conforme a amostra e o tempo de acompanhamento.'
+  ],
+  'ghk-cu': [
+    'Um pequeno peptídeo do corpo que se liga ao cobre.',
+    'Mesmo depois que uma ferida fecha, a pele continua reorganizando as fibras de colágeno. Pesquisadores estudam o papel do GHK-Cu nessa etapa.'
+  ],
+  'ahk-cu': [
+    'Um peptídeo ligado ao cobre, estudado na raiz dos fios de cabelo.',
+    'Os estudos investigam as células que formam o fio. Ainda faltam dados clínicos sobre queda de cabelo.'
+  ],
+  'glow': [
+    'Nome de uma mistura associada a pesquisas sobre pele e cicatrização.',
+    'Estudos com os componentes separados deixam em aberto o que acontece quando eles são usados juntos.'
+  ],
+  'klow': [
+    'Nome de uma mistura de peptídeos ligada a pesquisas sobre inflamação e pele.',
+    'Quando várias substâncias são estudadas juntas, é difícil identificar qual delas causou uma mudança ou um efeito adverso.'
+  ],
+  'melanotan-2': [
+    'Imita um sinal que estimula a produção de melanina, o pigmento da pele.',
+    'Um dos primeiros estudos teve só três participantes. Também houve relatos de náusea e ereções espontâneas.'
+  ],
+  'pt-141': [
+    'A bremelanotida atua em sinais do cérebro ligados ao desejo sexual.',
+    'Os estudos acompanharam mulheres antes da menopausa e avaliaram tanto o desejo quanto o sofrimento associado à sua diminuição.'
+  ],
+  'eloralintide': [
+    'Uma substância em estudo que imita a amilina, hormônio ligado à saciedade.',
+    'A pesquisa investiga como o cérebro recebe o sinal de que já comemos o suficiente.'
+  ],
+  'epitalon': [
+    'Um peptídeo estudado nos telômeros, as pontas que protegem os cromossomos.',
+    'Em laboratório, o resultado variou conforme o tipo de célula. O impacto na longevidade humana segue em aberto.'
+  ],
+  'oxytocin': [
+    'A ocitocina é um hormônio que o corpo produz naturalmente.',
+    'Participa das contrações no parto e da liberação de leite na amamentação. Os efeitos em outros contextos exigem estudos próprios.'
+  ],
+  '5-amino-1mq': [
+    'Uma pequena molécula que bloqueia a NNMT, enzima das células de gordura.',
+    'Em camundongos, pesquisadores observaram mudanças no peso e na gordura corporal. Os resultados em pessoas ainda são incertos.'
+  ],
+  'kisspeptin': [
+    'Um peptídeo que participa da comunicação entre o cérebro e o sistema reprodutivo.',
+    'Está ligado à liberação de outros hormônios que regulam a reprodução.'
+  ],
+  'melanotan-1': [
+    'Imita um sinal hormonal ligado à cor da pele.',
+    'Esse sinal chega aos melanócitos, células que produzem o pigmento chamado melanina.'
+  ],
+  'ara-290': [
+    'Também chamado de cibinetida, foi estudado em lesões de fibras nervosas finas.',
+    'Essas lesões podem causar queimação e formigamento. Em um estudo, houve mudanças nas imagens dos nervos, sem diferença clara na dor.'
+  ],
+  'agua-bac': [
+    'Água bacteriostática é uma solução estéril com conservante.',
+    'O conservante ajuda a limitar o crescimento de bactérias. A compatibilidade depende da formulação de cada medicamento.'
+  ]
+};
+const pepBrief=p=>PEP_BRIEFS[p.slug]||[p.resumo||p.classe||'', ''];
 function registerApp(){
   if(!S.rx){location.hash='protocolo';return}
   if(!S.rx.dose){toast('Informe sua dose em Protocolo › Atualizar dose');return}
@@ -818,7 +1067,7 @@ function registerApp(){
     let site=ns;const n=nextApp();
     el.querySelector('#rs').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;site=b.dataset.s;el.querySelectorAll('.site').forEach(x=>x.classList.toggle('on',x===b))});
     el.querySelector('#rok').addEventListener('click',()=>{const d=el.querySelector('#rd').value||tday();const late=Math.max(0,dayDiff(n.date,parse(d)));
-      S.apps.push({date:d,dose:S.rx.dose,site,late});save();close();route();toast('Aplicação registrada. Próximo local: '+nextSite())});
+      S.apps.push({date:d,dose:S.rx.dose,site,late,...(S.rx.vial&&d>=S.rx.vial.since?{vialId:S.rx.vial.id}:{})});save();close();route();const st=vialStatus();toast(st&&st.alert?'Aplicação registrada. Confira o saldo do frasco.':'Aplicação registrada. Próximo local: '+nextSite())});
   });
 }
 function symptomSheet(){
@@ -869,12 +1118,13 @@ R.protocolo=()=>{
 <div class="sub">Origem: prescrição profissional · cadastrado por você</div>
 <div class="row">${S.rx.form==='frasco'?`<a class="btn b1" href="#calculadora">Calculadora</a>`:''}<button class="btn b2" id="upd">Atualizar dose</button></div><button class="link" id="rxe">Editar protocolo</button>
 </section>
+${vialCard()}
 <section class="card"><div class="between"><h2 style="font-size:17px">Rodízio de locais</h2><span class="sub">evita nódulos na pele</span></div>
 <div class="grid3">${SITES.map(s=>`<div class="site ${s===ns?'on':''}"><b>${s}</b><span>${s===ns?'próxima':m[s]?pad(parse(m[s]).getDate())+'/'+pad(parse(m[s]).getMonth()+1):'—'}</span></div>`).join('')}</div></section>
 <section class="card"><div class="between"><h2 style="font-size:17px">Aplicações</h2><button class="btn b2" style="flex:none;min-height:40px;font-size:14px" id="reg2">${ic('plus',18)}Registrar</button></div>
 <div class="list">${apps.map(a=>`<div class="between" style="font-size:14px"><span>${fmtD(a.date)} · ${esc(a.site)}</span><span style="font-weight:600;color:${a.late?'var(--acc)':'var(--pri)'}">${br(a.dose)} mg · ${a.late?a.late+' dia(s) depois':'no dia'}</span></div>`).join('')||'<div class="sub">Nenhuma aplicação registrada ainda.</div>'}</div></section>`;
 };
-M.protocolo=()=>{on('reg2',registerApp);on('upd',updateDoseSheet);on('rxn',rxSheet);on('rxe',rxSheet)};
+M.protocolo=()=>{on('reg2',registerApp);on('vialEdit',vialSheet);on('upd',updateDoseSheet);on('rxn',rxSheet);on('rxe',rxSheet)};
 function updateDoseSheet(){
   sheet(`<h2 style="font-size:20px">Atualizar dose</h2><div class="sub">Mude só quando o seu médico alterar a prescrição.</div>
 <label class="f">Nova dose (mg)<input class="in" id="nd" type="number" inputmode="decimal" step="0.05" min="0.05" value="${S.rx.dose||''}" style="font-size:22px;text-align:center"></label>
@@ -1040,12 +1290,14 @@ function rxAddSheet(){
 }
 function itemSheet(id,turno,kind){
   const x=id?S.sups.find(i=>i.id===id):{name:'',amount:'',time:turno||'manhã',freq:'',note:'',kind:kind||''};if(!x)return;
-  const rx=x.kind==='rx',solo=rx||isPep(x);let days=(x.days||[0,1,2,3,4,5,6]).slice();
+  const rx=x.kind==='rx',solo=rx||isPep(x);
+  const pp=isPep(x)&&KBI.find(k=>normN(k.nome)===normN(x.name)||normN(k.nome)===normN(String(x.name).split(/\s/)[0])),pb=pp&&pepBrief(pp);let days=(x.days||[0,1,2,3,4,5,6]).slice();
   let times=(x.times&&x.times.length?x.times:[SUP_T[x.time]||'08:00']).slice();
   const tmHTML=()=>times.map((t,i)=>`<div class="row" style="gap:8px"><input class="in" type="time" value="${t}" data-ti="${i}" aria-label="Horário ${i+1}" style="flex:1">${times.length>1?`<button class="ib" data-tr="${i}" aria-label="Remover horário ${i+1}" style="flex:none">${ic('x',16)}</button>`:''}</div>`).join('');
   const ALL=[0,1,2,3,4,5,6],UTIL=[1,2,3,4,5],same=(a,b)=>a.length===b.length&&a.every(v=>b.includes(v));
   let mode=same(days,ALL)?'todo':same(days,UTIL)?'util':'dias';
   sheet(`<h2 style="font-size:20px">${rx?(id?'Tratamento prescrito':'Novo tratamento prescrito'):(id?'Editar item':'Novo item')}</h2><div class="sub">${rx?'Como está na sua receita. O Vyta lembra e organiza; não indica nem ajusta doses.':'Anote como você usa, para lembrar e para compartilhar se quiser. O Vyta não indica doses.'}</div>
+${pb&&pb[0]?`<section class="card" style="gap:4px;background:var(--soft)"><b style="font-size:14px">${esc(pb[0])}</b>${pb[1]?`<div class="sub">${esc(pb[1])}</div>`:''}<a href="#pep-${pp.slug}" class="link" data-close style="align-self:flex-start;text-decoration:none">Ver a ficha completa</a></section>`:''}
 <label class="f">${rx?'Nome do remédio ou tratamento':'Nome'}<input class="in" id="iname" value="${esc(x.name)}" placeholder="${rx?'Ex.: o nome que está na receita':'Ex.: Vitamina D, BPC-157, Creatina'}"></label>
 <label class="f">${rx?'Dose da receita (opcional)':'A dose que você usa (opcional)'}<input class="in" id="iamt" value="${esc(x.amount)}" placeholder="${rx?'Ex.: como está escrito na receita':'Ex.: 1 cápsula, 250 mcg, 10 unidades'}"></label>
 ${solo?`<div class="lbl" style="color:var(--mut)">Horários</div><div id="itimes" style="display:flex;flex-direction:column;gap:8px">${tmHTML()}</div><button class="link" id="itadd" style="align-self:flex-start">${ic('plus',16)} Adicionar horário</button><div class="sub" style="margin-top:-6px">Ex.: 07:00 e 21:00 para quem toma 2 vezes ao dia.</div>`:`<label class="f">Turno<select class="in" id="itime">${TURNOS.map(([k,l])=>`<option value="${k}" ${x.time===k?'selected':''}>${l}</option>`).join('')}</select></label>`}
@@ -1099,7 +1351,7 @@ function printProtocol(o,dry){
   const sec=(t,rows)=>rows.length?`<h2>${esc(t)}</h2><table>${rows.map(r=>`<tr>${r.map(x=>`<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</table>`:'';
   el.innerHTML=`<div class="pw">vyta. · meu protocolo</div><h1>${esc(o.titulo)}</h1>${o.objetivo&&S.meu.objetivo?`<p>${esc(S.meu.objetivo)}</p>`:''}<p class="pm">${[o.nome&&S.name?'Por '+esc(S.name):'',(S.meu.desde||(S.rx&&S.rx.start))?'Desde '+fmtD(S.meu.desde||S.rx.start):'','Gerado em '+fmtD(tday())].filter(Boolean).join(' · ')}</p>
 ${S.rx?sec('Prescrito',[[S.rx.med,o.doses&&S.rx.dose?br(S.rx.dose)+' mg':'',o.horarios?'1× por semana, '+WD[S.rx.day]+', '+pad(S.rx.hour)+'h':'1× por semana']]):''}
-${TURNOS.map(([k,l])=>sec(l,[...S.habits.filter(x=>turnoOf(x.time)===k).sort((a,b)=>a.time<b.time?-1:1).map(x=>[x.name,o.horarios?x.time:'',['hábito · '+daysTxt(x.days),x.note].filter(Boolean).join(' · ')]),...S.sups.filter(x=>x.time===k).map(x=>[x.name,o.doses?x.amount||'':'',[x.freq,x.note].filter(Boolean).join(' · ')])])).join('')}
+${TURNOS.map(([k,l])=>sec(l,[...S.habits.filter(x=>turnoOf(x.time)===k).sort((a,b)=>a.time<b.time?-1:1).map(x=>[x.name,o.horarios?x.time:'',['hábito · '+daysTxt(x.days),o.doses&&x.note].filter(Boolean).join(' · ')]),...S.sups.filter(x=>x.time===k).map(x=>[(x.kind==='rx'?'[prescrito] ':'')+x.name,o.doses?x.amount||'':'',[x.days?daysTxt(x.days):x.freq,o.doses&&x.note].filter(Boolean).join(' · ')])])).join('')}
 <p class="pf">Rotina pessoal, organizada pela própria pessoa no Vyta. Não é recomendação de uso nem prescrição: cada protocolo deve ser avaliado por um profissional de saúde.</p>`;
   if(dry)return el.innerHTML;
   document.getElementById('printArea')?.remove();document.body.appendChild(el);
@@ -1110,7 +1362,7 @@ function shareSheet(){
   const ck=(k,l,s)=>`<label class="between" style="min-height:44px;gap:12px"><span><b style="font-size:15px">${l}</b>${s?`<span class="sub" style="display:block">${s}</span>`:''}</span><input type="checkbox" data-o="${k}" ${o[k]?'checked':''} style="width:24px;height:24px;accent-color:var(--pri)"></label>`;
   sheet(`<h2 style="font-size:20px">Compartilhar meu protocolo</h2><div class="sub">Gere um cartão com a sua rotina para mandar ou postar. Ele sempre leva o aviso de que é uma rotina pessoal, não uma recomendação.</div>
 <label class="f">Título do cartão<input class="in" id="stt" maxlength="50" value="${esc(o.titulo)}"></label>
-<div class="card" style="gap:0">${ck('doses','Mostrar as doses','Desligado por padrão: quem vê pode copiar sem avaliação.')}${ck('horarios','Mostrar dia e horário')}${ck('nome','Mostrar meu nome')}${ck('objetivo','Mostrar o objetivo')}${ck('codigo','Incluir meu código de convite','Quem entrar com ele ganha 1 mês de Vyta Plus.')}</div>
+<div class="card" style="gap:0">${ck('doses','Mostrar as doses','Desligado por padrão. As observações só entram no PDF com esta opção ligada, porque podem conter doses.')}${ck('horarios','Mostrar dia e horário')}${ck('nome','Mostrar meu nome')}${ck('objetivo','Mostrar o objetivo')}${ck('codigo','Incluir meu código de convite','Quem entrar com ele ganha 1 mês de Vyta Plus.')}</div>
 <img id="sprev" alt="Prévia do cartão do protocolo" style="width:100%;border-radius:16px;display:block">
 <button class="btn b1" id="sgo" style="flex:none">${ic('share',18)}Compartilhar imagem</button>
 <div class="row"><button class="btn b2" id="sdl">Baixar imagem</button><button class="btn b2" id="spdf">Gerar PDF</button></div>
