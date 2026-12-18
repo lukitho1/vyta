@@ -242,6 +242,8 @@ body:has(#tour[open]) .tour-target{outline:3px solid var(--acc);outline-offset:2
 .me img{width:100%;height:100%;object-fit:cover}
 @keyframes pulseh{0%,100%{box-shadow:0 0 0 0 transparent}50%{box-shadow:0 0 0 8px color-mix(in srgb,var(--lime) 70%,transparent)}}
 .pulse-hint{animation:pulseh .8s ease-in-out 3}
+.alc{border-left:4px solid var(--warn-ink)}
+.alr{display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--line);padding-top:10px}
 </style>
 </head>
 <body>
@@ -1328,6 +1330,7 @@ R.meu=()=>{
 <b style="font-size:24px;font-family:Manrope,sans-serif;line-height:1.2">${S.meu.titulo?esc(S.meu.titulo):'<span style="opacity:.75">Dê um nome ao seu protocolo</span>'}</b>${S.meu.objetivo?`<div style="color:var(--hero-mut)">${esc(S.meu.objetivo)}</div>`:''}
 <div class="sub" style="color:var(--hero-mut)">${desde?'Desde '+fmtD(desde):''}${S.rx?(desde?' · ':'')+'tratamento na semana '+week():''}</div>
 <button class="btn ${n>=3?'bl':'bh'}" id="shr" style="flex:none">${ic('share',18)}Compartilhar meu protocolo</button><a href="#quadro" class="btn b3" id="openWall" style="flex:none;text-decoration:none">${ic('doc',18)}Quadro de parede para imprimir</a></section>
+${alertCard()}
 <section class="card" style="gap:2px"><div class="between"><h2 style="font-size:17px">Protocolo prescrito</h2><button class="link" id="rxadd">${ic('plus',16)} Adicionar</button></div>
 ${S.rx?`<a href="#protocolo" class="rrow" style="padding:10px 0;text-decoration:none;color:var(--ink)"><span class="ib" style="border-radius:12px;width:40px;height:40px">${ic('syr',18)}</span><div style="flex:1"><b style="font-size:15px">${esc(rxLine(true))}</b><div class="sub">Aplicações, locais e histórico</div></div>${ic('chev',16)}</a>`:''}
 <div class="list">${S.sups.filter(x=>x.kind==='rx').map(row).join('')}</div>
@@ -1338,7 +1341,7 @@ ${(()=>{const g=habGoal(),gl=(HAB_GOALS.find(x=>x[0]===g)||['','seu objetivo'])[
 <a href="#peptideos" class="btn b3" style="flex:none">Procurar na biblioteca</a>
 <p class="demo">A dose de cada item é a que você informa. O Vyta não indica doses.</p>`;
 };
-M.meu=()=>{
+M.meu=()=>{const alc=V.querySelector('.alc');if(alc)alBind(alc,route);on('alall',alDoneSheet);
   on('shr',shareSheet);on('mtit',titleSheet);on('rxadd',rxAddSheet);
   V.querySelectorAll('[data-item]').forEach(b=>b.addEventListener('click',()=>itemSheet(b.dataset.item)));
   V.querySelectorAll('[data-add]').forEach(b=>b.addEventListener('click',()=>pickSheet(b.dataset.add)));
@@ -1372,8 +1375,8 @@ function pickSheet(turno){
     el.querySelectorAll('[data-tu]').forEach(b=>b.addEventListener('click',()=>{turno=b.dataset.tu;el.querySelectorAll('[data-tu]').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)})}));
     el.querySelector('#pq').addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();draw()});
     el.querySelector('#pl').addEventListener('click',e=>{const c=e.target.closest('[data-pk]');if(!c||c.disabled)return;const n=c.dataset.pk;sel.has(n)?sel.delete(n):sel.set(n,tab);draw()});
-    el.querySelector('#pok').addEventListener('click',()=>{let k=0;sel.forEach((t,n)=>{S.sups.push({id:'s'+Date.now().toString(36)+(k++),name:n,amount:'',time:turno,freq:'',note:'',kind:t})});
-      if(!S.meu.desde)S.meu.desde=(S.rx&&S.rx.start)||tday();save();close();route();toast(sel.size===1?'Item adicionado. Toque nele para anotar a dose, se quiser.':sel.size+' itens adicionados. Toque em cada um para anotar a dose, se quiser.')});
+    el.querySelector('#pok').addEventListener('click',()=>{const _ak=alKeys();let k=0;sel.forEach((t,n)=>{S.sups.push({id:'s'+Date.now().toString(36)+(k++),name:n,amount:'',time:turno,freq:'',note:'',kind:t})});
+      if(!S.meu.desde)S.meu.desde=(S.rx&&S.rx.start)||tday();save();close();route();toast(sel.size===1?'Item adicionado. Toque nele para anotar a dose, se quiser.':sel.size+' itens adicionados. Toque em cada um para anotar a dose, se quiser.');alAfter(_ak)});
     el.querySelector('#pman').addEventListener('click',()=>{close();itemSheet(null,turno)});
     draw()});
 }
@@ -1410,8 +1413,8 @@ ${solo?`<div class="lbl" style="color:var(--mut)">Horários</div><div id="itimes
     el.querySelector('#iok').addEventListener('click',()=>{const v=k=>el.querySelector(k).value.trim();if(!v('#iname')){toast('Digite o nome');return}if(!days.length){toast('Escolha pelo menos um dia');return}
       let tm=null;if(solo){tm=[...new Set(times.filter(t=>/^\d\d:\d\d$/.test(t)))].sort();if(!tm.length){toast('Escolha pelo menos um horário');return}}
       const d={name:v('#iname'),amount:v('#iamt'),time:solo?turnoOf(tm[0]):el.querySelector('#itime').value,days:days.slice(),freq:daysTxt(days),note:v('#inote')};if(solo)d.times=tm;if(x.kind)d.kind=x.kind;
-      if(id)Object.assign(x,d);else S.sups.push({id:'s'+Date.now().toString(36),...d});
-      if(!S.meu.desde)S.meu.desde=(S.rx&&S.rx.start)||tday();save();close();route();toast(id?'Item atualizado':rx?'Tratamento adicionado. Ele aparece em Hoje nos dias escolhidos.':'Item adicionado')});
+      const _ak=alKeys();if(id)Object.assign(x,d);else S.sups.push({id:'s'+Date.now().toString(36),...d});
+      if(!S.meu.desde)S.meu.desde=(S.rx&&S.rx.start)||tday();save();close();route();alAfter(_ak);toast(id?'Item atualizado':rx?'Tratamento adicionado. Ele aparece em Hoje nos dias escolhidos.':'Item adicionado')});
     const del=el.querySelector('#idel');if(del)del.addEventListener('click',()=>{S.sups=S.sups.filter(i=>i.id!==id);save();close();route();toast('Item removido')});
   });
 }
@@ -1814,10 +1817,89 @@ const BULA=[
  {k:['semaglutida','ozempic'],nome:'Semaglutida',marca:'Ozempic',bula:'o tratamento começa com 0,25 mg uma vez por semana, por 4 semanas, e depois passa para 0,5 mg. Aumentos seguintes seguem a bula e a avaliação do médico.'},
  {k:['liraglutida','saxenda'],nome:'Liraglutida',marca:'Saxenda',bula:'começa com 0,6 mg por dia e sobe 0,6 mg a cada semana, até 3,0 mg por dia.'}];
 function noteQuestion(q){if(!S.questions.some(x=>x.t===q&&x.d===tday()))S.questions.push({d:tday(),t:q})}
+
+/* ---------- Pontos para conferir no protocolo (combinações e horários) ----------
+   Lista curta de combinações conhecidas, escrita a partir de conhecimento geral: PRECISA de revisão de farmacêutico ou
+   nutricionista antes do lançamento. Nunca diz "não pode" nem fala de dose: explica, oferece um ajuste simples e leva a
+   dúvida para a consulta. Para acrescentar uma regra, basta incluir um bloco em protoAlerts(). */
+const nrm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const itTurns=x=>soloItem(x)&&x.times&&x.times.length?[...new Set(x.times.map(turnoOf))]:[x.time||'manhã'];
+const otherTurn=(avoid,pref)=>[pref,'manhã','tarde','noite'].find(t=>t&&!avoid.includes(t));
+function moveItem(x,t){x.time=t;delete x.times;save()}
+function addNote(x,txt){if(!nrm(x.note).includes(nrm(txt)))x.note=[x.note,txt].filter(Boolean).join(' · ');save()}
+function protoAlerts(){
+  const its=(S.sups||[]).map(x=>({x,id:x.id,nm:x.name,n:nrm(x.name),nt:nrm(x.note),tu:itTurns(x),fixed:!!(soloItem(x)&&x.times&&x.times.length)}));
+  const f=re=>its.filter(i=>re.test(i.n)),same=(a,b)=>a.tu.some(t=>b.tu.includes(t)),out=[],names=l=>l.map(i=>i.nm).join(', ');
+  const add=(id,l,o)=>{const ids=l.map(i=>i.id).sort();if(!out.some(a=>a.key===id+':'+ids.join(',')))out.push(Object.assign({id,key:id+':'+ids.join(','),ids},o))};
+  const FE=/\bferro\b|ferroso|ferrico|ferro quelato/,CA=/calcio/,ZN=/zinco/,MIN=/calcio|magnesio|\bferro\b|ferroso|zinco|multivitaminico|polivitaminico|antiacido/;
+  // 1. Ferro e cálcio no mesmo horário
+  f(FE).forEach(fe=>f(CA).forEach(ca=>{if(fe!==ca&&same(fe,ca)){const t=otherTurn(ca.tu,'tarde');add('fe_ca',[fe,ca],{t:`${fe.nm} e ${ca.nm} no mesmo horário`,w:'O cálcio pode reduzir a absorção do ferro. Costuma-se tomar os dois em horários diferentes, com algumas horas de intervalo.',fix:fe.fixed||!t?null:{l:`Mover ${fe.nm} para a ${t}`,run:()=>moveItem(fe.x,t)},q:`${fe.nm} e ${ca.nm} estão no mesmo horário. Devo separar? Qual intervalo?`})}}));
+  // 2. Ferro perto de café ou chá
+  f(FE).filter(fe=>!/cafe|cha\b/.test(fe.nt)).forEach(fe=>add('fe_cafe',[fe],{t:`${fe.nm}: longe de café e chá`,w:'Café e chás (preto, verde, mate) reduzem a absorção do ferro. Se você toma perto deles, vale conferir o melhor momento.',fix:{l:'Anotar "longe de café e chá"',run:()=>addNote(fe.x,'longe de café e chá')},q:`Posso tomar ${fe.nm} perto do café ou do chá?`}));
+  // 3. Zinco e ferro no mesmo horário
+  f(ZN).forEach(zn=>f(FE).forEach(fe=>{if(zn!==fe&&same(zn,fe)){const t=otherTurn(fe.tu,'noite');add('zn_fe',[zn,fe],{t:`${zn.nm} e ${fe.nm} no mesmo horário`,w:'Zinco e ferro podem competir pela absorção quando tomados juntos.',fix:zn.fixed||!t?null:{l:`Mover ${zn.nm} para a ${t}`,run:()=>moveItem(zn.x,t)},q:`${zn.nm} e ${fe.nm} estão no mesmo horário. Devo separar?`})}}));
+  // 4. Vitaminas D, K, A, E e ômega 3 sem refeição
+  const lip=f(/vitamina d\b|vitamina d3|\bd3\b|vitamina k|\bk2\b|vitamina a\b|vitamina e\b|omega|oleo de peixe/).filter(i=>!/refeic|almoco|jantar|cafe da manha|comida|gordura/.test(i.nt));
+  if(lip.length)add('lipo',lip,{t:`${names(lip)}: com uma refeição`,w:'Vitaminas D, K, A e E e o ômega 3 costumam ser mais bem absorvidos junto de uma refeição que tenha alguma gordura. Em jejum, o aproveitamento pode ser menor.',fix:{l:lip.length>1?'Anotar "com uma refeição" em todos':'Anotar "com uma refeição"',run:()=>lip.forEach(i=>addNote(i.x,'com uma refeição'))},q:`${names(lip)}: devo tomar junto de uma refeição?`});
+  // 5. Levotiroxina
+  f(/levotiroxina|puran|synthroid|euthyrox|levoid|tiroxina/).forEach(lv=>{const mins=its.filter(i=>i!==lv&&MIN.test(i.n)&&same(i,lv));
+    add('levo',[lv],{t:`${lv.nm}: jejum e intervalo`,w:`Costuma ser tomada em jejum, só com água, e longe de cálcio, ferro, magnésio e antiácidos.${mins.length?` Hoje está no mesmo horário que ${names(mins)}.`:''} Confira o melhor esquema com quem prescreveu.`,q:`Como organizar ${lv.nm} com os outros itens (jejum e intervalo)?${mins.length?' Está no mesmo horário que '+names(mins)+'.':''}`})});
+  // 6. Antibióticos que perdem efeito com minerais
+  const ab=f(/ciprofloxacin|levofloxacin|norfloxacin|moxifloxacin|doxiciclin|tetraciclin|minociclin|limeciclin/),mi=f(MIN);
+  ab.forEach(a=>{if(mi.length)add('abx',[a,...mi],{t:`${a.nm} com minerais`,w:`${names(mi)} podem atrapalhar a absorção desse antibiótico. Normalmente é preciso um intervalo entre eles. Confira com quem prescreveu.`,q:`Qual intervalo entre ${a.nm} e ${names(mi)}?`})});
+  // 7. Varfarina e vitamina K
+  const AC=/varfarina|marevan|coumadin|rivaroxabana|xarelto|apixabana|eliquis|dabigatrana|pradaxa|edoxabana|clopidogrel|plavix|\baas\b|aspirina|acido acetilsalicilico/;
+  f(/varfarina|marevan|coumadin/).forEach(w=>{const k=f(/vitamina k|\bk2\b|\bk1\b/);if(k.length)add('warf_k',[w,...k],{t:`${w.nm} e ${names(k)}`,w:'A vitamina K pode interferir no efeito da varfarina. Converse com quem prescreveu antes de manter os dois.',q:`Posso usar ${names(k)} junto com ${w.nm}?`})});
+  // 8. Anticoagulante e ômega 3 ou ginkgo
+  f(AC).forEach(a=>{const o=f(/omega|oleo de peixe|ginkgo/);if(o.length)add('ac_omega',[a,...o],{t:`${a.nm} e ${names(o)}`,w:'Ômega 3 e ginkgo podem somar efeito com remédios que afinam o sangue. Vale mostrar a combinação a quem prescreveu.',q:`${names(o)} junto com ${a.nm}: preciso de algum cuidado?`})});
+  // 9. Tratamento com GLP-1 e anticoncepcional oral
+  const GLP=/tirzepatida|semaglutida|liraglutida|mounjaro|ozempic|wegovy|saxenda|zepbound|rybelsus/,glp=(S.rx&&GLP.test(nrm(S.rx.med)))?S.rx.med:(f(GLP)[0]||{}).nm;
+  const ant=f(/anticoncepcion|pilula|contracept|etinilestradiol|desogestrel|drospirenona|levonorgestrel|gestodeno|ciproterona|yasmin|selene|diane/);
+  if(glp&&ant.length)add('glp_ac',ant,{t:`${glp} e ${names(ant)}`,w:'A bula traz orientações sobre remédios tomados pela boca, como o anticoncepcional, principalmente no início do tratamento e quando a dose muda. Confira com quem prescreveu.',q:`${glp} e ${names(ant)}: preciso de algum cuidado com o anticoncepcional?`});
+  // 10. Multivitamínico e os mesmos nutrientes avulsos
+  f(/multivitaminico|polivitaminico|multi vitaminico|centrum/).forEach(m=>{const d=its.filter(i=>i!==m&&/vitamina d\b|vitamina d3|\bd3\b|zinco|\bferro\b|ferroso|vitamina a\b|calcio|selenio|vitamina c\b|complexo b|b12|magnesio|vitamina e\b/.test(i.n));
+    if(d.length)add('multi',[m,...d],{t:`${m.nm} e ${names(d)}`,w:'O multivitamínico já costuma ter vários desses nutrientes. Somar com o mesmo nutriente avulso pode passar do necessário. Vale mostrar a lista a um profissional.',q:`Tomo ${m.nm} e também ${names(d)}. A soma está adequada?`})});
+  // 11. Cafeína à tarde ou à noite, para quem quer dormir melhor
+  if(((S.ob&&S.ob.goals)||[]).includes('sono'))f(/cafeina|pre-treino|pre treino|pretreino|termogenico|guarana|cha verde|cafe verde/).filter(i=>i.tu.some(t=>t!=='manhã')).forEach(c=>add('caf_sono',[c],{t:`${c.nm} à ${c.tu.includes('noite')?'noite':'tarde'}`,w:'A cafeína pode atrapalhar o sono por várias horas. Como um dos seus objetivos é dormir melhor, vale conferir o horário.',fix:c.fixed?null:{l:`Mover ${c.nm} para a manhã`,run:()=>moveItem(c.x,'manhã')},q:`${c.nm} à tarde ou à noite atrapalha meu sono?`}));
+  return out;
+}
+const alKeys=()=>new Set(protoAlerts().map(a=>a.key));
+const alAsked=a=>S.questions.some(q=>q.t===a.q);
+function alRows(list){return list.map(a=>`<div class="alr" data-alk="${esc(a.key)}"><b style="font-size:15px">${esc(a.t)}</b><div class="sub" style="font-size:14px">${esc(a.w)}</div>
+<div class="row" style="gap:8px;flex-wrap:wrap">${a.fix?`<button class="btn b2" data-alf style="flex:none;min-height:38px;font-size:13px">${esc(a.fix.l)}</button>`:''}${alAsked(a)?`<span class="sub" style="display:flex;align-items:center;gap:4px">${ic('check',14)} Na lista da consulta</span>`:`<button class="btn b3" data-alq style="flex:none;min-height:38px;font-size:13px">Levar para a consulta</button>`}<button class="link" data-alo style="font-size:13px">Já conferi</button></div></div>`).join('')}
+const AL_NOTE='O Vyta confere uma lista de combinações conhecidas. Não substitui a avaliação de um profissional.';
+function alBind(root,after){root.querySelectorAll('[data-alk]').forEach(r=>{const k=r.dataset.alk,get=()=>protoAlerts().find(a=>a.key===k);
+  const fx=r.querySelector('[data-alf]');if(fx)fx.addEventListener('click',()=>{const a=get();if(a&&a.fix){a.fix.run();toast('Ajustado')}after()});
+  const aq=r.querySelector('[data-alq]');if(aq)aq.addEventListener('click',()=>{const a=get();if(a){noteQuestion(a.q);save();toast('Anotado no resumo da consulta')}after()});
+  r.querySelector('[data-alo]').addEventListener('click',()=>{S.alOk=S.alOk||{};S.alOk[k]=tday();save();after()})})}
+function alertCard(){
+  if(!(S.sups||[]).length)return '';const all=protoAlerts(),vis=all.filter(a=>!(S.alOk||{})[a.key]),ok=all.length-vis.length;
+  if(!vis.length)return `<div class="sub" style="display:flex;gap:6px;align-items:center;padding:0 4px;flex-wrap:wrap">${ic('shield',16)} Nenhum ponto para conferir na lista do Vyta.${ok?` <button class="link" id="alall" style="font-size:13px">Ver ${ok} já conferido${ok>1?'s':''}</button>`:''}</div>`;
+  return `<section class="card alc" style="gap:10px"><div class="row" style="gap:8px;align-items:center">${ic('shield',18)}<b style="flex:1">${vis.length} ponto${vis.length>1?'s':''} para conferir</b>${ok?`<button class="link" id="alall" style="font-size:13px">Conferidos (${ok})</button>`:''}</div>
+${alRows(vis)}<div class="sub" style="font-size:12px">${AL_NOTE}</div></section>`;
+}
+function alertSheet(list,title){
+  sheet('<div id="alb"></div>',(el,close)=>{const box=el.querySelector('#alb');
+    const draw=()=>{const keys=new Set(protoAlerts().map(a=>a.key));const L=list.filter(a=>keys.has(a.key)).map(a=>protoAlerts().find(b=>b.key===a.key));
+      box.innerHTML=`<h2 style="font-size:20px">${title||'Um ponto para conferir'}</h2>${L.length?alRows(L):'<div class="sub">Tudo certo por aqui.</div>'}<div class="sub" style="font-size:12px">${AL_NOTE}</div><button class="btn b1" data-close style="flex:none">Fechar</button>`;
+      box.querySelector('[data-close]').onclick=()=>{close();route()};alBind(box,draw)};draw()});
+}
+function alAfter(prev){const nw=protoAlerts().filter(a=>!prev.has(a.key)&&!(S.alOk||{})[a.key]);if(nw.length)setTimeout(()=>alertSheet(nw,nw.length>1?nw.length+' pontos para conferir':'Um ponto para conferir'),400)}
+function alDoneSheet(){
+  const L=protoAlerts().filter(a=>(S.alOk||{})[a.key]);
+  sheet(`<h2 style="font-size:20px">Já conferidos</h2>${L.map(a=>`<div class="alr"><b style="font-size:15px">${esc(a.t)}</b><div class="sub">${esc(a.w)}</div><button class="link" data-alr="${esc(a.key)}" style="align-self:flex-start;font-size:13px">Mostrar de novo</button></div>`).join('')||'<div class="sub">Nada aqui.</div>'}<button class="btn b3" data-close style="flex:none">Fechar</button>`,(el,close)=>{
+    el.querySelectorAll('[data-alr]').forEach(b=>b.onclick=()=>{delete S.alOk[b.dataset.alr];save();close();route()})});
+}
+
 function aiAnswer(q){
   const n=norm(q),has=(...w)=>w.some(x=>n.includes(x)),src=(t)=>`<span class="src">Fonte: ${t}</span>`;
   if(has('dor no peito','falta de ar','desmai','sangr','vomito sem parar','vomitando muito','dor forte','dor intensa','alergi','inchaco no rosto','convuls'))
     return {tag:'alerta',h:`<b>Isso pode precisar de atendimento agora.</b> Ligue para o SAMU (192) ou vá a um pronto-socorro. Se possível, avise o profissional que acompanha você.`,a:[]};
+  if(has('combina','junto','mesmo horario','conflit','interac','problema no meu protocolo','meu protocolo esta','meu protocolo tem','horario certo','ponto para conferir','pontos para conferir')){
+    const ment=(S.sups||[]).filter(x=>{const k=nrm(x.name);return n.includes(k)||(k.split(' ')[0].length>=4&&n.includes(k.split(' ')[0])&&!/^vitamina$/.test(k.split(' ')[0]))}).map(x=>x.id);
+    const L=protoAlerts().filter(a=>!ment.length||a.ids.some(i=>ment.includes(i)));if(has('junto','combina','interac'))noteQuestion(q);
+    return {tag:has('junto','combina','interac')?'duvida':'conversa',h:L.length?`Na lista de combinações que o Vyta confere, encontrei <b>${L.length} ponto${L.length>1?'s':''} para conferir</b> no seu protocolo:<ul>${L.map(a=>`<li><b>${esc(a.t)}</b>: ${esc(a.w)}</li>`).join('')}</ul>Em Meu Protocolo, cada um tem a opção de ajustar ou levar para a consulta.${has('junto','combina','interac')?' Também anotei a sua pergunta no resumo da consulta.':''} ${AL_NOTE}`:`Não encontrei pontos de atenção no seu protocolo, na lista de combinações que o Vyta confere.${has('junto','combina','interac')?' Anotei a sua pergunta no resumo da consulta, para confirmar com quem acompanha você.':''} ${AL_NOTE}`,a:[['Ver Meu Protocolo','#meu']]};
+  }
   if(has('exame','laudo','hemograma')&&!has('sangr')){const e=S.exams.slice().sort((a,b)=>a.date<b.date?1:-1)[0];
     if(!e)return {tag:'conversa',h:`Você ainda não registrou exames. Envie a foto ou o PDF do laudo na aba Exames: eu mostro o que cada marcador mede e se o valor está dentro da faixa do laboratório.`,a:[['Abrir exames','#exames']]};
     const out=examOut(e);return {tag:'relato',h:`No exame de <b>${fmtD(e.date)}</b>, ${e.items.length} marcadores foram registrados.${out.length?` Fora da faixa impressa no laudo:<ul>${out.map(i=>`<li>${esc(mName(i))}: ${br(i.v)} ${esc(i.u)} (${mStatus(i)} de ${refTxt(i)})</li>`).join('')}</ul>Estar fora da faixa não é diagnóstico: quem interpreta é o seu médico. Esses marcadores já estão no resumo para a consulta.`:' Todos estão dentro da faixa do laboratório.'}${src('exame de '+fmtD(e.date))}<span class="src">Uso educativo · não é orientação médica</span>`,a:[['Ver exames','#exames'],['Ver resumo','resumo']]}}
