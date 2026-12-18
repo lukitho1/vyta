@@ -244,6 +244,12 @@ body:has(#tour[open]) .tour-target{outline:3px solid var(--acc);outline-offset:2
 .pulse-hint{animation:pulseh .8s ease-in-out 3}
 .alc{border-left:4px solid var(--warn-ink)}
 .alr{display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--line);padding-top:10px}
+.imp-h{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}
+.imp-r{display:grid;grid-template-columns:1fr 1fr;gap:8px;border-top:1px solid var(--line);padding-top:10px}
+.imp-r.off .imp-a{opacity:.45}
+.imp-o{background:var(--soft);border-radius:10px;padding:8px;font-size:12.5px;line-height:1.4;overflow-wrap:anywhere;align-self:start}
+.imp-a{display:flex;flex-direction:column;gap:3px;min-width:0;overflow-wrap:anywhere}
+.imp-f{font-size:11.5px;color:var(--warn-ink);background:var(--warn-bg);border-radius:8px;padding:3px 6px;display:flex;gap:4px;align-items:center}
 </style>
 </head>
 <body>
@@ -1329,7 +1335,7 @@ R.meu=()=>{
 <section class="hero" style="gap:10px"><div class="between"><span class="lbl">${n} ${n===1?'item':'itens'}</span><button class="link" id="mtit" style="color:var(--lime);min-height:32px">Editar</button></div>
 <b style="font-size:24px;font-family:Manrope,sans-serif;line-height:1.2">${S.meu.titulo?esc(S.meu.titulo):'<span style="opacity:.75">Dê um nome ao seu protocolo</span>'}</b>${S.meu.objetivo?`<div style="color:var(--hero-mut)">${esc(S.meu.objetivo)}</div>`:''}
 <div class="sub" style="color:var(--hero-mut)">${desde?'Desde '+fmtD(desde):''}${S.rx?(desde?' · ':'')+'tratamento na semana '+week():''}</div>
-<button class="btn ${n>=3?'bl':'bh'}" id="shr" style="flex:none">${ic('share',18)}Compartilhar meu protocolo</button><a href="#quadro" class="btn b3" id="openWall" style="flex:none;text-decoration:none">${ic('doc',18)}Quadro de parede para imprimir</a></section>
+<button class="btn ${n>=3?'bl':'bh'}" id="shr" style="flex:none">${ic('share',18)}Compartilhar meu protocolo</button><a href="#quadro" class="btn b3" id="openWall" style="flex:none;text-decoration:none">${ic('doc',18)}Quadro de parede para imprimir</a><button class="btn b3" id="impP" style="flex:none">${ic('doc',18)}Importar protocolo (PDF ou texto)</button></section>
 ${alertCard()}
 <section class="card" style="gap:2px"><div class="between"><h2 style="font-size:17px">Protocolo prescrito</h2><button class="link" id="rxadd">${ic('plus',16)} Adicionar</button></div>
 ${S.rx?`<a href="#protocolo" class="rrow" style="padding:10px 0;text-decoration:none;color:var(--ink)"><span class="ib" style="border-radius:12px;width:40px;height:40px">${ic('syr',18)}</span><div style="flex:1"><b style="font-size:15px">${esc(rxLine(true))}</b><div class="sub">Aplicações, locais e histórico</div></div>${ic('chev',16)}</a>`:''}
@@ -1341,7 +1347,7 @@ ${(()=>{const g=habGoal(),gl=(HAB_GOALS.find(x=>x[0]===g)||['','seu objetivo'])[
 <a href="#peptideos" class="btn b3" style="flex:none">Procurar na biblioteca</a>
 <p class="demo">A dose de cada item é a que você informa. O Vyta não indica doses.</p>`;
 };
-M.meu=()=>{const alc=V.querySelector('.alc');if(alc)alBind(alc,route);on('alall',alDoneSheet);
+M.meu=()=>{on('impP',importSheet);const alc=V.querySelector('.alc');if(alc)alBind(alc,route);on('alall',alDoneSheet);
   on('shr',shareSheet);on('mtit',titleSheet);on('rxadd',rxAddSheet);
   V.querySelectorAll('[data-item]').forEach(b=>b.addEventListener('click',()=>itemSheet(b.dataset.item)));
   V.querySelectorAll('[data-add]').forEach(b=>b.addEventListener('click',()=>pickSheet(b.dataset.add)));
@@ -1817,6 +1823,139 @@ const BULA=[
  {k:['semaglutida','ozempic'],nome:'Semaglutida',marca:'Ozempic',bula:'o tratamento começa com 0,25 mg uma vez por semana, por 4 semanas, e depois passa para 0,5 mg. Aumentos seguintes seguem a bula e a avaliação do médico.'},
  {k:['liraglutida','saxenda'],nome:'Liraglutida',marca:'Saxenda',bula:'começa com 0,6 mg por dia e sobe 0,6 mg a cada semana, até 3,0 mg por dia.'}];
 function noteQuestion(q){if(!S.questions.some(x=>x.t===q&&x.d===tday()))S.questions.push({d:tday(),t:q})}
+
+
+/* ---------- Importar protocolo (PDF ou texto) ----------
+   Lê o texto no próprio aparelho (PDF via pdf.js carregado só quando usado), reconhece itens conhecidos, doses como estão
+   escritas, horários, turnos e dias, e mostra uma tela de comparação lado a lado. Nada é criado sem a conferência da pessoa.
+   O app só copia a dose escrita no protocolo; não calcula nem sugere. */
+const IMP_RX=['Tirzepatida','Semaglutida','Liraglutida','Mounjaro','Ozempic','Wegovy','Saxenda','Zepbound','Levotiroxina','Metformina','Varfarina','Losartana','Sinvastatina','Rosuvastatina','Atorvastatina','Omeprazol','Pantoprazol','Anticoncepcional','Doxiciclina','Ciprofloxacino','Finasterida','Minoxidil','Testosterona','Sertralina','Escitalopram','Fluoxetina','Bupropiona','Melatonina'];
+const impTok=t=>' '+nrm(t).replace(/µ/g,'u').replace(/[^a-z0-9]+/g,' ').trim()+' ';
+let IMP_DICT=null;
+function impDict(){if(IMP_DICT)return IMP_DICT;const L=[],addA=(name,kind,alias)=>{const a=impTok(alias);if(a.trim().length>=2&&!L.some(x=>x.a===a))L.push({name,kind,a})};
+  IMP_RX.forEach(n=>addA(n==='Melatonina'?n:n,n==='Melatonina'?'sup':'rx',n));
+  SUP_LIB.forEach(([c,ns])=>ns.forEach(n=>{addA(n,'sup',n);const m=n.match(/^Vitamina (\w+)$/);if(m)addA(n,'sup','vit '+m[1])}));
+  addA('Vitamina D','sup','vitamina d3');addA('Vitamina D','sup','d3');addA('Ômega 3','sup','omega 3');addA('Ômega 3','sup','omega3');addA('Ferro','sup','sulfato ferroso');addA('Magnésio','sup','magnesio dimalato');addA('Magnésio','sup','magnesio glicina');addA('Cálcio','sup','calcio');
+  KBI.filter(p=>p.slug!=='agua-bac').forEach(p=>{const k=/tirzepatida/.test(p.slug)?'rx':'pep';addA(p.nome,k,p.nome);addA(p.nome,k,p.slug.replace(/-/g,' '));addA(p.nome,k,p.slug.replace(/-/g,''))});
+  [['Ipamorelin','ipamorelin'],['Ipamorelin','ipamorelina'],['CJC-1295','cjc 1295'],['CJC-1295','cjc1295'],['Sermorelin','sermorelin'],['Tesamorelin','tesamorelina'],['Ocitocina','oxitocina']].forEach(([n,a])=>addA(n,'pep',a));
+  L.sort((a,b)=>b.a.length-a.a.length);return IMP_DICT=L}
+const IMP_DOSE=/(\d+(?:[.,]\d+)?)\s*(mg|mcg|µg|ug|g|ui|iu|ml|unidades|unid|u|c[aá]psulas?|caps|comprimidos?|cps|gotas|scoops?|medidas?|doses?)(?![a-zà-ú])/gi;
+const IMP_WD=[['domingo','dom'],['segunda','seg'],['terca','ter'],['quarta','qua'],['quinta','qui'],['sexta','sex'],['sabado','sab']];
+const IMP_NPW={1:[1],2:[1,4],3:[1,3,5],4:[1,2,4,5],5:[1,2,3,4,5],6:[1,2,3,4,5,6],7:[0,1,2,3,4,5,6]};
+function impInfo(line){
+  const n=nrm(line),t=impTok(line),o={};
+  const lt=line.replace(/a cada\s*\d+\s*h(oras)?/gi,' ').replace(/\d+\s*h(oras)?\s*(antes|depois|ap[oó]s|de jejum)/gi,' ').replace(/\d+\s*horas?/gi,' ');
+  const tm=[...lt.matchAll(/\b([01]?\d|2[0-3])(?::([0-5]\d)|h([0-5]\d)?)(?![a-z0-9])/gi)].map(m=>pad(+m[1])+':'+(m[2]||m[3]||'00'));if(tm.length)o.times=[...new Set(tm)].sort();
+  if(/manha|ao acordar|em jejum|cafe da manha|desjejum/.test(n))o.turn='manhã';else if(/\btarde\b|almoco/.test(n))o.turn='tarde';else if(/noite|antes de dormir|ao deitar|jantar/.test(n))o.turn='noite';
+  if(/seg(unda)?\s*(a|ate|-)\s*sex(ta)?|dias uteis/.test(n))o.days=[1,2,3,4,5];
+  else if(/fins? de semana/.test(n))o.days=[0,6];
+  else{const d=IMP_WD.map(([l,s],i)=>new RegExp(' ('+l+'|'+s+')( feira)? ').test(t)?i:-1).filter(i=>i>=0);if(d.length)o.days=d}
+  if(!o.days&&/diari|todos os dias|todo dia|1x ao dia|uma vez ao dia|1x\/dia|1 vez ao dia/.test(n))o.days=[0,1,2,3,4,5,6];
+  const pw=n.match(/(\d)\s*(x|vezes)\s*(por|na|\/)\s*semana/);if(pw&&!o.days){o.days=IMP_NPW[+pw[1]]||[1];o.daysApp=1}
+  if(!o.days&&/semanal|uma vez por semana|1x por semana/.test(n)){o.days=[1];o.daysApp=1}
+  const pd=n.match(/(\d)\s*(x|vezes)\s*(ao|por|\/)\s*dia/)||(/duas vezes ao dia/.test(n)?[0,'2']:null)||(/a cada 12 ?h/.test(n)?[0,'2']:null)||(/a cada 8 ?h/.test(n)?[0,'3']:null);
+  if(pd&&+pd[1]>1&&!o.times){o.times=({2:['08:00','20:00'],3:['08:00','14:00','20:00'],4:['08:00','12:00','16:00','20:00']})[+pd[1]]||['08:00','20:00'];o.timesApp=1}
+  const notes=[];[[/em jejum/,'em jejum'],[/com (a )?refeic|com comida|apos (a )?refeic|junto (com|da|de) refeic/,'com refeição'],[/(com|no) (o )?cafe da manha/,'com o café da manhã'],[/(apos o|depois do|com o|no) almoco/,'com o almoço'],[/(apos o|depois do|com o|no) jantar/,'com o jantar'],[/antes de dormir|ao deitar/,'antes de dormir'],[/sublingual/,'sublingual'],[/subcutane/,'subcutâneo'],[/intramuscular/,'intramuscular'],[/pre[- ]?treino/,'pré-treino'],[/pos[- ]?treino/,'pós-treino']].forEach(([r,l])=>{if(r.test(n))notes.push(l)});
+  const cy=line.match(/(ciclo[^.;,]*|\d+\s*(dias|semanas|meses)\s*(on|off|de uso|sim)[^.;,]*|por \d+\s*(dias|semanas|meses)|durante \d+\s*(dias|semanas|meses))/i);if(cy){notes.push(cy[0].trim());o.cycle=1}
+  o.notes=notes;return o}
+function impParse(text){
+  const D=impDict(),lines=String(text||'').split(/\r?\n/).map(l=>l.replace(/\s+/g,' ').trim()).filter(Boolean);
+  let ctx={},ctxLine='';const items=[],unk=[];
+  lines.forEach(line=>{
+    let t=impTok(line);const found=[];
+    D.forEach(d=>{if(t.includes(d.a)&&!found.some(f=>f.name===d.name)){found.push(d);t=t.replace(d.a,' ')}});
+    const info=impInfo(line),doses=[...line.matchAll(IMP_DOSE)].map(m=>m[0].replace(/\s+/g,' '));
+    if(!found.length){
+      if(doses.length){unk.push(line);return}
+      if(info.turn||info.times||info.days){ctx={turn:info.turn,times:info.times,timesApp:info.timesApp,days:info.days,daysApp:info.daysApp,notes:info.notes};ctxLine=line}
+      return}
+    found.forEach((d,i)=>{const flags=[];
+      const times=info.times||(!info.turn&&ctx.times)||null,turn=info.turn||(!info.times&&ctx.turn)||null,days=info.days||ctx.days||[0,1,2,3,4,5,6];
+      if(!times&&!turn)flags.push('Horário não encontrado: o app colocou de manhã');
+      else if(!times&&d.kind!=='sup')flags.push('Horário exato não informado: o app usou '+SUP_T[turn]);
+      if((info.times&&info.timesApp)||(!info.times&&times&&ctx.timesApp))flags.push('Horários escolhidos pelo app');
+      if(info.daysApp||(!info.days&&ctx.daysApp))flags.push('Dias escolhidos pelo app');
+      if(info.cycle)flags.push('Ciclo ou duração: confira as datas');
+      if(doses.length>1&&found.length===1)flags.push('Mais de uma dose na linha: confira');
+      if(!doses.length)flags.push('Dose não encontrada');
+      const tt=times||[SUP_T[turn||'manhã']];
+      items.push({on:true,src:line,ctx:(!info.turn&&!info.times&&ctxLine)||'',name:d.name,kind:d.kind,amount:doses[i]||doses[0]||'',times:tt,exact:!!(times&&!(info.timesApp||(!info.times&&ctx.timesApp))),days:days.slice(),note:[...new Set([...(info.notes||[]),...((!info.turn&&!info.times&&ctx.notes)||[])])].join(' · '),flags})});
+  });
+  items.forEach(d=>{if(d.kind==='rx'&&S.rx&&nrm(S.rx.med)===nrm(d.name)){d.on=false;d.flags.unshift('Você já tem esse tratamento em Protocolo prescrito: desmarcado para não duplicar o lembrete')}
+    else if((S.sups||[]).some(x=>nrm(x.name)===nrm(d.name))){d.on=false;d.dup=1}});
+  return {items,unk,lines}}
+function loadPdfJs(){if(window.pdfjsLib)return Promise.resolve(window.pdfjsLib);return new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';sc.onload=()=>{window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';ok(window.pdfjsLib)};sc.onerror=()=>no(new Error('Não consegui carregar o leitor de PDF. Confira a internet ou cole o texto.'));document.head.appendChild(sc)})}
+async function pdfText(file){const lib=await loadPdfJs(),doc=await lib.getDocument({data:await file.arrayBuffer()}).promise,out=[];
+  for(let p=1;p<=doc.numPages;p++){const c=await (await doc.getPage(p)).getTextContent(),rows=[];
+    c.items.forEach(it=>{if(!it.str||!it.str.trim())return;const y=Math.round(it.transform[5]),x=it.transform[4];let r=rows.find(r=>Math.abs(r.y-y)<=3);if(!r){r={y,parts:[]};rows.push(r)}r.parts.push({x,s:it.str})});
+    rows.sort((a,b)=>b.y-a.y).forEach(r=>out.push(r.parts.sort((a,b)=>a.x-b.x).map(p=>p.s).join(' ')))}
+  return out.join('\n')}
+const KIND_L={sup:'Suplemento',pep:'Peptídeo',rx:'Prescrito'};
+function impWhen(d){return d.kind==='sup'&&!d.exact?[...new Set(d.times.map(turnoOf))].join(' e '):d.times.join(' e ')}
+function importSheet(){
+  sheet(`<h2 style="font-size:20px">Importar protocolo</h2><div class="sub">Envie o PDF do protocolo ou cole o texto. O Vyta lê no próprio celular e mostra lado a lado o original e como fica no app, para você conferir antes de criar a rotina.</div>
+<input type="file" id="impf" accept="application/pdf,.pdf,text/plain,.txt" hidden><button class="btn b1" id="impPdf" style="flex:none">${ic('doc',18)}Escolher PDF</button>
+<label class="f">Ou cole o texto do protocolo<textarea class="in" id="impt" rows="6" style="min-height:130px;padding-top:12px" placeholder="Ex.: Manhã (em jejum): Vitamina D3 2.000 UI&#10;Noite: Magnésio 300 mg"></textarea></label>
+<div id="impm" class="sub"></div><button class="btn b2" id="impGo" style="flex:none">Ler o texto colado</button><button class="btn b3" data-close style="flex:none">Cancelar</button>`,(el,close)=>{
+    const msg=el.querySelector('#impm'),go=txt=>{const r=impParse(txt);if(!r.items.length&&!r.unk.length){msg.innerHTML='<div class="warn">Não encontrei itens nesse texto. Confira se é o protocolo certo ou cole o texto.</div>';return}close();impReview(r,txt)};
+    el.querySelector('#impPdf').onclick=()=>el.querySelector('#impf').click();
+    el.querySelector('#impf').onchange=async e=>{const f=e.target.files[0];if(!f)return;msg.textContent='Lendo o arquivo…';
+      try{const txt=/pdf$/i.test(f.type)||/\.pdf$/i.test(f.name)?await pdfText(f):await f.text();
+        if(!txt.trim()){msg.innerHTML='<div class="warn">Este PDF parece ser uma imagem (escaneado), e o leitor do aparelho só lê texto. Copie o texto e cole aqui, ou use outro arquivo.</div>';return}
+        go(txt)}catch(err){msg.innerHTML=`<div class="warn">${esc(err.message||'Não consegui ler este arquivo.')}</div>`}};
+    el.querySelector('#impGo').onclick=()=>{const t=el.querySelector('#impt').value;if(!t.trim()){toast('Cole o texto do protocolo');return}go(t)};
+  });
+}
+function impReview(r,txt){
+  let mode='add',checked=false;const ds=r.items;
+  sheet('<div id="imprv"></div>',(el,close)=>{const box=el.querySelector('#imprv');
+    const draw=()=>{const n=ds.filter(d=>d.on).length;
+      box.innerHTML=`<h2 style="font-size:20px">Confira antes de criar a rotina</h2>
+<div class="warn"><b>Atenção:</b> compare cada item com o seu protocolo original, principalmente <b>doses e unidades</b> (mg, mcg, UI), <b>horários</b> e <b>dias</b>. A leitura automática pode errar. Na dúvida, confirme com quem prescreveu antes de seguir a rotina.</div>
+<div class="seg" role="group" aria-label="Como importar" style="display:flex"><button class="${mode==='add'?'on':''}" data-im="add" style="flex:1">Acrescentar aos meus itens</button><button class="${mode==='rep'?'on':''}" data-im="rep" style="flex:1">Substituir meus itens</button></div>
+${mode==='rep'?'<div class="sub">Substituir apaga os itens atuais de Meu Protocolo (suplementos, peptídeos e prescritos da lista). Hábitos, aplicação semanal e histórico continuam.</div>':''}
+<div class="imp-h"><span>No seu protocolo</span><span>Como fica no app</span></div>
+${ds.map((d,i)=>`<div class="imp-r ${d.on?'':'off'}"><div class="imp-o">${d.ctx?`<span class="sub" style="font-size:11px;display:block">${esc(d.ctx)}</span>`:''}${esc(d.src)}</div>
+<div class="imp-a"><label class="row" style="gap:6px;align-items:flex-start"><input type="checkbox" data-ion="${i}" ${d.on?'checked':''} style="width:20px;height:20px;accent-color:var(--pri);flex:none;margin-top:2px"><b style="font-size:14px">${esc(d.name)}</b></label>
+<span class="sub" style="font-size:12px">${KIND_L[d.kind]}${d.edited?' · editado por você':''}</span>
+<div style="font-size:13px"><b>${esc(d.amount)||'<i>sem dose</i>'}</b></div><div style="font-size:13px">${esc(impWhen(d))} · ${esc(daysTxt(d.days))}</div>${d.note?`<div class="sub" style="font-size:12px">${esc(d.note)}</div>`:''}
+${(d.dup&&mode==='add'?['Já existe nos seus itens: marque para importar mesmo assim']:[]).concat(d.flags).map(f=>`<div class="imp-f">${ic('bell',12)} ${esc(f)}</div>`).join('')}<button class="link" data-ied="${i}" style="font-size:13px;align-self:flex-start">Editar</button></div></div>`).join('')}
+${r.unk.length?`<div class="lbl" style="color:var(--mut)">Linhas que o app não reconheceu</div>${r.unk.map((u,j)=>`<div class="imp-r"><div class="imp-o">${esc(u)}</div><div class="imp-a"><button class="btn b3" data-iun="${j}" style="flex:none;min-height:36px;font-size:13px">Adicionar como item</button></div></div>`).join('')}`:''}
+<details><summary class="sub" style="cursor:pointer">Ver o texto completo lido</summary><pre style="white-space:pre-wrap;font-size:12px;max-height:240px;overflow:auto;background:var(--soft);padding:10px;border-radius:12px">${esc(txt)}</pre></details>
+<label class="row" style="gap:10px;align-items:flex-start;min-height:44px"><input type="checkbox" id="ichk" ${checked?'checked':''} style="width:24px;height:24px;accent-color:var(--pri);flex:none"><span style="font-size:14px"><b>Conferi item por item</b> com o protocolo original (doses, unidades, horários e dias).</span></label>
+<button class="btn b1" id="iok" style="flex:none" ${checked&&n?'':'disabled'}>Criar rotina com ${n} ${n===1?'item':'itens'}</button><button class="btn b3" data-close style="flex:none">Cancelar</button>`;
+      box.querySelectorAll('[data-im]').forEach(b=>b.onclick=()=>{mode=b.dataset.im;ds.filter(d=>d.dup).forEach(d=>d.on=mode==='rep');draw()});
+      box.querySelectorAll('[data-ion]').forEach(b=>b.onchange=()=>{ds[+b.dataset.ion].on=b.checked;draw()});
+      box.querySelectorAll('[data-ied]').forEach(b=>b.onclick=()=>impEdit(ds[+b.dataset.ied],draw));
+      box.querySelectorAll('[data-iun]').forEach(b=>b.onclick=()=>{const u=r.unk.splice(+b.dataset.iun,1)[0],dm=u.match(IMP_DOSE);const nm=u.split(IMP_DOSE)[0].replace(/[:\-–•*]+$/,'').trim().slice(0,40)||'Item';const d={on:true,src:u,ctx:'',name:nm,kind:'sup',amount:dm?dm[0]:'',times:['08:00'],exact:false,days:[0,1,2,3,4,5,6],note:'',flags:['Item não reconhecido: confira nome e tipo']};ds.push(d);impEdit(d,draw)});
+      box.querySelector('#ichk').onchange=e=>{checked=e.target.checked;draw()};
+      box.querySelector('#iok').onclick=()=>{const prev=alKeys(),on=ds.filter(d=>d.on);if(mode==='rep')S.sups=[];let k=0;const nid=()=>'s'+Date.now().toString(36)+(k++);
+        on.forEach(d=>{const base={name:d.name,amount:d.amount,days:d.days.slice(),freq:daysTxt(d.days),note:d.note,kind:d.kind};
+          if(d.kind==='sup'){[...new Set(d.times.map(turnoOf))].forEach(tu=>S.sups.push(Object.assign({id:nid(),time:tu},base,d.exact?{note:[d.note,'às '+d.times.filter(t=>turnoOf(t)===tu).join(' e ')].filter(Boolean).join(' · ')}:{})))}
+          else S.sups.push(Object.assign({id:nid(),time:turnoOf(d.times[0]),times:[...new Set(d.times)].sort()},base))});
+        if(!S.meu.desde)S.meu.desde=tday();save();close();location.hash='meu';route();toast(on.length+(on.length===1?' item criado':' itens criados')+'. Os lembretes seguem os horários.');alAfter(prev)};
+    };draw()});
+}
+function impEdit(d,done){
+  let days=d.days.slice(),times=d.times.slice(),kind=d.kind;
+  sheet('<div id="ieb"></div>',(el,close)=>{const box=el.querySelector('#ieb');
+    const draw=()=>{box.innerHTML=`<h2 style="font-size:20px">Editar item</h2><div class="imp-o" style="font-size:13px">${esc(d.src)}</div>
+<label class="f">Nome<input class="in" id="ien" value="${esc(d.name)}"></label>
+<div class="chips">${Object.entries(KIND_L).map(([k,l])=>`<button class="chip ${kind===k?'on':''}" data-ik="${k}">${l}</button>`).join('')}</div>
+<label class="f">Dose como está no protocolo<input class="in" id="iea" value="${esc(d.amount)}" placeholder="Ex.: 250 mcg"></label>
+<div class="lbl" style="color:var(--mut)">Horários</div>${times.map((t,i)=>`<div class="row" style="gap:8px"><input class="in" type="time" value="${t}" data-it="${i}" style="flex:1">${times.length>1?`<button class="ib" data-ix="${i}" aria-label="Remover horário">${ic('x',16)}</button>`:''}</div>`).join('')}
+<button class="link" id="iet" style="align-self:flex-start">${ic('plus',16)} Adicionar horário</button>
+<div class="lbl" style="color:var(--mut)">Dias</div><div class="chips">${['D','S','T','Q','Q','S','S'].map((l,i)=>`<button class="chip ${days.includes(i)?'on':''}" data-iw="${i}" aria-label="${WD[i]}">${l}</button>`).join('')}</div>
+<label class="f">Observação<input class="in" id="ieo" value="${esc(d.note)}"></label>
+<button class="btn b1" id="ies" style="flex:none">Salvar</button><button class="btn b3" data-close style="flex:none">Cancelar</button>`;
+      const keep=()=>{d.name=box.querySelector('#ien').value;d.amount=box.querySelector('#iea').value;d.note=box.querySelector('#ieo').value;box.querySelectorAll('[data-it]').forEach(i=>times[+i.dataset.it]=i.value)};
+      box.querySelectorAll('[data-ik]').forEach(b=>b.onclick=()=>{keep();kind=b.dataset.ik;draw()});
+      box.querySelectorAll('[data-iw]').forEach(b=>b.onclick=()=>{keep();const i=+b.dataset.iw;days=days.includes(i)?days.filter(x=>x!==i):[...days,i].sort();draw()});
+      box.querySelectorAll('[data-ix]').forEach(b=>b.onclick=()=>{keep();times.splice(+b.dataset.ix,1);draw()});
+      box.querySelector('#iet').onclick=()=>{keep();times.push('20:00');draw()};
+      box.querySelector('#ies').onclick=()=>{keep();if(!d.name.trim()){toast('Informe o nome');return}if(!days.length){toast('Escolha pelo menos um dia');return}
+        d.kind=kind;d.days=days;d.times=[...new Set(times.filter(t=>/^\d\d:\d\d$/.test(t)))].sort();if(!d.times.length)d.times=['08:00'];d.exact=true;d.edited=1;d.flags=[];close();done()}};draw()});
+}
 
 /* ---------- Pontos para conferir no protocolo (combinações e horários) ----------
    Lista curta de combinações conhecidas, escrita a partir de conhecimento geral: PRECISA de revisão de farmacêutico ou
