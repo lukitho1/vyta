@@ -238,6 +238,8 @@ body:has(#tour[open]) .tour-target{outline:3px solid var(--acc);outline-offset:2
 .compose-form textarea{min-height:126px;resize:vertical}
 .compose-form img{width:100%;max-height:210px;object-fit:contain;border-radius:12px}
 .post .pm{color:var(--mut)}
+.me{width:40px;height:40px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:var(--soft);color:var(--ink);flex:none;box-shadow:0 0 0 2px var(--line)}
+.me img{width:100%;height:100%;object-fit:cover}
 </style>
 </head>
 <body>
@@ -586,7 +588,7 @@ function renderTabs(cur){
   T.innerHTML=tabs.map(([id,l,i])=>`<a href="#${id}" class="${c===id?'on':''}" ${c===id?'aria-current="page"':''}><span class="ti">${ic(i,22)}</span>${l}</a>`).join('');
 }
 const header=(title,sub,backTo)=>backTo?`<div class="top"><div class="row"><a href="#${backTo}" class="ib" style="background:transparent;color:var(--ink);margin-left:-10px" aria-label="Voltar">${ic('back')}</a><div><h1>${title}</h1>${sub?`<div class="sub">${sub}</div>`:''}</div></div></div>`
- :`<div class="brandrow"><span class="wm" style="font-size:24px">vyta.</span><a href="#perfil" class="ib" aria-label="Meu perfil">${ic('user',20)}</a></div><div><h1 style="font-size:23px;line-height:1.15;font-weight:800">${title}</h1>${sub?`<div class="sub" style="font-size:14px">${sub}</div>`:''}</div>`;
+ :`<div class="brandrow"><span class="wm" style="font-size:24px">vyta.</span>${meBtn()}</div><div><h1 style="font-size:23px;line-height:1.15;font-weight:800">${title}</h1>${sub?`<div class="sub" style="font-size:14px">${sub}</div>`:''}</div>`;
 const lockCard=t=>`<section class="card" style="align-items:center;text-align:center"><span class="ib">${ic('lock',20)}</span><b>${t} faz parte do Vyta Plus</b><button class="btn b1" id="upg" style="flex:none;width:100%">Ver planos</button></section>`;
 const longDate=()=>cap(WD[today().getDay()])+', '+today().getDate()+' de '+MOL[today().getMonth()];
 
@@ -690,7 +692,7 @@ R.inicio=()=>{
   const agua=tl.find(x=>x.k==='agua'),mov=tl.find(x=>x.k==='mov');
   const ex=(S.exams||[]).slice().sort((a,b)=>a.date<b.date?-1:1).pop();
   const tip=dicaDoDia(),chs=chActive();
-  return `<div class="brandrow"><span class="wm" style="font-size:24px">vyta.</span><a href="#perfil" class="ib" aria-label="Meu perfil">${ic('user',20)}</a></div>
+  return `<div class="brandrow"><span class="wm" style="font-size:24px">vyta.</span>${meBtn()}</div>
 <div><h1 style="font-size:23px;line-height:1.15;font-weight:800">${greet()}</h1><div class="sub" style="font-size:14px">${longDate()}</div></div>
 <a href="#conquistas" class="hero" style="flex-direction:row;align-items:center;justify-content:space-between;text-decoration:none" aria-label="Seu dia: ${dn} de ${tl.length}. Nível ${lv.name}, ${pts} pontos"><div style="display:flex;flex-direction:column;gap:6px"><div class="lbl">Seu dia</div><div class="big" style="font-size:32px;font-weight:800;line-height:1.05">${S.track==='dia'?(S.dayLog[tday()]?dayL(S.dayLog[tday()].a):tl.length+' lembretes'):dn+' de '+tl.length}</div><span class="pill" style="background:var(--hero2);color:var(--lime);align-self:flex-start">${ic('award',14)} ${lv.name} · ${pts} pontos</span></div>${ring(S.track==='dia'?dayPct(tday()):pc)}</a>${yCard()}${(()=>{const v=S.rx&&vialStatus();return v&&v.alert?vialHome():''})()}
 ${FEAT.sensores?`<div class="grid2">${tile('sono',1)}${tile('fc')}${tile('passos')}${tile('hrv')}</div>`:''}
@@ -1932,6 +1934,20 @@ const chActive=()=>(S.ch||[]).filter(c=>CHALLENGES[c.id]&&chProg(c)<CHALLENGES[c
 function joinCh(id,quiet){const ch=CHALLENGES[id];if(!ch)return;if(!S.ch.some(c=>c.id===id))S.ch.push({id,start:tday()});if(!ch.hab.some(hasHab))addHabit(ch.hab[0],1);save();if(!quiet)toast('Você entrou no desafio. O hábito já está em Hoje.')}
 const visiblePosts=()=>[...S.myPosts.filter(m=>m.status==='publicado').map(m=>Object.assign({cr:'eu',likes:0},m)),...POSTS].filter(p=>!S.hidden.includes(p.id)&&!S.blocked.includes(p.cr));
 function dicaDoDia(){const g=habGoal(),xs=visiblePosts().filter(p=>p.cr!=='eu'&&(p.type==='habito'||p.type==='aula')),m=xs.filter(p=>p.g===g),L=m.length?m:xs;if(!L.length)return null;const p=L[today().getDate()%L.length];return {p,c:crOf(p.cr)}}
+/* Foto de perfil: a pessoa pode escolher a dela; sem foto, o protótipo mostra uma de exemplo (Unsplash). */
+const avatarSrc=()=>S.avatar||(S.avatarOff?'':(O().sex==='F'?'imagens/lia.jpg':'imagens/leo.jpg'));
+const meBtn=()=>`<a href="#perfil" class="me" aria-label="Meu perfil">${avatarSrc()?`<img alt="" src="${esc(avatarSrc())}">`:ic('user',20)}</a>`;
+function photoSheet(){
+  sheet(`<h2 style="font-size:20px">Foto de perfil</h2><div class="row" style="justify-content:center">${portrait(S.name||'Você',avatarSrc(),96)}</div>
+<div class="sub" style="text-align:center">A foto fica só neste aparelho.${S.avatar?'':' A atual é uma foto de exemplo do protótipo.'}</div>
+<input type="file" accept="image/*" id="avf" hidden><button class="btn b1" id="avpick" style="flex:none">${ic('cam',18)}Escolher foto</button>
+${S.avatar||!S.avatarOff?'<button class="btn b3" id="avrm" style="flex:none">Tirar a foto</button>':''}${S.avatar||S.avatarOff?'<button class="btn b3" id="avex" style="flex:none">Usar a foto de exemplo</button>':''}<button class="btn b3" data-close style="flex:none">Fechar</button>`,(el,close)=>{
+    const f=el.querySelector('#avf');el.querySelector('#avpick').onclick=()=>f.click();
+    f.onchange=async()=>{const file=f.files[0];if(!file)return;try{const prev=S.avatar;S.avatar=await readPhoto(file,320,true);S.avatarOff=0;if(!save()){S.avatar=prev;toast('Sem espaço no aparelho.');return}close();route();toast('Foto atualizada')}catch(e){toast(e.message)}};
+    const rm=el.querySelector('#avrm');if(rm)rm.onclick=()=>{S.avatar='';S.avatarOff=1;save();close();route()};
+    const ex=el.querySelector('#avex');if(ex)ex.onclick=()=>{S.avatar='';S.avatarOff=0;save();close();route()};
+  });
+}
 function portrait(name,src,size=44,camera=false){
   const initials=name.trim().split(/\s+/).slice(0,2).map(word=>word.charAt(0)).join('').toUpperCase();
   const picture=src?`<img alt="" src="${esc(src)}">`:esc(initials)||ic('user');
@@ -2001,7 +2017,7 @@ const myRel=()=>(S.relatos||[]).map(r=>Object.assign({own:1,likes:0,author:S.nam
 const visibleRel=()=>[...myRel(),...RELATOS].filter(r=>!S.hidden.includes(r.id)&&!S.blocked.includes(relKey(r)));
 function relatoCard(r){
   const own=!!r.own,fol=S.follow.includes(relKey(r)),liked=S.liked.includes(r.id),saved=S.saved.includes(r.id),likes=(r.likes||0)+(liked?1:0);
-  const av=own?S.avatar:`imagens/${r.avatar}.jpg`,src=own?r.image:(r.image?`imagens/${r.image}.jpg`:'');
+  const av=own?avatarSrc():`imagens/${r.avatar}.jpg`,src=own?r.image:(r.image?`imagens/${r.image}.jpg`:'');
   return `<article class="post" data-rel="${esc(r.id)}"><div class="byline">${portrait(r.author,av,39)}<div class="author"><b>${esc(r.author)}</b><small>${own?'Só neste aparelho · '+fmtD(r.created):esc(r.topic)+' · Relato de exemplo'}</small></div>
 ${own?'<button data-rf="del">Excluir</button>':`<button data-rf="follow" aria-pressed="${fol}">${fol?'Seguindo':ic('plus',15)+' Seguir'}</button>`}</div>
 <p>${esc(r.text)}</p>${src?`<img class="${own?'own':''}" alt="${esc(r.alt||'Foto do relato')}" loading="lazy" src="${esc(src)}">`:''}
@@ -2436,7 +2452,7 @@ function exportData(){
 R.perfil=()=>{
   const o=O(),devs=o.devs||[];
   return `${header('Meu perfil',FEAT.sensores?'Conta, fontes, profissionais e privacidade':'Conta, profissionais e privacidade')}
-<section class="card"><div class="row"><span class="ib" style="width:56px;height:56px;border-radius:28px">${ic('user',26)}</span><div style="flex:1"><div class="row" style="gap:8px;align-items:baseline"><b style="font-size:18px">${esc(S.name||'Você')}</b><button class="link" id="nmed" style="min-height:28px;font-size:13px">Editar</button></div><div class="sub">${age()} anos · ${o.hcm} cm${o.goals.includes('peso')?' · meta '+br(o.goal,1)+' kg':''}</div></div><span class="pill">${pro()?'Plus':'Gratuito'}</span></div>
+<section class="card"><div class="row"><button id="avedit" aria-label="Trocar foto de perfil" style="border:0;background:none;padding:0;position:relative">${portrait(S.name||'Você',avatarSrc(),56,true)}</button><div style="flex:1"><div class="row" style="gap:8px;align-items:baseline"><b style="font-size:18px">${esc(S.name||'Você')}</b><button class="link" id="nmed" style="min-height:28px;font-size:13px">Editar</button></div><div class="sub">${age()} anos · ${o.hcm} cm${o.goals.includes('peso')?' · meta '+br(o.goal,1)+' kg':''}</div></div><span class="pill">${pro()?'Plus':'Gratuito'}</span></div>
 ${pro()?'':'<button class="btn bl" id="upg2" style="flex:none">Conhecer o Vyta Plus</button>'}</section>
 <a href="#convite" class="card" style="flex-direction:row;align-items:center;gap:12px;text-decoration:none;color:var(--ink)"><span class="tic" style="background:var(--lime);color:var(--lime-ink)">${ic('user',18)}</span><div style="flex:1"><b>Convide amigos</b><div class="sub">${S.inv.founder?'Membro fundador · ':''}${invMonths()?`${invMonths()} ${invMonths()===1?'mês':'meses'} de Plus guardados`:'1 mês de Plus por amigo ativo'}</div></div>${ic('chev',16)}</a>
 <button class="card" id="goalm" style="border:0;flex-direction:row;align-items:center;text-align:left;color:var(--ink)"><span class="ib" style="border-radius:12px">${ic((GOALS.find(g=>g[0]===o.main)||GOALS[0])[2],20)}</span><div style="flex:1"><div class="sub">Objetivo principal</div><b>${(GOALS.find(g=>g[0]===o.main)||['','Não definido'])[1]}</b><div class="sub">Trocar muda as sugestões de hábitos e da Vyta AI</div></div>${ic('chev',18)}</button>
@@ -2470,7 +2486,7 @@ function goalSheet(){
   });
 }
 function nameSheet(){sheet(`<h2 style="font-size:20px">Seu nome</h2><label class="f">Como você quer ser chamado(a)<input class="in" id="nmv" value="${esc(S.name)}"></label><button class="btn b1" id="nmok" style="flex:none">Salvar</button>`,(el,close)=>el.querySelector('#nmok').addEventListener('click',()=>{S.name=el.querySelector('#nmv').value.trim();save();close();route()}))}
-M.perfil=()=>{on('goalm',goalSheet);
+M.perfil=()=>{on('goalm',goalSheet);on('avedit',photoSheet);
   V.querySelectorAll('[data-trk]').forEach(b=>b.addEventListener('click',()=>{S.track=b.dataset.trk;save();route();toast(S.track==='dia'?'Pronto: Hoje mostra só os lembretes':'Pronto: você marca cada item')}));
   V.querySelectorAll('[data-role]').forEach(b=>b.addEventListener('click',()=>{const r=b.dataset.role;if(r==='prof'&&!(S.verif&&S.verif.cons)){verifSheet();return}S.role=r;save();route();toast(r==='user'?'Vendo como pessoa usuária':'Agora o Descubra mostra a opção de publicar')}));
   on('refok',()=>{const c=applyCode(document.getElementById('refc').value);if(!c){toast('Código não encontrado');return}route();toast(c.friend?'Convite de um amigo aplicado: você ganhou 1 mês de Vyta Plus.':'Convite de '+c.h+' aplicado'+(c.ch?'. Você já está no desafio.':''))});
