@@ -240,6 +240,8 @@ body:has(#tour[open]) .tour-target{outline:3px solid var(--acc);outline-offset:2
 .post .pm{color:var(--mut)}
 .me{width:40px;height:40px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:var(--soft);color:var(--ink);flex:none;box-shadow:0 0 0 2px var(--line)}
 .me img{width:100%;height:100%;object-fit:cover}
+@keyframes pulseh{0%,100%{box-shadow:0 0 0 0 transparent}50%{box-shadow:0 0 0 8px color-mix(in srgb,var(--lime) 70%,transparent)}}
+.pulse-hint{animation:pulseh .8s ease-in-out 3}
 </style>
 </head>
 <body>
@@ -247,7 +249,9 @@ body:has(#tour[open]) .tour-target{outline:3px solid var(--acc);outline-offset:2
 <nav class="tabs" id="tabs" aria-label="Navegação principal"></nav>
 <script>
 {
-const KEY='vyta.v1';
+/* Modo demonstração: dados de exemplo em sessionStorage, separados dos dados da pessoa. */
+const DEMO=(()=>{try{return sessionStorage.getItem('vyta.modo')==='demo'}catch(e){return false}})();
+const KEY=DEMO?'vyta.exemplo':'vyta.v1',STORE=DEMO?sessionStorage:localStorage;
 const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const parse=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
@@ -293,18 +297,22 @@ const ic=(n,s=22)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="${
 function fresh(){return {v:2,stage:'welcome',step:0,name:'',
   ob:{goals:[],devs:[],sups:[],phase:'',med:'',form:'',conc:'',dose:null,day:5,hour:20,diff:'',sex:'',birth:'1990-01-01',hcm:165,kg:80,start:'',startKg:85,goal:72,pace:0.5,act:'',why:[],notif:false,units:'m',main:'',sleepIssue:[],bed:23,wake:7,enerWhen:'',enerCause:[],ativDays:3,ativKind:[],marks:[],habits:[]},
   plan:null,sub:null,rx:null,apps:[],weights:[],water:{},meals:{},workouts:{},symptoms:[],lessons:{},measures:[],photos:[],plateau:{},consent:{terms:false,health:false,news:false,date:''},sups:[],supLog:{},habits:[],habLog:{},reports:[],ch:[],follow:[],saved:[],liked:[],hidden:[],blocked:[],myPosts:[],role:'user',verif:null,ref:null,bio:{sono:{},fc:{},passos:{},hrv:{}},chat:[],log:[],questions:[],meu:{titulo:'',objetivo:'',desde:''},exams:[],pros:[],theme:'auto'}}
-let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
+let S;try{S=JSON.parse(STORE.getItem(KEY))}catch(e){S=null}
 if(!S||S.v!==2)S=fresh();
+const DEMO_NEW=DEMO&&S.stage!=='app';
+function normS(){
 S.measures=S.measures||[];S.photos=S.photos||[];S.plateau=S.plateau||{};
 /* Histórico da Vyta AI: tudo o que a pessoa conta fica guardado para o resumo da consulta (não é apagado com "Limpar conversa"). */
 S.log=S.log||[];S.questions=S.questions||[];
 S.meu=S.meu||{titulo:'',objetivo:'',desde:''};S.exams=S.exams||[];S.habits=S.habits||[];S.habLog=S.habLog||{};S.reports=S.reports||[];S.ch=S.ch||[];S.follow=S.follow||[];S.saved=S.saved||[];S.liked=S.liked||[];S.hidden=S.hidden||[];S.blocked=S.blocked||[];S.myPosts=S.myPosts||[];S.role=S.role||'user';S.inv=S.inv||{friends:[],founder:true};S.inv.friends=S.inv.friends||[];S.duo=S.duo||{};S.dayLog=S.dayLog||{};S.track=S.track||'itens';
+}
+normS();
 /* Frequência digitada antes (texto livre) vira dias da semana quando é reconhecida. */
 (S.sups||[]).forEach(x=>{if(x.days||!x.freq)return;const f=x.freq.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');if(/^(seg a seg|seg a dom|todos? os dias|todo dia|diariamente|diario)$/.test(f))x.days=[0,1,2,3,4,5,6];else if(/^seg(unda)? a sex(ta)?$/.test(f))x.days=[1,2,3,4,5]});
 /* Fase 1: sensores (sono, FC, HRV, passos, relógios) ficam para depois. Trocar para true reativa tudo. */
 const FEAT={sensores:false};
 const applyTheme=()=>{const t=S.theme||'auto';if(t==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t};applyTheme();
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){return false}};
+const save=()=>{try{STORE.setItem(KEY,JSON.stringify(S));return true}catch(e){return false}};
 const V=document.getElementById('view');
 function toast(t){const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),Math.max(2400,t.length*55))}
 function sheet(html,onMount){
@@ -431,9 +439,10 @@ function renderWelcome(){
 <div><div class="wm" style="font-size:76px;color:#F7F5EF">vyta.</div><div style="color:var(--lime);font-size:22px;font-weight:300;margin-top:6px">Sua vida conectada.</div></div>
 <svg viewBox="0 0 300 150" width="100%" aria-hidden="true"><rect x="0" y="0" width="300" height="70" rx="18" fill="#2E5146"/><text x="18" y="28" font-family="Inter" font-size="11" font-weight="700" fill="#C9E879">ROTINA DE HOJE</text><text x="18" y="56" font-family="Manrope" font-size="24" font-weight="800" fill="#fff">6 de 8</text><circle cx="262" cy="35" r="22" fill="none" stroke="#203D35" stroke-width="7"/><circle cx="262" cy="35" r="22" fill="none" stroke="#C9E879" stroke-width="7" stroke-dasharray="103.7 138.2" stroke-linecap="round" transform="rotate(-90 262 35)"/><rect x="0" y="80" width="145" height="70" rx="16" fill="#DCE7D8"/><text x="14" y="104" font-family="Inter" font-size="10" font-weight="700" fill="#56675F">SONO</text><text x="14" y="132" font-family="Manrope" font-size="22" font-weight="800" fill="#203D35">7h 40m</text><rect x="155" y="80" width="145" height="70" rx="16" fill="#F7F5EF"/><text x="169" y="104" font-family="Inter" font-size="10" font-weight="700" fill="#56675F">PASSOS</text><text x="169" y="132" font-family="Manrope" font-size="22" font-weight="800" fill="#203D35">6.240</text></svg></div>
 <div style="text-align:center;display:flex;flex-direction:column;gap:8px"><h1 style="font-size:28px;line-height:1.15;font-weight:800">Sua saúde em um só lugar</h1><p class="sub" style="margin:0;font-size:15px">Protocolos, rotina, nutrição e indicadores juntos, com uma inteligência que organiza tudo para você.</p></div></div>
-<div class="obfoot" style="display:flex;flex-direction:column;gap:6px"><button class="btn b1" id="go" style="flex:none">Criar minha conta</button><div class="sub" style="text-align:center">Já tem uma conta? <button class="link" id="login">Entrar</button></div></div>`;
+<div class="obfoot" style="display:flex;flex-direction:column;gap:6px"><button class="btn b1" id="go" style="flex:none">Criar minha conta</button><div class="sub" style="text-align:center">Já tem uma conta? <button class="link" id="login">Entrar</button><button class="link" id="demoGo" style="font-weight:600">Explorar com dados de exemplo</button></div></div>`;
   on('go',()=>{S.stage='quiz';S.step=0;save();render()});
   on('login',()=>toast('O login entra na versão com servidor. Por enquanto, crie sua conta.'));
+  on('demoGo',startDemo);
 }
 
 function renderQuiz(){
@@ -694,7 +703,7 @@ R.inicio=()=>{
   const tip=dicaDoDia(),chs=chActive();
   return `<div class="brandrow"><span class="wm" style="font-size:24px">vyta.</span>${meBtn()}</div>
 <div><h1 style="font-size:23px;line-height:1.15;font-weight:800">${greet()}</h1><div class="sub" style="font-size:14px">${longDate()}</div></div>
-<a href="#conquistas" class="hero" style="flex-direction:row;align-items:center;justify-content:space-between;text-decoration:none" aria-label="Seu dia: ${dn} de ${tl.length}. Nível ${lv.name}, ${pts} pontos"><div style="display:flex;flex-direction:column;gap:6px"><div class="lbl">Seu dia</div><div class="big" style="font-size:32px;font-weight:800;line-height:1.05">${S.track==='dia'?(S.dayLog[tday()]?dayL(S.dayLog[tday()].a):tl.length+' lembretes'):dn+' de '+tl.length}</div><span class="pill" style="background:var(--hero2);color:var(--lime);align-self:flex-start">${ic('award',14)} ${lv.name} · ${pts} pontos</span></div>${ring(S.track==='dia'?dayPct(tday()):pc)}</a>${yCard()}${(()=>{const v=S.rx&&vialStatus();return v&&v.alert?vialHome():''})()}
+<a href="#conquistas" class="hero" style="flex-direction:row;align-items:center;justify-content:space-between;text-decoration:none" aria-label="Seu dia: ${dn} de ${tl.length}. Nível ${lv.name}, ${pts} pontos"><div style="display:flex;flex-direction:column;gap:6px"><div class="lbl">Seu dia</div><div class="big" style="font-size:32px;font-weight:800;line-height:1.05">${S.track==='dia'?(S.dayLog[tday()]?dayL(S.dayLog[tday()].a):tl.length+' lembretes'):dn+' de '+tl.length}</div><span class="pill" style="background:var(--hero2);color:var(--lime);align-self:flex-start">${ic('award',14)} ${lv.name} · ${pts} pontos</span></div>${ring(S.track==='dia'?dayPct(tday()):pc)}</a>${fsCard()}${yCard()}${(()=>{const v=S.rx&&vialStatus();return v&&v.alert?vialHome():''})()}
 ${FEAT.sensores?`<div class="grid2">${tile('sono',1)}${tile('fc')}${tile('passos')}${tile('hrv')}</div>`:''}
 ${nx?`<section class="card" style="gap:10px;border:2px solid var(--lime)"><div class="between"><span class="lbl" style="color:var(--pri)">${up?'Agora':'Ainda dá tempo'}</span><span class="pill">${nx.at}</span></div><div class="row" style="align-items:center;gap:12px"><span class="tic" style="width:44px;height:44px;border-radius:14px">${ic(nx.icn,22)}</span><button class="tb" style="flex:1;background:none;border:0;text-align:left;padding:0;color:var(--ink);font:inherit" ${nx.k==='supg'?`data-supg="${nx.id}"`:nx.k==='hab'?`data-hinfo="${nx.id}"`:nx.k==='meal'?`data-mslot="${nx.slot}"`:''}><b style="font-size:18px;display:block">${nx.t}</b><span class="sub">${nx.s}</span></button>${S.track==='dia'?'':ckBtn(nx,1)}</div></section>`:timed.length?`<section class="card" style="flex-direction:row;align-items:center;gap:12px"><span class="tic">${ic('check',18)}</span><div><b>Tudo o que tinha horário hoje está feito</b><div class="sub">Constância, não perfeição. Amanhã tem mais.</div></div></section>`:''}
 ${dayCard()}${d2Card()}${chs.map(c=>`<button class="card" data-chs="${c.id}" style="border:0;flex-direction:row;align-items:center;gap:12px;text-align:left;color:var(--ink)"><span class="tic">${ic('award',18)}</span><div style="flex:1"><div class="lbl" style="color:var(--mut)">Desafio · ${esc(CREATORS.find(k=>k.id===c.cr).h)}${S.duo[c.id]&&!S.duo[c.id].pend?' · em dupla':''}</div><b>${c.t}</b><div class="sub">${c.done} de ${c.days} dias feitos${S.duo[c.id]?'':' · toque para fazer em dupla'}</div></div>${ic('chev',16)}</button>`).join('')}${helpCard()}${retroCard()}
@@ -741,7 +750,7 @@ function supgSheet(turno){
     el.querySelectorAll('[data-one]').forEach(b=>b.addEventListener('click',()=>{const M=S.supLog[tday()]=S.supLog[tday()]||[],i=M.indexOf(b.dataset.one);i<0?M.push(b.dataset.one):M.splice(i,1);save();draw(el)}))};
   sheet('<div id="sgb" style="display:flex;flex-direction:column;gap:12px"></div>',(el,close)=>{const b=el.querySelector('#sgb');draw(b);el.parentNode.addEventListener('click',e=>{if(e.target===el.parentNode||e.target.closest('[data-close]'))route()})});
 }
-M.inicio=()=>{
+M.inicio=()=>{bindFs();
   on('mealq',()=>mealSheet(slotNow()));
   V.querySelectorAll('[data-dka]').forEach(b=>b.addEventListener('click',()=>{const dk=b.dataset.dk,a=b.dataset.dka,p0=points(),l0=levelOf(p0).i;dayAnswer(dk,a);route();const l1=levelOf(points()).i;if(l1>l0)levelSheet(l1);else toast(a==='nao'?'Registrado. Amanhã é outro dia.':(dk===tday()?'Dia registrado':'Ontem registrado')+(points()>p0?': +'+(points()-p0)+' pontos':''))}));
   V.querySelectorAll('[data-dkc]').forEach(b=>b.addEventListener('click',()=>{dayClear(b.dataset.dkc);save();route()}));
@@ -1934,9 +1943,97 @@ const chActive=()=>(S.ch||[]).filter(c=>CHALLENGES[c.id]&&chProg(c)<CHALLENGES[c
 function joinCh(id,quiet){const ch=CHALLENGES[id];if(!ch)return;if(!S.ch.some(c=>c.id===id))S.ch.push({id,start:tday()});if(!ch.hab.some(hasHab))addHabit(ch.hab[0],1);save();if(!quiet)toast('Você entrou no desafio. O hábito já está em Hoje.')}
 const visiblePosts=()=>[...S.myPosts.filter(m=>m.status==='publicado').map(m=>Object.assign({cr:'eu',likes:0},m)),...POSTS].filter(p=>!S.hidden.includes(p.id)&&!S.blocked.includes(p.cr));
 function dicaDoDia(){const g=habGoal(),xs=visiblePosts().filter(p=>p.cr!=='eu'&&(p.type==='habito'||p.type==='aula')),m=xs.filter(p=>p.g===g),L=m.length?m:xs;if(!L.length)return null;const p=L[today().getDate()%L.length];return {p,c:crOf(p.cr)}}
+
+/* ---------- Primeiro protocolo guiado (3 passos, ~1 minuto) ---------- */
+const QUICK_SUPS=['Vitamina D','Magnésio','Ômega 3','Creatina','Whey protein','Multivitamínico','Vitamina B12','Colágeno'];
+const GOAL_NAME={peso:'Minha rotina de peso',sono:'Minha rotina de sono',ener:'Mais energia',ativ:'Minha rotina de movimento',meta:'Saúde em dia',long:'Bons hábitos',sup:'Meus suplementos',trat:'Meu tratamento'};
+const firstDone=()=>({proto:!!(S.first&&S.first.proto),mark:Object.values(S.habLog||{}).some(l=>l.length)||Object.values(S.supLog||{}).some(l=>l.length)||Object.keys(S.dayLog||{}).length>0,tour:!!S.tourSeen});
+function firstWelcome(){
+  sheet(`<div style="text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center"><span class="ib" style="width:64px;height:64px;border-radius:20px;background:var(--lime);color:var(--lime-ink)">${ic('spark',28)}</span>
+<h2 style="font-size:22px">Vamos montar seu primeiro protocolo?</h2><div class="sub" style="font-size:15px">São 3 passos rápidos: um nome, alguns hábitos e o que você já usa. Leva cerca de 1 minuto e dá para mudar tudo depois.</div></div>
+<button class="btn b1" id="fwgo" style="flex:none">Começar</button><button class="btn b3" data-close style="flex:none">Agora não</button>`,(el,close)=>{el.querySelector('#fwgo').onclick=()=>{close();firstSheet()}});
+}
+function firstSheet(){
+  const g=habGoal(),o=S.ob||{};let step=0,name=S.meu.titulo||GOAL_NAME[o.main]||GOAL_NAME[g]||'Minha rotina';
+  const hids=[...new Set([...S.habits.map(h=>h.hid).filter(Boolean),...habCore(g),...habsFor(g).map(h=>h.id)])].filter(id=>HABS.some(h=>h.id===id)).slice(0,8);
+  const selH=new Set(S.habits.map(h=>h.hid).filter(id=>hids.includes(id)));if(!selH.size)habCore(g).slice(0,3).forEach(id=>selH.add(id));
+  const has=n=>S.sups.some(x=>normN(x.name)===normN(n)),selS=new Set(QUICK_SUPS.filter(has));let rx=false;
+  sheet('<div id="fsb"></div>',(el,close)=>{
+    const box=el.querySelector('#fsb');
+    const dots=()=>`<div class="row" style="gap:6px;justify-content:center">${[0,1,2].map(i=>`<i style="width:${i===step?22:8}px;height:8px;border-radius:4px;background:${i<=step?'var(--pri)':'var(--line)'};display:block"></i>`).join('')}</div>`;
+    const draw=()=>{
+      if(step===0)box.innerHTML=`${dots()}<div class="lbl" style="color:var(--mut);text-align:center">Passo 1 de 3</div><h2 style="font-size:21px">Que nome você dá para a sua rotina?</h2>
+<input class="in" id="fsn" maxlength="40" value="${esc(name)}"><div class="chips">${[...new Set([GOAL_NAME[o.main]||GOAL_NAME[g],'Minha rotina','Recomeço'])].filter(Boolean).map(n=>`<button class="chip" data-fn="${esc(n)}">${esc(n)}</button>`).join('')}</div>
+<button class="btn b1" id="fsok" style="flex:none">Continuar</button>`;
+      if(step===1)box.innerHTML=`${dots()}<div class="lbl" style="color:var(--mut);text-align:center">Passo 2 de 3</div><h2 style="font-size:21px">Escolha os hábitos para começar</h2><div class="sub">Sugestões para o seu objetivo. Comece com poucos: 3 é um bom número.</div>
+<div style="display:flex;flex-direction:column;gap:8px">${hids.map(id=>{const h=HABS.find(k=>k.id===id);return `<button class="opt ${selH.has(id)?'on':''}" data-fh="${id}" aria-pressed="${selH.has(id)}"><span style="flex:1;text-align:left"><b style="font-size:15px">${esc(h.n)}</b><span class="sub" style="display:block">${habTime(h)}</span></span>${selH.has(id)?ic('check',18):''}</button>`}).join('')}</div>
+<div class="sub" style="text-align:center">${selH.size} escolhido${selH.size===1?'':'s'}</div><div class="row"><button class="btn b3" id="fsback">Voltar</button><button class="btn b1" id="fsok">Continuar</button></div>`;
+      if(step===2)box.innerHTML=`${dots()}<div class="lbl" style="color:var(--mut);text-align:center">Passo 3 de 3</div><h2 style="font-size:21px">Você já usa algum destes?</h2><div class="sub">Toque nos que usa. Só o nome entra agora; a quantidade você anota depois, se quiser.</div>
+<div class="chips">${QUICK_SUPS.map(n=>`<button class="chip ${selS.has(n)?'on':''}" data-fs="${esc(n)}" aria-pressed="${selS.has(n)}">${esc(n)}</button>`).join('')}</div>
+${S.rx?'':`<button class="opt ${rx?'on':''}" id="fsrx" aria-pressed="${rx}"><span style="flex:1;text-align:left"><b style="font-size:15px">Tenho remédio ou tratamento com receita</b><span class="sub" style="display:block">Você cadastra em seguida, como está na receita</span></span>${rx?ic('check',18):''}</button>`}
+<div class="row"><button class="btn b3" id="fsback">Voltar</button><button class="btn b1" id="fsok">Concluir</button></div>`;
+      box.querySelectorAll('[data-fn]').forEach(b=>b.onclick=()=>{box.querySelector('#fsn').value=b.dataset.fn});
+      box.querySelectorAll('[data-fh]').forEach(b=>b.onclick=()=>{const id=b.dataset.fh;selH.has(id)?selH.delete(id):selH.add(id);draw()});
+      box.querySelectorAll('[data-fs]').forEach(b=>b.onclick=()=>{const n=b.dataset.fs;selS.has(n)?selS.delete(n):selS.add(n);draw()});
+      const rb=box.querySelector('#fsrx');if(rb)rb.onclick=()=>{rx=!rx;draw()};
+      const bk=box.querySelector('#fsback');if(bk)bk.onclick=()=>{step--;draw()};
+      box.querySelector('#fsok').onclick=()=>{
+        if(step===0){name=box.querySelector('#fsn').value.trim()||name;step++;draw();return}
+        if(step===1){if(!selH.size){toast('Escolha pelo menos um hábito');return}step++;draw();return}
+        S.meu.titulo=name;
+        hids.forEach(id=>{if(selH.has(id))addHabit(id,1);else S.habits=S.habits.filter(h=>h.hid!==id)});
+        QUICK_SUPS.forEach(n=>{if(selS.has(n)&&!has(n))S.sups.push({id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name:n,amount:'',time:n==='Magnésio'?'noite':'manhã',days:[0,1,2,3,4,5,6],freq:'todo dia'})});
+        S.first=Object.assign(S.first||{},{proto:1});save();close();
+        if(rx){location.hash='meu';setTimeout(rxAddSheet,350);return}
+        location.hash='inicio';route();
+        setTimeout(()=>startTour([['inicio','Hoje','Pronto! Este é o seu dia','Seu protocolo já está aqui, na ordem dos horários. Quando fizer um item, toque no círculo ao lado dele.']]),400);
+      };
+    };draw();
+  });
+}
+function fsCard(){
+  if(S.fsHide)return '';const d=firstDone(),n=Object.values(d).filter(Boolean).length;if(n===3)return '';
+  const row=(ok,id,t,sub)=>`<button class="opt" data-fsa="${id}" ${ok?'disabled':''} style="${ok?'opacity:.6':''}"><span class="ck ${ok?'on':''}" style="pointer-events:none">${ok?ic('check',14):''}</span><span style="flex:1;text-align:left"><b style="font-size:15px;${ok?'text-decoration:line-through':''}">${t}</b><span class="sub" style="display:block">${sub}</span></span>${ok?'':ic('chev',16)}</button>`;
+  return `<section class="card" style="gap:8px"><div class="between"><b>Primeiros passos · ${n} de 3</b><button class="link" id="fshide" style="font-size:13px">Ocultar</button></div>
+${row(d.proto,'proto','Montar meu primeiro protocolo','Cerca de 1 minuto')}${row(d.mark,'mark','Marcar o primeiro item do dia','Toque no círculo de um item')}${row(d.tour,'tour','Conhecer as abas','5 telas rápidas')}</section>`;
+}
+function bindFs(){
+  on('fshide',()=>{S.fsHide=1;save();route()});
+  V.querySelectorAll('[data-fsa]').forEach(b=>b.addEventListener('click',()=>{const a=b.dataset.fsa;
+    if(a==='proto')firstSheet();
+    if(a==='tour')startTour();
+    if(a==='mark'){const c=V.querySelector('.tl .ck,.ck[data-act]');if(c){c.scrollIntoView({block:'center'});c.classList.add('pulse-hint');setTimeout(()=>c.classList.remove('pulse-hint'),2400)}else toast('Adicione um hábito ou item para marcar.')}
+  }));
+}
+/* ---------- Modo demonstração ---------- */
+function demoState(){
+  S=fresh();normS();const o=S.ob,t=today();let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  Object.assign(o,{goals:['peso','trat','sono'],main:'peso',phase:'ja',med:'tirz',form:'caneta',dose:5,day:1,hour:20,sex:'F',birth:'1988-04-12',hcm:166,kg:79.4,start:ymd(addDays(t,-42)),startKg:84.2,goal:70,pace:0.5,act:'leve',bed:23,wake:7,sups:['Vitamina D','Magnésio','Ômega 3'],notif:true,d2done:1});
+  S.name='Marina';S.consent={terms:true,health:true,news:false,date:ymd(addDays(t,-42))};
+  o.habSel=[...new Set([...habCore('peso'),...habCore('sono')])].slice(0,5);
+  S.plan=makePlan();setupApp();
+  Object.assign(S,{stage:'app',setupDone:1,sub:'plus',tourSeen:1,firstSeen:1,first:{proto:1},fsHide:1,joined:ymd(addDays(t,-42))});
+  S.meu.titulo='Meu recomeço';S.meu.objetivo='Perder peso com saúde e dormir melhor';S.meu.desde=ymd(addDays(t,-42));
+  S.habits.forEach(h=>h.since=ymd(addDays(t,-42)));S.sups.forEach(x=>{x.days=[0,1,2,3,4,5,6];x.freq='todo dia'});
+  S.weights=[];S.apps=[];let wk=0;
+  for(let i=-42;i<=0;i++){const d=addDays(t,i),dk=ymd(d),last=i===0;
+    S.habLog[dk]=S.habits.filter(h=>habOn(h,dk)&&rnd()<(last?0.35:0.78)).map(h=>h.id);
+    S.supLog[dk]=S.sups.filter(()=>rnd()<(last?0.4:0.82)).map(x=>x.id);
+    S.water[dk]=last?750:1250+Math.round(rnd()*5)*250;
+    if(i%7===0)S.weights.push({date:dk,kg:Math.round((84.2-(i+42)*0.115+(rnd()-0.5)*0.6)*10)/10});
+    if(S.rx&&d.getDay()===S.rx.day&&dk>=S.rx.start&&!last){S.apps.push({date:dk,dose:wk<4?2.5:5,site:SITES[wk%SITES.length],late:0});wk++}
+  }
+  S.weights[S.weights.length-1].kg=79.4;
+  S.symptoms=[{date:ymd(addDays(t,-38)),what:'Náusea',level:'Leve',note:'Depois do almoço'},{date:ymd(addDays(t,-31)),what:'Constipação',level:'Leve',note:''},{date:ymd(addDays(t,-9)),what:'Cansaço',level:'Leve',note:'Dormi pouco'}];
+  save();
+}
+function startDemo(){try{sessionStorage.setItem('vyta.modo','demo');sessionStorage.removeItem('vyta.exemplo')}catch(e){}location.hash='inicio';location.reload()}
+function endDemo(){try{sessionStorage.removeItem('vyta.modo');sessionStorage.removeItem('vyta.exemplo')}catch(e){}location.hash='inicio';location.reload()}
+document.addEventListener('click',e=>{if(e.target.closest('#demoX'))sheet(`<h2 style="font-size:20px">Modo demonstração</h2><div class="sub">Você está vendo a Marina, uma pessoa de exemplo. Nada do que for feito aqui mexe nos seus dados.</div><button class="btn b1" id="demoEnd" style="flex:none">Sair da demonstração</button><button class="btn b3" id="demoRe" style="flex:none">Recomeçar o exemplo</button><button class="btn b3" data-close style="flex:none">Continuar explorando</button>`,(el)=>{el.querySelector('#demoEnd').onclick=endDemo;el.querySelector('#demoRe').onclick=startDemo})});
+
 /* Foto de perfil: a pessoa pode escolher a dela; sem foto, o protótipo mostra uma de exemplo (Unsplash). */
 const avatarSrc=()=>S.avatar||(S.avatarOff?'':(O().sex==='F'?'imagens/lia.jpg':'imagens/leo.jpg'));
-const meBtn=()=>`<a href="#perfil" class="me" aria-label="Meu perfil">${avatarSrc()?`<img alt="" src="${esc(avatarSrc())}">`:ic('user',20)}</a>`;
+const meBtn=()=>`${DEMO?'<button class="pill" id="demoX" style="margin-left:auto;margin-right:8px;border:0;background:var(--lime);color:var(--lime-ink);min-height:32px">Demonstração · sair</button>':''}<a href="#perfil" class="me" aria-label="Meu perfil">${avatarSrc()?`<img alt="" src="${esc(avatarSrc())}">`:ic('user',20)}</a>`;
 function photoSheet(){
   sheet(`<h2 style="font-size:20px">Foto de perfil</h2><div class="row" style="justify-content:center">${portrait(S.name||'Você',avatarSrc(),96)}</div>
 <div class="sub" style="text-align:center">A foto fica só neste aparelho.${S.avatar?'':' A atual é uma foto de exemplo do protótipo.'}</div>
@@ -2471,7 +2568,7 @@ ${S.blocked.length?`<div class="lbl" style="color:var(--mut)">Perfis bloqueados<
 <div class="sub">A Vyta AI guarda ${S.log.length} mensagem(ns) suas e ${S.questions.length} dúvida(s) anotada(s) para o resumo.</div><button class="btn b3" id="exp" style="flex:none">Exportar meus dados</button><button class="btn b3" id="clog" style="flex:none">Apagar histórico da Vyta AI</button><button class="btn b3" id="revk" style="flex:none;color:var(--red)">Revogar consentimento e apagar dados</button></section>
 <section class="card" style="gap:10px"><div class="between"><div><b>Aparência</b><div class="sub">Tema claro, escuro ou do sistema</div></div></div><div class="seg" role="group" aria-label="Tema" style="align-self:stretch;display:flex">${[['auto','Automático'],['light','Claro'],['dark','Escuro']].map(([k,l])=>`<button class="${(S.theme||'auto')===k?'on':''}" data-th="${k}" style="flex:1">${l}</button>`).join('')}</div>
 <div class="between"><div><b>Notificações</b><div class="sub">${o.notif?'Ativadas':'Desativadas'}</div></div><button class="btn b3" id="nt" style="flex:none;min-height:40px">${o.notif?'Desativar':'Ativar'}</button></div></section>
-<section class="card"><button class="btn b3" id="tourAgain" style="flex:none">Rever o tutorial</button><button class="btn b3" id="replan" style="flex:none">Refazer questionário</button><a class="btn b3" href="#aprender" style="flex:none">Aulas e fontes</a></section>
+<section class="card"><button class="btn b3" id="tourAgain" style="flex:none">Rever o tutorial</button>${DEMO?'':'<button class="btn b3" id="demoP" style="flex:none">Ver o app com dados de exemplo</button>'}<button class="btn b3" id="replan" style="flex:none">Refazer questionário</button><a class="btn b3" href="#aprender" style="flex:none">Aulas e fontes</a></section>
 <p class="demo">O Vyta apoia o acompanhamento e não substitui a orientação de profissionais de saúde.</p>`;
 };
 function goalSheet(){
@@ -2500,7 +2597,7 @@ M.perfil=()=>{on('goalm',goalSheet);on('avedit',photoSheet);
   V.querySelectorAll('[data-dev]').forEach(b=>b.addEventListener('click',()=>{const a=O().devs,k=b.dataset.dev,i=a.indexOf(k),d=DEVS.find(x=>x[0]===k);
     if(i>=0){a.splice(i,1);save();route();toast(d[1]+' desconectado');return}
     sheet(`<h2 style="font-size:20px">Conectar ${d[1]}</h2><p style="margin:0">No app instalado, o Vyta pede a sua permissão ao ${d[1]} e mostra exatamente o que será lido: sono, passos, frequência cardíaca em repouso e HRV. Você pode desconectar quando quiser.</p><div class="warn" style="background:var(--soft);color:var(--soft-ink)">Neste protótipo a conexão não acontece. Registre os indicadores à mão em Saúde.</div><button class="btn b1" id="dok" style="flex:none">Marcar como pendente</button><button class="btn b3" data-close style="flex:none">Cancelar</button>`,(el,close)=>el.querySelector('#dok').addEventListener('click',()=>{a.push(k);save();close();route()}));}));
-  on('tourAgain',()=>{location.hash='inicio';setTimeout(startTour,300)});on('replan',()=>{S.stage='quiz';S.step=0;S.setupDone=0;save();render()});
+  on('demoP',startDemo);on('tourAgain',()=>{location.hash='inicio';setTimeout(startTour,300)});on('replan',()=>{S.stage='quiz';S.step=0;S.setupDone=0;save();render()});
   on('revk',()=>sheet(`<h2 style="font-size:20px">Revogar e apagar?</h2><p style="margin:0">Sem o consentimento, o app não pode usar seus dados de saúde. Todos os registros deste aparelho serão apagados. Exporte antes, se quiser guardar.</p><button class="btn b1" id="rk" style="flex:none;background:var(--red);color:#fff">Revogar e apagar tudo</button><button class="btn b3" data-close style="flex:none">Cancelar</button>`,(el,close)=>el.querySelector('#rk').addEventListener('click',()=>{S=fresh();calc={dose:null,cap:100,conc:null,mode:null,vmg:0,vml:0,unit:'mg'};save();applyTheme();close();location.hash='';render()})));
 };
 
@@ -2602,7 +2699,7 @@ function measureSheet(){
 function addPhoto(file){
   const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const s=Math.min(1,360/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
     S.photos=S.photos||[];S.photos.push({date:tday(),src:c.toDataURL('image/jpeg',0.7)});if(S.photos.length>8)S.photos.shift();
-    try{localStorage.setItem(KEY,JSON.stringify(S));toast('Foto salva')}catch(e){S.photos.pop();toast('Sem espaço para mais fotos neste aparelho')}route()};img.src=r.result};r.readAsDataURL(file);
+    try{STORE.setItem(KEY,JSON.stringify(S));toast('Foto salva')}catch(e){S.photos.pop();toast('Sem espaço para mais fotos neste aparelho')}route()};img.src=r.result};r.readAsDataURL(file);
 }
 R.progresso=()=>{
   const ws=S.weights.slice().sort((a,b)=>a.date<b.date?-1:1),lw=ws[ws.length-1],fw=ws[0],o=O();
@@ -2638,9 +2735,9 @@ ${lv?`${lineChart(lv,{label:'Nível estimado do medicamento',min:0,mark:35,fill:
 M.progresso=()=>{on('rep',report);on('pw',weightSheet);on('sint',symptomSheet);on('plat',plateauSheet);on('mm',measureSheet);const p=document.getElementById('ph');p.addEventListener('change',e=>{const f=e.target.files[0];if(f)addPhoto(f)})};
 
 /* Tutorial do Astra, adaptado às 5 abas. Aparece uma vez; Perfil › Rever o tutorial. */
-function startTour(){
+function startTour(custom){
   const hasChecks=routine(tday()).some(item=>item.act==='hab'||item.act==='sup');
-  const steps=[
+  const steps=custom||[
     ['inicio','Hoje','Seu dia, na ordem dos horários','Toque no círculo ao lado de um item para marcar. Em <b>Agora</b> aparece o que vem a seguir.'],
     ['meu','Meu Protocolo','Monte a sua rotina','Ajuste hábitos, suplementos e o que foi prescrito. Em <b>Quadro de parede</b>, imprima a rotina para deixar à vista.'],
     ['ia','Vyta AI','Tire dúvidas sobre o app','Ela explica seus registros e monta o resumo da consulta. Não indica doses: dúvidas do tratamento vão para quem prescreveu.'],
@@ -2674,6 +2771,7 @@ function startTour(){
     }
   }
   function end(){
+    if(!custom){S.tourSeen=1;save()}
     window.removeEventListener('resize',position);
     window.removeEventListener('hashchange',end);
     tour.close();
@@ -2715,7 +2813,7 @@ function route(){
   if(!R[r])r='inicio';
   if(r==='saude'&&!FEAT.sensores)r='progresso';
   V.className='';V.innerHTML=R[r](arg);renderTabs(r);M[r]&&M[r](arg);window.scrollTo(0,0);
-  if(r==='inicio'&&!S.tourSeen&&!document.getElementById('tour')){S.tourSeen=1;save();setTimeout(()=>{if(!document.querySelector('.sheet-bg')&&(location.hash.slice(1)||'inicio')==='inicio')startTour()},600)}
+  if(r==='inicio'&&!S.firstSeen&&!document.getElementById('tour')){S.firstSeen=1;save();setTimeout(()=>{if(!document.querySelector('.sheet-bg')&&(location.hash.slice(1)||'inicio')==='inicio')firstWelcome()},600)}
 }
 function render(){
   renderTabs('');
@@ -2728,6 +2826,7 @@ function render(){
   window.scrollTo(0,0);
 }
 window.addEventListener('hashchange',()=>{if(S.stage==='app')route()});
+if(DEMO_NEW)demoState();
 (function(){try{const u=new URLSearchParams(location.search),q=u.get('c'),d=u.get('d'),r=u.get('r');if(q)applyCode(q);if(d&&Object.prototype.hasOwnProperty.call(CHALLENGES,d))S.duoJoin=d;if(r)S.pendRot=r.split('.').filter(h=>HABS.some(x=>x.id===h)).slice(0,12);save();if(S.stage==='app')applyPending();if(q||d||r)history.replaceState(null,'',location.pathname+location.hash)}catch(e){}})();
 render();
 }
