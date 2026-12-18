@@ -460,7 +460,7 @@ function next(){const vs=visible();if(S.step<vs.length-1){S.step++;save();render
 function bindQuiz(st){
   on('bk',()=>{if(S.step>0){S.step--;save();renderQuiz()}else{S.stage='welcome';save();render()}});
   on('nx',()=>{if(st.ok())next()});
-  on('nt',()=>{O().notif=true;toast('No app instalado, o celular pediria a permissão aqui.');next()});
+  on('nt',async()=>{O().notif=await askNotif();next()});
   on('nn',()=>{O().notif=false;next()});
   const B=document.getElementById('body'),refresh=()=>{const b=document.getElementById('nx');if(b)b.disabled=!st.ok()};
   B.addEventListener('click',e=>{
@@ -2567,7 +2567,9 @@ ${S.blocked.length?`<div class="lbl" style="color:var(--mut)">Perfis bloqueados<
 <div class="sub">Consentimento para dados de saúde ${S.consent.health?'concedido em '+fmtD(S.consent.date||tday()):'não concedido'}.</div>
 <div class="sub">A Vyta AI guarda ${S.log.length} mensagem(ns) suas e ${S.questions.length} dúvida(s) anotada(s) para o resumo.</div><button class="btn b3" id="exp" style="flex:none">Exportar meus dados</button><button class="btn b3" id="clog" style="flex:none">Apagar histórico da Vyta AI</button><button class="btn b3" id="revk" style="flex:none;color:var(--red)">Revogar consentimento e apagar dados</button></section>
 <section class="card" style="gap:10px"><div class="between"><div><b>Aparência</b><div class="sub">Tema claro, escuro ou do sistema</div></div></div><div class="seg" role="group" aria-label="Tema" style="align-self:stretch;display:flex">${[['auto','Automático'],['light','Claro'],['dark','Escuro']].map(([k,l])=>`<button class="${(S.theme||'auto')===k?'on':''}" data-th="${k}" style="flex:1">${l}</button>`).join('')}</div>
-<div class="between"><div><b>Notificações</b><div class="sub">${o.notif?'Ativadas':'Desativadas'}</div></div><button class="btn b3" id="nt" style="flex:none;min-height:40px">${o.notif?'Desativar':'Ativar'}</button></div></section>
+<div class="between"><div><b>Notificações</b><div class="sub">${o.notif&&notifOk()?'Ativadas':o.notif&&notifSup()&&Notification.permission!=='granted'?'Falta liberar no navegador':'Desativadas'}</div></div><button class="btn b3" id="nt" style="flex:none;min-height:40px">${o.notif&&notifOk()?'Desativar':'Ativar'}</button></div>
+<div class="sub">Os lembretes chegam no horário de cada item que ainda não foi marcado. Nesta versão de teste, eles aparecem enquanto o Vyta estiver aberto ou em segundo plano. No iPhone, adicione o Vyta à tela inicial antes de ativar.</div>
+<button class="link" id="ntt" style="align-self:flex-start">Enviar uma notificação de teste</button></section>
 <section class="card"><button class="btn b3" id="tourAgain" style="flex:none">Rever o tutorial</button>${DEMO?'':'<button class="btn b3" id="demoP" style="flex:none">Ver o app com dados de exemplo</button>'}<button class="btn b3" id="replan" style="flex:none">Refazer questionário</button><a class="btn b3" href="#aprender" style="flex:none">Aulas e fontes</a></section>
 <p class="demo">O Vyta apoia o acompanhamento e não substitui a orientação de profissionais de saúde.</p>`;
 };
@@ -2591,7 +2593,8 @@ M.perfil=()=>{on('goalm',goalSheet);on('avedit',photoSheet);
   on('nmed',nameSheet);
   on('rep',report);on('upg2',toPay);on('inv',inviteSheet);on('exp',exportData);
   on('clog',()=>sheet(`<h2 style="font-size:20px">Apagar o histórico da Vyta AI?</h2><p style="margin:0">As mensagens guardadas e as dúvidas anotadas saem do resumo para a consulta. Os outros registros continuam.</p><button class="btn b1" id="clk" style="flex:none;background:var(--red);color:#fff">Apagar histórico</button><button class="btn b3" data-close style="flex:none">Cancelar</button>`,(el,close)=>el.querySelector('#clk').addEventListener('click',()=>{S.log=[];S.questions=[];S.chat=[];save();close();route();toast('Histórico apagado')})));
-  on('nt',()=>{O().notif=!O().notif;save();route()});
+  on('nt',async()=>{if(O().notif){O().notif=false}else{O().notif=await askNotif()}save();route()});
+  on('ntt',async()=>{if(await askNotif()){O().notif=true;save();showNotif('Vyta · teste','Assim chegam os lembretes da sua rotina.','vyta-teste');toast('Notificação enviada')}});
   V.querySelectorAll('[data-th]').forEach(b=>b.addEventListener('click',()=>{S.theme=b.dataset.th;save();applyTheme();route()}));
   V.querySelectorAll('[data-rev]').forEach(b=>b.addEventListener('click',()=>{const p=S.pros.find(x=>x.id===b.dataset.rev);p.status='revogado';save();route();toast('Acesso revogado')}));
   V.querySelectorAll('[data-dev]').forEach(b=>b.addEventListener('click',()=>{const a=O().devs,k=b.dataset.dev,i=a.indexOf(k),d=DEVS.find(x=>x[0]===k);
@@ -2807,6 +2810,46 @@ function startTour(custom){
   window.addEventListener('hashchange',end);
   show();
 }
+
+/* ---------- Lembretes no celular e uso sem internet ----------
+   O service worker (sw.js) guarda o app para abrir sem internet e mostra as notificações.
+   Sem servidor, os lembretes chegam enquanto o Vyta está aberto ou em segundo plano; com o app fechado,
+   só na versão com servidor (Web Push / notificações do iPhone e Android). */
+const swReg=('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1'))?navigator.serviceWorker.register('sw.js').catch(()=>null):Promise.resolve(null);
+const notifSup=()=>'Notification' in window;
+const notifOk=()=>notifSup()&&Notification.permission==='granted'&&!!O().notif;
+async function askNotif(){
+  if(!notifSup()){toast('Este navegador não mostra notificações. No iPhone, adicione o Vyta à tela inicial primeiro.');return false}
+  let p=Notification.permission;if(p==='default')p=await Notification.requestPermission();
+  if(p!=='granted'){toast('As notificações estão bloqueadas. Libere nas configurações do navegador.');return false}
+  return true;
+}
+async function showNotif(title,body,tag){
+  const reg=await swReg;const opt={body,tag,icon:'icon-192.png',badge:'icon-192.png',renotify:true};
+  try{if(reg&&reg.showNotification)await reg.showNotification(title,opt);else new Notification(title,opt)}catch(e){}
+}
+/* Itens com horário de hoje: hábitos, suplementos/prescritos e a aplicação semanal. */
+function remindersFor(dk){
+  const L=[],hl=S.habLog[dk]||[],sl=S.supLog[dk]||[];
+  (S.habits||[]).filter(x=>habOn(x,dk)).forEach(x=>L.push({at:x.time,id:'h:'+x.id,t:x.name,done:hl.includes(x.id)}));
+  (S.sups||[]).filter(x=>itemOn(x,dk)).forEach(x=>{const ts=soloItem(x)&&x.times&&x.times.length?x.times:null;
+    if(ts)ts.forEach(t=>L.push({at:t,id:'s:'+x.id+'@'+t,t:x.name,done:sl.includes(x.id+'@'+t)}));
+    else L.push({at:SUP_T[x.time]||'08:00',id:'s:'+x.id,t:x.name,done:sl.includes(x.id)})});
+  if(S.rx&&parse(dk).getDay()===S.rx.day&&dk>=S.rx.start)L.push({at:pad(S.rx.hour)+':00',id:'rx',t:'Aplicação · '+S.rx.med,done:S.apps.some(a=>a.date===dk)});
+  return L.filter(x=>/^\d\d:\d\d$/.test(x.at||''));
+}
+function checkReminders(){
+  if(S.stage!=='app'||!notifOk())return;
+  const d=new Date(),dk=tday(),now=pad(d.getHours())+':'+pad(d.getMinutes()),ago=pad(new Date(d-10*60000).getHours())+':'+pad(new Date(d-10*60000).getMinutes());
+  S.notified=S.notified&&S.notified.d===dk?S.notified:{d:dk,ids:[]};
+  const due=remindersFor(dk).filter(x=>!x.done&&!S.notified.ids.includes(x.id)&&x.at<=now&&(ago>now||x.at>=ago));
+  if(!due.length)return;
+  due.forEach(x=>S.notified.ids.push(x.id));save();
+  const names=due.map(x=>x.t);
+  showNotif(due.length===1?'Vyta · '+due[0].at:'Vyta · '+due.length+' itens agora',due.length===1?names[0]:names.slice(0,4).join(', ')+(names.length>4?'…':''),'vyta-'+dk+'-'+due[0].at);
+}
+setInterval(checkReminders,30000);document.addEventListener('visibilitychange',checkReminders);
+
 function route(){
   let r=location.hash.slice(1)||'inicio',arg=null;const mm=r.match(/^(pep|art|cri)-(.+)$/);if(mm){r=mm[1];arg=decodeURIComponent(mm[2])}
   if(r==='rotina')r='inicio';
