@@ -529,6 +529,14 @@ const ring=(pct,sz=84)=>{const r=sz/2-8,c=2*Math.PI*r;return `<svg width="${sz}"
 const rRow=x=>`<div class="rrow"><button class="ck ${x.done?'on':''}" data-act="${x.act}" ${x.id?`data-id="${x.id}"`:''} ${x.slot?`data-slot="${x.slot}"`:''} aria-pressed="${x.done}" aria-label="${x.done?'Feito':'Registrar'}: ${x.t}">${x.done?ic('check',16):''}</button><div style="flex:1"><b style="font-size:15px;${x.done?'opacity:.6':''}">${x.t}</b><div class="sub">${x.s}</div></div>${x.done?'<span class="sub">feito</span>':''}</div>`;
 
 const R={},M={};
+function nextHabCard(){
+  const hs=(S.habits||[]).filter(x=>habOn(x,tday())).sort((a,b)=>a.time<b.time?-1:1);if(!hs.length)return '';
+  const L=S.habLog[tday()]||[],d=new Date(),now=pad(d.getHours())+':'+pad(d.getMinutes()),pend=hs.filter(x=>!L.includes(x.id)),feitos=hs.length-pend.length;
+  if(!pend.length)return `<a href="#rotina" class="card" style="flex-direction:row;align-items:center;gap:12px;text-decoration:none;color:var(--ink)"><span class="ib" style="flex:none">${ic('check',20)}</span><div style="flex:1"><div class="lbl" style="color:var(--mut)">Hábitos de hoje</div><b style="font-size:16px">Todos feitos: ${hs.length} de ${hs.length}</b></div>${ic('chev')}</a>`;
+  const up=pend.find(x=>x.time>=now),nx=up||pend[pend.length-1],h=HABS.find(k=>k.id===nx.hid)||{};
+  return `<section class="card" style="gap:8px"><div class="between"><div class="lbl" style="color:var(--pri)">${up?'Próximo hábito':'Ainda dá tempo'}</div><a href="#rotina" class="sub" style="text-decoration:none">${feitos} de ${hs.length} hoje</a></div>
+<div class="row" style="align-items:center;gap:12px"><span class="pill" style="flex:none;min-width:58px;justify-content:center;font-size:15px">${esc(nx.time)}</span><div style="flex:1"><b style="font-size:17px">${esc(nx.name)}</b>${h.how?`<div class="sub">${h.how}</div>`:''}</div><button class="ck" data-act="hab" data-id="${nx.id}" aria-pressed="false" aria-label="Feito: ${esc(nx.name)}" style="flex:none"></button></div></section>`;
+}
 R.inicio=()=>{
   const it=routine(tday()),dn=it.filter(x=>x.done).length,pc=rPct(it);
   const ws=S.weights.slice().sort((a,b)=>a.date<b.date?-1:1),lw=ws[ws.length-1],fw=ws[0],w=S.water[tday()]||0,g=G();
@@ -540,6 +548,7 @@ R.inicio=()=>{
   return `${header('Sua saúde hoje',longDate())}
 <a href="#rotina" class="hero" style="flex-direction:row;align-items:center;justify-content:space-between;text-decoration:none" aria-label="Rotina de hoje: ${dn} de ${it.length} registros"><div><div class="lbl">Rotina de hoje</div><div class="big" style="font-size:34px;font-weight:800;line-height:1.1">${dn} de ${it.length}</div><div class="sub">registros concluídos</div></div>${ring(pc)}</a>
 ${FEAT.sensores?`<div class="grid2">${tile('sono',1)}${tile('fc')}${tile('passos')}${tile('hrv')}</div>`:''}
+${nextHabCard()}
 ${dose}
 <div class="grid2">
 <a href="#progresso" class="card" style="gap:4px;color:var(--ink);text-decoration:none" aria-label="Peso: ver evolução"><span class="sub">Peso</span><span class="big" style="font-size:24px;font-weight:800">${lw?br(lw.kg,1)+' kg':'—'}</span>${spark(ws)}<span style="font-size:12px;font-weight:600;color:var(--acc)">${lw&&fw&&ws.length>1?(lw.kg<=fw.kg?'−':'+')+br(Math.abs(fw.kg-lw.kg),1)+' kg desde o início':'Registrado '+(lw?whenTxt(lw.date):'')}</span></a>
@@ -554,6 +563,7 @@ M.inicio=()=>{
   on('aguaP',()=>{S.water[tday()]=(S.water[tday()]||0)+250;save();route()});
   on('aguaM',()=>{S.water[tday()]=Math.max(0,(S.water[tday()]||0)-250);save();route()});
   V.querySelectorAll('[data-bio]').forEach(b=>b.addEventListener('click',()=>bioSheet(b.dataset.bio)));
+  V.querySelectorAll('[data-act]').forEach(b=>b.addEventListener('click',()=>{doRoutine(b);if(b.dataset.act==='hab')toast('Hábito registrado')}));
 };
 
 R.rotina=()=>{
@@ -683,42 +693,34 @@ const KB={"cats": [{"id": "cognicao", "code": "COG", "nome": "Cognição e equil
    Hábitos gerais de bem-estar, com o motivo e a força da evidência. Não são tratamento.
    t: horário fixo 'HH:MM' ou relativo ao acordar (['W',min]) ou ao deitar (['B',min]). d: dias da semana (0=dom). c: sugerido por padrão. */
 const HAB_EV={forte:'Evidência forte',moderada:'Evidência moderada',inicial:'Evidência inicial (estudos pequenos)'};
-const HAB_GOALS=[['sono','Dormir melhor','moon'],['ener','Energia','bolt'],['peso','Peso','chart'],['ativ','Movimento','walk'],['meta','Saúde metabólica','pulse'],['long','Bons hábitos','heart']];
+const HAB_GOALS=[['sono','Dormir melhor','moon'],['ener','Energia','bolt'],['peso','Peso','chart'],['ativ','Movimento','walk'],['meta','Saúde metabólica','pulse'],['long','Bons hábitos','heart'],['trat','Tratamento','syr'],['sup','Suplementos','pill']];
 const HABS=[
  {id:'s_acordar',g:['sono','long'],c:1,n:'Acordar no mesmo horário',t:['W',0],how:'Inclusive no fim de semana, com no máximo 1 hora de diferença.',why:'Horários regulares são um dos fatores mais ligados à qualidade do sono.',ev:'forte'},
  {id:'s_sol',g:['sono'],c:1,n:'Luz do sol pela manhã',t:['W',30],how:'10 a 15 minutos ao ar livre na primeira hora depois de acordar.',why:'A luz da manhã acerta o relógio biológico e ajuda o sono a chegar na hora certa à noite.',ev:'moderada'},
  {id:'s_cafe',g:['sono','ener'],c:1,n:'Último café do dia',t:['B',-480],how:'Depois deste horário, só bebidas sem cafeína.',why:'A cafeína pode durar de 5 a 8 horas no corpo e atrapalhar o sono mesmo quando você não percebe.',ev:'forte'},
  {id:'s_jantar',g:['sono','peso'],n:'Jantar mais leve',t:['B',-180],how:'Termine o jantar umas 3 horas antes de deitar.',why:'Refeição grande perto de dormir pode causar desconforto e refluxo.',ev:'moderada'},
- {id:'s_alcool',g:['sono','long'],n:'Noite sem álcool',t:['B',-180],how:'Se for beber, prefira cedo e pouco.',why:'O álcool dá sono no começo, mas fragmenta a segunda metade da noite.',ev:'forte'},
  {id:'s_luzes',g:['sono'],n:'Diminuir as luzes da casa',t:['B',-120],how:'Luz baixa e amarelada nas últimas horas do dia.',why:'Luz forte à noite atrasa a melatonina, o sinal de sono do corpo.',ev:'moderada'},
  {id:'s_oculos',g:['sono'],c:1,n:'Óculos de lente âmbar ou vermelha',t:['B',-120],how:'Use até a hora de deitar, principalmente se ficar em telas.',why:'Filtram a luz azul de telas e lâmpadas, a que mais atrasa o sono. Os estudos são pequenos, mas o risco é baixo.',ev:'inicial'},
  {id:'s_telas',g:['sono'],c:1,n:'Celular fora da cama',t:['B',-60],how:'Deixe o celular carregando fora do quarto ou longe da cama.',why:'Além da luz, o conteúdo mantém o cérebro em alerta.',ev:'moderada'},
  {id:'s_banho',g:['sono'],n:'Banho morno',t:['B',-90],how:'Um banho morno 1 a 2 horas antes de deitar.',why:'Depois do banho a temperatura do corpo cai, e isso é um sinal de sono.',ev:'moderada'},
  {id:'s_desacelerar',g:['sono'],c:1,n:'Desacelerar',t:['B',-30],how:'Leitura, alongamento leve ou respiração lenta. Nada de trabalho.',why:'Uma rotina repetida antes de deitar ensina o corpo a reconhecer a hora de dormir.',ev:'moderada'},
- {id:'s_quarto',g:['sono'],n:'Quarto escuro, silencioso e fresco',t:['B',0],how:'Cortina fechada, sem luzes acesas e temperatura agradável.',why:'Luz, barulho e calor são os motivos mais comuns de despertar durante a noite.',ev:'moderada'},
  {id:'s_deitar',g:['sono','meta','long'],c:1,n:'Hora de deitar',t:['B',0],how:'Busque de 7 a 9 horas de sono.',why:'Dormir pouco piora a energia, o apetite e o controle da glicose no dia seguinte.',ev:'forte'},
- {id:'e_agua',g:['ener','long'],c:1,n:'Copo de água ao acordar',t:['W',0],how:'Um copo grande antes do café.',why:'Mesmo uma desidratação leve pode dar cansaço e falta de concentração.',ev:'moderada'},
  {id:'e_sol',g:['ener'],c:1,n:'Banho de sol pela manhã',t:['W',30],how:'10 a 20 minutos ao ar livre, de preferência caminhando.',why:'A luz natural cedo aumenta o estado de alerta e melhora o sono da noite seguinte.',ev:'moderada'},
- {id:'e_cafemanha',g:['ener','peso'],c:1,n:'Café da manhã com proteína',t:['W',60],how:'Ovos, iogurte, queijo ou outra fonte de proteína, com fruta ou fibra.',why:'Proteína e fibra dão saciedade e evitam picos e quedas de energia.',ev:'moderada'},
- {id:'e_pausa',g:['ener','ativ'],n:'Pausa para levantar',t:'10:30',how:'Levante, ande e alongue por 3 a 5 minutos.',why:'Ficar muito tempo sentado aumenta o cansaço; pausas curtas ajudam a render.',ev:'moderada'},
  {id:'e_caminhada',g:['ener','meta','peso'],c:1,n:'Caminhada depois do almoço',t:'13:00',how:'10 a 15 minutos em ritmo leve.',why:'Reduz a sonolência da tarde e o pico de glicose depois da refeição.',ev:'moderada'},
  {id:'e_resp',g:['ener','long'],n:'Respiração ou pausa de 5 minutos',t:'16:00',how:'Respire devagar: 4 segundos para entrar, 6 para sair.',why:'Ajuda a baixar o estresse, que é uma das causas comuns de cansaço.',ev:'inicial'},
- {id:'e_treino',g:['ener'],n:'Exercício de 30 minutos',t:'18:00',d:[1,3,5],how:'Caminhada rápida, bicicleta, musculação, o que você gostar.',why:'Exercício regular é uma das medidas com mais evidência para reduzir o cansaço.',ev:'forte'},
  {id:'p_pesar',g:['peso'],c:1,n:'Pesar-se',t:['W',15],d:[1],how:'Uma vez por semana, em jejum, depois de ir ao banheiro.',why:'Comparar sempre nas mesmas condições evita sustos com a variação normal do dia.',ev:'moderada'},
- {id:'p_proteina',g:['peso','ativ'],c:1,n:'Proteína no almoço',t:'12:00',how:'Carne, frango, peixe, ovos ou leguminosas no prato.',why:'Dá mais saciedade e ajuda a manter o músculo enquanto você perde peso.',ev:'forte'},
- {id:'p_prato',g:['peso','meta','long'],c:1,n:'Metade do prato com vegetais',t:'12:05',how:'Comece a refeição por eles.',why:'Volume e fibras com poucas calorias, e menos pico de glicose.',ev:'moderada'},
- {id:'p_forca',g:['peso','meta','ativ','long'],c:1,n:'Treino de força',t:'18:30',d:[1,3,5],how:'Musculação ou exercícios com o peso do corpo.',why:'Mantém o músculo durante a perda de peso e melhora a forma como o corpo usa a glicose.',ev:'forte'},
- {id:'p_passos',g:['peso'],n:'Caminhar 30 minutos',t:'19:00',how:'Pode ser dividido em partes de 10 minutos.',why:'Atividade diária é das medidas mais ligadas a manter o peso perdido.',ev:'forte'},
+ {id:'p_forca',g:['peso','meta','ativ','long','trat'],c:1,n:'Treino de força',t:'18:30',d:[1,3,5],how:'Musculação ou exercícios com o peso do corpo.',why:'Mantém o músculo durante a perda de peso e melhora a forma como o corpo usa a glicose.',ev:'forte'},
  {id:'p_registro',g:['peso'],n:'Registrar as refeições',t:'21:00',how:'Uma foto ou anotação rápida de cada refeição.',why:'Quem registra enxerga os próprios padrões; é um dos hábitos mais associados à perda de peso.',ev:'moderada'},
  {id:'a_treino',g:['ativ'],c:1,n:'Treino do dia',t:'18:00',d:[1,3,5],how:'A atividade que você escolheu, no ritmo que der.',why:'Ter dia e horário fixos é o que mais ajuda a manter a frequência.',ev:'moderada'},
  {id:'a_preparar',g:['ativ'],c:1,n:'Separar a roupa do treino',t:['B',-30],how:'Deixe roupa, tênis e garrafa prontos na noite anterior.',why:'Combinar antes quando e onde você vai treinar aumenta a chance de cumprir.',ev:'moderada'},
  {id:'a_mobilidade',g:['ativ'],n:'Mobilidade de 5 minutos',t:['W',20],how:'Alongue quadril, ombros e coluna.',why:'Ajuda a começar o dia com menos rigidez.',ev:'inicial'},
- {id:'m_bebida',g:['meta','peso'],c:1,n:'Trocar bebida doce por água',t:'15:00',how:'Refrigerante e suco adoçado por água, água com gás ou chá sem açúcar.',why:'Bebida açucarada é uma das maiores fontes de açúcar da dieta.',ev:'forte'},
- {id:'m_fibras',g:['meta'],n:'Fibras no início da refeição',t:'19:30',how:'Salada ou legumes antes do prato principal.',why:'Comer as fibras primeiro reduz o pico de glicose da refeição.',ev:'moderada'},
- {id:'l_social',g:['long'],n:'Conversar com alguém querido',t:'20:00',how:'Uma ligação, mensagem de voz ou encontro.',why:'Bons vínculos sociais estão entre os fatores mais ligados a viver mais e melhor.',ev:'moderada'},
- {id:'l_movimento',g:['long'],c:1,n:'Movimento todo dia',t:'18:00',how:'30 minutos de algo que você goste.',why:'Atividade física regular está ligada a menos doenças crônicas e mais anos de vida com saúde.',ev:'forte'}
+ {id:'t_devagar',g:['trat'],c:1,n:'Comer devagar, em porções menores',t:'12:00',how:'Pare ao sentir saciedade, mesmo sobrando comida.',why:'Comer rápido ou muito de uma vez costuma piorar o enjoo durante o tratamento.',ev:'moderada'},
+ {id:'t_anotar',g:['trat','sup'],c:1,n:'Anotar como você se sentiu',t:'21:00',how:'Um registro rápido de sintomas, apetite e disposição.',why:'Os registros entram no resumo para a consulta e ajudam quem prescreveu a acompanhar você.',ev:'moderada'},
+ {id:'su_cafe',g:['sup'],c:1,n:'Suplementos junto do café da manhã',t:['W',45],how:'Deixe-os perto da cafeteira ou da mesa.',why:'Ligar um hábito novo a algo que você já faz todo dia é o jeito mais simples de não esquecer.',ev:'moderada'},
+ {id:'su_caixa',g:['sup'],c:1,n:'Montar a caixinha da semana',t:'20:00',d:[0],how:'Separe as cápsulas dos 7 dias num organizador.',why:'Separar a semana de uma vez evita esquecer e evita tomar em dobro.',ev:'inicial'},
+ {id:'l_social',g:['long'],n:'Conversar com alguém querido',t:'20:00',how:'Uma ligação, mensagem de voz ou encontro.',why:'Bons vínculos sociais estão entre os fatores mais ligados a viver mais e melhor.',ev:'moderada'}
 ];
-const HABIT_PICK={dormir:['s_acordar','s_deitar'],comer:['p_prato'],agua:['e_agua'],mover:['l_movimento'],alcool:['s_alcool'],estresse:['e_resp'],exames:[]};
+const HABIT_PICK={dormir:['s_acordar','s_deitar'],comer:[],agua:[],mover:['p_forca'],alcool:[],estresse:['e_resp'],exames:[]};
 const hm=m=>{m=((m%1440)+1440)%1440;return pad(Math.floor(m/60))+':'+pad(m%60)};
 const habTime=h=>{const o=S.ob||{},W=(o.wake??7)*60,B=(o.bed??23)*60;return typeof h.t==='string'?h.t:hm((h.t[0]==='W'?W:B)+h.t[1])};
 const turnoOf=t=>{const h=+t.slice(0,2);return h>=4&&h<12?'manhã':h>=12&&h<18?'tarde':'noite'};
@@ -1086,27 +1088,68 @@ R.dieta=()=>{
 <section class="card" style="flex-direction:row;align-items:center;gap:16px">
 <svg width="96" height="96" viewBox="0 0 96 96" role="img" aria-label="${k} de ${g.kcal} kcal" style="flex:none"><circle cx="48" cy="48" r="40" fill="none" stroke="var(--line)" stroke-width="10"/><circle cx="48" cy="48" r="40" fill="none" stroke="var(--pri)" stroke-width="10" stroke-linecap="round" stroke-dasharray="${(circ*pct).toFixed(1)} ${circ.toFixed(1)}" transform="rotate(-90 48 48)"/><text x="48" y="47" text-anchor="middle" font-family="Manrope,sans-serif" font-size="20" font-weight="800" fill="currentColor">${k}</text><text x="48" y="62" text-anchor="middle" font-size="10" fill="currentColor" opacity=".7">de ${g.kcal} kcal</text></svg>
 <div style="flex:1;display:flex;flex-direction:column;gap:9px">${mb('Proteína',p,g.p,'var(--acc)','var(--acc-soft)')}${mb('Carboidratos',c,g.c,'var(--blue)','var(--blue-soft)')}${mb('Gorduras',f,g.g,'#7A58AE','var(--line)')}</div></section>
-<label class="btn" style="background:var(--ink);color:var(--bg);flex:none;min-height:60px;border-radius:18px">${ic('cam')}<span style="display:flex;flex-direction:column;align-items:flex-start;line-height:1.25"><span>Fotografar o prato</span><span style="font-size:12px;font-weight:500;opacity:.75">Anexe a foto e registre a refeição</span></span><input type="file" accept="image/*" id="foto" hidden></label>
+<label class="btn" style="background:var(--ink);color:var(--bg);flex:none;min-height:60px;border-radius:18px">${ic('cam')}<span style="display:flex;flex-direction:column;align-items:flex-start;line-height:1.25"><span>Fotografar o prato</span><span style="font-size:12px;font-weight:500;opacity:.75">O Vyta estima calorias e proteína</span></span><input type="file" accept="image/*" capture="environment" id="foto" hidden></label>
+${ms.length?`<section class="card" style="gap:6px"><h2 style="font-size:17px">Registros de hoje</h2><div class="list">${ms.map((m,i)=>`<button class="rrow" data-mv="${i}" style="width:100%;border:0;background:none;text-align:left;padding:8px 0;color:var(--ink)">${m.photo?`<img src="${m.photo}" alt="" style="width:52px;height:52px;object-fit:cover;border-radius:12px;flex:none">`:`<span class="ib" style="border-radius:12px;width:52px;height:52px;flex:none">${ic('food',20)}</span>`}<div style="flex:1"><b style="font-size:15px">${esc(m.slot)}</b><div class="sub">${esc(m.name)}</div><div class="sub">${m.kcal} kcal · ${m.p} g proteína${m.est?' · estimado':''}</div></div>${ic('chev',16)}</button>`).join('')}</div></section>`:''}
 <section class="card" style="gap:0"><h2 style="font-size:17px;padding-top:4px">Cardápio de hoje</h2><div class="list">${slots.map(([n])=>{const got=ms.filter(m=>m.slot===n),r=slotRec(n);return `<div class="between"><div><b style="font-size:15px">${n}</b><div class="sub">${got.length?got.map(x=>esc(x.name)).join(', '):`<button class="link" style="min-height:32px;padding:0;font-size:13px;text-align:left" data-rec="${r.id}">${r.t} · ${r.kcal} kcal</button>`}</div></div>${got.length?`<span style="font-size:13px;font-weight:700;color:var(--pri);white-space:nowrap">${sum(got,'kcal')} kcal</span>`:`<button class="btn b2" style="flex:none;min-height:40px;font-size:14px" data-slot="${n}">Registrar</button>`}</div>`}).join('')}</div></section>
 <section style="display:flex;flex-direction:column;gap:10px"><h2 style="font-size:17px">Receitas para o seu tratamento</h2><div style="display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px">${RECIPES.map(r=>`<button class="card" data-rec="${r.id}" style="border:0;text-align:left;flex:0 0 200px;scroll-snap-align:start;gap:6px"><span class="pill" style="align-self:flex-start">${r.slot}</span><b style="font-size:15px;line-height:1.3">${r.t}</b><span class="sub">${r.kcal} kcal · ${r.p} g proteína · ${r.min} min</span></button>`).join('')}</div></section>
 <section class="card" style="flex-direction:row;align-items:center;justify-content:space-between"><div><b>Água</b><div class="sub">${br(w/1000,2)} de ${br(g.water/1000,1)} L hoje</div></div><div class="row"><button class="ib" id="dM" aria-label="Remover um copo">${ic('minus',18)}</button><button class="ib" id="dP" aria-label="Adicionar um copo de 250 mL">${ic('plus',18)}</button></div></section>
-<p class="demo">A estimativa automática pela foto entra na versão com IA. Aqui você informa os valores.</p>`;
+<p class="demo">Protótipo: a leitura da foto é simulada. No app publicado, a IA identifica os alimentos e as porções, e você confere antes de salvar.</p>`;
 };
+/* Registro de refeição com foto: no protótipo a leitura é simulada; no app publicado, um modelo de visão identifica o prato.
+   Valores por porção caseira (aproximados, tabelas TACO/USDA): [nome, porção, kcal, proteína, carboidrato, gordura]. */
+const FOODS=[['Arroz branco','4 colheres de sopa (100 g)',128,2.5,28,0.2],['Arroz integral','4 colheres de sopa (100 g)',124,2.6,26,1],['Feijão','1 concha (100 g)',76,4.8,14,0.5],
+['Frango grelhado','1 filé (100 g)',159,32,0,2.5],['Carne bovina (patinho)','1 bife (100 g)',219,36,0,7.3],['Carne moída','4 colheres de sopa (100 g)',212,27,0,11],['Peixe grelhado','1 filé (100 g)',128,26,0,2.7],['Salmão','1 posta (100 g)',208,20,0,13],['Atum em lata','1 lata drenada (120 g)',140,30,0,1.5],
+['Ovo','1 unidade',72,6.3,0.4,4.8],['Omelete (2 ovos)','1 unidade',180,13,1,14],['Salada de folhas','1 prato de sobremesa',15,1,3,0.2],['Legumes cozidos','1 xícara (100 g)',50,2,10,0.5],['Batata-doce','1 média (100 g)',86,1.6,20,0.1],['Mandioca cozida','1 pedaço (100 g)',125,0.6,30,0.3],
+['Macarrão','1 prato raso (150 g)',237,8.7,47,1.4],['Pão francês','1 unidade',150,4.5,29,1.5],['Pão integral','2 fatias',130,6,22,2],['Tapioca','1 unidade (50 g de goma)',175,0,43,0],['Cuscuz','1 xícara (100 g)',113,2.2,25,0.7],
+['Queijo minas','1 fatia (30 g)',80,5,1,6],['Iogurte natural','1 pote (170 g)',100,6,8,5],['Whey protein','1 dose (30 g)',120,24,3,1.5],['Café com leite','1 xícara',60,3,5,3],['Banana','1 unidade',90,1.1,23,0.3],['Maçã','1 unidade',70,0.3,19,0.2],
+['Aveia','2 colheres de sopa (30 g)',115,4,20,2],['Castanhas','1 punhado (30 g)',185,4,4,18],['Abacate','2 colheres de sopa (60 g)',96,1.2,5,9],['Azeite','1 colher de sopa',90,0,0,10],['Pizza','1 fatia',285,12,36,10],['Hambúrguer','1 sanduíche',500,25,40,26],['Feijoada','1 concha (200 g)',300,18,14,19]];
+const FOOD_DEMO={'Café da manhã':[['Pão integral',1],['Ovo',2],['Café com leite',1],['Banana',1]],'Almoço':[['Arroz branco',1],['Feijão',1],['Frango grelhado',1],['Salada de folhas',1]],'Lanche':[['Iogurte natural',1],['Aveia',1],['Banana',1]],'Jantar':[['Peixe grelhado',1],['Legumes cozidos',1],['Batata-doce',1],['Salada de folhas',1]]};
+const slotNow=()=>{const h=new Date().getHours();return h<10?'Café da manhã':h<15?'Almoço':h<18?'Lanche':'Jantar'};
+const foodOf=n=>FOODS.find(f=>f[0]===n);
+const r1=v=>Math.round(v*10)/10;
+function shrinkPhoto(file,cb){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const W=360,sc=Math.min(1,W/im.width),c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',0.6))};im.onerror=()=>cb(r.result);im.src=r.result};r.readAsDataURL(file)}
 function mealSheet(slot,photo){
-  sheet(`<h2 style="font-size:20px">Registrar ${esc(slot||'refeição')}</h2>${photo?`<img src="${photo}" alt="Foto do prato" style="width:100%;max-height:200px;object-fit:cover;border-radius:16px">`:''}
+  slot=slot||slotNow();let items=[],manual=false,ph=photo||'',estim=false;
+  const tot=()=>items.reduce((a,[n,q])=>{const f=foodOf(n);return f?[a[0]+f[2]*q,a[1]+f[3]*q,a[2]+f[4]*q,a[3]+f[5]*q]:a},[0,0,0,0]);
+  const view=()=>{const t=tot();return `<h2 style="font-size:20px">Registrar refeição</h2>
+${ph?`<img src="${ph}" alt="Foto do prato" style="width:100%;max-height:190px;object-fit:cover;border-radius:16px">`:`<label class="btn" style="background:var(--ink);color:var(--bg);flex:none;min-height:56px;border-radius:16px">${ic('cam')}<span style="display:flex;flex-direction:column;align-items:flex-start;line-height:1.25"><span>Fotografar o prato</span><span style="font-size:12px;font-weight:500;opacity:.75">O Vyta estima calorias e proteína</span></span><input type="file" accept="image/*" capture="environment" id="mf" hidden></label>`}
+<div id="mbusy"></div>
 <label class="f">Refeição<select class="in" id="ms">${['Café da manhã','Almoço','Lanche','Jantar'].map(x=>`<option ${x===slot?'selected':''}>${x}</option>`).join('')}</select></label>
-<label class="f">O que você comeu<input class="in" id="mn" placeholder="Ex.: frango, arroz e salada"></label>
-<div class="grid2"><label class="f">Calorias (kcal)<input class="in" id="mk" type="number" inputmode="numeric" min="0"></label><label class="f">Proteína (g)<input class="in" id="mp" type="number" inputmode="numeric" min="0"></label>
-<label class="f">Carboidratos (g)<input class="in" id="mc" type="number" inputmode="numeric" min="0"></label><label class="f">Gorduras (g)<input class="in" id="mg" type="number" inputmode="numeric" min="0"></label></div>
-<button class="btn b1" id="mok" style="flex:none">Salvar refeição</button>`,(el,close)=>{
-    el.querySelector('#mok').addEventListener('click',()=>{const v=id=>+el.querySelector(id).value||0;const name=el.querySelector('#mn').value.trim()||'Refeição';
-      (S.meals[tday()]=S.meals[tday()]||[]).push({slot:el.querySelector('#ms').value,name,kcal:v('#mk'),p:v('#mp'),c:v('#mc'),g:v('#mg')});save();close();route();toast('Refeição registrada')});
+${items.length?`<div class="card" style="gap:4px">${estim?'<div class="lbl" style="color:var(--pri)">Identificado na foto · confira as porções</div>':''}${items.map(([n,q],i)=>{const f=foodOf(n);return `<div class="between" style="gap:8px;min-height:48px"><div style="flex:1"><b style="font-size:15px">${esc(n)}</b><div class="sub">${br(q,1)} × ${f[1]} · ${Math.round(f[2]*q)} kcal · ${br(r1(f[3]*q),1)} g prot.</div></div><button class="ib" data-q="${i}" data-d="-0.5" aria-label="Menos ${esc(n)}" style="width:36px;height:36px">${ic('minus',14)}</button><button class="ib" data-q="${i}" data-d="0.5" aria-label="Mais ${esc(n)}" style="width:36px;height:36px">${ic('plus',14)}</button></div>`}).join('')}</div>
+<div class="grid2"><div style="background:var(--acc-soft);border-radius:14px;padding:12px"><div class="sub">Calorias</div><b style="font-size:22px">${Math.round(t[0])}</b> <span class="sub">kcal</span></div><div style="background:var(--soft);border-radius:14px;padding:12px"><div class="sub">Proteína</div><b style="font-size:22px">${Math.round(t[1])}</b> <span class="sub">g</span></div></div>
+<div class="sub">Carboidratos ${Math.round(t[2])} g · gorduras ${Math.round(t[3])} g. ${estim?'É uma estimativa: ajuste as porções se precisar.':''}</div>`:''}
+<label class="f">Adicionar alimento<select class="in" id="madd"><option value="">Escolha um alimento…</option>${FOODS.map(f=>`<option>${f[0]}</option>`).join('')}</select></label>
+<button class="link" id="mman" style="align-self:flex-start">${manual?'Usar a lista de alimentos':'Prefiro digitar os valores'}</button>
+${manual?`<label class="f">O que você comeu<input class="in" id="mn" placeholder="Ex.: frango, arroz e salada"></label><div class="grid2"><label class="f">Calorias (kcal)<input class="in" id="mk" type="number" inputmode="numeric" min="0"></label><label class="f">Proteína (g)<input class="in" id="mp" type="number" inputmode="numeric" min="0"></label><label class="f">Carboidratos (g)<input class="in" id="mc" type="number" inputmode="numeric" min="0"></label><label class="f">Gorduras (g)<input class="in" id="mg" type="number" inputmode="numeric" min="0"></label></div>`:''}
+<button class="btn b1" id="mok" style="flex:none" ${!items.length&&!manual?'disabled':''}>Salvar refeição</button>
+${ph?'<p class="demo">Protótipo: a leitura da foto é simulada com um prato de exemplo. No app publicado, a IA identifica os alimentos e você confere.</p>':''}`};
+  sheet(view(),(el,close)=>{
+    const draw=()=>{const st=el.querySelector('#ms')?.value;if(st)slot=st;el.innerHTML=view();bind()};
+    const analyze=()=>{el.querySelector('#mbusy').innerHTML='<div class="card" style="flex-direction:row;align-items:center;gap:10px"><span class="pill">Analisando a foto…</span><span class="sub">identificando alimentos e porções</span></div>';
+      setTimeout(()=>{items=(FOOD_DEMO[slot]||FOOD_DEMO['Almoço']).map(x=>[...x]);estim=true;manual=false;draw()},1100)};
+    const bind=()=>{
+      const mf=el.querySelector('#mf');if(mf)mf.addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;shrinkPhoto(f,u=>{ph=u;slot=el.querySelector('#ms').value;draw();analyze()})});
+      el.querySelector('#ms').addEventListener('change',e=>{slot=e.target.value});
+      el.querySelectorAll('[data-q]').forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.q;items[i][1]=Math.max(0,r1(items[i][1]+ +b.dataset.d));if(!items[i][1])items.splice(i,1);draw()}));
+      el.querySelector('#madd').addEventListener('change',e=>{const n=e.target.value;if(!n)return;const k=items.find(x=>x[0]===n);k?k[1]+=1:items.push([n,1]);draw()});
+      el.querySelector('#mman').addEventListener('click',()=>{manual=!manual;draw()});
+      el.querySelector('#mok').addEventListener('click',()=>{const L=S.meals[tday()]=S.meals[tday()]||[];slot=el.querySelector('#ms').value;
+        if(manual&&!items.length){const v=id=>+el.querySelector(id).value||0;L.push({slot,name:el.querySelector('#mn').value.trim()||'Refeição',kcal:v('#mk'),p:v('#mp'),c:v('#mc'),g:v('#mg'),photo:ph||undefined})}
+        else{const t=tot();L.push({slot,name:items.map(([n,q])=>q===1?n:br(q,1)+'× '+n).join(', '),kcal:Math.round(t[0]),p:Math.round(t[1]),c:Math.round(t[2]),g:Math.round(t[3]),items,est:estim,photo:ph||undefined})}
+        prunePhotos();save();close();route();toast('Refeição registrada')});
+    };
+    bind();if(photo)analyze();
   });
+}
+const prunePhotos=()=>{const lim=ymd(addDays(today(),-14));Object.keys(S.meals).forEach(d=>{if(d<lim)S.meals[d].forEach(m=>{delete m.photo})})};
+function mealView(dk,i){const m=(S.meals[dk]||[])[i];if(!m)return;
+  sheet(`<h2 style="font-size:20px">${esc(m.slot)}</h2>${m.photo?`<img src="${m.photo}" alt="Foto do prato" style="width:100%;max-height:220px;object-fit:cover;border-radius:16px">`:''}<b>${esc(m.name)}</b><div class="grid2"><div style="background:var(--acc-soft);border-radius:14px;padding:12px"><div class="sub">Calorias</div><b style="font-size:22px">${m.kcal}</b> <span class="sub">kcal</span></div><div style="background:var(--soft);border-radius:14px;padding:12px"><div class="sub">Proteína</div><b style="font-size:22px">${m.p}</b> <span class="sub">g</span></div></div><div class="sub">Carboidratos ${m.c} g · gorduras ${m.g} g${m.est?' · estimado pela foto':''}</div><button class="btn b3" id="mdel" style="flex:none;color:var(--red)">Apagar registro</button><button class="btn b3" data-close style="flex:none">Fechar</button>`,(el,close)=>el.querySelector('#mdel').addEventListener('click',()=>{S.meals[dk].splice(i,1);save();close();route();toast('Registro apagado')}));
 }
 M.dieta=()=>{
   V.querySelectorAll('[data-slot]').forEach(b=>b.addEventListener('click',()=>mealSheet(b.dataset.slot)));
   V.querySelectorAll('[data-rec]').forEach(b=>b.addEventListener('click',()=>recipeSheet(b.dataset.rec)));
-  document.getElementById('foto').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>mealSheet('',r.result);r.readAsDataURL(f)});
+  document.getElementById('foto').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;shrinkPhoto(f,u=>mealSheet('',u))});
+  V.querySelectorAll('[data-mv]').forEach(b=>b.addEventListener('click',()=>mealView(tday(),+b.dataset.mv)));
   on('dP',()=>{S.water[tday()]=(S.water[tday()]||0)+250;save();route()});
   on('dM',()=>{S.water[tday()]=Math.max(0,(S.water[tday()]||0)-250);save();route()});
 };
@@ -1296,6 +1339,7 @@ R.perfil=()=>{
   return `${header('Meu perfil',FEAT.sensores?'Conta, fontes, profissionais e privacidade':'Conta, profissionais e privacidade')}
 <section class="card"><div class="row"><span class="ib" style="width:56px;height:56px;border-radius:28px">${ic('user',26)}</span><div style="flex:1"><b style="font-size:18px">${esc(S.name||'Você')}</b><div class="sub">${age()} anos · ${o.hcm} cm${o.goals.includes('peso')?' · meta '+br(o.goal,1)+' kg':''}</div></div><span class="pill">${pro()?'Plus':'Gratuito'}</span></div>
 <label class="f">Seu nome<input class="in" id="nm" value="${esc(S.name)}"></label>${pro()?'':'<button class="btn bl" id="upg2" style="flex:none">Conhecer o Vyta Plus</button>'}</section>
+<button class="card" id="goalm" style="border:0;flex-direction:row;align-items:center;text-align:left;color:var(--ink)"><span class="ib" style="border-radius:12px">${ic((GOALS.find(g=>g[0]===o.main)||GOALS[0])[2],20)}</span><div style="flex:1"><div class="sub">Objetivo principal</div><b>${(GOALS.find(g=>g[0]===o.main)||['','Não definido'])[1]}</b><div class="sub">Trocar muda as sugestões de hábitos e da Vyta AI</div></div>${ic('chev',18)}</button>
 ${FEAT.sensores?'':'<!--'}<section class="card" style="gap:2px"><h2 style="font-size:17px">Dispositivos</h2><div class="sub">Fontes de dados</div><div class="list">${DEVS.map(d=>`<div class="between"><div class="row"><span class="ib" style="border-radius:12px;width:40px;height:40px">${ic(d[3],18)}</span><div><b>${d[1]}</b><div class="sub">${devs.includes(d[0])?'Aguardando o app nativo':d[2]}</div></div></div><button class="btn ${devs.includes(d[0])?'b3':'b2'}" data-dev="${d[0]}" style="flex:none;min-height:40px;font-size:14px">${devs.includes(d[0])?'Desconectar':'Conectar'}</button></div>`).join('')}</div></section>${FEAT.sensores?'':'-->'}
 <section class="card" style="gap:2px"><h2 style="font-size:17px">Meus profissionais</h2><div class="sub">Acesso só sob a sua autorização</div>
 <div class="list">${S.pros.map(p=>`<div><div class="between"><b>${esc(p.role)}</b><span class="pill" style="${p.status==='revogado'?'background:var(--line);color:var(--mut)':''}">${p.status==='revogado'?'Revogado':'Convite pendente'}</span></div><div class="sub">${p.cats.map(k=>CATS.find(c=>c[0]===k)[1]).join(', ')} · ${p.perm==='editar'?'leitura e edição':'somente leitura'} · ${esc(p.until)}</div><div class="sub">${esc(p.contact)} · desde ${fmtD(p.date)}</div>${p.status!=='revogado'?`<button class="link" data-rev="${p.id}" style="color:var(--red);padding:0">Revogar acesso</button>`:''}</div>`).join('')||'<div class="sub" style="padding:10px 0">Nenhum profissional convidado.</div>'}</div>
@@ -1309,7 +1353,18 @@ ${FEAT.sensores?'':'<!--'}<section class="card" style="gap:2px"><h2 style="font-
 <section class="card"><button class="btn b3" id="replan" style="flex:none">Refazer questionário</button><a class="btn b3" href="#aprender" style="flex:none">Aulas e fontes</a></section>
 <p class="demo">O Vyta apoia o acompanhamento e não substitui a orientação de profissionais de saúde.</p>`;
 };
-M.perfil=()=>{
+function goalSheet(){
+  const o=O();
+  sheet(`<h2 style="font-size:20px">Objetivo principal</h2><div class="sub">As sugestões de hábitos e as respostas da Vyta AI começam por ele. Seus registros continuam todos.</div><div class="list" style="gap:8px;display:flex;flex-direction:column">${GOALS.map(g=>`<button class="opt ${o.main===g[0]?'on':''}" data-g="${g[0]}"><span class="oi">${ic(g[2],20)}</span><span>${g[1]}</span><span class="dot">${o.main===g[0]?ic('check',14):''}</span></button>`).join('')}</div><div id="gsug"></div><button class="btn b3" data-close style="flex:none">Fechar</button>`,(el,close)=>{
+    el.querySelectorAll('[data-g]').forEach(b=>b.addEventListener('click',()=>{const g=b.dataset.g;o.main=g;if(!o.goals.includes(g))o.goals.push(g);save();
+      el.querySelectorAll('[data-g]').forEach(x=>{const on=x.dataset.g===g;x.classList.toggle('on',on);x.querySelector('.dot').innerHTML=on?ic('check',14):''});
+      const novos=habCore(habGoal()).filter(id=>!hasHab(id)),gl=(HAB_GOALS.find(x=>x[0]===habGoal())||['',''])[1];
+      el.querySelector('#gsug').innerHTML=novos.length?`<div class="card" style="gap:8px"><b>${novos.length} hábito(s) sugerido(s) para ${esc(gl.toLowerCase())}</b><div class="sub">${novos.map(id=>{const h=HABS.find(k=>k.id===id);return habTime(h)+' · '+h.n}).join('<br>')}</div><button class="btn b1" id="gadd" style="flex:none">Adicionar à minha rotina</button></div>`:'<div class="sub">Você já tem os hábitos principais deste objetivo.</div>';
+      const a=el.querySelector('#gadd');if(a)a.addEventListener('click',()=>{novos.forEach(id=>addHabit(id,1));save();close();route();toast('Hábitos adicionados à sua rotina')});
+      route();}));
+  });
+}
+M.perfil=()=>{on('goalm',goalSheet);
   const nm=document.getElementById('nm');nm.addEventListener('change',()=>{S.name=nm.value.trim();save()});
   on('rep',pro()?report:toPay);on('upg2',toPay);on('inv',inviteSheet);on('exp',exportData);
   on('clog',()=>sheet(`<h2 style="font-size:20px">Apagar o histórico da Vyta AI?</h2><p style="margin:0">As mensagens guardadas e as dúvidas anotadas saem do resumo para a consulta. Os outros registros continuam.</p><button class="btn b1" id="clk" style="flex:none;background:var(--red);color:#fff">Apagar histórico</button><button class="btn b3" data-close style="flex:none">Cancelar</button>`,(el,close)=>el.querySelector('#clk').addEventListener('click',()=>{S.log=[];S.questions=[];S.chat=[];save();close();route();toast('Histórico apagado')})));
@@ -1418,7 +1473,14 @@ R.progresso=()=>{
   const ms=(S.measures||[]),m0=ms[0],m1=ms[ms.length-1],ph=S.photos||[],lv=medLevel();
   const delta=(a,b,k)=>a&&b&&a[k]&&b[k]&&a!==b?` <span class="sub">(${b[k]<=a[k]?'−':'+'}${br(Math.abs(b[k]-a[k]),1)})</span>`:'';
   const bm=lw?bmi(lw.kg,o.hcm):null;
+  const habCard=(()=>{if(!S.habits.length)return '';
+    const wk=[3,2,1,0].map(w=>{let due=0,done=0;for(let i=w*7;i<w*7+7;i++){const dk=ymd(addDays(today(),-i));S.habits.forEach(x=>{if(x.since&&dk<x.since)return;if(!habOn(x,dk))return;due++;if((S.habLog[dk]||[]).includes(x.id))done++})}return due?Math.round(done/due*100):null});
+    const lb=['há 3 sem.','há 2 sem.','semana passada','esta semana'];
+    const bars=wk.map((v,i)=>`<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px"><b style="font-size:13px">${v==null?'—':v+'%'}</b><div style="height:80px;width:100%;display:flex;align-items:flex-end;justify-content:center"><div style="width:60%;max-width:34px;border-radius:8px;height:${v==null?4:Math.max(4,v*0.8)}px;background:${v==null?'var(--line)':i===3?'var(--lime)':'var(--sage)'}"></div></div><span class="sub" style="font-size:11px;text-align:center">${lb[i]}</span></div>`).join('');
+    const rows=S.habits.slice().sort((a,b)=>a.time<b.time?-1:1).map(x=>{const [d,u]=habAdh(x,7);return `<div class="between" style="font-size:14px;min-height:32px"><span>${esc(x.time)} · ${esc(x.name)}</span><b>${u?d+'/'+u:'—'}</b></div>`}).join('');
+    return `<section class="card" style="gap:10px"><div class="between"><h2 style="font-size:17px">Constância dos hábitos</h2><a href="#meu" class="link" style="text-decoration:none">Ajustar</a></div><div style="display:flex;gap:6px">${bars}</div><div class="sub">Percentual dos hábitos marcados como feitos, contando só os dias em que cada um estava na rotina.</div><details><summary class="sub" style="cursor:pointer">Por hábito, últimos 7 dias</summary><div style="margin-top:6px">${rows}</div></details></section>`})();
   return `${header('Minha evolução','Período: últimos 14 dias')}${segnav('progresso')}
+${habCard}
 ${(()=>{const v=Array.from({length:14},(_,i)=>rPct(routine(ymd(addDays(today(),i-13)))));const a7=Math.round(avg(v.slice(-7)));return `<section class="card" style="background:var(--soft)"><div class="lbl" style="color:var(--soft-ink)">Registros de rotina</div><div class="big" style="font-size:34px;font-weight:800;line-height:1">${a7}%</div><div class="sub">média dos últimos 7 dias</div>${lineChart(v,{label:'Percentual da rotina concluída por dia, últimos 14 dias',min:0,max:100,h:80})}<div class="between sub"><span>14 dias atrás</span><span>hoje</span></div></section>`})()}
 <section class="card"><div class="between"><div><span class="sub">Peso atual</span><div class="big" style="font-size:30px;font-weight:800">${lw?br(lw.kg,1)+' kg':'—'}</div></div>${o.goals.includes('peso')?`<div style="text-align:right"><span class="sub">Meta</span><div class="big" style="font-size:20px;font-weight:800;color:var(--acc)">${br(o.goal,1)} kg</div></div>`:''}</div>
 ${ws.length>1?lineChart(ws.map(w=>w.kg),{label:'Gráfico de peso',goal:o.goals.includes('peso')?o.goal:null,min:Math.min(o.goals.includes('peso')?o.goal:99999,...ws.map(w=>w.kg))-1,max:Math.max(...ws.map(w=>w.kg))+1}):'<div class="sub">Registre o peso toda semana para ver o gráfico.</div>'}
