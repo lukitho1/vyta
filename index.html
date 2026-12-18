@@ -211,6 +211,8 @@ S.measures=S.measures||[];S.photos=S.photos||[];S.plateau=S.plateau||{};
 /* Histórico da Vyta AI: tudo o que a pessoa conta fica guardado para o resumo da consulta (não é apagado com "Limpar conversa"). */
 S.log=S.log||[];S.questions=S.questions||[];
 S.meu=S.meu||{titulo:'',objetivo:'',desde:''};S.exams=S.exams||[];S.habits=S.habits||[];S.habLog=S.habLog||{};S.reports=S.reports||[];S.ch=S.ch||[];S.follow=S.follow||[];S.saved=S.saved||[];S.liked=S.liked||[];S.hidden=S.hidden||[];S.blocked=S.blocked||[];S.myPosts=S.myPosts||[];S.role=S.role||'user';S.inv=S.inv||{friends:[],founder:true};S.inv.friends=S.inv.friends||[];S.duo=S.duo||{};S.dayLog=S.dayLog||{};S.track=S.track||'itens';
+/* Frequência digitada antes (texto livre) vira dias da semana quando é reconhecida. */
+(S.sups||[]).forEach(x=>{if(x.days||!x.freq)return;const f=x.freq.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');if(/^(seg a seg|seg a dom|todos? os dias|todo dia|diariamente|diario)$/.test(f))x.days=[0,1,2,3,4,5,6];else if(/^seg(unda)? a sex(ta)?$/.test(f))x.days=[1,2,3,4,5]});
 /* Fase 1: sensores (sono, FC, HRV, passos, relógios) ficam para depois. Trocar para true reativa tudo. */
 const FEAT={sensores:false};
 const applyTheme=()=>{const t=S.theme||'auto';if(t==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t};applyTheme();
@@ -524,16 +526,21 @@ function bioSheet(k){
 
 /* ---------- routine ---------- */
 /* Refeições em Hoje só para quem tem "Cuidar do peso" (decisão de 18/12). Os outros registram em Nutrição, se quiserem. */
+/* Itens que ficam na própria linha em Hoje (peptídeos e prescritos) e itens do dia (frequência por dias da semana). */
+/* Marcação de um horário: id do item + '@' + horário (ex.: s1@07:00). */
+const supOf=id=>S.sups.find(k=>k.id===String(id).split('@')[0]);
+const soloItem=x=>isPep(x)||(x&&x.kind==='rx');const itemOn=(x,dk)=>!x.days||x.days.includes(parse(dk).getDay());
+const grpItem=(x,dk)=>!soloItem(x)&&itemOn(x,dk||tday());
 const mealsOn=()=>!!(S.ob&&(S.ob.goals||[]).some(g=>g==='peso'||g==='meta'));
 /* Peptídeo: escolhido na aba Peptídeos ou com o nome de um item da biblioteca. Fica na própria linha, fora do grupo de suplementos. */
 const normN=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
-let PEPN=null;const isPep=x=>{if(!x)return false;if(x.kind==='pep')return true;if(x.kind==='sup')return false;if(!PEPN)PEPN=new Set(KBI.filter(p=>p.cat!=='insumos').map(p=>normN(p.nome)));const n=normN(x.name);return PEPN.has(n)||PEPN.has(normN(String(x.name).split(/\s/)[0]))};
+let PEPN=null;const isPep=x=>{if(!x)return false;if(x.kind==='pep')return true;if(x.kind==='sup'||x.kind==='rx')return false;if(!PEPN)PEPN=new Set(KBI.filter(p=>p.cat!=='insumos').map(p=>normN(p.nome)));const n=normN(x.name);return PEPN.has(n)||PEPN.has(normN(String(x.name).split(/\s/)[0]))};
 function routine(dk){
   const d=parse(dk),it=[];
   if(S.rx){const done=S.apps.some(a=>a.date===dk);const due=d.getDay()===S.rx.day&&dk>=S.rx.start;
     if(done||due||(dk===tday()&&nextApp().days<0))it.push({k:'dose',t:'Aplicação · '+esc(S.rx.med),s:pad(S.rx.hour)+'h · conforme a prescrição',done,act:'dose'})}
   (S.habits||[]).filter(x=>habOn(x,dk)).sort((a,b)=>a.time<b.time?-1:1).forEach(x=>it.push({k:'hab',id:x.id,t:esc(x.name),s:x.time+(x.note?' · '+esc(x.note):''),done:(S.habLog[dk]||[]).includes(x.id),act:'hab'}));
-  (S.sups||[]).forEach(x=>it.push({k:'sup',id:x.id,t:esc(x.name),s:(x.amount?esc(x.amount)+' · ':'')+'rotina da '+x.time,done:(S.supLog[dk]||[]).includes(x.id),act:'sup'}));
+  (S.sups||[]).filter(x=>itemOn(x,dk)).forEach(x=>{const ts=soloItem(x)&&x.times&&x.times.length?x.times:null;if(ts)ts.forEach(t=>{const id=x.id+'@'+t;it.push({k:'sup',id,t:esc(x.name),s:(x.amount?esc(x.amount)+' · ':'')+t,done:(S.supLog[dk]||[]).includes(id),act:'sup'})});else it.push({k:'sup',id:x.id,t:esc(x.name),s:(x.amount?esc(x.amount)+' · ':'')+'rotina da '+x.time,done:(S.supLog[dk]||[]).includes(x.id),act:'sup'})});
   if(mealsOn())['Café da manhã','Almoço','Jantar'].forEach(n=>it.push({k:'meal',slot:n,t:n,s:'Nutrição',done:(S.meals[dk]||[]).some(m=>m.slot===n),act:'meal'}));
   const w=S.water[dk]||0;it.push({k:'agua',t:'Água',s:br(w/1000,2)+' de '+br(G().water/1000,1)+' L',done:w>=G().water,act:'agua'});
   it.push({k:'mov',t:'Movimento',s:'Treino ou caminhada',done:(S.workouts[dk]||[]).length>0||(bioOf('passos',dk)||0)>=6000,act:'mov'});
@@ -543,7 +550,7 @@ function routine(dk){
 const rPct=it=>it.length?Math.round(it.filter(x=>x.done).length/it.length*100):0;
 function doRoutine(b){
   const a=b.dataset.act;
-  if(a==='supg'){const ids=S.sups.filter(x=>x.time===b.dataset.id&&!isPep(x)).map(x=>x.id),L=S.supLog[tday()]=S.supLog[tday()]||[],all=ids.every(i=>L.includes(i));S.supLog[tday()]=all?L.filter(i=>!ids.includes(i)):[...new Set(L.concat(ids))];save();route();if(!all)toast(ids.length+' itens marcados');return}
+  if(a==='supg'){const ids=S.sups.filter(x=>x.time===b.dataset.id&&grpItem(x)).map(x=>x.id),L=S.supLog[tday()]=S.supLog[tday()]||[],all=ids.every(i=>L.includes(i));S.supLog[tday()]=all?L.filter(i=>!ids.includes(i)):[...new Set(L.concat(ids))];save();route();if(!all)toast(ids.length+' itens marcados');return}
   if(a==='sup'){const L=S.supLog[tday()]=S.supLog[tday()]||[],i=L.indexOf(b.dataset.id);i<0?L.push(b.dataset.id):L.splice(i,1);save();route();return}
   if(a==='hab'){const L=S.habLog[tday()]=S.habLog[tday()]||[],i=L.indexOf(b.dataset.id);i<0?L.push(b.dataset.id):L.splice(i,1);save();route();return}
   if(a==='agua'){S.water[tday()]=(S.water[tday()]||0)+250;save();route();toast('+250 mL');return}
@@ -560,21 +567,22 @@ const R={},M={};
 const MEAL_T={'Café da manhã':'08:00','Almoço':'12:30','Lanche':'16:00','Jantar':'19:30'};
 const SUP_T={'manhã':'08:00','tarde':'14:00','noite':'21:00'};
 const HAB_IC={e_agua:'drop',s_acordar:'sun',s_sol:'sun',e_sol:'sun',s_cafe:'cup',s_jantar:'food',s_luzes:'moon',s_oculos:'glasses',s_telas:'phone',s_banho:'drop',s_desacelerar:'book',s_deitar:'bed',e_caminhada:'walk',e_resp:'leaf',p_pesar:'chart',p_forca:'dumb',p_registro:'cam',a_treino:'dumb',a_preparar:'shirt',a_mobilidade:'walk',t_devagar:'food',t_anotar:'pen',su_cafe:'pill',su_caixa:'pill',l_social:'users'};
+const rxNextRow=()=>{const n=nextApp(),w=n.days===1?'amanhã':WD[n.date.getDay()]+(n.days>6?' ('+fmtD(ymd(n.date))+')':'');return `<div class="tl"><span class="tt"></span><span class="tic">${ic('syr',18)}</span><a class="tb" href="#protocolo" style="text-decoration:none"><b>${esc(S.rx.med)}</b><span class="sub">Próxima aplicação: ${w}, ${pad(S.rx.hour)}h</span></a>${ic('chev',16)}</div>`};
 const mealRow=()=>{const n=(S.meals[tday()]||[]).length;return `<div class="tl"><span class="tt"></span><span class="tic">${ic('food',18)}</span><button class="tb" id="mealq"><b>Registrar refeição</b><span class="sub">${n?n+(n===1?' registrada hoje · ':' registradas hoje · '):''}Opcional · pode ser por foto</span></button>${ic('chev',16)}</div>`};
 const nowHM=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())};
 function timeline(dk){
   return routine(dk).map(x=>{let at=null,icn='check';
     if(x.k==='dose'){at=pad(S.rx.hour)+':00';icn='syr'}
     else if(x.k==='hab'){const h=S.habits.find(k=>k.id===x.id);at=h?h.time:null;icn=HAB_IC[h&&h.hid]||'spark'}
-    else if(x.k==='sup'){const q=S.sups.find(k=>k.id===x.id);at=SUP_T[q&&q.time]||'08:00';icn=isPep(q)?'syr':'pill'}
+    else if(x.k==='sup'){const q=supOf(x.id);at=String(x.id).includes('@')?String(x.id).split('@')[1]:(SUP_T[q&&q.time]||'08:00');icn=isPep(q)?'syr':q&&q.kind==='rx'?'doc':'pill'}
     else if(x.k==='meal'){at=MEAL_T[x.slot]||'12:00';icn='food'}
     else if(x.k==='sono'){at=pad((S.ob&&S.ob.wake!=null)?S.ob.wake:7)+':00';icn='bed'}
     else if(x.k==='agua')icn='drop';else if(x.k==='mov')icn='walk';
     let sub=x.s;
     if(x.k==='hab'){const h=S.habits.find(k=>k.id===x.id);sub=h&&h.note?esc(h.note):''}
-    else if(x.k==='sup'){const q=S.sups.find(k=>k.id===x.id);sub=q&&q.amount?esc(q.amount):''}
+    else if(x.k==='sup'){const q=supOf(x.id),tt=String(x.id).split('@')[1],n=q&&q.times?q.times.length:0;sub=[q&&q.amount?esc(q.amount):'',tt&&n>1?(q.times.indexOf(tt)+1)+'ª de '+n+' no dia':''].filter(Boolean).join(' · ')}
     else if(x.k==='meal'){const m=(S.meals[dk]||[]).filter(k=>k.slot===x.slot);sub=m.length?m.map(k=>k.kcal+' kcal · '+k.p+' g proteína').join(' + '):'Toque para registrar, pode ser por foto'}
-    return Object.assign({},x,{at,icn,s:sub,turno:x.k==='sup'?((S.sups.find(k=>k.id===x.id)||{}).time||'manhã'):null,pep:x.k==='sup'&&isPep(S.sups.find(k=>k.id===x.id))})}).reduce((acc,x)=>{
+    return Object.assign({},x,{at,icn,s:sub,turno:x.k==='sup'?((supOf(x.id)||{}).time||'manhã'):null,pep:x.k==='sup'&&soloItem(supOf(x.id))})}).reduce((acc,x)=>{
     if(x.k!=='sup'||x.pep)return acc.concat(x);
     const same=acc.find(y=>(y.k==='sup'||y.k==='supg')&&!y.pep&&y.at===x.at);
     if(!same)return acc.concat(x);
@@ -605,7 +613,7 @@ ${dayCard()}${d2Card()}${chs.map(c=>`<button class="card" data-chs="${c.id}" sty
 ${sec('Manhã',timed.filter(x=>T(x.at)>=4&&T(x.at)<12))}${sec('Tarde',timed.filter(x=>T(x.at)>=12&&T(x.at)<18))}${sec('Noite',timed.filter(x=>T(x.at)>=18||T(x.at)<4))}
 <section class="card" style="gap:0;padding-top:12px;padding-bottom:6px"><h2 style="font-size:15px;color:var(--mut);font-weight:700;margin-bottom:2px">Ao longo do dia</h2>
 ${agua?`<div class="tl ${agua.done?'done':''}"><span class="tt"></span><span class="tic">${ic('drop',18)}</span><div class="tb" style="cursor:default"><b>Água</b><span class="sub">${br(w/1000,2)} de ${br(g.water/1000,1)} L</span></div><button class="ib" id="aguaM" aria-label="Remover um copo" style="width:40px;height:40px">${ic('minus',16)}</button><button class="ib" id="aguaP" aria-label="Adicionar um copo de 250 mL" style="width:40px;height:40px">${ic('plus',16)}</button></div>`:''}
-${mealsOn()?'':mealRow()}${mov?tlRow(mov):''}${tl.filter(x=>!x.at&&x.k!=='agua'&&x.k!=='mov').map(tlRow).join('')}</section>
+${S.rx&&!tl.some(x=>x.k==='dose')?rxNextRow():''}${mealsOn()?'':mealRow()}${mov?tlRow(mov):''}${tl.filter(x=>!x.at&&x.k!=='agua'&&x.k!=='mov').map(tlRow).join('')}</section>
 ${tip?`<a href="#descubra" class="card" style="flex-direction:row;align-items:center;gap:12px;text-decoration:none;color:var(--ink)">${avatar(tip.c,36)}<div style="flex:1"><div class="lbl" style="color:var(--mut)">Dica do dia · ${esc(tip.c.h)}</div><b style="font-size:15px">${esc(tip.p.t)}</b></div>${ic('chev',16)}</a>`:''}
 <div class="grid2"><a href="#progresso" class="card" style="gap:4px;color:var(--ink);text-decoration:none"><span class="sub">Peso</span><span class="big" style="font-size:22px;font-weight:800">${lw?br(lw.kg,1)+' kg':'—'}</span><span class="sub">${lw&&fw&&ws.length>1?(lw.kg<=fw.kg?'−':'+')+br(Math.abs(fw.kg-lw.kg),1)+' kg desde o início':'Registre 1× por semana'}</span></a>
 <a href="#exames" class="card" style="gap:4px;color:var(--ink);text-decoration:none"><span class="sub">Exames</span><span class="big" style="font-size:22px;font-weight:800">${ex?fmtD(ex.date).split(', ')[1]||fmtD(ex.date):'—'}</span><span class="sub">${ex?ex.items.length+' marcadores':'Envie o seu laudo'}</span></a></div>
@@ -640,7 +648,7 @@ function d2Sheet(){
   });
 }
 function supgSheet(turno){
-  const xs=S.sups.filter(x=>x.time===turno&&!isPep(x));
+  const xs=S.sups.filter(x=>x.time===turno&&grpItem(x));
   const draw=el=>{const L=S.supLog[tday()]||[];el.innerHTML=`<h2 style="font-size:20px">Suplementos da ${turno}</h2><div class="sub">Um toque no círculo de Hoje marca todos. Aqui você marca um por um, se tomou só alguns.</div><div class="list">${xs.map(x=>`<div class="between" style="padding:8px 0;gap:12px"><div><b style="font-size:15px">${esc(x.name)}</b>${x.amount?`<div class="sub">${esc(x.amount)}</div>`:''}</div><button class="ck ${L.includes(x.id)?'on':''}" data-one="${x.id}" aria-pressed="${L.includes(x.id)}" aria-label="${esc(x.name)}">${L.includes(x.id)?ic('check',16):''}</button></div>`).join('')}</div><button class="btn b3" data-close style="flex:none">Pronto</button>`;
     el.querySelectorAll('[data-one]').forEach(b=>b.addEventListener('click',()=>{const M=S.supLog[tday()]=S.supLog[tday()]||[],i=M.indexOf(b.dataset.one);i<0?M.push(b.dataset.one):M.splice(i,1);save();draw(el)}))};
   sheet('<div id="sgb" style="display:flex;flex-direction:column;gap:12px"></div>',(el,close)=>{const b=el.querySelector('#sgb');draw(b);el.parentNode.addEventListener('click',e=>{if(e.target===el.parentNode||e.target.closest('[data-close]'))route()})});
@@ -966,22 +974,25 @@ const protoTitle=()=>S.meu.titulo||'Meu Protocolo';
 const rxLine=(doses)=>S.rx?`${S.rx.med}${doses&&S.rx.dose?' '+br(S.rx.dose)+' mg':''} · 1× por semana (${WD[S.rx.day]}, ${pad(S.rx.hour)}h)`:'';
 R.meu=()=>{
   const n=S.sups.length+S.habits.length+(S.rx?1:0),desde=S.meu.desde||(S.rx&&S.rx.start)||'';
-  const row=x=>`<button class="rrow" data-item="${x.id}" style="width:100%;border:0;background:none;text-align:left;padding:10px 0;color:var(--ink)"><span class="ib" style="border-radius:12px;width:40px;height:40px">${ic(isPep(x)?'syr':'pill',18)}</span><div style="flex:1"><b style="font-size:15px">${esc(x.name)}</b><div class="sub">${[x.amount,x.freq,x.note].filter(Boolean).map(esc).join(' · ')||'Toque para acrescentar dose, frequência ou observação'}</div></div>${ic('pen',16)}</button>`;
+  const row=x=>`<button class="rrow" data-item="${x.id}" style="width:100%;border:0;background:none;text-align:left;padding:10px 0;color:var(--ink)"><span class="ib" style="border-radius:12px;width:40px;height:40px">${ic(isPep(x)?'syr':x.kind==='rx'?'doc':'pill',18)}</span><div style="flex:1"><b style="font-size:15px">${esc(x.name)}</b><div class="sub">${[x.amount,soloItem(x)&&x.times&&x.times.length?x.times.join(' e '):'',x.days?daysTxt(x.days):x.freq,x.note].filter(Boolean).map(esc).join(' · ')||'Toque para acrescentar dose, dias ou observação'}</div></div>${ic('pen',16)}</button>`;
   const hrow=x=>{const [dn,du]=habAdh(x,7);return `<button class="rrow" data-hab="${x.id}" style="width:100%;border:0;background:none;text-align:left;padding:10px 0;color:var(--ink)"><span class="pill" style="flex:none;min-width:54px;justify-content:center">${esc(x.time)}</span><div style="flex:1"><b style="font-size:15px">${esc(x.name)}</b><div class="sub">${daysTxt(x.days)}${du?` · ${dn} de ${du} nos últimos 7 dias`:''}</div></div>${ic('pen',16)}</button>`};
   return `${header('Meu Protocolo','Monte, ajuste e compartilhe')}
 <section class="hero" style="gap:10px"><div class="between"><span class="lbl">${n} ${n===1?'item':'itens'}</span><button class="link" id="mtit" style="color:var(--lime);min-height:32px">Editar</button></div>
 <b style="font-size:24px;font-family:Manrope,sans-serif;line-height:1.2">${S.meu.titulo?esc(S.meu.titulo):'<span style="opacity:.75">Dê um nome ao seu protocolo</span>'}</b>${S.meu.objetivo?`<div style="color:var(--hero-mut)">${esc(S.meu.objetivo)}</div>`:''}
 <div class="sub" style="color:var(--hero-mut)">${desde?'Desde '+fmtD(desde):''}${S.rx?(desde?' · ':'')+'tratamento na semana '+week():''}</div>
 <button class="btn ${n>=3?'bl':'bh'}" id="shr" style="flex:none">${ic('share',18)}Compartilhar meu protocolo</button></section>
-${S.rx?`<a href="#protocolo" class="card" style="flex-direction:row;align-items:center;text-decoration:none;color:var(--ink)"><span class="ib" style="border-radius:12px">${ic('syr',20)}</span><div style="flex:1"><div class="sub">Protocolo prescrito</div><b>${esc(rxLine(true))}</b><div class="sub">Aplicações, locais e histórico</div></div>${ic('chev',18)}</a>`:`<button class="card" id="rxn2" style="border:0;flex-direction:row;align-items:center;text-align:left;color:var(--ink)"><span class="ib" style="border-radius:12px">${ic('syr',20)}</span><div style="flex:1"><b>Tem um tratamento prescrito?</b><div class="sub">Cadastre para ter lembretes e histórico</div></div>${ic('chev',18)}</button>`}
+<section class="card" style="gap:2px"><div class="between"><h2 style="font-size:17px">Protocolo prescrito</h2><button class="link" id="rxadd">${ic('plus',16)} Adicionar</button></div>
+${S.rx?`<a href="#protocolo" class="rrow" style="padding:10px 0;text-decoration:none;color:var(--ink)"><span class="ib" style="border-radius:12px;width:40px;height:40px">${ic('syr',18)}</span><div style="flex:1"><b style="font-size:15px">${esc(rxLine(true))}</b><div class="sub">Aplicações, locais e histórico</div></div>${ic('chev',16)}</a>`:''}
+<div class="list">${S.sups.filter(x=>x.kind==='rx').map(row).join('')}</div>
+${!S.rx&&!S.sups.some(x=>x.kind==='rx')?'<div class="sub" style="padding:6px 0">Cadastre o que foi prescrito para você: entra nos lembretes de Hoje e no resumo da consulta.</div>':''}</section>
 <section class="card" style="gap:2px"><div class="between"><h2 style="font-size:17px">Meus hábitos</h2><button class="link" id="habl2">${ic('plus',16)} Adicionar</button></div>${S.habits.length>7?`<div class="warn" style="margin-top:6px">${S.habits.length} hábitos. Começar com até 7 costuma dar mais certo. Tire os que não fazem sentido agora; dá para voltar com eles depois.</div>`:''}${S.habits.length?catOrder().map(c=>{const hs=S.habits.filter(x=>habCat(x.hid)===c).sort((a,b)=>a.time<b.time?-1:1);if(!hs.length)return '';const cat=HAB_CATS.find(x=>x[0]===c);return `<div class="lbl" style="color:var(--mut);margin-top:10px;display:flex;align-items:center;gap:6px">${ic(cat[2],14)}${cat[1]}</div><div class="list">${hs.map(hrow).join('')}</div>`}).join(''):'<div class="sub" style="padding:10px 0">Nenhum hábito ainda. Escolha alguns por tipo: sono, energia, movimento…</div>'}</section>
-<section class="card" style="gap:2px"><div class="between"><h2 style="font-size:17px">Meus itens</h2><button class="link" data-add="manhã">${ic('plus',16)} Adicionar</button></div><div class="sub">Suplementos e peptídeos, no turno em que você toma.</div>${S.sups.length?TURNOS.map(([k,l,i])=>{const xs=S.sups.filter(x=>x.time===k);return xs.length?`<div class="lbl" style="color:var(--mut);margin-top:10px;display:flex;align-items:center;gap:6px">${ic(i,14)}${l}</div><div class="list">${xs.map(row).join('')}</div>`:''}).join(''):'<div class="sub" style="padding:10px 0">Nenhum item ainda.</div>'}</section>
+<section class="card" style="gap:2px"><div class="between"><h2 style="font-size:17px">Meus itens</h2><button class="link" data-add="manhã">${ic('plus',16)} Adicionar</button></div><div class="sub">Suplementos e peptídeos, no turno em que você toma.</div>${S.sups.some(x=>x.kind!=='rx')?TURNOS.map(([k,l,i])=>{const xs=S.sups.filter(x=>x.time===k&&x.kind!=='rx');return xs.length?`<div class="lbl" style="color:var(--mut);margin-top:10px;display:flex;align-items:center;gap:6px">${ic(i,14)}${l}</div><div class="list">${xs.map(row).join('')}</div>`:''}).join(''):'<div class="sub" style="padding:10px 0">Nenhum item ainda.</div>'}</section>
 ${(()=>{const g=habGoal(),gl=(HAB_GOALS.find(x=>x[0]===g)||['','seu objetivo'])[1],sug=habsFor(g).filter(h=>!hasHab(h.id)).sort((a,b)=>(b.c||0)-(a.c||0)).slice(0,3).sort((a,b)=>habTime(a)<habTime(b)?-1:1);return `<section class="card" style="gap:6px"><div class="between"><div><div class="lbl" style="color:var(--pri)">Hábitos para ${esc(gl.toLowerCase())}</div><div class="sub">${S.habits.length} na sua rotina · horários ajustáveis</div></div><button class="link" id="habl">Ver todos</button></div>${sug.length?`<div class="list">${sug.map(h=>`<div class="rrow" style="padding:8px 0"><span class="pill" style="flex:none;min-width:54px;justify-content:center">${habTime(h)}</span><div style="flex:1"><b style="font-size:15px">${h.n}</b></div><button class="link" data-addh="${h.id}" style="flex:none">${ic('plus',16)}</button></div>`).join('')}</div>${sug.length>1?`<button class="btn b2" id="habAll" style="flex:none;min-height:44px">Adicionar estes ${sug.length}</button>`:''}`:'<div class="sub">Você já tem os principais. Veja outros em “Ver todos”.</div>'}</section>`})()}
 <a href="#peptideos" class="btn b3" style="flex:none">Procurar na biblioteca</a>
 <p class="demo">A dose de cada item é a que você informa. O Vyta não indica doses.</p>`;
 };
 M.meu=()=>{
-  on('shr',shareSheet);on('mtit',titleSheet);on('rxn2',rxSheet);
+  on('shr',shareSheet);on('mtit',titleSheet);on('rxadd',rxAddSheet);
   V.querySelectorAll('[data-item]').forEach(b=>b.addEventListener('click',()=>itemSheet(b.dataset.item)));
   V.querySelectorAll('[data-add]').forEach(b=>b.addEventListener('click',()=>pickSheet(b.dataset.add)));
   V.querySelectorAll('[data-hab]').forEach(b=>b.addEventListener('click',()=>habitSheet(b.dataset.hab)));
@@ -1019,19 +1030,39 @@ function pickSheet(turno){
     el.querySelector('#pman').addEventListener('click',()=>{close();itemSheet(null,turno)});
     draw()});
 }
-function itemSheet(id,turno){
-  const x=id?S.sups.find(i=>i.id===id):{name:'',amount:'',time:turno||'manhã',freq:'',note:''};if(!x)return;
-  sheet(`<h2 style="font-size:20px">${id?'Editar item':'Novo item'}</h2><div class="sub">Anote como você usa, para lembrar e para compartilhar se quiser. O Vyta não indica doses.</div>
-<label class="f">Nome<input class="in" id="iname" value="${esc(x.name)}" placeholder="Ex.: Vitamina D, BPC-157, Creatina"></label>
-<label class="f">A dose que você usa (opcional)<input class="in" id="iamt" value="${esc(x.amount)}" placeholder="Ex.: 1 cápsula, 250 mcg, 10 unidades"></label>
-<div class="grid2"><label class="f">Turno<select class="in" id="itime">${TURNOS.map(([k,l])=>`<option value="${k}" ${x.time===k?'selected':''}>${l}</option>`).join('')}</select></label>
-<label class="f">Frequência (opcional)<input class="in" id="ifreq" value="${esc(x.freq||'')}" placeholder="Ex.: seg a sex"></label></div>
-<label class="f">Observação (opcional)<input class="in" id="inote" maxlength="80" value="${esc(x.note||'')}" placeholder="Ex.: junto do café da manhã"></label>
-<button class="btn b1" id="iok" style="flex:none">Salvar</button>${id?'<button class="btn b3" id="idel" style="flex:none;color:var(--red)">Remover do protocolo</button>':''}`,(el,close)=>{
-    el.querySelector('#iok').addEventListener('click',()=>{const v=k=>el.querySelector(k).value.trim();if(!v('#iname')){toast('Digite o nome');return}
-      const d={name:v('#iname'),amount:v('#iamt'),time:el.querySelector('#itime').value,freq:v('#ifreq'),note:v('#inote')};
+function rxAddSheet(){
+  if(S.rx){itemSheet(null,'manhã','rx');return}
+  sheet(`<h2 style="font-size:20px">Adicionar tratamento prescrito</h2><div class="sub">Escolha o tipo. Dá para ter mais de um.</div>
+<button class="opt" id="rxw"><span class="oi">${ic('syr',20)}</span><span>Aplicação semanal<small>Caneta ou frasco, com rodízio de locais e calculadora</small></span></button>
+<button class="opt" id="rxo"><span class="oi">${ic('doc',20)}</span><span>Outro remédio ou tratamento<small>Comprimido, gota, pomada, aplicação diária…</small></span></button>`,(el,close)=>{
+    el.querySelector('#rxw').addEventListener('click',()=>{close();rxSheet()});
+    el.querySelector('#rxo').addEventListener('click',()=>{close();itemSheet(null,'manhã','rx')})});
+}
+function itemSheet(id,turno,kind){
+  const x=id?S.sups.find(i=>i.id===id):{name:'',amount:'',time:turno||'manhã',freq:'',note:'',kind:kind||''};if(!x)return;
+  const rx=x.kind==='rx',solo=rx||isPep(x);let days=(x.days||[0,1,2,3,4,5,6]).slice();
+  let times=(x.times&&x.times.length?x.times:[SUP_T[x.time]||'08:00']).slice();
+  const tmHTML=()=>times.map((t,i)=>`<div class="row" style="gap:8px"><input class="in" type="time" value="${t}" data-ti="${i}" aria-label="Horário ${i+1}" style="flex:1">${times.length>1?`<button class="ib" data-tr="${i}" aria-label="Remover horário ${i+1}" style="flex:none">${ic('x',16)}</button>`:''}</div>`).join('');
+  const ALL=[0,1,2,3,4,5,6],UTIL=[1,2,3,4,5],same=(a,b)=>a.length===b.length&&a.every(v=>b.includes(v));
+  let mode=same(days,ALL)?'todo':same(days,UTIL)?'util':'dias';
+  sheet(`<h2 style="font-size:20px">${rx?(id?'Tratamento prescrito':'Novo tratamento prescrito'):(id?'Editar item':'Novo item')}</h2><div class="sub">${rx?'Como está na sua receita. O Vyta lembra e organiza; não indica nem ajusta doses.':'Anote como você usa, para lembrar e para compartilhar se quiser. O Vyta não indica doses.'}</div>
+<label class="f">${rx?'Nome do remédio ou tratamento':'Nome'}<input class="in" id="iname" value="${esc(x.name)}" placeholder="${rx?'Ex.: o nome que está na receita':'Ex.: Vitamina D, BPC-157, Creatina'}"></label>
+<label class="f">${rx?'Dose da receita (opcional)':'A dose que você usa (opcional)'}<input class="in" id="iamt" value="${esc(x.amount)}" placeholder="${rx?'Ex.: como está escrito na receita':'Ex.: 1 cápsula, 250 mcg, 10 unidades'}"></label>
+${solo?`<div class="lbl" style="color:var(--mut)">Horários</div><div id="itimes" style="display:flex;flex-direction:column;gap:8px">${tmHTML()}</div><button class="link" id="itadd" style="align-self:flex-start">${ic('plus',16)} Adicionar horário</button><div class="sub" style="margin-top:-6px">Ex.: 07:00 e 21:00 para quem toma 2 vezes ao dia.</div>`:`<label class="f">Turno<select class="in" id="itime">${TURNOS.map(([k,l])=>`<option value="${k}" ${x.time===k?'selected':''}>${l}</option>`).join('')}</select></label>`}
+<div class="lbl" style="color:var(--mut)">Quando</div><div class="chips" id="ifq">${[['todo','Todo dia'],['util','Seg a sex'],['dias','Escolher dias']].map(([k,l])=>`<button class="chip ${mode===k?'on':''}" data-fq="${k}" aria-pressed="${mode===k}">${l}</button>`).join('')}</div>
+<div class="chips" id="idays" style="${mode==='dias'?'':'display:none'}">${WD.map((d,i)=>`<button class="chip ${days.includes(i)?'on':''}" data-wd="${i}" aria-pressed="${days.includes(i)}">${d.slice(0,3)}</button>`).join('')}</div>
+<label class="f">Observação (opcional)<input class="in" id="inote" maxlength="80" value="${esc(x.note||'')}" placeholder="${rx?'Ex.: em jejum, com água':'Ex.: junto do café da manhã'}"></label>
+<button class="btn b1" id="iok" style="flex:none">Salvar</button>${id?`<button class="btn b3" id="idel" style="flex:none;color:var(--red)">Remover do protocolo</button>`:''}`,(el,close)=>{
+    const tbind=()=>{const box=el.querySelector('#itimes');if(!box)return;box.querySelectorAll('[data-ti]').forEach(i=>i.addEventListener('change',()=>{times[+i.dataset.ti]=i.value}));box.querySelectorAll('[data-tr]').forEach(b=>b.addEventListener('click',()=>{times.splice(+b.dataset.tr,1);box.innerHTML=tmHTML();tbind()}))};
+    const tadd=el.querySelector('#itadd');if(tadd)tadd.addEventListener('click',()=>{const last=times[times.length-1]||'08:00',h=(+last.slice(0,2)+12)%24;times.push(pad(h<5?h+12:h)+last.slice(2));el.querySelector('#itimes').innerHTML=tmHTML();tbind()});tbind();
+    const paint=()=>{el.querySelectorAll('[data-fq]').forEach(b=>{b.classList.toggle('on',b.dataset.fq===mode);b.setAttribute('aria-pressed',b.dataset.fq===mode)});el.querySelector('#idays').style.display=mode==='dias'?'':'none';el.querySelectorAll('[data-wd]').forEach(b=>{const on=days.includes(+b.dataset.wd);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})};
+    el.querySelectorAll('[data-fq]').forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.fq;if(mode==='todo')days=ALL.slice();else if(mode==='util')days=UTIL.slice();paint()}));
+    el.querySelectorAll('[data-wd]').forEach(b=>b.addEventListener('click',()=>{const d=+b.dataset.wd,i=days.indexOf(d);i<0?days.push(d):days.splice(i,1);days.sort();paint()}));
+    el.querySelector('#iok').addEventListener('click',()=>{const v=k=>el.querySelector(k).value.trim();if(!v('#iname')){toast('Digite o nome');return}if(!days.length){toast('Escolha pelo menos um dia');return}
+      let tm=null;if(solo){tm=[...new Set(times.filter(t=>/^\d\d:\d\d$/.test(t)))].sort();if(!tm.length){toast('Escolha pelo menos um horário');return}}
+      const d={name:v('#iname'),amount:v('#iamt'),time:solo?turnoOf(tm[0]):el.querySelector('#itime').value,days:days.slice(),freq:daysTxt(days),note:v('#inote')};if(solo)d.times=tm;if(x.kind)d.kind=x.kind;
       if(id)Object.assign(x,d);else S.sups.push({id:'s'+Date.now().toString(36),...d});
-      if(!S.meu.desde)S.meu.desde=(S.rx&&S.rx.start)||tday();save();close();route();toast(id?'Item atualizado':'Item adicionado')});
+      if(!S.meu.desde)S.meu.desde=(S.rx&&S.rx.start)||tday();save();close();route();toast(id?'Item atualizado':rx?'Tratamento adicionado. Ele aparece em Hoje nos dias escolhidos.':'Item adicionado')});
     const del=el.querySelector('#idel');if(del)del.addEventListener('click',()=>{S.sups=S.sups.filter(i=>i.id!==id);save();close();route();toast('Item removido')});
   });
 }
@@ -1815,7 +1846,7 @@ function report(){
   `Meu Protocolo: ${protoTitle()}${S.meu.objetivo?' · objetivo: '+S.meu.objetivo:''}`,
   S.rx?`Protocolo (prescrição): ${S.rx.med}${S.rx.dose?' '+S.rx.dose+' mg':''}, ${S.rx.form==='caneta'?'caneta':S.rx.conc+' mg/mL'}, semana ${week()}`:'Protocolo: nenhum cadastrado',
   S.rx?`Aplicações (${apps.length}): `+(apps.map(a=>`${fmtD(a.date)} ${a.dose} mg ${a.site}${a.late?' (+'+a.late+'d)':''}`).join('; ')||'nenhuma'):null,
-  `Itens da rotina, com a dose informada pela pessoa: `+(S.sups.map(x=>x.name+(x.amount?' ('+x.amount+')':'')+' · '+x.time+(x.freq?' · '+x.freq:'')).join(', ')||'nenhum'),
+  `Itens da rotina, com a dose informada pela pessoa: `+(S.sups.map(x=>(x.kind==='rx'?'[prescrito] ':'')+x.name+(x.amount?' ('+x.amount+')':'')+' · '+x.time+(x.days?' · '+daysTxt(x.days):x.freq?' · '+x.freq:'')).join(', ')||'nenhum'),
   `Peso: `+(ws.length?ws.map(w=>`${fmtD(w.date)} ${br(w.kg,1)} kg`).join('; '):'sem registro'),
   `Rotina (7 dias): ${a7}% dos registros`,
   `Hábitos marcados um por um (últimos 14 dias): `+(S.habits.map(x=>{const [d,u]=habAdhR(x,14);return `${x.name} (${x.time}): ${d} de ${u} dias`}).join('; ')||'nenhum'),dayRespTxt(14),
@@ -1828,7 +1859,7 @@ function report(){
   const free=[`Resumo Vyta — ${S.name||''} — ${fmtD(tday())}`,'Versão simples, feita com os registros da própria pessoa. Uso educativo, não é orientação médica.','',
    `Meu Protocolo: ${protoTitle()}${S.meu.objetivo?' · objetivo: '+S.meu.objetivo:''}`,
    S.rx?`Tratamento prescrito: ${S.rx.med}${S.rx.dose?' '+S.rx.dose+' mg':''}, semana ${week()}`:null,
-   `Itens da rotina (dose informada pela pessoa): `+(S.sups.map(x=>x.name+(x.amount?' ('+x.amount+')':'')).join(', ')||'nenhum'),
+   `Itens da rotina (dose informada pela pessoa): `+(S.sups.map(x=>(x.kind==='rx'?'[prescrito] ':'')+x.name+(x.amount?' ('+x.amount+')':'')).join(', ')||'nenhum'),
    `Peso: `+(ws.length?`${br(fw.kg,1)} kg (${fmtD(fw.date)}) → ${br(lw.kg,1)} kg (${fmtD(lw.date)})`:'sem registro'),
    `Rotina (7 dias): ${a7}% dos registros`,
    `Hábitos marcados um por um (14 dias): `+(S.habits.map(x=>{const [d,u]=habAdhR(x,14);return `${x.name}: ${d} de ${u}`}).join('; ')||'nenhum'),dayRespTxt(14),'',
