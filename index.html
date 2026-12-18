@@ -524,7 +524,10 @@ function bioSheet(k){
 
 /* ---------- routine ---------- */
 /* Refeições em Hoje só para quem tem "Cuidar do peso" (decisão de 18/12). Os outros registram em Nutrição, se quiserem. */
-const mealsOn=()=>!!(S.ob&&(S.ob.goals||[]).includes('peso'));
+const mealsOn=()=>!!(S.ob&&(S.ob.goals||[]).some(g=>g==='peso'||g==='meta'));
+/* Peptídeo: escolhido na aba Peptídeos ou com o nome de um item da biblioteca. Fica na própria linha, fora do grupo de suplementos. */
+const normN=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
+let PEPN=null;const isPep=x=>{if(!x)return false;if(x.kind==='pep')return true;if(x.kind==='sup')return false;if(!PEPN)PEPN=new Set(KBI.filter(p=>p.cat!=='insumos').map(p=>normN(p.nome)));const n=normN(x.name);return PEPN.has(n)||PEPN.has(normN(String(x.name).split(/\s/)[0]))};
 function routine(dk){
   const d=parse(dk),it=[];
   if(S.rx){const done=S.apps.some(a=>a.date===dk);const due=d.getDay()===S.rx.day&&dk>=S.rx.start;
@@ -540,7 +543,7 @@ function routine(dk){
 const rPct=it=>it.length?Math.round(it.filter(x=>x.done).length/it.length*100):0;
 function doRoutine(b){
   const a=b.dataset.act;
-  if(a==='supg'){const ids=S.sups.filter(x=>x.time===b.dataset.id).map(x=>x.id),L=S.supLog[tday()]=S.supLog[tday()]||[],all=ids.every(i=>L.includes(i));S.supLog[tday()]=all?L.filter(i=>!ids.includes(i)):[...new Set(L.concat(ids))];save();route();if(!all)toast(ids.length+' itens marcados');return}
+  if(a==='supg'){const ids=S.sups.filter(x=>x.time===b.dataset.id&&!isPep(x)).map(x=>x.id),L=S.supLog[tday()]=S.supLog[tday()]||[],all=ids.every(i=>L.includes(i));S.supLog[tday()]=all?L.filter(i=>!ids.includes(i)):[...new Set(L.concat(ids))];save();route();if(!all)toast(ids.length+' itens marcados');return}
   if(a==='sup'){const L=S.supLog[tday()]=S.supLog[tday()]||[],i=L.indexOf(b.dataset.id);i<0?L.push(b.dataset.id):L.splice(i,1);save();route();return}
   if(a==='hab'){const L=S.habLog[tday()]=S.habLog[tday()]||[],i=L.indexOf(b.dataset.id);i<0?L.push(b.dataset.id):L.splice(i,1);save();route();return}
   if(a==='agua'){S.water[tday()]=(S.water[tday()]||0)+250;save();route();toast('+250 mL');return}
@@ -557,12 +560,13 @@ const R={},M={};
 const MEAL_T={'Café da manhã':'08:00','Almoço':'12:30','Lanche':'16:00','Jantar':'19:30'};
 const SUP_T={'manhã':'08:00','tarde':'14:00','noite':'21:00'};
 const HAB_IC={e_agua:'drop',s_acordar:'sun',s_sol:'sun',e_sol:'sun',s_cafe:'cup',s_jantar:'food',s_luzes:'moon',s_oculos:'glasses',s_telas:'phone',s_banho:'drop',s_desacelerar:'book',s_deitar:'bed',e_caminhada:'walk',e_resp:'leaf',p_pesar:'chart',p_forca:'dumb',p_registro:'cam',a_treino:'dumb',a_preparar:'shirt',a_mobilidade:'walk',t_devagar:'food',t_anotar:'pen',su_cafe:'pill',su_caixa:'pill',l_social:'users'};
+const mealRow=()=>{const n=(S.meals[tday()]||[]).length;return `<div class="tl"><span class="tt"></span><span class="tic">${ic('food',18)}</span><button class="tb" id="mealq"><b>Registrar refeição</b><span class="sub">${n?n+(n===1?' registrada hoje · ':' registradas hoje · '):''}Opcional · pode ser por foto</span></button>${ic('chev',16)}</div>`};
 const nowHM=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())};
 function timeline(dk){
   return routine(dk).map(x=>{let at=null,icn='check';
     if(x.k==='dose'){at=pad(S.rx.hour)+':00';icn='syr'}
     else if(x.k==='hab'){const h=S.habits.find(k=>k.id===x.id);at=h?h.time:null;icn=HAB_IC[h&&h.hid]||'spark'}
-    else if(x.k==='sup'){const q=S.sups.find(k=>k.id===x.id);at=SUP_T[q&&q.time]||'08:00';icn='pill'}
+    else if(x.k==='sup'){const q=S.sups.find(k=>k.id===x.id);at=SUP_T[q&&q.time]||'08:00';icn=isPep(q)?'syr':'pill'}
     else if(x.k==='meal'){at=MEAL_T[x.slot]||'12:00';icn='food'}
     else if(x.k==='sono'){at=pad((S.ob&&S.ob.wake!=null)?S.ob.wake:7)+':00';icn='bed'}
     else if(x.k==='agua')icn='drop';else if(x.k==='mov')icn='walk';
@@ -570,13 +574,13 @@ function timeline(dk){
     if(x.k==='hab'){const h=S.habits.find(k=>k.id===x.id);sub=h&&h.note?esc(h.note):''}
     else if(x.k==='sup'){const q=S.sups.find(k=>k.id===x.id);sub=q&&q.amount?esc(q.amount):''}
     else if(x.k==='meal'){const m=(S.meals[dk]||[]).filter(k=>k.slot===x.slot);sub=m.length?m.map(k=>k.kcal+' kcal · '+k.p+' g proteína').join(' + '):'Toque para registrar, pode ser por foto'}
-    return Object.assign({},x,{at,icn,s:sub,turno:x.k==='sup'?((S.sups.find(k=>k.id===x.id)||{}).time||'manhã'):null})}).reduce((acc,x)=>{
-    if(x.k!=='sup')return acc.concat(x);
-    const same=acc.find(y=>(y.k==='sup'||y.k==='supg')&&y.at===x.at);
+    return Object.assign({},x,{at,icn,s:sub,turno:x.k==='sup'?((S.sups.find(k=>k.id===x.id)||{}).time||'manhã'):null,pep:x.k==='sup'&&isPep(S.sups.find(k=>k.id===x.id))})}).reduce((acc,x)=>{
+    if(x.k!=='sup'||x.pep)return acc.concat(x);
+    const same=acc.find(y=>(y.k==='sup'||y.k==='supg')&&!y.pep&&y.at===x.at);
     if(!same)return acc.concat(x);
     const g=same.k==='supg'?same:Object.assign({},same,{k:'supg',act:'supg',id:same.turno,icn:'pill',ids:[same.id],names:[same.t]});
     g.ids.push(x.id);g.names.push(x.t);const n=g.ids.length,d=g.ids.filter(i=>(S.supLog[dk]||[]).includes(i)).length;
-    g.t='Itens da '+g.turno;g.s=(d&&d<n?d+' de '+n+' · ':'')+g.names.join(', ');g.done=d===n;
+    g.t='Suplementos da '+g.turno;g.s=(d&&d<n?d+' de '+n+' · ':'')+g.names.join(', ');g.done=d===n;
     return acc.filter(y=>y!==same).concat(g)},[]);
 }
 const greet=()=>{const h=new Date().getHours();return (h<5?'Boa noite':h<12?'Bom dia':h<18?'Boa tarde':'Boa noite')+(S.name?', '+esc(S.name.trim().split(' ')[0]):'')};
@@ -601,7 +605,7 @@ ${dayCard()}${d2Card()}${chs.map(c=>`<button class="card" data-chs="${c.id}" sty
 ${sec('Manhã',timed.filter(x=>T(x.at)>=4&&T(x.at)<12))}${sec('Tarde',timed.filter(x=>T(x.at)>=12&&T(x.at)<18))}${sec('Noite',timed.filter(x=>T(x.at)>=18||T(x.at)<4))}
 <section class="card" style="gap:0;padding-top:12px;padding-bottom:6px"><h2 style="font-size:15px;color:var(--mut);font-weight:700;margin-bottom:2px">Ao longo do dia</h2>
 ${agua?`<div class="tl ${agua.done?'done':''}"><span class="tt"></span><span class="tic">${ic('drop',18)}</span><div class="tb" style="cursor:default"><b>Água</b><span class="sub">${br(w/1000,2)} de ${br(g.water/1000,1)} L</span></div><button class="ib" id="aguaM" aria-label="Remover um copo" style="width:40px;height:40px">${ic('minus',16)}</button><button class="ib" id="aguaP" aria-label="Adicionar um copo de 250 mL" style="width:40px;height:40px">${ic('plus',16)}</button></div>`:''}
-${mov?tlRow(mov):''}${tl.filter(x=>!x.at&&x.k!=='agua'&&x.k!=='mov').map(tlRow).join('')}</section>
+${mealsOn()?'':mealRow()}${mov?tlRow(mov):''}${tl.filter(x=>!x.at&&x.k!=='agua'&&x.k!=='mov').map(tlRow).join('')}</section>
 ${tip?`<a href="#descubra" class="card" style="flex-direction:row;align-items:center;gap:12px;text-decoration:none;color:var(--ink)">${avatar(tip.c,36)}<div style="flex:1"><div class="lbl" style="color:var(--mut)">Dica do dia · ${esc(tip.c.h)}</div><b style="font-size:15px">${esc(tip.p.t)}</b></div>${ic('chev',16)}</a>`:''}
 <div class="grid2"><a href="#progresso" class="card" style="gap:4px;color:var(--ink);text-decoration:none"><span class="sub">Peso</span><span class="big" style="font-size:22px;font-weight:800">${lw?br(lw.kg,1)+' kg':'—'}</span><span class="sub">${lw&&fw&&ws.length>1?(lw.kg<=fw.kg?'−':'+')+br(Math.abs(fw.kg-lw.kg),1)+' kg desde o início':'Registre 1× por semana'}</span></a>
 <a href="#exames" class="card" style="gap:4px;color:var(--ink);text-decoration:none"><span class="sub">Exames</span><span class="big" style="font-size:22px;font-weight:800">${ex?fmtD(ex.date).split(', ')[1]||fmtD(ex.date):'—'}</span><span class="sub">${ex?ex.items.length+' marcadores':'Envie o seu laudo'}</span></a></div>
@@ -636,12 +640,13 @@ function d2Sheet(){
   });
 }
 function supgSheet(turno){
-  const xs=S.sups.filter(x=>x.time===turno);
-  const draw=el=>{const L=S.supLog[tday()]||[];el.innerHTML=`<h2 style="font-size:20px">Itens da ${turno}</h2><div class="sub">Um toque no círculo de Hoje marca todos. Aqui você marca um por um, se tomou só alguns.</div><div class="list">${xs.map(x=>`<div class="between" style="padding:8px 0;gap:12px"><div><b style="font-size:15px">${esc(x.name)}</b>${x.amount?`<div class="sub">${esc(x.amount)}</div>`:''}</div><button class="ck ${L.includes(x.id)?'on':''}" data-one="${x.id}" aria-pressed="${L.includes(x.id)}" aria-label="${esc(x.name)}">${L.includes(x.id)?ic('check',16):''}</button></div>`).join('')}</div><button class="btn b3" data-close style="flex:none">Pronto</button>`;
+  const xs=S.sups.filter(x=>x.time===turno&&!isPep(x));
+  const draw=el=>{const L=S.supLog[tday()]||[];el.innerHTML=`<h2 style="font-size:20px">Suplementos da ${turno}</h2><div class="sub">Um toque no círculo de Hoje marca todos. Aqui você marca um por um, se tomou só alguns.</div><div class="list">${xs.map(x=>`<div class="between" style="padding:8px 0;gap:12px"><div><b style="font-size:15px">${esc(x.name)}</b>${x.amount?`<div class="sub">${esc(x.amount)}</div>`:''}</div><button class="ck ${L.includes(x.id)?'on':''}" data-one="${x.id}" aria-pressed="${L.includes(x.id)}" aria-label="${esc(x.name)}">${L.includes(x.id)?ic('check',16):''}</button></div>`).join('')}</div><button class="btn b3" data-close style="flex:none">Pronto</button>`;
     el.querySelectorAll('[data-one]').forEach(b=>b.addEventListener('click',()=>{const M=S.supLog[tday()]=S.supLog[tday()]||[],i=M.indexOf(b.dataset.one);i<0?M.push(b.dataset.one):M.splice(i,1);save();draw(el)}))};
   sheet('<div id="sgb" style="display:flex;flex-direction:column;gap:12px"></div>',(el,close)=>{const b=el.querySelector('#sgb');draw(b);el.parentNode.addEventListener('click',e=>{if(e.target===el.parentNode||e.target.closest('[data-close]'))route()})});
 }
 M.inicio=()=>{
+  on('mealq',()=>mealSheet(slotNow()));
   V.querySelectorAll('[data-dka]').forEach(b=>b.addEventListener('click',()=>{const dk=b.dataset.dk,a=b.dataset.dka,p0=points(),l0=levelOf(p0).i;dayAnswer(dk,a);route();const l1=levelOf(points()).i;if(l1>l0)levelSheet(l1);else toast(a==='nao'?'Registrado. Amanhã é outro dia.':(dk===tday()?'Dia registrado':'Ontem registrado')+(points()>p0?': +'+(points()-p0)+' pontos':''))}));
   V.querySelectorAll('[data-dkc]').forEach(b=>b.addEventListener('click',()=>{dayClear(b.dataset.dkc);save();route()}));
   on('ynao',()=>{S.yAsk=tday();save();route()});
@@ -690,7 +695,8 @@ const BADGES=[
  ['desafio','Desafio concluído','Terminou um desafio de parceiro','award',()=>chDone().length>0],
  ['trinta','30 dias de cuidado','30 dias ativos no Vyta','leaf',()=>activeDays().size>=30],
  ['dupla','Dupla','Terminou um desafio em dupla','user',()=>chDone().some(c=>S.duo[c.id]&&!S.duo[c.id].pend)],
- ['amigo','Bom de convite','Um amigo começou pelo seu convite','heart',()=>S.inv.friends.some(f=>f.act>=3)]];
+ ['amigo','Bom de convite','Um amigo começou pelo seu convite','heart',()=>S.inv.friends.some(f=>f.act>=3)],
+ ['embaixador','Embaixador','12 amigos ativos pelo seu convite','award',()=>S.inv.friends.filter(f=>f.act>=3).length>=INV_MAX]];
 const badgesOn=()=>BADGES.filter(b=>{try{return !!b[4]()}catch(e){return false}}).map(b=>b[0]);
 /* Modo "Só lembretes" e "Como foi ontem?" (18/12). "Fiz tudo" marca os hábitos e itens do dia; trocar a resposta desfaz. */
 const DAY_A=[['tudo','Fiz tudo'],['parte','Fiz parte'],['nao','Não deu']];const dayL=a=>(DAY_A.find(x=>x[0]===a)||['',''])[1];
@@ -889,7 +895,7 @@ const HABS=[
  {id:'s_banho',g:['sono'],n:'Banho morno',t:['B',-90],how:'Um banho morno 1 a 2 horas antes de deitar.',why:'Depois do banho a temperatura do corpo cai, e isso é um sinal de sono.',ev:'moderada'},
  {id:'s_desacelerar',g:['sono'],c:1,n:'Desacelerar',t:['B',-30],how:'Leitura, alongamento leve ou respiração lenta. Nada de trabalho.',why:'Uma rotina repetida antes de deitar ensina o corpo a reconhecer a hora de dormir.',ev:'moderada'},
  {id:'s_deitar',g:['sono','meta','long'],c:1,n:'Hora de deitar',t:['B',0],how:'Busque de 7 a 9 horas de sono.',why:'Dormir pouco piora a energia, o apetite e o controle da glicose no dia seguinte.',ev:'forte'},
- {id:'e_agua',g:['ener','long'],c:1,n:'Copo de água ao acordar',t:['W',0],how:'Um copo grande antes do café.',why:'Mesmo uma desidratação leve pode dar cansaço e falta de concentração.',ev:'moderada'},
+ {id:'e_agua',g:['ener','long'],n:'Copo de água ao acordar',t:['W',0],how:'Um copo grande antes do café.',why:'Mesmo uma desidratação leve pode dar cansaço e falta de concentração.',ev:'moderada'},
  {id:'e_sol',g:['ener'],c:1,n:'Banho de sol pela manhã',t:['W',30],how:'10 a 20 minutos ao ar livre, de preferência caminhando.',why:'A luz natural cedo aumenta o estado de alerta e melhora o sono da noite seguinte.',ev:'moderada'},
  {id:'e_caminhada',g:['ener','meta','peso'],c:1,n:'Caminhada depois do almoço',t:'13:00',how:'10 a 15 minutos em ritmo leve.',why:'Reduz a sonolência da tarde e o pico de glicose depois da refeição.',ev:'moderada'},
  {id:'e_resp',g:['ener','long'],n:'Respiração ou pausa de 5 minutos',t:'16:00',how:'Respire devagar: 4 segundos para entrar, 6 para sair.',why:'Ajuda a baixar o estresse, que é uma das causas comuns de cansaço.',ev:'inicial'},
@@ -925,6 +931,10 @@ const habCore=g=>{const o=S.ob||{};if(g==='long'&&(o.habits||[]).length){const i
 const hasHab=hid=>S.habits.some(x=>x.hid===hid);
 function addHabit(hid,quiet){const h=HABS.find(x=>x.id===hid);if(!h||hasHab(hid))return;S.habits.push({id:'h'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),hid,name:h.n,time:habTime(h),days:daysOf(h),note:'',since:tday()});if(!S.meu.desde)S.meu.desde=(S.rx&&S.rx.start)||tday();if(!quiet){save();toast('Hábito adicionado à sua rotina')}}
 const habOn=(x,dk)=>(x.days||[0,1,2,3,4,5,6]).includes(parse(dk).getDay());
+/* Para o resumo da consulta: conta só o que foi marcado item por item; os dias respondidos de uma vez aparecem à parte. */
+const habAdhR=(x,n)=>{let due=0,done=0;for(let i=0;i<n;i++){const dk=ymd(addDays(today(),-i));if(x.since&&dk<x.since)break;if(!habOn(x,dk))continue;const au=(S.dayLog&&S.dayLog[dk]&&S.dayLog[dk].h)||[];if(au.includes(x.id)||(S.dayLog&&S.dayLog[dk]&&S.dayLog[dk].a!=='tudo'&&!(S.habLog[dk]||[]).includes(x.id)&&S.dayLog[dk]))continue;due++;if((S.habLog[dk]||[]).includes(x.id))done++}return [done,due]};
+const dayResp=n=>{const c={tudo:0,parte:0,nao:0};for(let i=0;i<n;i++){const d=S.dayLog&&S.dayLog[ymd(addDays(today(),-i))];if(d&&c[d.a]!=null)c[d.a]++}return c};
+const dayRespTxt=n=>{const c=dayResp(n);return c.tudo+c.parte+c.nao?`Dias respondidos de uma vez (${n} dias, sem marcar item por item): fiz tudo ${c.tudo} · fiz parte ${c.parte} · não deu ${c.nao}`:null};
 const habAdh=(x,n)=>{let due=0,done=0;for(let i=0;i<n;i++){const dk=ymd(addDays(today(),-i));if(x.since&&dk<x.since)break;if(!habOn(x,dk))continue;due++;if((S.habLog[dk]||[]).includes(x.id))done++}return [done,due]};
 const evPill=ev=>`<span class="pill" style="font-size:11px;${ev==='forte'?'':ev==='moderada'?'background:var(--soft)':'background:var(--bg);color:var(--mut)'}">${HAB_EV[ev]}</span>`;
 function habLibSheet(g){
@@ -956,7 +966,7 @@ const protoTitle=()=>S.meu.titulo||'Meu Protocolo';
 const rxLine=(doses)=>S.rx?`${S.rx.med}${doses&&S.rx.dose?' '+br(S.rx.dose)+' mg':''} · 1× por semana (${WD[S.rx.day]}, ${pad(S.rx.hour)}h)`:'';
 R.meu=()=>{
   const n=S.sups.length+S.habits.length+(S.rx?1:0),desde=S.meu.desde||(S.rx&&S.rx.start)||'';
-  const row=x=>`<button class="rrow" data-item="${x.id}" style="width:100%;border:0;background:none;text-align:left;padding:10px 0;color:var(--ink)"><span class="ib" style="border-radius:12px;width:40px;height:40px">${ic('pill',18)}</span><div style="flex:1"><b style="font-size:15px">${esc(x.name)}</b><div class="sub">${[x.amount,x.freq,x.note].filter(Boolean).map(esc).join(' · ')||'Toque para acrescentar dose, frequência ou observação'}</div></div>${ic('pen',16)}</button>`;
+  const row=x=>`<button class="rrow" data-item="${x.id}" style="width:100%;border:0;background:none;text-align:left;padding:10px 0;color:var(--ink)"><span class="ib" style="border-radius:12px;width:40px;height:40px">${ic(isPep(x)?'syr':'pill',18)}</span><div style="flex:1"><b style="font-size:15px">${esc(x.name)}</b><div class="sub">${[x.amount,x.freq,x.note].filter(Boolean).map(esc).join(' · ')||'Toque para acrescentar dose, frequência ou observação'}</div></div>${ic('pen',16)}</button>`;
   const hrow=x=>{const [dn,du]=habAdh(x,7);return `<button class="rrow" data-hab="${x.id}" style="width:100%;border:0;background:none;text-align:left;padding:10px 0;color:var(--ink)"><span class="pill" style="flex:none;min-width:54px;justify-content:center">${esc(x.time)}</span><div style="flex:1"><b style="font-size:15px">${esc(x.name)}</b><div class="sub">${daysTxt(x.days)}${du?` · ${dn} de ${du} nos últimos 7 dias`:''}</div></div>${ic('pen',16)}</button>`};
   return `${header('Meu Protocolo','Monte, ajuste e compartilhe')}
 <section class="hero" style="gap:10px"><div class="between"><span class="lbl">${n} ${n===1?'item':'itens'}</span><button class="link" id="mtit" style="color:var(--lime);min-height:32px">Editar</button></div>
@@ -998,7 +1008,7 @@ function pickSheet(turno){
 <div class="sub">Só o nome entra. Depois, toque no item para anotar a dose que você usa. O Vyta não indica doses.</div>
 <button class="btn b1" id="pok" style="flex:none" disabled>Escolha os itens</button><button class="link" id="pman" style="align-self:center">Não achou? Digitar o nome</button>`,(el,close)=>{
     const draw=()=>{const groups=(tab==='sup'?SUP_LIB:peps()).map(([g,xs])=>[g,xs.filter(n=>!q||n.toLowerCase().includes(q))]).filter(g=>g[1].length);
-      el.querySelector('#pl').innerHTML=groups.length?groups.map(([g,xs])=>`<div><div class="lbl" style="color:var(--mut);margin-bottom:6px">${esc(g)}</div><div class="chips">${xs.map(n=>{const on=sel.has(n),ja=has(n);return `<button class="chip ${on||ja?'on':''}" data-pk="${esc(n)}" ${ja?'disabled':''} aria-pressed="${on||ja}">${esc(n)}${ja?' · já está':''}</button>`}).join('')}</div></div>`).join(''):'<div class="sub">Nada encontrado. Use "Digitar o nome".</div>'+(tab==='pep'?'':'');
+      el.querySelector('#pl').innerHTML=(tab==='pep'?'<div class="warn">Use só com acompanhamento de quem prescreveu. A maioria destes peptídeos não tem registro na Anvisa para uso humano.</div>':'')+(groups.length?groups.map(([g,xs])=>`<div><div class="lbl" style="color:var(--mut);margin-bottom:6px">${esc(g)}</div><div class="chips">${xs.map(n=>{const on=sel.has(n),ja=has(n),pp=tab==='pep'&&KBI.find(k=>k.nome===n),st=pp?(pp.br?'registrado, com prescrição':'sem registro no Brasil'):'';return `<button class="chip ${on||ja?'on':''}" data-pk="${esc(n)}" ${ja?'disabled':''} aria-pressed="${on||ja}" ${st?'style="text-align:left;line-height:1.2;padding:6px 14px"':''}>${esc(n)}${ja?' · já está':''}${st?`<small style="display:block;font-size:11px;font-weight:500;color:var(--mut)">${st}</small>`:''}</button>`}).join('')}</div></div>`).join(''):'<div class="sub">Nada encontrado. Use "Digitar o nome".</div>');
       const b=el.querySelector('#pok');b.disabled=!sel.size;b.textContent=sel.size?`Adicionar ${sel.size} ${sel.size===1?'item':'itens'}`:'Escolha os itens'};
     el.querySelectorAll('[data-tb]').forEach(b=>b.addEventListener('click',()=>{tab=b.dataset.tb;el.querySelectorAll('[data-tb]').forEach(x=>x.classList.toggle('on',x===b));draw()}));
     el.querySelectorAll('[data-tu]').forEach(b=>b.addEventListener('click',()=>{turno=b.dataset.tu;el.querySelectorAll('[data-tu]').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)})}));
@@ -1684,12 +1694,13 @@ function retroSheet(mk){const m=parse(mk+'-01');sheet(`<h2 style="font-size:20px
 R.convite=()=>{const code=myCode(),fr=S.inv.friends,mo=invMonths(),used=Math.min(fr.length,5);
   return `${header('Convide amigos','Os dois ganham, e os meses se somam','perfil')}
 <section class="hero" style="gap:10px">${S.inv.founder?`<span class="pill" style="align-self:flex-start;background:var(--lime);color:var(--lime-ink)">${ic('award',14)} Membro fundador</span>`:''}
-<div><b style="font-size:40px;font-family:Manrope,sans-serif;line-height:1">${mo}</b> <span style="color:var(--hero-mut)">${mo===1?'mês':'meses'} de Vyta Plus guardados</span></div>${mo>=INV_MAX?'<div class="sub" style="color:var(--lime)">Você chegou ao máximo de 12 meses. Obrigado por trazer tanta gente!</div>':`<div class="sub" style="color:var(--hero-mut)">Até 12 meses. ${mo?'Faltam '+(INV_MAX-mo)+' para o máximo.':''}</div>`}
+<div><b style="font-size:40px;font-family:Manrope,sans-serif;line-height:1">${mo}</b> <span style="color:var(--hero-mut)">${mo===1?'mês':'meses'} de Vyta Plus guardados</span></div>${mo>=INV_MAX?'<div class="sub" style="color:var(--lime)">Você chegou aos 12 meses e virou Embaixador. Seus próximos convites continuam valendo prêmios.</div>':`<div class="sub" style="color:var(--hero-mut)">Até 12 meses. ${mo?'Faltam '+(INV_MAX-mo)+' para o máximo.':''}</div>`}
 <div class="sub" style="color:var(--hero-mut)">Seu código</div><div class="between" style="background:var(--hero2);border-radius:14px;padding:10px 14px"><b style="font-size:22px;letter-spacing:.06em">${code}</b><button class="link" id="cpc" style="color:var(--lime)">Copiar</button></div>
 <button class="btn bl" id="invgo" style="flex:none">${ic('share',18)}Convidar amigos</button></section>
 <section class="card" style="gap:10px"><h2 style="font-size:17px">Como funciona</h2><div class="list" style="font-size:14px">${[['1','Mande o seu link ou código para quem você quiser.'],['2','Seu amigo entra e ganha 1 mês de Vyta Plus.'],['3','Quando ele usar o app por 3 dias, você ganha 1 mês. Cada amigo ativo soma mais um, até 12 meses.']].map(([n,t])=>`<div class="row" style="align-items:flex-start"><span class="pill" style="flex:none;min-width:28px;justify-content:center">${n}</span><span>${t}</span></div>`).join('')}</div></section>
 ${S.inv.founder?`<section class="card" style="gap:8px"><div class="between"><h2 style="font-size:17px">Convites de fundador</h2><b>${used} de 5</b></div><div class="row" style="gap:6px">${Array.from({length:5},(_,i)=>`<span style="flex:1;height:8px;border-radius:4px;background:${i<used?'var(--pri)':'var(--line)'}"></span>`).join('')}</div><div class="sub">No lançamento, cada fundador tem 5 convites. Quando o Vyta abrir para todos, os convites ficam livres.</div></section>`:''}
-<section class="card" style="gap:4px"><h2 style="font-size:17px">Seus amigos</h2>${fr.length?`<div class="list">${fr.map(f=>`<div class="between" style="padding:6px 0"><div><b style="font-size:15px">${esc(f.n)}</b><div class="sub">Entrou em ${fmtD(f.d)} · ${Math.min(f.act,3)} de 3 dias ativos</div></div>${f.act>=3?(fr.filter(x=>x.act>=3).indexOf(f)<INV_MAX?'<span class="pill" style="background:var(--lime);color:var(--lime-ink)">+1 mês</span>':'<span class="sub">teto atingido</span>'):'<span class="sub">aguardando</span>'}</div>`).join('')}</div>`:'<div class="sub">Ninguém entrou pelo seu convite ainda.</div>'}
+<section class="card" style="gap:8px"><div class="between"><h2 style="font-size:17px">Depois dos 12 meses</h2>${mo>=INV_MAX?'<span class="pill" style="background:var(--lime);color:var(--lime-ink)">Liberado</span>':''}</div><div class="sub">${mo>=INV_MAX?'Você é Embaixador. Os próximos amigos rendem:':'Quem chega aos 12 meses vira Embaixador e continua ganhando, sem custo:'}</div><div class="list" style="font-size:14px">${[['award','Selo Embaixador','Conquista no seu perfil e nos cartões'],['spark','Novidades antes de todo mundo','Você testa as funções novas primeiro'],['leaf','Tema exclusivo','Cores só para Embaixadores']].map(([i,a,b])=>`<div class="row" style="align-items:center;gap:10px"><span class="tic">${ic(i,16)}</span><div><b>${a}</b><div class="sub">${b}</div></div></div>`).join('')}</div>${mo>=INV_MAX?'<div class="sub">Novidades e tema chegam na versão publicada.</div>':''}</section>
+<section class="card" style="gap:4px"><h2 style="font-size:17px">Seus amigos</h2>${fr.length?`<div class="list">${fr.map(f=>`<div class="between" style="padding:6px 0"><div><b style="font-size:15px">${esc(f.n)}</b><div class="sub">Entrou em ${fmtD(f.d)} · ${Math.min(f.act,3)} de 3 dias ativos</div></div>${f.act>=3?(fr.filter(x=>x.act>=3).indexOf(f)<INV_MAX?'<span class="pill" style="background:var(--lime);color:var(--lime-ink)">+1 mês</span>':'<span class="pill">Embaixador</span>'):'<span class="sub">aguardando</span>'}</div>`).join('')}</div>`:'<div class="sub">Ninguém entrou pelo seu convite ainda.</div>'}
 <div class="sub" style="margin-top:6px">Você vê só que o amigo entrou e se ele está usando. Nunca os dados de saúde dele.</div>
 ${used<5||!S.inv.founder?`<button class="btn b3" id="fsim" style="flex:none;margin-top:6px">Simular um amigo entrando (demonstração)</button>`:'<div class="sub" style="margin-top:6px">Você usou os 5 convites de fundador.</div>'}</section>
 <section class="card" style="gap:2px"><h2 style="font-size:17px">Outras formas de convidar</h2><div class="list">${[['award','Desafio em dupla','Em Hoje, toque num desafio e chame alguém para fazer junto.','inicio'],['share','Cartão de conquista','Sai com o seu código impresso.','conquistas'],['cal','Retrospectiva do mês','Seu mês num cartão para postar.','conquistas'],['list','Rotina compartilhada','Em Meu Protocolo › Compartilhar, o link "Usar esta rotina".','meu']].map(([i,a,b,h])=>`<a href="#${h}" class="rrow" style="padding:10px 0;text-decoration:none;color:var(--ink)"><span class="tic">${ic(i,18)}</span><div style="flex:1"><b style="font-size:15px">${a}</b><div class="sub">${b}</div></div>${ic('chev',16)}</a>`).join('')}</div></section>
@@ -1807,7 +1818,7 @@ function report(){
   `Itens da rotina, com a dose informada pela pessoa: `+(S.sups.map(x=>x.name+(x.amount?' ('+x.amount+')':'')+' · '+x.time+(x.freq?' · '+x.freq:'')).join(', ')||'nenhum'),
   `Peso: `+(ws.length?ws.map(w=>`${fmtD(w.date)} ${br(w.kg,1)} kg`).join('; '):'sem registro'),
   `Rotina (7 dias): ${a7}% dos registros`,
-  `Hábitos (últimos 14 dias): `+(S.habits.map(x=>{const [d,u]=habAdh(x,14);return `${x.name} (${x.time}): ${d} de ${u} dias`}).join('; ')||'nenhum'),
+  `Hábitos marcados um por um (últimos 14 dias): `+(S.habits.map(x=>{const [d,u]=habAdhR(x,14);return `${x.name} (${x.time}): ${d} de ${u} dias`}).join('; ')||'nenhum'),dayRespTxt(14),
   FEAT.sensores?`Sono médio: ${sl.length?fmtSleep(avg(sl)):'sem registro'} · FC repouso: ${fc.length?Math.round(avg(fc))+' bpm':'—'} · HRV: ${hv.length?Math.round(avg(hv))+' ms':'—'} (registro manual)`:null,
   `Sintomas: `+(S.symptoms.map(x=>`${fmtD(x.date)} ${x.what} (${x.level})`).join('; ')||'nenhum'),'',
   `Exames (${S.exams.length}), comparados com a faixa impressa no laudo:`,...(S.exams.length?S.exams.slice().sort((a,b)=>a.date<b.date?-1:1).flatMap(e=>[`${fmtD(e.date)}${e.lab?' · '+e.lab:''}:`,...e.items.map(i=>`  ${mName(i)}: ${br(i.v)} ${i.u} (ref. ${refTxt(i)})${i.min!=null||i.max!=null?' · '+mStatus(i)+' da faixa':''}`)]):['- nenhum exame registrado']),'',
@@ -1820,7 +1831,7 @@ function report(){
    `Itens da rotina (dose informada pela pessoa): `+(S.sups.map(x=>x.name+(x.amount?' ('+x.amount+')':'')).join(', ')||'nenhum'),
    `Peso: `+(ws.length?`${br(fw.kg,1)} kg (${fmtD(fw.date)}) → ${br(lw.kg,1)} kg (${fmtD(lw.date)})`:'sem registro'),
    `Rotina (7 dias): ${a7}% dos registros`,
-   `Hábitos (14 dias): `+(S.habits.map(x=>{const [d,u]=habAdh(x,14);return `${x.name}: ${d} de ${u}`}).join('; ')||'nenhum'),'',
+   `Hábitos marcados um por um (14 dias): `+(S.habits.map(x=>{const [d,u]=habAdhR(x,14);return `${x.name}: ${d} de ${u}`}).join('; ')||'nenhum'),dayRespTxt(14),'',
    `Dúvidas para levar à consulta (${S.questions.length}):`,...(S.questions.length?S.questions.map(x=>`- ${x.t}`):['- nenhuma anotada'])].filter(x=>x!==null).join('\n');
   sheet(`<h2 style="font-size:20px">Resumo para a consulta</h2><div class="sub">${full?'Histórico completo: protocolo, doses que você registrou, peso, sintomas, exames, dúvidas e conversas com a Vyta AI.':'Versão simples, grátis. O resumo completo faz parte do Vyta Plus.'}</div><div class="card">${S.rx?`<div class="between"><span>Semana do protocolo</span><b>${week()}</b></div><div class="between"><span>Aplicações no dia certo</span><b>${apps.filter(a=>!a.late).length} de ${apps.length}</b></div>`:''}<div class="between"><span>Peso</span><b>${fw?br(fw.kg,1):'—'} → ${lw?br(lw.kg,1):'—'} kg</b></div><div class="between"><span>Rotina, 7 dias</span><b>${a7}%</b></div>${FEAT.sensores?`<div class="between"><span>Sono médio</span><b>${sl.length?fmtSleep(avg(sl)):'—'}</b></div>`:''}<div class="between"><span>Sintomas registrados</span><b>${S.symptoms.length}</b></div><div class="between"><span>Exames registrados</span><b>${S.exams.length}</b></div><div class="between"><span>Dúvidas anotadas</span><b>${S.questions.length}</b></div><div class="between"><span>Mensagens à Vyta AI</span><b>${S.log.length}</b></div></div>
 <pre style="white-space:pre-wrap;font-size:13px;background:var(--card);border-radius:12px;padding:12px;margin:0">${esc(full?txt:free)}</pre>${full?'':`<section class="card" style="gap:8px;background:var(--soft)"><b>Resumo completo no Vyta Plus</b><div class="sub">Inclui todas as aplicações, sintomas, exames e o histórico das conversas com a Vyta AI, dia a dia.</div><button class="btn b1" id="rpu" style="flex:none">Ver planos</button></section>`}<button class="btn b1" id="cp" style="flex:none">Copiar texto</button><button class="btn b3" data-close style="flex:none">Fechar</button>`,(el)=>{
