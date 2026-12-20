@@ -95,7 +95,7 @@ textarea.in{padding:12px 14px;min-height:90px}
 nav.tabs{position:fixed;bottom:0;left:0;right:0;margin:0 auto;width:100%;max-width:440px;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 4px calc(10px + env(safe-area-inset-bottom));z-index:5}
 @media(min-width:600px){nav.tabs{bottom:24px;border-radius:0 0 32px 32px}}
 nav.tabs a{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;font-weight:600;color:var(--mut);text-decoration:none;min-height:48px;justify-content:flex-start;text-align:center;line-height:1.15}
-nav.tabs a.on{color:var(--ink)}
+nav.tabs a.on{color:var(--ink)}nav.tabs a{white-space:nowrap}@media(max-width:389px){nav.tabs a{font-size:9.8px;letter-spacing:-.15px}}
 nav.tabs .ti{display:flex;align-items:center;justify-content:center;width:46px;height:30px;border-radius:15px}
 nav.tabs a.on .ti{background:var(--soft);color:var(--soft-ink)}nav.tabs a[href="#ia"] .ti{border:1.5px solid var(--lime)}nav.tabs a[href="#ia"].on .ti{background:var(--lime);color:var(--lime-ink)}
 .wm{font-family:Manrope,sans-serif;font-weight:800;letter-spacing:-.055em;line-height:1;color:var(--ink)}
@@ -718,8 +718,8 @@ const G=()=>S.plan||(S.plan=makePlan());
 const pro=()=>FEAT.piloto||(!!S.sub&&!(S.sub==='convite'&&S.plusAte&&S.plusAte<tday()));
 const toPay=()=>{if(FEAT.piloto){toast('No piloto, todas as funções estão liberadas.');return}S.stage='paywall';save();render()};
 
-/* 3 abas no piloto (Hoje, Meu Protocolo, Evolução). A Vyta AI e o resumo da consulta ficam em Hoje e na Evolução. */
-const tabs=FEAT.descubra?[['inicio','Hoje','home'],['meu','Meu Protocolo','syr'],['ia','Vyta AI','spark'],['descubra','Descubra','compass'],['saude','Saúde','pulse']]:DEMO?[['inicio','Hoje','home'],['meu','Meu Protocolo','syr'],['comunidade','Comunidade','users'],['progresso','Evolução','chart']]:[['inicio','Hoje','home'],['meu','Meu Protocolo','syr'],['progresso','Evolução','chart']];
+/* 20/12 (noite, decisão dos donos): 5 abas no piloto (Hoje, Meu Protocolo, Vyta AI no centro, Comunidade, Evolução). Antes eram 3. O resumo da consulta fica em Hoje e na Evolução. */
+const tabs=FEAT.descubra?[['inicio','Hoje','home'],['meu','Meu Protocolo','syr'],['ia','Vyta AI','spark'],['descubra','Descubra','compass'],['saude','Saúde','pulse']]:[['inicio','Hoje','home'],['meu','Meu Protocolo','syr'],['ia','Vyta AI','spark'],['comunidade','Comunidade','users'],['progresso','Evolução','chart']];
 function renderTabs(cur){
   const T=document.getElementById('tabs');
   if(S.stage!=='app'){T.innerHTML='';T.style.display='none';return}
@@ -921,7 +921,7 @@ const ckBtn=(x,lg)=>`<button class="ck ${lg?'lg':''} ${x.done?'on':''}" data-act
 const tlRow=x=>`<div class="tl ${x.done?'done':''}"><span class="tt">${x.at||''}</span><span class="tic">${ic(x.icn,18)}</span><button class="tb" ${x.k==='supg'?`data-supg="${x.id}"`:x.k==='hab'?`data-hinfo="${x.id}"`:x.k==='meal'?`data-mslot="${x.slot}"`:x.k==='dose'?'data-go="protocolo"':x.k==='mov'?'data-go="treino"':''}><b>${x.t}</b><span class="sub">${x.s}</span></button>${S.track==='dia'?'':ckBtn(x)}</div>`;
 /* Hoje mais limpo (19/12, avaliação do Astra): o resumo do dia e o "Agora" vêm primeiro; convites, retrospectivas,
    resumo da consulta e Vyta AI ficam abaixo da rotina. Na rotina simples, sem pontos e sem atalhos extras. */
-const TOOLS=[['report','doc','Resumo para a consulta','Você escolhe o que levar'],['#ia','spark','Vyta AI','Versão de teste: respostas prontas do app'],['#exames','flask','Exames','Envie o PDF do laudo ou digite'],['sint','pulse','Sintomas','Enjoo, intestino e outros'],['ci','heart','Check-in do dia','Sono, energia, enjoo e humor'],['peso','chart','Peso','Uma vez por semana'],['#progresso','chart','Evolução','Constância, peso, medidas e fotos'],['#dieta','food','Nutrição e água','Refeições, por foto ou pela lista'],['#treino','dumb','Treino e movimento','Registre o que fez'],['#quadro','doc','Quadro de parede','Imprima a sua rotina'],['imp','doc','Importar protocolo','PDF ou texto'],['#calculadora','calc','Calculadora de reconstituição','Só converte a dose informada. Não indica dose'],['#peptideos','book','Biblioteca de peptídeos','O que é, como age e situação no Brasil'],['#aprender','book','Aulas e artigos',''],['#conquistas','award','Conquistas','Pontos e semanas completas'],['com','users','Comunidade',DEMO?'Postagens e enquetes, com análise':'Em breve · veja como vai funcionar']];
+const TOOLS=[['report','doc','Resumo para a consulta','Você escolhe o que levar'],['#ia','spark','Vyta AI','Versão de teste: respostas prontas do app'],['#exames','flask','Exames','Envie o PDF do laudo ou digite'],['sint','pulse','Sintomas','Enjoo, intestino e outros'],['ci','heart','Check-in do dia','Sono, energia, enjoo e humor'],['peso','chart','Peso','Uma vez por semana'],['#progresso','chart','Evolução','Constância, peso, medidas e fotos'],['#dieta','food','Nutrição e água','Refeições, por foto ou pela lista'],['#treino','dumb','Treino e movimento','Registre o que fez'],['#quadro','doc','Quadro de parede','Imprima a sua rotina'],['imp','doc','Importar protocolo','PDF ou texto'],['#calculadora','calc','Calculadora de reconstituição','Só converte a dose informada. Não indica dose'],['#peptideos','book','Biblioteca de peptídeos','O que é, como age e situação no Brasil'],['#aprender','book','Aulas e artigos',''],['#conquistas','award','Conquistas','Pontos e semanas completas'],['#comunidade','users','Comunidade','Postagens e enquetes, com análise']];
 function toolsSheet(){sheet(`<h2 style="font-size:20px">Todas as ferramentas</h2><div class="sub">Tudo continua disponível, nos dois modos.</div><div class="list">${TOOLS.map(([k,i,t,s])=>`<button class="rrow" data-tool="${k}" style="width:100%;border:0;background:none;text-align:left;padding:8px 0;color:var(--ink)"><span class="ib" style="border-radius:12px;width:40px;height:40px">${ic(i,18)}</span><div style="flex:1"><b style="font-size:15px">${t}</b>${s?`<div class="sub">${s}</div>`:''}</div>${ic('chev',16)}</button>`).join('')}</div><button class="btn b3" data-close style="flex:none">Fechar</button>`,(el,close)=>{
   el.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{const k=b.dataset.tool;close();if(k[0]==='#'){location.hash=k.slice(1);return}if(k==='report')report();if(k==='sint')symptomSheet();if(k==='ci')checkinSheet();if(k==='com'){DEMO?location.hash='comunidade':comSoon()}if(k==='peso')weightSheet();if(k==='imp')importSheet()})})}
 const cmpCard=()=>{if(S.cmpHide||!S.joined||dayDiff(parse(S.joined),today())>14)return '';const o=[];
@@ -2824,7 +2824,7 @@ R.ia=()=>{
   const it=timeline(tday()),dn=it.filter(x=>x.done).length;
   const bub=m=>m.me?`<div class="msg me">${esc(m.t)}</div>`:`<div class="msg ai">${m.h}${(m.a||[]).length?`<div class="row" style="flex-wrap:wrap;gap:6px;margin-top:8px">${m.a.map(([l,x])=>`<button class="pill" data-ai="${x}" style="border:0;min-height:36px;padding:0 12px;font-size:13px">${l}</button>`).join('')}</div>`:''}</div>`;
   const left=pro()?null:Math.max(0,5-aiCount());
-  return `${header('Vyta AI','Explica, organiza e resume',FEAT.descubra?'':'inicio')}
+  return `${header('Vyta AI','Explica, organiza e resume')}
 <section class="card" style="gap:8px;border:2px solid var(--lime)"><span class="pill" style="align-self:flex-start;background:var(--lime);color:var(--lime-ink)">${ic('spark',14)} Versão de teste</span><b>As respostas são prontas, montadas no aparelho a partir dos seus registros.</b><div class="sub">Ainda não é uma inteligência artificial de conversa livre. Não diagnostica nem indica doses. O que você escreve fica no seu histórico${S.log.length?` (${S.log.length} mensagens)`:''} e só entra no resumo da consulta se você escolher.</div><button class="link" id="sos" style="align-self:flex-start;color:var(--red);font-weight:700">Preciso de ajuda agora</button></section>
 <div class="chat" id="chat" aria-live="polite">
 <div class="msg ai">${dn?`${S.name?esc(S.name.split(' ')[0])+', você':'Você'} já fez ${dn} de ${it.length} itens hoje. Bom ritmo! Posso organizar o resto do dia ou preparar o resumo para a consulta.`:`Oi${S.name?', '+esc(S.name.split(' ')[0]):''}! Tire dúvidas sobre peptídeos, suplementos e a sua rotina. Eu não indico doses: quando a pergunta for de dose, anoto para a sua consulta.`}</div>
@@ -3396,9 +3396,10 @@ M.quadro=()=>{
 /* ---------- Comunidade (20/12, pedido dos donos: "copiar a comunidade do Monju", com um analista avaliando tudo) ----------
    Postagens e enquetes, filtros por composto e por tema, curtidas, comentários, denúncia e bloqueio.
    Tudo o que alguém publica ou comenta vai primeiro para análise; o painel do analista mostra os alertas automáticos.
-   Sem servidor, as publicações não chegam a outras pessoas: por isso a comunidade funciona só no modo demonstração
-   (pessoas fictícias, só com iniciais). Para quem usa o app de verdade, aparece como "em breve". */
-const COM_ON=DEMO;
+   Sem servidor, as publicações não chegam a outras pessoas. Desde 20/12 (noite, decisão dos donos) a aba aparece para todos:
+   fora da demonstração é uma prévia com exemplos (pessoas fictícias, só com iniciais, marcadas como exemplo) e o que a pessoa
+   publica fica só no aparelho (PRV). Quando houver servidor, a mesma aba passa a mostrar a comunidade de verdade. */
+const COM_ON=true,PRV=!DEMO;
 const COM_U={ju:['Júlia P.','#3E7B4F'],ma:['Marcos A.','#2F5D8A'],so:['Sônia T.','#8A4F2F'],ra:['Rafael S.','#5B4A8A'],be:['Beatriz L.','#2F7A7A'],di:['Diego R.','#7A2F5B'],re:['Renata F.','#4F6E12'],pa:['Paulo H.','#6B5B2F'],ca:['Carla M.','#2F4F7A'],ti:['Tiago N.','#7A4F2F'],eq:['Equipe Vyta','#203D35']};
 const COM_TAGS=['Tirzepatida','Semaglutida','Retatrutida','BPC-157','Primeira semana','Rotina','Alimentação','Sono','Movimento','Suplementos'];
 const COM_POSTS=[
@@ -3451,14 +3452,14 @@ function comPosts(){const C=CM(),rm=C.removed||[],bl=C.blk||[];
 function comComments(pid){const C=CM(),bl=C.blk||[],p=COM_POSTS.find(x=>x.id===pid);
   return ((p&&p.cm)||[]).map(([u,x,d],i)=>({id:pid+'#'+i,u,x,d})).concat(COM_QUEUE.filter(q=>q.kind==='comment'&&q.on===pid&&(cDec(q.id)||{}).st==='ok').map(q=>({id:q.id,u:q.u,x:q.x,d:q.d}))).filter(c=>!bl.includes(c.u)&&!(C.removed||[]).includes(c.id))
    .concat((C.mine||[]).filter(m=>m.kind==='comment'&&m.on===pid).map(m=>({id:m.id,u:'me',x:m.x,d:m.d,st:m.st,why:m.why})))}
-const cStat=x=>x.st==='analise'?'<span class="cstat an">Em análise · só você vê</span>':x.st==='recusado'?`<span class="cstat no">Não publicado${x.why?': '+esc(x.why):''}</span>`:x.own?'<span class="cstat ok">Publicado</span>':'';
+const cStat=x=>x.st==='analise'?(PRV?'<span class="cstat an">Prévia · só neste aparelho</span>':'<span class="cstat an">Em análise · só você vê</span>'):x.st==='recusado'?`<span class="cstat no">Não publicado${x.why?': '+esc(x.why):''}</span>`:x.own?(PRV?'<span class="cstat ok">Aprovado na prévia · só neste aparelho</span>':'<span class="cstat ok">Publicado</span>'):'';
 function comCard(x){const C=CM(),liked=(C.likes||[]).includes(x.id),n=(x.likes||0)+(liked?1:0),nc=x.own&&x.st!=='ok'?0:comComments(x.id).filter(c=>c.u!=='me'||c.st==='ok').length;
-  return `<article class="post" data-cpost="${x.id}"><div class="byline">${cAv(x.u)}<div class="author"><b>${cName(x.u)}</b><small>${esc(x.tag)} · ${cWhen(x.d)}</small></div>${x.pin?'<span class="pill">Fixado</span>':''}</div>
-${x.own&&x.st!=='ok'?`<div style="padding:8px 15px 0">${cStat(x)}</div>`:''}<p><b style="font-size:15.5px">${esc(x.t)}</b>\n${esc(x.x)}</p>
+  return `<article class="post" data-cpost="${x.id}"><div class="byline">${cAv(x.u)}<div class="author"><b>${cName(x.u)}</b><small>${esc(x.tag)} · ${cWhen(x.d)}${PRV&&!x.own?' · exemplo':''}</small></div>${x.pin?'<span class="pill">Fixado</span>':''}</div>
+${x.own&&(x.st!=='ok'||PRV)?`<div style="padding:8px 15px 0">${cStat(x)}</div>`:''}<p><b style="font-size:15.5px">${esc(x.t)}</b>\n${esc(x.x)}</p>
 ${x.own&&x.st!=='ok'?'':`<div class="feed-actions"><button data-cl="${x.id}" aria-pressed="${liked}" aria-label="Curtir, ${n} curtidas">${ic('heart',19)}${n}</button><button data-cc="${x.id}" aria-label="Comentários: ${nc}">${ic('msg',19)}${nc}</button>${x.own||x.u==='eq'?'':`<button data-cmn="${x.id}" aria-label="Mais opções">${ic('dots',19)}</button>`}</div>`}</article>`}
 function pollCard(x){const C=CM(),mv=(C.votes||{})[x.id],own=!!x.own,tot=x.v.reduce((a,b)=>a+b,0)+(mv!=null?1:0);
   if(own&&x.st!=='ok')return `<article class="post"><div class="byline">${cAv('me')}<div class="author"><b>${cName('me')}</b><small>Enquete · ${esc(x.tag)} · ${cWhen(x.d)}</small></div></div><div style="padding:8px 15px 0">${cStat(x)}</div><p><b>${esc(x.q)}</b>\n${x.o.map(o=>'• '+esc(o)).join('\n')}</p></article>`;
-  return `<article class="post"><div class="byline">${cAv(x.u)}<div class="author"><b>${cName(x.u)}</b><small>Enquete · ${esc(x.tag)} · ${cWhen(x.d)}</small></div></div><p><b style="font-size:15.5px">${esc(x.q)}</b></p>
+  return `<article class="post"><div class="byline">${cAv(x.u)}<div class="author"><b>${cName(x.u)}</b><small>Enquete · ${esc(x.tag)} · ${cWhen(x.d)}${PRV&&!x.own?' · exemplo':''}</small></div></div><p><b style="font-size:15.5px">${esc(x.q)}</b></p>
 <div style="display:flex;flex-direction:column;gap:8px;padding:0 14px 14px">${x.o.map((o,i)=>{const v=x.v[i]+(mv===i?1:0),pc=tot?Math.round(v/tot*100):0;return mv==null?`<button class="pollo" data-vote="${x.id}|${i}"><span>${esc(o)}</span></button>`:`<div class="pollo ${mv===i?'me':''}"><i style="width:${pc}%"></i><span>${esc(o)}${mv===i?' · seu voto':''}</span><span>${pc}%</span></div>`}).join('')}<div class="sub">${tot} voto${tot===1?'':'s'}${mv==null?' · toque para votar':''}</div></div></article>`}
 const comPolls=()=>COM_POLLS.filter(x=>!(CM().blk||[]).includes(x.u)).concat((CM().mine||[]).filter(m=>m.kind==='poll').map(m=>Object.assign({u:'me',own:1,v:m.o.map(()=>0)},m)));
 const comQueue=()=>COM_QUEUE.filter(q=>!cDec(q.id)).map(q=>Object.assign({},q,{flags:comFlags((q.t||'')+' '+q.x)})).concat((CM().mine||[]).filter(m=>m.st==='analise').map(m=>Object.assign({u:'me'},m)));
@@ -3469,12 +3470,12 @@ R.comunidade=()=>{if(!COM_ON)return '';const C=CM(),f=comF;
   xs.sort((a,b)=>(b.pin||0)-(a.pin||0)||(+!!(b.own&&b.st==='analise'))-(+!!(a.own&&a.st==='analise'))||((typeof b.d==='number'?b.d:-dayDiff(parse(b.d),today()))-(typeof a.d==='number'?a.d:-dayDiff(parse(a.d),today()))));
   const nq=comQueue().length+(COM_REP0.filter(r=>!cDec(r.id)).length)+((C.reps||[]).filter(r=>!cDec(r.id)).length);
   return `${header('Comunidade','Experiências de rotina, com análise antes de publicar')}
-<div class="card" style="flex-direction:row;align-items:center;gap:10px;background:var(--soft);color:var(--soft-ink);padding:12px 14px"><span style="flex:none">${ic('shield',18)}</span><span style="flex:1;font-size:13px;line-height:1.4">Demonstração com pessoas fictícias. Tudo passa pela análise da equipe antes de aparecer.</span><a href="#moderacao" class="btn b2" style="flex:none;min-height:40px;font-size:13px;padding:0 12px;text-decoration:none">Análise${nq?' ('+nq+')':''}</a></div>
+<div class="card" style="flex-direction:row;align-items:center;gap:10px;background:var(--soft);color:var(--soft-ink);padding:12px 14px"><span style="flex:none">${ic('shield',18)}</span><span style="flex:1;font-size:13px;line-height:1.4">${PRV?'Prévia: as pessoas e os posts são exemplos. O que você publicar fica só neste aparelho até a comunidade abrir.':'Demonstração com pessoas fictícias. Tudo passa pela análise da equipe antes de aparecer.'}</span><a href="#moderacao" class="btn b2" style="flex:none;min-height:40px;font-size:13px;padding:0 12px;text-decoration:none">Análise${nq?' ('+nq+')':''}</a></div>
 <div class="feed-tools" role="group" aria-label="Tipo"><button data-ctab="post" aria-pressed="${comTab==='post'}">Postagens</button><button data-ctab="poll" aria-pressed="${comTab==='poll'}">Enquetes</button><button class="compose" id="cnew" aria-label="Criar publicação">${ic('plus',18)}</button></div>
 <div class="ctags" role="group" aria-label="Filtrar">${[['','Todos'],['meus','Meus posts'],...COM_TAGS.map(t=>[t,t])].map(([k,l])=>`<button class="chip ${f===k?'on':''}" data-cf="${esc(k)}" aria-pressed="${f===k}">${esc(l)}</button>`).join('')}</div>
 <div class="feed">${xs.map(x=>comTab==='post'?comCard(x):pollCard(x)).join('')||`<div class="card sub" style="text-align:center">${f==='meus'?'Você ainda não publicou. Toque em + para criar.':'Nada por aqui ainda.'}</div>`}</div>
 <button class="link" id="crules" style="align-self:center">${ic('list',16)} Regras da comunidade</button>
-<p class="demo">No app publicado, a análise é feita pela equipe do Vyta, com regras escritas e registro de cada decisão. Relatos são experiências pessoais, não orientação de saúde.</p>`};
+<p class="demo">${PRV?'Quando a comunidade abrir, a análise será feita pela equipe do Vyta, com regras escritas e registro de cada decisão.':'No app publicado, a análise é feita pela equipe do Vyta, com regras escritas e registro de cada decisão.'} Relatos são experiências pessoais, não orientação de saúde.</p>`};
 M.comunidade=()=>{if(!COM_ON)return;const C=CM();
   V.querySelectorAll('[data-ctab]').forEach(b=>b.addEventListener('click',()=>{comTab=b.dataset.ctab;route()}));
   V.querySelectorAll('[data-cf]').forEach(b=>b.addEventListener('click',()=>{comF=b.dataset.cf;route()}));
@@ -3491,8 +3492,8 @@ function comCompose(kind){kind=kind==='poll'?'poll':'post';let tag=comF&&comF!==
   sheet(`<h2 style="font-size:20px">Criar publicação</h2><div class="seg" role="group" aria-label="Tipo" style="display:flex;align-self:stretch"><button class="${kind==='post'?'on':''}" data-ck="post" style="flex:1">Postagem</button><button class="${kind==='poll'?'on':''}" data-ck="poll" style="flex:1">Enquete</button></div>
 <label class="f">Assunto<select class="in" id="ctag">${COM_TAGS.map(t=>`<option ${t===tag?'selected':''}>${esc(t)}</option>`).join('')}</select></label>
 <div id="cbody" style="display:flex;flex-direction:column;gap:12px"></div><div id="cw"></div>
-<div class="sub">Antes de aparecer, a equipe do Vyta analisa. Nada de dose, venda, preço, marca, link, contato ou promessa de resultado.</div>
-<button class="btn b1" id="cok" style="flex:none" disabled>Enviar para análise</button><button class="btn b3" data-close style="flex:none">Cancelar</button>`,(el,close)=>{
+<div class="sub">${PRV?'Na prévia, o que você publicar fica só neste aparelho. Quando a comunidade abrir, tudo passa pela análise da equipe antes de aparecer.':'Antes de aparecer, a equipe do Vyta analisa.'} Nada de dose, venda, preço, marca, link, contato ou promessa de resultado.</div>
+<button class="btn b1" id="cok" style="flex:none" disabled>${PRV?'Publicar na prévia':'Enviar para análise'}</button><button class="btn b3" data-close style="flex:none">Cancelar</button>`,(el,close)=>{
     const body=()=>{el.querySelector('#cbody').innerHTML=kind==='post'?`<label class="f">Título<input class="in" id="ctt" maxlength="70" placeholder="Ex.: O que me ajudou na primeira semana"></label><label class="f">Texto<textarea class="in" id="ctx" rows="5" maxlength="600" style="min-height:120px;padding-top:12px" placeholder="Conte a sua experiência de rotina."></textarea></label>`
       :`<label class="f">Pergunta<input class="in" id="ctt" maxlength="90" placeholder="Ex.: Que horas você caminha?"></label>${[0,1,2,3].map(i=>`<input class="in" data-co="${i}" maxlength="40" placeholder="Opção ${i+1}${i>1?' (opcional)':''}">`).join('')}`;
       el.querySelectorAll('#cbody input,#cbody textarea').forEach(i=>i.addEventListener('input',chk));chk()};
@@ -3506,16 +3507,16 @@ function comCompose(kind){kind=kind==='poll'?'poll':'post';let tag=comF&&comF!==
     el.querySelector('#ctag').addEventListener('change',e=>tag=e.target.value);
     el.querySelector('#cok').onclick=()=>{const [t,x]=val(),C=CM(),fl=comFlags(t+' '+x),id='m'+Date.now().toString(36);C.mine=C.mine||[];
       C.mine.push(kind==='post'?{id,kind,tag,t,x,d:tday(),st:'analise',flags:fl}:{id,kind,tag,q:t,o:[...el.querySelectorAll('[data-co]')].map(i=>i.value.trim()).filter(Boolean),d:tday(),st:'analise',flags:fl});
-      save();close();comTab=kind;comF='meus';route();toast('Enviado para análise. Veja o status em Meus posts.')};
+      save();close();comTab=kind;comF='meus';route();toast(PRV?'Guardado na prévia, só neste aparelho. Veja em Meus posts.':'Enviado para análise. Veja o status em Meus posts.')};
     body()})}
 function comThread(pid){const x=comPosts().find(k=>k.id===pid);if(!x)return;
   const draw=el=>{const cs=comComments(pid);el.querySelector('#cth').innerHTML=cs.map(c=>`<div style="display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)">${cAv(c.u)}<div style="flex:1;min-width:0"><b style="font-size:14px">${cName(c.u)}</b> <span class="sub">${cWhen(c.d)}</span><div style="font-size:14.5px;line-height:1.45;white-space:pre-line">${esc(c.x)}</div>${c.u==='me'&&c.st!=='ok'?cStat({st:c.st,why:c.why}):''}</div></div>`).join('')||'<div class="sub">Ainda sem comentários.</div>'};
   sheet(`<h2 style="font-size:18px">${esc(x.t)}</h2><div class="sub">${cName(x.u)} · ${esc(x.tag)}</div><div id="cth"></div>
-<label class="f">Comentar<textarea class="in" id="cmx" rows="3" maxlength="300" style="min-height:84px;padding-top:12px" placeholder="Escreva com respeito. Passa por análise antes de aparecer."></textarea></label><div id="cmw"></div>
-<button class="btn b1" id="cmok" style="flex:none" disabled>Enviar para análise</button><button class="btn b3" data-close style="flex:none">Fechar</button>`,(el,close)=>{draw(el);
+<label class="f">Comentar<textarea class="in" id="cmx" rows="3" maxlength="300" style="min-height:84px;padding-top:12px" placeholder="${PRV?'Escreva com respeito. Na prévia, fica só neste aparelho.':'Escreva com respeito. Passa por análise antes de aparecer.'}"></textarea></label><div id="cmw"></div>
+<button class="btn b1" id="cmok" style="flex:none" disabled>${PRV?'Publicar na prévia':'Enviar para análise'}</button><button class="btn b3" data-close style="flex:none">Fechar</button>`,(el,close)=>{draw(el);
     const tx=el.querySelector('#cmx'),ok=el.querySelector('#cmok');
     tx.addEventListener('input',()=>{const fl=comFlags(tx.value),hard=comHard(fl);el.querySelector('#cmw').innerHTML=(fl.includes('risco')?'<div class="card" style="gap:4px;background:var(--soft);color:var(--soft-ink);font-size:14px">Se estiver em risco, ligue 188 (CVV, 24 horas) ou 192 (SAMU).</div>':'')+(fl.filter(k=>k!=='risco').length?`<div class="warn">${fl.filter(k=>k!=='risco').map(k=>'• '+COM_RULES.find(r=>r[1]===k)[2]).join('<br>')}</div>`:'');ok.disabled=hard.length>0||tx.value.trim().length<2});
-    ok.onclick=()=>{const C=CM();C.mine=C.mine||[];C.mine.push({id:'m'+Date.now().toString(36),kind:'comment',on:pid,x:tx.value.trim(),d:tday(),st:'analise',flags:comFlags(tx.value)});save();tx.value='';ok.disabled=true;draw(el);route();toast('Comentário enviado para análise')}})}
+    ok.onclick=()=>{const C=CM();C.mine=C.mine||[];C.mine.push({id:'m'+Date.now().toString(36),kind:'comment',on:pid,x:tx.value.trim(),d:tday(),st:'analise',flags:comFlags(tx.value)});save();tx.value='';ok.disabled=true;draw(el);route();toast(PRV?'Comentário guardado na prévia':'Comentário enviado para análise')}})}
 function comMenu(pid){const x=comPosts().find(k=>k.id===pid);if(!x)return;
   sheet(`<h2 style="font-size:20px">${cName(x.u)}</h2><div style="display:flex;flex-direction:column;gap:8px"><button class="opt" id="crep"><span class="oi">${ic('flag',20)}</span><span>Denunciar publicação<small>Vai para a análise da equipe</small></span></button><button class="opt" id="cblk"><span class="oi">${ic('lock',20)}</span><span>Bloquear ${cName(x.u)}<small>Você não vê mais as publicações desta pessoa</small></span></button></div><button class="btn b3" data-close style="flex:none">Cancelar</button>`,(el,close)=>{const C=CM();
     el.querySelector('#cblk').onclick=()=>{C.blk=C.blk||[];if(!C.blk.includes(x.u))C.blk.push(x.u);save();close();route();toast('Pessoa bloqueada. Você pode desbloquear em Análise › Decididos.')};
@@ -3532,7 +3533,7 @@ ${hi?'<div class="sub" style="color:#C4422B">Prioridade: possível crise. Siga o
 <div class="row" style="gap:8px"><button class="btn b3" data-mno="${x.id}" style="flex:1">Recusar</button><button class="btn b1" data-mok="${x.id}" style="flex:1">Aprovar</button></div></section>`};
   const rep=r=>{const x=comFind(r.ref);return x?`<section class="card" style="gap:8px"><div class="between"><span class="flag">${esc(r.why)}</span><span class="sub">denúncia</span></div><div class="sub">${cName(x.u||'me')} · ${esc(x.tag||'')}</div><b style="font-size:15px">${esc(x.t||'')}</b><div style="font-size:14.5px;line-height:1.45">${esc(x.x||'')}</div><div class="row" style="gap:8px"><button class="btn b3" data-rkeep="${r.id}" style="flex:1">Manter</button><button class="btn b1" data-rdel="${r.id}|${r.ref}" style="flex:1">Remover</button></div></section>`:''};
   return `${header('Análise','Tudo passa por aqui antes de aparecer','comunidade')}
-<div class="card" style="gap:4px;background:var(--soft);color:var(--soft-ink);font-size:13px;line-height:1.4">Demonstração do painel do analista. No app publicado, só a equipe do Vyta vê esta tela, e cada decisão fica registrada com o motivo.</div>
+<div class="card" style="gap:4px;background:var(--soft);color:var(--soft-ink);font-size:13px;line-height:1.4">${PRV?'Prévia do painel da equipe. Quando a comunidade abrir, só a equipe do Vyta verá esta tela, e cada decisão ficará registrada com o motivo.':'Demonstração do painel do analista. No app publicado, só a equipe do Vyta vê esta tela, e cada decisão fica registrada com o motivo.'}</div>
 <div class="feed-tools" role="group" aria-label="Fila"><button data-mt="fila" aria-pressed="${modTab==='fila'}">Para analisar (${q.length})</button><button data-mt="den" aria-pressed="${modTab==='den'}">Denúncias (${reps.length})</button><button data-mt="dec" aria-pressed="${modTab==='dec'}">Decididos</button></div>
 ${modTab==='fila'?(q.sort((a,b)=>(b.flags||[]).includes('risco')-(a.flags||[]).includes('risco')).map(item).join('')||'<div class="card sub" style="text-align:center">Nada para analisar agora.</div>')
  :modTab==='den'?(reps.map(rep).join('')||'<div class="card sub" style="text-align:center">Nenhuma denúncia aberta.</div>')
@@ -3540,7 +3541,7 @@ ${modTab==='fila'?(q.sort((a,b)=>(b.flags||[]).includes('risco')-(a.flags||[]).i
 M.moderacao=()=>{if(!COM_ON)return;const C=CM();C.dec=C.dec||{};
   V.querySelectorAll('[data-mt]').forEach(b=>b.addEventListener('click',()=>{modTab=b.dataset.mt;route()}));
   const setMine=(id,st,why)=>{const m=(C.mine||[]).find(k=>k.id===id);if(m){m.st=st;m.why=why}};
-  V.querySelectorAll('[data-mok]').forEach(b=>b.addEventListener('click',()=>{const id=b.dataset.mok;C.dec[id]={st:'ok',at:tday()};setMine(id,'ok');save();route();toast('Aprovado. Já aparece na comunidade.')}));
+  V.querySelectorAll('[data-mok]').forEach(b=>b.addEventListener('click',()=>{const id=b.dataset.mok;C.dec[id]={st:'ok',at:tday()};setMine(id,'ok');save();route();toast(PRV?'Aprovado na prévia.':'Aprovado. Já aparece na comunidade.')}));
   V.querySelectorAll('[data-mno]').forEach(b=>b.addEventListener('click',()=>{const id=b.dataset.mno;sheet(`<h2 style="font-size:20px">Motivo da recusa</h2><div class="sub">A pessoa vê o motivo e a regra. Ninguém mais vê o conteúdo.</div><div style="display:flex;flex-direction:column;gap:8px">${COM_WHY.map(w=>`<button class="opt" data-why="${w}"><span>${w}</span></button>`).join('')}</div><button class="btn b3" data-close style="flex:none">Cancelar</button>`,(el,close)=>el.querySelectorAll('[data-why]').forEach(k=>k.addEventListener('click',()=>{C.dec[id]={st:'recusado',why:k.dataset.why,at:tday()};setMine(id,'recusado',k.dataset.why);save();close();route();toast('Recusado: '+k.dataset.why)})))}));
   V.querySelectorAll('[data-rkeep]').forEach(b=>b.addEventListener('click',()=>{C.dec[b.dataset.rkeep]={st:'mantido',at:tday()};save();route();toast('Denúncia analisada: publicação mantida')}));
   V.querySelectorAll('[data-rdel]').forEach(b=>b.addEventListener('click',()=>{const [rid,ref]=b.dataset.rdel.split('|');C.dec[rid]={st:'removido',why:'Removida após denúncia',at:tday()};C.removed=C.removed||[];if(!C.removed.includes(ref))C.removed.push(ref);save();route();toast('Publicação removida')}));
@@ -4038,11 +4039,13 @@ M.progresso=()=>{on('rep',report);on('ciEvo',checkinSheet);on('meta',metaSheet);
 function startTour(custom){
   const hasChecks=routine(tday()).some(item=>item.act==='hab'||item.act==='sup');
   const steps=custom||[
-    ['inicio','Hoje','Seu dia, na ordem dos horários','Toque no círculo ao lado de um item para marcar. Em <b>Agora</b> aparece o que vem a seguir. Mais abaixo ficam o resumo para a consulta e a Vyta AI.'],
+    ['inicio','Hoje','Seu dia, na ordem dos horários','Toque no círculo ao lado de um item para marcar. Em <b>Agora</b> aparece o que vem a seguir, e o botão <b>+</b> registra aplicação, sintoma, peso, água, refeição ou nota.'],
     ['meu','Meu Protocolo','Monte a sua rotina','Três abas: <b>Itens</b> (suplementos, peptídeos e o que foi prescrito), <b>Hábitos</b> e <b>Exames</b>. Em <b>Quadro de parede</b>, imprima a rotina para deixar à vista.'],
     ...(FEAT.descubra?[['ia','Vyta AI','Tire dúvidas sobre o app','Ela explica seus registros e monta o resumo da consulta. Não indica doses: dúvidas do tratamento vão para quem prescreveu.'],
     ['descubra','Descubra','Ideias para a rotina','Hábitos, rotinas e desafios de parceiros e profissionais verificados, e relatos de quem usa o Vyta.'],
-    ['progresso','Saúde','Acompanhe a evolução','Peso, sintomas e, em <b>Aprender</b>, a biblioteca. Seu perfil fica no ícone do topo.']]:[['progresso','Evolução','Acompanhe a evolução','A constância, o peso e o <b>resumo para a consulta</b>. Em cima fica a biblioteca. A Vyta AI fica em Hoje, e o seu perfil, na foto do topo.']])
+    ['progresso','Saúde','Acompanhe a evolução','Peso, sintomas e, em <b>Aprender</b>, a biblioteca. Seu perfil fica no ícone do topo.']]:[['ia','Vyta AI','Tire dúvidas','Ela explica peptídeos, suplementos e os seus registros, e monta o resumo da consulta. Não indica doses: dúvida de dose vai anotada para quem prescreveu.'],
+    ['comunidade','Comunidade','Troque experiências','Postagens e enquetes de quem cuida da rotina. Tudo passa por análise antes de aparecer.'+(DEMO?'':' Por enquanto é uma prévia com exemplos.')],
+    ['progresso','Evolução','Acompanhe a evolução','A constância, o check-in, o peso e o <b>resumo para a consulta</b>. Em cima fica a biblioteca. O seu perfil fica na foto do topo.']])
   ];
   const tour=document.createElement('dialog');
   tour.id='tour';
@@ -4214,7 +4217,7 @@ if(S&&S.stage==='app'&&!DEMO)persistAsk();
 
 function route(){
   let r=location.hash.slice(1)||'inicio',arg=null;const mm=r.match(/^(pep|art|cri)-(.+)$/);if(mm){r=mm[1];arg=decodeURIComponent(mm[2])}
-  if(r==='rotina')r='inicio';if(!FEAT.descubra&&(r==='descubra'||r==='cri'))r='inicio';if(!DEMO&&(r==='comunidade'||r==='moderacao'))r='inicio';if(FEAT.piloto&&r==='convite')r='perfil';
+  if(r==='rotina')r='inicio';if(!FEAT.descubra&&(r==='descubra'||r==='cri'))r='inicio';if(FEAT.piloto&&r==='convite')r='perfil';
   if(!R[r])r='inicio';
   if(r==='saude'&&!FEAT.sensores)r='progresso';
   V.className='';V.innerHTML=R[r](arg);renderTabs(r);M[r]&&M[r](arg);window.scrollTo(0,0);
