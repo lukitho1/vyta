@@ -238,8 +238,10 @@ body:has(#tour[open]) .tour-target{outline:3px solid var(--acc);outline-offset:2
 .compose-form textarea{min-height:126px;resize:vertical}
 .compose-form img{width:100%;max-height:210px;object-fit:contain;border-radius:12px}
 .post .pm{color:var(--mut)}
-.me{width:40px;height:40px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:var(--soft);color:var(--ink);flex:none;box-shadow:0 0 0 2px var(--line)}
-.me img{width:100%;height:100%;object-fit:cover}
+a.me{width:40px;height:40px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:var(--soft);color:var(--ink);flex:none;box-shadow:0 0 0 2px var(--line)}
+a.me img{width:100%;height:100%;object-fit:cover}
+a.me{text-decoration:none}
+.me-i{font:800 15px/1 Manrope,Inter,sans-serif;color:var(--soft-ink);letter-spacing:.02em}
 @keyframes pulseh{0%,100%{box-shadow:0 0 0 0 transparent}50%{box-shadow:0 0 0 8px color-mix(in srgb,var(--lime) 70%,transparent)}}
 .pulse-hint{animation:pulseh .8s ease-in-out 3}
 .alc{border-left:4px solid var(--warn-ink)}
@@ -325,7 +327,7 @@ watch:'<rect x="6" y="6" width="12" height="12" rx="3"/><path d="M9 6V2h6v4M9 18
 const ic=(n,s=22)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="${n==='play'?'currentColor':'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]||''}</svg>`;
 
 function fresh(){return {v:2,stage:'welcome',step:0,name:'',
-  ob:{goals:[],devs:[],sups:[],phase:'',med:'',form:'',conc:'',dose:null,day:5,hour:20,diff:'',sex:'',birth:'',hcm:null,kg:null,start:'',startKg:null,goal:null,pace:0.5,act:'',why:[],notif:false,units:'m',main:'',sleepIssue:[],bed:23,wake:7,enerWhen:'',enerCause:[],ativDays:3,ativKind:[],marks:[],habits:[]},
+  ob:{goals:[],devs:[],sups:[],phase:'',med:'',form:'',conc:'',dose:null,day:null,hour:20,diff:'',sex:'',birth:'',hcm:null,kg:null,start:'',startKg:null,goal:null,pace:0.5,act:'',why:[],notif:false,units:'m',main:'',sleepIssue:[],bed:23,wake:7,enerWhen:'',enerCause:[],ativDays:3,ativKind:[],marks:[],habits:[]},
   plan:null,sub:null,rx:null,apps:[],weights:[],water:{},meals:{},workouts:{},symptoms:[],lessons:{},measures:[],photos:[],plateau:{},consent:{terms:false,health:false,news:false,date:''},sups:[],supLog:{},habits:[],habLog:{},reports:[],ch:[],follow:[],saved:[],liked:[],hidden:[],blocked:[],myPosts:[],role:'user',verif:null,ref:null,bio:{sono:{},fc:{},passos:{},hrv:{}},chat:[],log:[],questions:[],meu:{titulo:'',objetivo:'',desde:''},exams:[],pros:[],theme:'auto'}}
 let S;try{S=JSON.parse(STORE.getItem(KEY))}catch(e){S=null}
 if(!S||S.v!==2)S=fresh();
@@ -348,8 +350,14 @@ const applyTheme=()=>{const t=S.theme||'auto';if(t==='auto')delete document.docu
 const save=()=>{try{STORE.setItem(KEY,JSON.stringify(S));return true}catch(e){return false}};
 const V=document.getElementById('view');
 function toast(t){const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),Math.max(2400,t.length*55))}
+/* Voltar fecha a janela (19/12): cada janela acrescenta uma entrada no histórico, com o mesmo endereço. */
+let SH_SKIP=0;
+const shOpen=()=>document.querySelectorAll('.sheet-bg').length;
+const shDrop=()=>setTimeout(()=>{if(!shOpen()&&history.state&&history.state.vs){SH_SKIP++;history.back()}},0);
+addEventListener('popstate',()=>{if(SH_SKIP){SH_SKIP--;return}const bs=[...document.querySelectorAll('.sheet-bg')];if(bs.length){bs[bs.length-1].remove();if(bs.length===1)shDrop()}else shDrop()});
+new MutationObserver(ms=>{if(ms.some(m=>[...m.removedNodes].some(n=>n.classList&&n.classList.contains('sheet-bg'))))shDrop()}).observe(document.body,{childList:true});
 function sheet(html,onMount){
-  const bg=document.createElement('div');bg.className='sheet-bg';
+  const bg=document.createElement('div');bg.className='sheet-bg';try{history.pushState({vs:Date.now()},'')}catch(e){}
   bg.innerHTML=`<div class="sheet" role="dialog" aria-modal="true">${html}</div>`;
   bg.addEventListener('click',e=>{if(e.target===bg||e.target.closest('[data-close]'))bg.remove()});
   document.body.appendChild(bg);const f=bg.querySelector('input,select,textarea,button');if(f)f.focus();
@@ -457,8 +465,8 @@ ${o.freq?`<label class="f" style="margin-top:4px">Horário<select class="in" id=
 ${o.freq&&(o.freq!=='sem'||o.form==='outro')?'<div class="sub">Entra como remédio prescrito, com lembrete no horário. Mais de um horário no dia? Acrescente depois em Meu Protocolo.</div>':''}`}
   if(o.main==='sup')return (o.sups||[]).map(n=>{const t=(o.supT&&o.supT[n])||(n==='Magnésio'?'noite':'manhã');return `<div style="display:flex;flex-direction:column;gap:6px;padding:4px 0"><b style="font-size:15px">${esc(n)}</b><div class="seg" role="group" aria-label="Turno de ${esc(n)}" style="display:flex;align-self:stretch">${TURNOS.map(([k,l])=>`<button class="${t===k?'on':''}" data-st="${esc(n)}|${k}" style="flex:1">${l}</button>`).join('')}</div></div>`}).join('');
   return `<div class="grid2"><label class="f">Acordar${hrSel('swake',o.wake,4,12)}</label><label class="f">Dormir${hrSel('sbed',o.bed,19,3)}</label></div><div class="card" style="gap:6px" id="hprev">${hPrev()}</div>`},
- ok:()=>{const o=O();if(o.main==='trat')return o.dose!==null&&!!o.freq&&(o.freq!=='dias'||(o.days||[]).length>0);return true}},
-{id:'pronto',done:true,q:'Sua rotina está pronta',s:'É isto que aparece em Hoje. Dá para mudar tudo em Meu Protocolo.',r:()=>`<div class="card" style="gap:10px">${prontoList()}</div><div class="sub">Os lembretes chegam no horário de cada item. A notificação não mostra o nome do remédio ou do suplemento, a menos que você ligue em Perfil.</div>`,ok:()=>true}
+ ok:()=>{const o=O();if(o.main==='trat')return o.dose!==null&&!!o.freq&&(o.freq!=='dias'||(o.days||[]).length>0)&&(o.freq!=='sem'||o.day!=null);return true}},
+{id:'pronto',done:true,q:'Sua rotina está pronta',s:'É isto que aparece em Hoje. Dá para mudar tudo em Meu Protocolo.',r:()=>`<div class="card" style="gap:10px">${prontoList()}</div><div class="sub">Nesta versão de teste, o aviso do Vyta aparece com o app aberto ou minimizado. Na tela Hoje, você pode colocar os lembretes no calendário do celular, que avisa mesmo com o app fechado. A notificação não mostra o nome do remédio ou do suplemento, a menos que você ligue em Perfil.</div>`,ok:()=>true}
 ];
 const visible=()=>STEPS.filter(s=>!s.skip||!s.skip());
 const OB_STG=[['Conta',['conta']],['Objetivo',['modo','foco']],['Rotina',['itens','quando','pronto']]];
@@ -469,11 +477,11 @@ function renderWelcome(){
   V.innerHTML=`<div style="flex:1;display:flex;flex-direction:column;gap:22px;padding-top:12px">
 <div class="hero" style="padding:28px 24px;gap:18px;min-height:380px;justify-content:space-between;border-radius:28px">
 <div><div class="wm" style="font-size:76px;color:#F7F5EF">vyta.</div><div style="color:var(--lime);font-size:22px;font-weight:300;margin-top:6px">Sua vida conectada.</div></div>
-<svg viewBox="0 0 300 150" width="100%" aria-hidden="true"><rect x="0" y="0" width="300" height="70" rx="18" fill="#2E5146"/><text x="18" y="28" font-family="Inter" font-size="11" font-weight="700" fill="#C9E879">ROTINA DE HOJE</text><text x="18" y="56" font-family="Manrope" font-size="24" font-weight="800" fill="#fff">6 de 8</text><circle cx="262" cy="35" r="22" fill="none" stroke="#203D35" stroke-width="7"/><circle cx="262" cy="35" r="22" fill="none" stroke="#C9E879" stroke-width="7" stroke-dasharray="103.7 138.2" stroke-linecap="round" transform="rotate(-90 262 35)"/><rect x="0" y="80" width="145" height="70" rx="16" fill="#DCE7D8"/><text x="14" y="104" font-family="Inter" font-size="10" font-weight="700" fill="#56675F">SONO</text><text x="14" y="132" font-family="Manrope" font-size="22" font-weight="800" fill="#203D35">7h 40m</text><rect x="155" y="80" width="145" height="70" rx="16" fill="#F7F5EF"/><text x="169" y="104" font-family="Inter" font-size="10" font-weight="700" fill="#56675F">PASSOS</text><text x="169" y="132" font-family="Manrope" font-size="22" font-weight="800" fill="#203D35">6.240</text></svg></div>
+<svg viewBox="0 0 300 150" width="100%" aria-hidden="true"><rect x="0" y="0" width="300" height="70" rx="18" fill="#2E5146"/><text x="18" y="28" font-family="Inter" font-size="11" font-weight="700" fill="#C9E879">ROTINA DE HOJE</text><text x="18" y="56" font-family="Manrope" font-size="24" font-weight="800" fill="#fff">6 de 8</text><circle cx="262" cy="35" r="22" fill="none" stroke="#203D35" stroke-width="7"/><circle cx="262" cy="35" r="22" fill="none" stroke="#C9E879" stroke-width="7" stroke-dasharray="103.7 138.2" stroke-linecap="round" transform="rotate(-90 262 35)"/><rect x="0" y="80" width="145" height="70" rx="16" fill="#DCE7D8"/><text x="14" y="104" font-family="Inter" font-size="10" font-weight="700" fill="#56675F">PRÓXIMO LEMBRETE</text><text x="14" y="132" font-family="Manrope" font-size="22" font-weight="800" fill="#203D35">20:00</text><rect x="155" y="80" width="145" height="70" rx="16" fill="#F7F5EF"/><text x="169" y="104" font-family="Inter" font-size="10" font-weight="700" fill="#56675F">RESUMO DA CONSULTA</text><text x="169" y="132" font-family="Manrope" font-size="22" font-weight="800" fill="#203D35">Pronto</text></svg></div>
 <div style="text-align:center;display:flex;flex-direction:column;gap:8px"><h1 style="font-size:28px;line-height:1.15;font-weight:800">Tudo o que você já faz pela sua saúde, em um só lugar</h1><p class="sub" style="margin:0;font-size:15px">Organize hábitos, suplementos e tratamentos com receita. Marque o que fez e chegue à consulta com tudo em mãos.</p></div></div>
-<div class="obfoot" style="display:flex;flex-direction:column;gap:6px"><button class="btn b1" id="go" style="flex:none">Começar</button><div class="sub" style="text-align:center">Já tem uma conta? <button class="link" id="login">Entrar</button><button class="link" id="demoGo" style="font-weight:600">Explorar com dados de exemplo</button></div></div>`;
+<div class="obfoot" style="display:flex;flex-direction:column;gap:6px"><button class="btn b1" id="go" style="flex:none">Começar</button><div class="sub" style="text-align:center"><button class="link" id="login">Restaurar uma cópia de segurança</button><button class="link" id="demoGo" style="font-weight:600">Explorar com dados de exemplo</button></div>${isIOS()&&!isStandalone()?'<div class="sub" style="text-align:center;font-size:13px">No iPhone, coloque o Vyta na tela inicial antes de começar (Compartilhar › Adicionar à Tela de Início): os registros do Safari não passam para o app da tela inicial.</div>':''}</div>`;
   on('go',()=>{S.stage='quiz';S.step=0;save();render()});
-  on('login',()=>toast('O login entra na versão com servidor. Por enquanto, crie sua conta.'));
+  on('login',restorePick);
   on('demoGo',startDemo);
 }
 
@@ -490,7 +498,7 @@ ${st.value||st.notif?'':(()=>{const q=typeof st.q==='function'?st.q():st.q,sb=ty
 }
 function next(){const vs=visible();if(S.step<vs.length-1){S.step++;save();renderQuiz();window.scrollTo(0,0)}else finishOb()}
 /* Fim do cadastro: vai direto para Hoje e mostra onde marcar. Refazer o cadastro só acrescenta (ver setupApp). */
-function finishOb(){const o=O();if(!S.plan||!S.plan.est)S.plan=makePlan();o.d2done=1;setupApp();S.setupDone=1;S.firstSeen=1;S.first=Object.assign(S.first||{},{proto:1});
+function finishOb(){const o=O();if(!S.plan||!S.plan.est)S.plan=makePlan();o.d2done=1;setupApp();persistAsk();S.setupDone=1;S.firstSeen=1;S.first=Object.assign(S.first||{},{proto:1});
   if(!S.meu.titulo)S.meu.titulo=GOAL_NAME[o.main]||'Minha rotina';S.stage='app';save();location.hash='inicio';render();
   setTimeout(()=>{const c=V.querySelector('.ck[data-act]');if(c){c.scrollIntoView({block:'center'});c.classList.add('pulse-hint');setTimeout(()=>c.classList.remove('pulse-hint'),2600)}toast('Pronto! Quando fizer um item, toque no círculo ao lado dele.')},500)}
 function bindQuiz(st){
@@ -605,7 +613,7 @@ function setupApp(){
   S.habLog=S.habLog||{};if(!S.plan)S.plan=makePlan();
   if(o.phase&&o.phase!=='sem'&&o.med){
     if((!o.freq||o.freq==='sem')&&o.form!=='outro'){
-      const start=o.phase==='ja'&&o.start?parse(o.start):t;let first=new Date(start);while(first.getDay()!==o.day)first=addDays(first,1);
+      const start=o.phase==='ja'&&o.start?parse(o.start):t;if(o.day==null)o.day=start.getDay();let first=new Date(start);while(first.getDay()!==o.day)first=addDays(first,1);
       const base={med:medName(),form:o.form,conc:+o.conc||0,dose:o.dose==='nao'?null:o.dose,day:o.day,hour:o.hour};
       if(S.rx){if(S.rx.vial&&!S.rx.vial.conc)S.rx.vial.conc=S.rx.conc;Object.assign(S.rx,base)}else S.rx=Object.assign(base,{start:ymd(first)});
     }else{
@@ -763,7 +771,8 @@ const invCard=()=>{if(S.modo!=='simples')return '';const seen=S.invSeen||{},n=ac
   return ''};
 R.inicio=()=>{
   const tl=timeline(tday()),dn=tl.filter(x=>x.done).length,pc=rPct(tl),pts=points(),lv=levelOf(pts),now=nowHM(),det=S.modo!=='simples';
-  const timed=tl.filter(x=>x.at).sort((a,b)=>a.at<b.at?-1:1),pend=timed.filter(x=>!x.done),up=pend.find(x=>x.at>=now),nx=up||pend[pend.length-1];
+  const timed=tl.filter(x=>x.at).sort((a,b)=>a.at<b.at?-1:1),pend=timed.filter(x=>!x.done),hm=m=>{const d=new Date();d.setMinutes(d.getMinutes()+m);return pad(d.getHours())+':'+pad(d.getMinutes())},late=(a,b)=>pend.filter(x=>x.at<=now&&(hm(-a)>now||x.at>=hm(-a))&&(b==null||hm(-b)>now||x.at<hm(-b))),
+    cur=late(90)[0],soon=pend.find(x=>x.at>now),old=late(240,90).pop(),up=cur||soon,nx=up||old,nxL=cur?'Agora':soon?'A seguir':'Ainda dá tempo';
   const ws=S.weights.slice().sort((a,b)=>a.date<b.date?-1:1),lw=ws[ws.length-1],fw=ws[0],w=S.water[tday()]||0,g=G();
   const tile=(k,m)=>{const l=k==='passos'?(bioOf('passos',tday())!=null?[tday(),bioOf('passos',tday())]:null):bioLast(k);return `<button class="tile ${m?'m':''}" data-bio="${k}"><span class="lbl">${k==='fc'?'FC repouso':k==='hrv'?'HRV':BIO[k][0]}</span><b>${l?fmtBio(k,l[1]):'—'}</b></button>`};
   const sec=(t,xs)=>xs.length?`<section class="card" style="gap:0;padding-top:12px;padding-bottom:6px"><h2 style="font-size:15px;color:var(--mut);font-weight:700;margin-bottom:2px">${t}</h2>${xs.map(tlRow).join('')}</section>`:'';
@@ -771,19 +780,19 @@ R.inicio=()=>{
   const agua=tl.find(x=>x.k==='agua'),mov=tl.find(x=>x.k==='mov');
   const ex=(S.exams||[]).slice().sort((a,b)=>a.date<b.date?-1:1).pop();
   const tip=FEAT.descubra?dicaDoDia():null,chs=FEAT.descubra?chActive():[];
-  const big=S.track==='dia'?(S.dayLog[tday()]?dayL(S.dayLog[tday()].a):tl.length+' lembretes'):dn+' de '+tl.length;
-  const heroIn=`<div style="display:flex;flex-direction:column;gap:6px"><div class="lbl">Seu dia</div><div class="big" style="font-size:32px;font-weight:800;line-height:1.05">${big}</div>${det?`<span class="pill" style="background:var(--hero2);color:var(--lime);align-self:flex-start">${ic('award',14)} ${lv.name} · ${pts} pontos</span>`:''}</div>${ring(S.track==='dia'?dayPct(tday()):pc)}`;
+  const rxFree=!tl.length&&!!S.rx,big=rxFree?'Dia sem aplicação':S.track==='dia'?(S.dayLog[tday()]?dayL(S.dayLog[tday()].a):tl.length+' lembretes'):dn+' de '+tl.length;
+  const heroIn=`<div style="display:flex;flex-direction:column;gap:6px"><div class="lbl">Seu dia</div><div class="big" style="font-size:32px;font-weight:800;line-height:1.05">${big}</div>${det?`<span class="pill" style="background:var(--hero2);color:var(--lime);align-self:flex-start">${ic('award',14)} ${lv.name} · ${pts} pontos</span>`:''}</div>${rxFree?'':ring(S.track==='dia'?dayPct(tday()):pc)}`;
   const along=[agua?`<div class="tl ${agua.done?'done':''}"><span class="tt"></span><span class="tic">${ic('drop',18)}</span><div class="tb" style="cursor:default"><b>Água</b><span class="sub">${br(w/1000,2)} de ${br(g.water/1000,1)} L</span></div><button class="ib" id="aguaM" aria-label="Remover um copo" style="width:40px;height:40px">${ic('minus',16)}</button><button class="ib" id="aguaP" aria-label="Adicionar um copo de 250 mL" style="width:40px;height:40px">${ic('plus',16)}</button></div>`:'',S.rx&&!tl.some(x=>x.k==='dose')?rxNextRow():'',det&&!mealsOn()?mealRow():'',mov?tlRow(mov):'',tl.filter(x=>!x.at&&x.k!=='agua'&&x.k!=='mov').map(tlRow).join('')].join('');
   return `<div class="brandrow"><span class="wm" style="font-size:24px">vyta.</span>${meBtn()}</div>
 <div><h1 style="font-size:23px;line-height:1.15;font-weight:800">${greet()}</h1><div class="sub" style="font-size:14px">${longDate()}</div></div>
 ${det?`<a href="#conquistas" class="hero" style="flex-direction:row;align-items:center;justify-content:space-between;text-decoration:none" aria-label="Seu dia: ${dn} de ${tl.length}. Nível ${lv.name}, ${pts} pontos">${heroIn}</a>`:`<section class="hero" style="flex-direction:row;align-items:center;justify-content:space-between" aria-label="Seu dia: ${dn} de ${tl.length}">${heroIn}</section>`}
 ${FEAT.sensores?`<div class="grid2">${tile('sono',1)}${tile('fc')}${tile('passos')}${tile('hrv')}</div>`:''}
-${nx?`<section class="card" style="gap:10px;border:2px solid var(--lime)"><div class="between"><span class="lbl" style="color:var(--pri)">${up?'Agora':'Ainda dá tempo'}</span><span class="pill">${nx.at}</span></div><div class="row" style="align-items:center;gap:12px"><span class="tic" style="width:44px;height:44px;border-radius:14px">${ic(nx.icn,22)}</span><button class="tb" style="flex:1;background:none;border:0;text-align:left;padding:0;color:var(--ink);font:inherit" ${nx.k==='supg'?`data-supg="${nx.id}"`:nx.k==='hab'?`data-hinfo="${nx.id}"`:nx.k==='meal'?`data-mslot="${nx.slot}"`:''}><b style="font-size:18px;display:block">${nx.t}</b><span class="sub">${nx.s}</span></button>${S.track==='dia'?'':ckBtn(nx,1)}</div></section>`:timed.length?`<section class="card" style="flex-direction:row;align-items:center;gap:12px"><span class="tic">${ic('check',18)}</span><div><b>Tudo o que tinha horário hoje está feito</b><div class="sub">Constância, não perfeição. Amanhã tem mais.</div></div></section>`:''}
-${(()=>{const v=S.rx&&vialStatus();return v&&v.alert?vialHome():''})()}${dayCard()}
+${nx?`<section class="card" style="gap:10px;border:2px solid var(--lime)"><div class="between"><span class="lbl" style="color:var(--pri)">${nxL}</span><span class="pill">${nx.at}</span></div><div class="row" style="align-items:center;gap:12px"><span class="tic" style="width:44px;height:44px;border-radius:14px">${ic(nx.icn,22)}</span><button class="tb" style="flex:1;background:none;border:0;text-align:left;padding:0;color:var(--ink);font:inherit" ${nx.k==='supg'?`data-supg="${nx.id}"`:nx.k==='hab'?`data-hinfo="${nx.id}"`:nx.k==='meal'?`data-mslot="${nx.slot}"`:''}><b style="font-size:18px;display:block">${nx.t}</b><span class="sub">${nx.s}</span></button>${S.track==='dia'?'':ckBtn(nx,1)}</div></section>`:timed.length?`<section class="card" style="flex-direction:row;align-items:center;gap:12px"><span class="tic">${ic('check',18)}</span><div><b>Tudo o que tinha horário hoje está feito</b><div class="sub">Constância, não perfeição. Amanhã tem mais.</div></div></section>`:''}
+${(()=>{const v=S.rx&&vialStatus();return v&&v.alert?vialHome():''})()}${dayCard()}${feelCard()}
 ${sec('Manhã',timed.filter(x=>T(x.at)>=4&&T(x.at)<12))}${sec('Tarde',timed.filter(x=>T(x.at)>=12&&T(x.at)<18))}${sec('Noite',timed.filter(x=>T(x.at)>=18||T(x.at)<4))}
 ${along?`<section class="card" style="gap:0;padding-top:12px;padding-bottom:6px"><h2 style="font-size:15px;color:var(--mut);font-weight:700;margin-bottom:2px">Ao longo do dia</h2>${along}</section>`:''}
-${tl.length?'':`<section class="card" style="gap:10px;align-items:flex-start"><b>Sua rotina ainda está vazia</b><div class="sub">Acrescente o que você usa ou um hábito para começar a marcar.</div><a href="#meu" class="btn b1" style="flex:none;text-decoration:none">Abrir Meu Protocolo</a></section>`}
-${yCard()}${invCard()}${cmpCard()}
+${tl.length||S.rx?'':`<section class="card" style="gap:10px;align-items:flex-start"><b>Sua rotina ainda está vazia</b><div class="sub">Acrescente o que você usa ou um hábito para começar a marcar.</div><a href="#meu" class="btn b1" style="flex:none;text-decoration:none">Abrir Meu Protocolo</a></section>`}
+${setupCard()}${yCard()}${invCard()}${cmpCard()}
 <div class="grid2"><button class="card" id="repH" style="border:0;text-align:left;gap:6px;color:var(--ink)"><span class="tic">${ic('doc',18)}</span><b style="font-size:15px">Resumo para a consulta</b><span class="sub">Você escolhe o que entra</span></button><a href="#ia" class="card" style="gap:6px;text-decoration:none;color:var(--ink)"><span class="tic" style="background:var(--lime);color:var(--lime-ink)">${ic('spark',18)}</span><b style="font-size:15px">Vyta AI</b><span class="sub">Versão de teste</span></a></div>
 ${chs.map(c=>`<button class="card" data-chs="${c.id}" style="border:0;flex-direction:row;align-items:center;gap:12px;text-align:left;color:var(--ink)"><span class="tic">${ic('award',18)}</span><div style="flex:1"><div class="lbl" style="color:var(--mut)">Desafio · ${esc(CREATORS.find(k=>k.id===c.cr).h)}${S.duo[c.id]&&!S.duo[c.id].pend?' · em dupla':''}</div><b>${c.t}</b><div class="sub">${c.done} de ${c.days} dias feitos${S.duo[c.id]?'':' · toque para fazer em dupla'}</div></div>${ic('chev',16)}</button>`).join('')}${FEAT.piloto?'':helpCard()}${det?seasonCard()||retroCard():''}
 ${tip?`<a href="#descubra" class="card" style="flex-direction:row;align-items:center;gap:12px;text-decoration:none;color:var(--ink)">${avatar(tip.c,36)}<div style="flex:1"><div class="lbl" style="color:var(--mut)">Dica do dia · ${esc(tip.c.h)}</div><b style="font-size:15px">${esc(tip.p.t)}</b></div>${ic('chev',16)}</a>`:''}
@@ -827,7 +836,11 @@ function supgSheet(turno){
   sheet('<div id="sgb" style="display:flex;flex-direction:column;gap:12px"></div>',(el,close)=>{const b=el.querySelector('#sgb');draw(b);el.parentNode.addEventListener('click',e=>{if(e.target===el.parentNode||e.target.closest('[data-close]'))route()})});
 }
 M.inicio=()=>{bindFs();on('repH',report);on('toolsH',toolsSheet);
+  V.querySelectorAll('[data-feel]').forEach(b=>b.addEventListener('click',()=>{const v=b.dataset.feel;S.feel=S.feel||{};S.feel[tday()]={v};save();route();if(v==='inc')symptomSheet();else toast('Anotado. Que bom!')}));
+  on('feelX',()=>{if(S.feel)delete S.feel[tday()];save();route()});
   on('pickSup',()=>pickSheet('manhã'));on('pickHab',()=>habLibSheet());on('pickRx',rxAddSheet);on('cmpno',()=>{S.cmpHide=1;save();route()});
+  on('setno',()=>{const d=new Date();d.setDate(d.getDate()+3);S.setupHide=ymd(d);save();route()});
+  V.querySelectorAll('[data-set]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.set;if(k==='inst')installSheet();else if(k==='cal')calSheet();else backupMake()}));
   V.querySelectorAll('[data-inv]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.inv;S.invSeen=S.invSeen||{};S.invSeen[k]=tday();save();if(k==='evo')location.hash='progresso';else{route();toolsSheet()}}));
   V.querySelectorAll('[data-invno]').forEach(b=>b.addEventListener('click',()=>{S.invSeen=S.invSeen||{};S.invSeen[b.dataset.invno]=tday();save();route()}));
   on('mealq',()=>mealSheet(slotNow()));
@@ -854,7 +867,7 @@ M.inicio=()=>{bindFs();on('repH',report);on('toolsH',toolsSheet);
 /* ---------- Recompensas: pontos por constância, nunca por dose, remédio ou quilos ---------- */
 const LEVELS=[['Semente',0],['Broto',100],['Raiz',300],['Tronco',700],['Copa',1500],['Floresta',3000]];
 const wkKey=dk=>{const x=parse(dk);return ymd(addDays(x,-((x.getDay()+6)%7)))};
-function activeDays(){const s=new Set(),g=G().water;Object.keys(S.habLog||{}).forEach(d=>{if(S.habLog[d].length)s.add(d)});Object.keys(S.meals||{}).forEach(d=>{if((S.meals[d]||[]).length)s.add(d)});Object.keys(S.water||{}).forEach(d=>{if(S.water[d]>=g)s.add(d)});Object.keys(S.workouts||{}).forEach(d=>{if((S.workouts[d]||[]).length)s.add(d)});Object.keys(S.dayLog||{}).forEach(d=>{const a=S.dayLog[d].a;if(a==='tudo'||a==='parte')s.add(d)});Object.keys(S.supLog||{}).forEach(d=>{if((S.supLog[d]||[]).length)s.add(d)});(S.apps||[]).forEach(a=>s.add(a.date));return s}
+function activeDays(){const s=new Set(),g=G().water;Object.keys(S.habLog||{}).forEach(d=>{if(S.habLog[d].length)s.add(d)});Object.keys(S.meals||{}).forEach(d=>{if((S.meals[d]||[]).length)s.add(d)});Object.keys(S.water||{}).forEach(d=>{if(S.water[d]>=g)s.add(d)});Object.keys(S.workouts||{}).forEach(d=>{if((S.workouts[d]||[]).length)s.add(d)});Object.keys(S.dayLog||{}).forEach(d=>{const a=S.dayLog[d].a;if(a==='tudo'||a==='parte')s.add(d)});Object.keys(S.supLog||{}).forEach(d=>{if((S.supLog[d]||[]).length)s.add(d)});(S.apps||[]).forEach(a=>s.add(a.date));Object.keys(S.feel||{}).forEach(d=>s.add(d));return s}
 function points(f,t){const inR=d=>(!f||d>=f)&&(!t||d<=t);let p=0;const g=G().water;
   Object.keys(S.habLog||{}).forEach(d=>{if(inR(d))p+=S.habLog[d].length*5});
   Object.keys(S.meals||{}).forEach(d=>{if(inR(d))p+=Math.min((S.meals[d]||[]).length,5)*5});
@@ -890,7 +903,14 @@ function dayAnswer(dk,a){dayClear(dk);const e={a};if(a==='tudo'){const it=routin
 const dayPct=dk=>{const d=S.dayLog&&S.dayLog[dk],p=rPct(routine(dk));return d&&d.a==='tudo'?100:p};
 const dayBtns=dk=>`<div class="row" style="gap:8px;flex-wrap:wrap">${DAY_A.map(([k,l])=>`<button class="btn ${k==='tudo'?'b1':'b2'}" data-dka="${k}" data-dk="${dk}" style="flex:1;min-width:90px;min-height:44px;font-size:14px">${l}</button>`).join('')}</div>`;
 const dayCard=()=>{if(S.track!=='dia')return '';const d=S.dayLog[tday()];return d?`<section class="card" style="flex-direction:row;align-items:center;gap:12px"><span class="tic" style="${d.a!=='nao'?'background:var(--lime);color:var(--lime-ink)':''}">${ic(d.a==='nao'?'leaf':'check',18)}</span><div style="flex:1"><b>Hoje: ${dayL(d.a)}</b><div class="sub">${d.a==='nao'?'Tudo bem. Amanhã é outro dia.':'Registrado. Isso conta para a sua semana.'}</div></div><button class="link" data-dkc="${tday()}">Mudar</button></section>`:`<section class="card" style="gap:10px"><b>Como foi hoje?</b><div class="sub">Um toque e o dia está registrado. Não precisa marcar item por item.</div>${dayBtns(tday())}</section>`};
-const yCard=()=>{const y=ymd(addDays(today(),-1));if(S.dayLog[y]||S.yAsk===tday()||(S.joined&&S.joined>y))return '';if((S.habLog[y]||[]).length||(S.supLog[y]||[]).length||(S.meals[y]||[]).length)return '';if(!routine(y).some(x=>x.k==='hab'||x.k==='sup'))return '';
+/* Check-in de um toque nos dias entre as aplicações semanais (19/12): dá motivo para abrir o app e entra no resumo. */
+const feelLast=()=>{if(!S.rx||!(S.apps||[]).length)return null;const dk=tday();if(S.apps.some(a=>a.date===dk))return null;const la=S.apps.map(a=>a.date).filter(d=>d<dk).sort().pop();if(!la)return null;const d=Math.round((parse(dk)-parse(la))/864e5);return d>=1&&d<=6?la:null};
+const FEEL_T={bem:'Bem',inc:'Com algum incômodo'};
+const feelCard=()=>{const la=feelLast();if(!la)return '';const f=(S.feel||{})[tday()];
+  if(f)return `<section class="card" style="flex-direction:row;align-items:center;gap:12px"><span class="tic">${ic('heart',18)}</span><div style="flex:1"><b style="font-size:15px">Hoje: ${FEEL_T[f.v]}</b><div class="sub">Anotado para o resumo da consulta.</div></div><button class="link" id="feelX" style="flex:none">Mudar</button></section>`;
+  return `<section class="card" style="gap:10px;border:2px solid var(--lime)"><b style="font-size:16px">Como você está desde a aplicação de ${WD[parse(la).getDay()]}?</b><div class="sub">Um toque por dia. Vai para o resumo da consulta.</div><div class="row" style="gap:8px"><button class="btn b2" data-feel="bem" style="flex:1">Bem</button><button class="btn b2" data-feel="inc" style="flex:1">Com algum incômodo</button></div></section>`};
+const feelTxt=()=>{const F=S.feel||{},ks=Object.keys(F).sort();if(!ks.length)return null;const n=v=>ks.filter(k=>F[k].v===v).length;return `Entre as aplicações: ${ks.length} dia${ks.length>1?'s':''} respondido${ks.length>1?'s':''} (bem: ${n('bem')}; com algum incômodo: ${n('inc')}${n('inc')?', em '+ks.filter(k=>F[k].v==='inc').slice(-6).map(fmtD).join(', '):''})`};
+const yCard=()=>{const y=ymd(addDays(today(),-1));if(S.dayLog[y]||S.yAsk===tday()||(S.joined&&S.joined>=y))return '';if((S.habLog[y]||[]).length||(S.supLog[y]||[]).length||(S.meals[y]||[]).length)return '';if(!routine(y).some(x=>x.k==='hab'||x.k==='sup'))return '';
   return `<section class="card" style="gap:10px"><div class="row" style="gap:12px;align-items:center"><span class="tic">${ic('cal',18)}</span><div style="flex:1"><b>Ontem ficou sem registro. Como foi?</b><div class="sub">Um toque resolve. Esquecer um dia não zera nada.</div></div></div>${dayBtns(y)}<button class="link" id="ynao" style="align-self:center">Agora não</button></section>`};
 function habWarn(){const n=S.habits.length;if(n>7&&!S.habWarned){S.habWarned=1;save();setTimeout(()=>toast(`Você tem ${n} hábitos. Até 7 costuma funcionar melhor: comece por eles e acrescente outros quando ficarem fáceis.`),400)}else if(n<=7&&S.habWarned){S.habWarned=0;save()}}
 function checkAct(b){
@@ -1273,16 +1293,17 @@ function weightSheet(){
 }
 
 function rxSheet(){
-  const r=S.rx||{med:'',form:'caneta',conc:'',dose:'',day:5,hour:20};
+  const r=S.rx||{med:'',form:'caneta',conc:'',dose:'',day:null,hour:20};
   sheet(`<h2 style="font-size:20px">${S.rx?'Editar':'Cadastrar'} protocolo</h2><div class="sub">Copie da sua receita. Origem: prescrição profissional.</div>
 <label class="f">Medicamento<input class="in" id="xm" list="xml" value="${esc(r.med)}" placeholder="Nome na receita"><datalist id="xml">${MEDS.slice(0,3).map(m=>`<option value="${m[1]}">`).join('')}</datalist></label>
 <label class="f">Apresentação<select class="in" id="xf"><option value="caneta" ${r.form==='caneta'?'selected':''}>Caneta</option><option value="frasco" ${r.form==='frasco'?'selected':''}>Frasco e seringa</option></select></label>
 <div class="grid2"><label class="f">Dose (mg)<input class="in" id="xd" type="number" inputmode="decimal" step="0.05" value="${r.dose??''}"></label><label class="f">Concentração (mg/mL)<input class="in" id="xc" type="number" inputmode="decimal" step="0.1" value="${r.conc||''}" placeholder="só frasco"></label></div>
-<div class="grid2"><label class="f">Dia da semana<select class="in" id="xw">${WD.map((d,i)=>`<option value="${i}" ${r.day===i?'selected':''}>${d}</option>`).join('')}</select></label><label class="f">Horário<select class="in" id="xh">${Array.from({length:24},(_,h)=>`<option value="${h}" ${r.hour===h?'selected':''}>${pad(h)}:00</option>`).join('')}</select></label></div>
+<div class="grid2"><label class="f">Dia da semana<select class="in" id="xw">${r.day==null?'<option value="" selected disabled>Escolha</option>':''}${WD.map((d,i)=>`<option value="${i}" ${r.day===i?'selected':''}>${d}</option>`).join('')}</select></label><label class="f">Horário<select class="in" id="xh">${Array.from({length:24},(_,h)=>`<option value="${h}" ${r.hour===h?'selected':''}>${pad(h)}:00</option>`).join('')}</select></label></div>
 <button class="btn b1" id="xok" style="flex:none">Salvar protocolo</button>`,(el,close)=>{
     el.querySelector('#xok').addEventListener('click',()=>{const v=id=>el.querySelector(id).value,num=id=>parseFloat(String(v(id)).replace(',','.'));
       const med=v('#xm').trim(),form=v('#xf'),dose=num('#xd'),conc=num('#xc');
       if(!med){toast('Informe o medicamento');return}if(form==='frasco'&&!(conc>0)){toast('Informe a concentração do frasco');return}
+      if(v('#xw')===''){toast('Escolha o dia da aplicação');return}
       const day=+v('#xw');let st=S.rx?S.rx.start:ymd(today());if(!S.rx){let f=today();while(f.getDay()!==day)f=addDays(f,1);st=ymd(f)}
       if(S.rx&&S.rx.vial&&!S.rx.vial.conc)S.rx.vial.conc=S.rx.conc;S.rx=Object.assign({},S.rx||{},{med,form,conc:conc||0,dose:dose>0?dose:null,day,hour:+v('#xh'),start:st});calc.dose=null;calc.conc=null;save();close();route();toast('Protocolo salvo')});
   });
@@ -1633,7 +1654,8 @@ M.exames=()=>{
     toast('Lendo o laudo no seu aparelho…');
     try{const txt=await pdfText(file);
       if(!txt.trim()){let ph='';try{ph=await pdfPreview(file)}catch(err){}examSheet({date:tday(),lab:'',items:[],photo:ph,scan:1});return}
-      const r=exParse(txt);examSheet({date:r.date||tday(),lab:'',items:r.items,read:1,unk:r.unk,txt})}
+      const go=sx=>{const r=exParse(txt,sx);examSheet({date:r.date||tday(),lab:'',items:r.items,read:1,unk:r.unk,txt})};
+      const sx0=O().sex;if(sx0!=='F'&&sx0!=='M'&&S.exSex!=='cada'&&exParse(txt).sexQ){exSexSheet(go);return}go(sx0)}
     catch(err){toast(err.message||'Não consegui ler este PDF. Digite os valores.');examSheet({date:tday(),lab:'',items:[]})}});
   V.querySelectorAll('[data-exdel]').forEach(b=>b.addEventListener('click',()=>{S.exams=S.exams.filter(x=>x.id!==b.dataset.exdel);save();route();toast('Exame removido')}));
 };
@@ -1712,7 +1734,13 @@ function exRanges(t){const n=nrm(String(t||'').replace(/\d{1,2}\/\d{1,2}\/\d{2,4
 function exPick(rs,ref){const n=nrm(ref||'');if(/homem|homens|masculino/.test(n)&&/mulher|mulheres|feminino/.test(n))return {sex:1};
   if(!rs.length)return null;if(rs.length===1)return {r:rs[0]};
   const pref=rs.find(r=>/normal|desejavel|otimo|adequado|suficien|recomendado|ideal|referencia|vr/.test(r.l))||rs[0];return {r:pref,multi:1,lab:pref.l}}
-function exParse(text){
+/* Faixa por sexo (19/12): pega o trecho do laudo do sexo informado. Se o trecho falar de idade, fica em branco. */
+function exSexR(ref,sx){const n=nrm(String(ref||'')),kw=/(homens?|masculino|mulheres?|feminino)/g,segs=[];let m;
+  while((m=kw.exec(n)))segs.push({i:m.index,e:m.index+m[0].length,s:/^(hom|masc)/.test(m[1])?'M':'F'});
+  const k=segs.findIndex(s=>s.s===sx);if(k<0)return null;const fn=n.search(/\d/),kwFirst=fn<0||segs[0].i<fn;
+  const part=kwFirst?n.slice(segs[k].e,segs[k+1]?segs[k+1].i:undefined):n.slice(k?segs[k-1].e:0,segs[k].i);
+  if(/anos|idade|crianc|adolesc|menopausa|gestant|fase/.test(part))return null;const rs=exRanges(part);return rs.length===1?rs[0]:null}
+function exParse(text,sx){let sexQ=0;
   const lines=String(text||'').split(/\r?\n/).map(l=>l.normalize('NFC').replace(/\s+/g,' ').trim()).filter(Boolean);
   const items=[],unk=[],seen=new Set(),finds=lines.map(exFind);let date='';
   const dm=text.match(/(?:data\s*d[ae]\s*coleta|coletad[oa]\s*em|coleta)\s*:?\s*(\d{2})\/(\d{2})\/(\d{4})/i)||text.match(/data(?:\s*do\s*exame)?\s*:?\s*(\d{2})\/(\d{2})\/(\d{4})/i);
@@ -1728,11 +1756,13 @@ function exParse(text){
     const pk=exPick(exRanges(ref),ref),warn=[],mk=f.m&&MARK[f.m],u=v.u||(mk?mk[1]:'');let min=null,max=null;
     if(v.u&&mk&&exUnitN(v.u)!==exUnitN(mk[1]))warn.push(`Unidade do laudo (${v.u}) diferente da usual (${mk[1]}). O app não converte valores: confira.`);
     if(v.cmp)warn.push(`O laudo diz “${v.cmp} ${br(v.v)}”: o app guardou ${br(v.v)}.`);
-    if(pk&&pk.sex)warn.push('A faixa muda conforme o sexo ou a idade: preencha a do seu caso.');
+    const sr=pk&&pk.sex&&(sx==='F'||sx==='M')?exSexR(ref,sx):null;if(pk&&pk.sex)sexQ=1;
+    if(sr){min=sr.min;max=sr.max;warn.push(`O laudo traz faixas para homens e mulheres; o app usou a de ${sx==='F'?'mulheres':'homens'}. Confira.`)}
+    else if(pk&&pk.sex)warn.push('A faixa muda conforme o sexo ou a idade: preencha a do seu caso.');
     else if(pk&&pk.r){min=pk.r.min;max=pk.r.max;if(pk.multi)warn.push(`O laudo traz mais de uma faixa; o app usou ${pk.lab?'a de “'+pk.lab+'”':'a primeira'}. Confira.`)}
     else warn.push('Faixa de referência não encontrada: preencha se estiver no laudo.');
     seen.add(key);items.push(Object.assign(f.m?{m:f.m}:{name:f.name},{v:v.v,u,min,max,src:src.join(' / ').slice(0,220),warn}))});
-  return {items,unk,date}}
+  return {items,unk,date,sexQ}}
 async function pdfPreview(file){const lib=await loadPdfJs(),doc=await lib.getDocument({data:await file.arrayBuffer()}).promise,pg=await doc.getPage(1),vp=pg.getViewport({scale:1.5}),c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;return c.toDataURL('image/jpeg',0.8)}
 
 /* ---------- Peptídeos: base de conhecimento ---------- */
@@ -1872,12 +1902,12 @@ R.dieta=()=>{
 ${g.kcal?'':`<section class="card" style="gap:8px"><b>Quer metas de calorias e proteína?</b><div class="sub">Conte um pouco sobre você: sexo, idade, altura, peso e atividade. Sem isso, você registra as refeições normalmente.</div><button class="btn b1" id="bodyD" style="flex:none">Calcular minhas metas</button></section><!--`}<section class="card" style="flex-direction:row;align-items:center;gap:16px">
 <svg width="96" height="96" viewBox="0 0 96 96" role="img" aria-label="${k} de ${g.kcal} kcal" style="flex:none"><circle cx="48" cy="48" r="40" fill="none" stroke="var(--line)" stroke-width="10"/><circle cx="48" cy="48" r="40" fill="none" stroke="var(--pri)" stroke-width="10" stroke-linecap="round" stroke-dasharray="${(circ*pct).toFixed(1)} ${circ.toFixed(1)}" transform="rotate(-90 48 48)"/><text x="48" y="47" text-anchor="middle" font-family="Manrope,sans-serif" font-size="20" font-weight="800" fill="currentColor">${k}</text><text x="48" y="62" text-anchor="middle" font-size="10" fill="currentColor" opacity=".7">de ${g.kcal} kcal</text></svg>
 <div style="flex:1;display:flex;flex-direction:column;gap:9px">${mb('Proteína',p,g.p,'var(--acc)','var(--acc-soft)')}${mb('Carboidratos',c,g.c,'var(--blue)','var(--blue-soft)')}${mb('Gorduras',f,g.g,'#7A58AE','var(--line)')}</div></section>${g.kcal?'':'-->'}
-<label class="btn" style="background:var(--ink);color:var(--bg);flex:none;min-height:60px;border-radius:18px">${ic('cam')}<span style="display:flex;flex-direction:column;align-items:flex-start;line-height:1.25"><span>Fotografar o prato</span><span style="font-size:12px;font-weight:500;opacity:.75">O Vyta estima calorias e proteína</span></span><input type="file" accept="image/*" capture="environment" id="foto" hidden></label>
+<label class="btn" style="background:var(--ink);color:var(--bg);flex:none;min-height:60px;border-radius:18px">${ic('cam')}<span style="display:flex;flex-direction:column;align-items:flex-start;line-height:1.25"><span>Fotografar o prato</span><span style="font-size:12px;font-weight:500;opacity:.75">${DEMO?'O Vyta estima calorias e proteína':'Guarde a foto e escolha os alimentos'}</span></span><input type="file" accept="image/*" capture="environment" id="foto" hidden></label>
 ${ms.length?`<section class="card" style="gap:6px"><h2 style="font-size:17px">Registros de hoje</h2><div class="list">${ms.map((m,i)=>`<button class="rrow" data-mv="${i}" style="width:100%;border:0;background:none;text-align:left;padding:8px 0;color:var(--ink)">${m.photo?`<img src="${m.photo}" alt="" style="width:52px;height:52px;object-fit:cover;border-radius:12px;flex:none">`:`<span class="ib" style="border-radius:12px;width:52px;height:52px;flex:none">${ic('food',20)}</span>`}<div style="flex:1"><b style="font-size:15px">${esc(m.slot)}</b><div class="sub">${esc(m.name)}</div><div class="sub">${m.kcal} kcal · ${m.p} g proteína${m.est?' · estimado':''}</div></div>${ic('chev',16)}</button>`).join('')}</div></section>`:''}
 <section class="card" style="gap:0"><h2 style="font-size:17px;padding-top:4px">Cardápio de hoje</h2><div class="list">${slots.map(([n])=>{const got=ms.filter(m=>m.slot===n),r=slotRec(n);return `<div class="between"><div><b style="font-size:15px">${n}</b><div class="sub">${got.length?got.map(x=>esc(x.name)).join(', '):`<button class="link" style="min-height:32px;padding:0;font-size:13px;text-align:left" data-rec="${r.id}">${r.t} · ${r.kcal} kcal</button>`}</div></div>${got.length?`<span style="font-size:13px;font-weight:700;color:var(--pri);white-space:nowrap">${sum(got,'kcal')} kcal</span>`:`<button class="btn b2" style="flex:none;min-height:40px;font-size:14px" data-slot="${n}">Registrar</button>`}</div>`}).join('')}</div></section>
 <section style="display:flex;flex-direction:column;gap:10px"><h2 style="font-size:17px">Receitas para o seu tratamento</h2><div style="display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px">${RECIPES.map(r=>`<button class="card" data-rec="${r.id}" style="border:0;text-align:left;flex:0 0 200px;scroll-snap-align:start;gap:6px"><span class="pill" style="align-self:flex-start">${r.slot}</span><b style="font-size:15px;line-height:1.3">${r.t}</b><span class="sub">${r.kcal} kcal · ${r.p} g proteína · ${r.min} min</span></button>`).join('')}</div></section>
 <section class="card" style="flex-direction:row;align-items:center;justify-content:space-between"><div><b>Água</b><div class="sub">${br(w/1000,2)} de ${br(g.water/1000,1)} L hoje</div></div><div class="row"><button class="ib" id="dM" aria-label="Remover um copo">${ic('minus',18)}</button><button class="ib" id="dP" aria-label="Adicionar um copo de 250 mL">${ic('plus',18)}</button></div></section>
-<p class="demo">Protótipo: a leitura da foto é simulada. No app publicado, a IA identifica os alimentos e as porções, e você confere antes de salvar.</p>`;
+<p class="demo">${DEMO?'Demonstração: a leitura da foto é simulada. No app publicado, a IA identifica os alimentos e as porções, e você confere antes de salvar.':'A foto fica guardada com a refeição. Você escolhe os alimentos e o Vyta soma os valores (aproximados). A leitura automática da foto chega numa próxima versão.'}</p>`;
 };
 /* Registro de refeição com foto: no protótipo a leitura é simulada; no app publicado, um modelo de visão identifica o prato.
    Valores por porção caseira (aproximados, tabelas TACO/USDA): [nome, porção, kcal, proteína, carboidrato, gordura]. */
@@ -1896,7 +1926,7 @@ function mealSheet(slot,photo){
   slot=slot||slotNow();let items=[],manual=false,ph=photo||'',estim=false;
   const tot=()=>items.reduce((a,[n,q])=>{const f=foodOf(n);return f?[a[0]+f[2]*q,a[1]+f[3]*q,a[2]+f[4]*q,a[3]+f[5]*q]:a},[0,0,0,0]);
   const view=()=>{const t=tot();return `<h2 style="font-size:20px">Registrar refeição</h2>
-${ph?`<img src="${ph}" alt="Foto do prato" style="width:100%;max-height:190px;object-fit:cover;border-radius:16px">`:`<label class="btn" style="background:var(--ink);color:var(--bg);flex:none;min-height:56px;border-radius:16px">${ic('cam')}<span style="display:flex;flex-direction:column;align-items:flex-start;line-height:1.25"><span>Fotografar o prato</span><span style="font-size:12px;font-weight:500;opacity:.75">O Vyta estima calorias e proteína</span></span><input type="file" accept="image/*" capture="environment" id="mf" hidden></label>`}
+${ph?`<img src="${ph}" alt="Foto do prato" style="width:100%;max-height:190px;object-fit:cover;border-radius:16px">`:`<label class="btn" style="background:var(--ink);color:var(--bg);flex:none;min-height:56px;border-radius:16px">${ic('cam')}<span style="display:flex;flex-direction:column;align-items:flex-start;line-height:1.25"><span>Fotografar o prato</span><span style="font-size:12px;font-weight:500;opacity:.75">${DEMO?'O Vyta estima calorias e proteína':'Guarde a foto e escolha os alimentos'}</span></span><input type="file" accept="image/*" capture="environment" id="mf" hidden></label>`}
 <div id="mbusy"></div>
 <label class="f">Refeição<select class="in" id="ms">${['Café da manhã','Almoço','Lanche','Jantar'].map(x=>`<option ${x===slot?'selected':''}>${x}</option>`).join('')}</select></label>
 ${items.length?`<div class="card" style="gap:4px">${estim?'<div class="lbl" style="color:var(--pri)">Identificado na foto · confira as porções</div>':''}${items.map(([n,q],i)=>{const f=foodOf(n);return `<div class="between" style="gap:8px;min-height:48px"><div style="flex:1"><b style="font-size:15px">${esc(n)}</b><div class="sub">${br(q,1)} × ${f[1]} · ${Math.round(f[2]*q)} kcal · ${br(r1(f[3]*q),1)} g prot.</div></div><button class="ib" data-q="${i}" data-d="-0.5" aria-label="Menos ${esc(n)}" style="width:36px;height:36px">${ic('minus',14)}</button><button class="ib" data-q="${i}" data-d="0.5" aria-label="Mais ${esc(n)}" style="width:36px;height:36px">${ic('plus',14)}</button></div>`}).join('')}</div>
@@ -1906,10 +1936,11 @@ ${items.length?`<div class="card" style="gap:4px">${estim?'<div class="lbl" styl
 <button class="link" id="mman" style="align-self:flex-start">${manual?'Usar a lista de alimentos':'Prefiro digitar os valores'}</button>
 ${manual?`<label class="f">O que você comeu<input class="in" id="mn" placeholder="Ex.: frango, arroz e salada"></label><div class="grid2"><label class="f">Calorias (kcal)<input class="in" id="mk" type="number" inputmode="numeric" min="0"></label><label class="f">Proteína (g)<input class="in" id="mp" type="number" inputmode="numeric" min="0"></label><label class="f">Carboidratos (g)<input class="in" id="mc" type="number" inputmode="numeric" min="0"></label><label class="f">Gorduras (g)<input class="in" id="mg" type="number" inputmode="numeric" min="0"></label></div>`:''}
 <button class="btn b1" id="mok" style="flex:none" ${!items.length&&!manual?'disabled':''}>Salvar refeição</button>
-${ph?'<p class="demo">Protótipo: a leitura da foto é simulada com um prato de exemplo. No app publicado, a IA identifica os alimentos e você confere.</p>':''}`};
+${ph?(DEMO?'<p class="demo">Demonstração: a leitura da foto é simulada com um prato de exemplo. No app publicado, a IA identifica os alimentos e você confere.</p>':'<p class="demo">A leitura automática da foto chega numa próxima versão. Por enquanto, a foto fica guardada com a refeição.</p>'):''}`};
   sheet(view(),(el,close)=>{
     const draw=()=>{const st=el.querySelector('#ms')?.value;if(st)slot=st;el.innerHTML=view();bind()};
-    const analyze=()=>{el.querySelector('#mbusy').innerHTML='<div class="card" style="flex-direction:row;align-items:center;gap:10px"><span class="pill">Analisando a foto…</span><span class="sub">identificando alimentos e porções</span></div>';
+    const analyze=()=>{if(!DEMO){el.querySelector('#mbusy').innerHTML='<div class="card" style="gap:4px"><b style="font-size:15px">Foto guardada</b><span class="sub">Agora escolha os alimentos em "Adicionar alimento". O Vyta soma as calorias e a proteína.</span></div>';return}
+      el.querySelector('#mbusy').innerHTML='<div class="card" style="flex-direction:row;align-items:center;gap:10px"><span class="pill">Analisando a foto…</span><span class="sub">identificando alimentos e porções</span></div>';
       setTimeout(()=>{items=(FOOD_DEMO[slot]||FOOD_DEMO['Almoço']).map(x=>[...x]);estim=true;manual=false;draw()},1100)};
     const bind=()=>{
       const mf=el.querySelector('#mf');if(mf)mf.addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;shrinkPhoto(f,u=>{ph=u;slot=el.querySelector('#ms').value;draw();analyze()})});
@@ -2211,9 +2242,18 @@ function alDoneSheet(){
 
 /* Sinais de alerta: a resposta de urgência vem antes de qualquer limite ou plano (19/12). */
 const URG=['dor no peito','aperto no peito','pressao no peito','falta de ar','dificuldade para respirar','nao consigo respirar','desmai','sangr','vomito sem parar','vomitando muito','dor forte','dor intensa','alergi','inchaco no rosto','inchaco na garganta','convuls','labios roxos'];
-const isUrgent=q=>{const n=norm(q);return URG.some(w=>n.includes(w))};
+URG.push('vomitando sangue','vomito com sangue','vomitei sangue','sangue no vomito','sangue nas fezes','fezes com sangue','coco com sangue','tossindo sangue','urina com sangue','xixi com sangue','sangue na urina','boca torta','rosto torto','fala enrolada','fala arrastada','enrolando a fala','fraqueza de um lado','dormencia de um lado','um lado do corpo','suor frio','hipoglicemia','dor na barriga que vai para as costas','dor na barriga que vai pras costas','dor de barriga que vai para as costas','dor abdominal que vai para as costas','perdi a consciencia','febre muito alta','nao consigo engolir');
+/* Crise de saúde mental: resposta com CVV e SAMU antes de qualquer outra coisa (19/12). Revisar com profissional de saúde. */
+const CRISE=['me matar','me mato','suicid','tirar minha vida','tirar a minha vida','acabar com a minha vida','acabar com minha vida','nao quero mais viver','nao aguento mais viver','sem vontade de viver','quero morrer','vontade de morrer','me machucar','me cortar','me ferir','autolesao','auto lesao','melhor sem mim'];
+const isCrisis=q=>{const n=norm(q);return CRISE.some(w=>n.includes(w))};
+const CRISE_H=`<b>Você não está sozinho(a).</b> Ligue <a href="tel:188"><b>188</b></a> (CVV, 24 horas, gratuito) ou converse pelo chat em <a href="https://cvv.org.br" target="_blank" rel="noopener">cvv.org.br</a>. Se houver risco agora, ligue <a href="tel:192"><b>192</b></a> (SAMU) ou vá a um pronto-socorro. Se puder, chame alguém de confiança para ficar com você.`;
+const isUrgent=q=>{const n=norm(q);return isCrisis(q)||URG.some(w=>n.includes(w))};
+function sosSheet(){sheet(`<h2 style="font-size:20px">Preciso de ajuda agora</h2><div class="sub">Se você ou alguém perto de você corre risco, procure ajuda já. As ligações são gratuitas.</div>
+<a class="btn b1" href="tel:192" style="flex:none">${ic('phone',18)}Ligar 192 · SAMU</a><a class="btn b2" href="tel:188" style="flex:none">Ligar 188 · CVV (apoio emocional, 24 horas)</a><a class="btn b3" href="https://cvv.org.br" target="_blank" rel="noopener" style="flex:none">Conversar pelo chat do CVV</a>
+<div class="sub">Em caso de dor no peito, falta de ar, desmaio, sangramento ou sinais de AVC (boca torta, fala enrolada, fraqueza de um lado do corpo), ligue 192 ou vá ao pronto-socorro mais próximo.</div><button class="btn b3" data-close style="flex:none">Fechar</button>`)}
 function aiAnswer(q){
   const n=norm(q),has=(...w)=>w.some(x=>n.includes(x)),src=(t)=>`<span class="src">Fonte: ${t}</span>`;
+  if(isCrisis(q))return {tag:'alerta',h:CRISE_H,a:[]};
   if(isUrgent(q))
     return {tag:'alerta',h:`<b>Isso pode precisar de atendimento agora.</b> Ligue para o SAMU (192) ou vá a um pronto-socorro. Se possível, avise o profissional que acompanha você.`,a:[]};
   if(has('combina','junto','mesmo horario','conflit','interac','problema no meu protocolo','meu protocolo esta','meu protocolo tem','horario certo','ponto para conferir','pontos para conferir')){
@@ -2280,7 +2320,8 @@ function aiAnswer(q){
     const it=timeline(tday()),pend=it.filter(x=>!x.done);
     return {h:pend.length?`Você concluiu <b>${it.length-pend.length} de ${it.length}</b> registros hoje. Ainda faltam:<ul>${pend.map(x=>`<li>${x.t}</li>`).join('')}</ul>`:`Rotina de hoje completa: ${it.length} de ${it.length}. Bom trabalho!`,a:[['Abrir rotina','#rotina']]};
   }
-  return {h:`Ainda não sei responder isso bem. Posso ajudar a <b>entender seus indicadores</b>, <b>organizar seus registros</b>, <b>preparar um resumo para a consulta</b> e tirar dúvidas gerais sobre hábitos. Não faço diagnóstico nem indico doses.`,a:[]};
+  if(/^(oi+|ola|oie|opa|hey|e ai|eai|bom dia|boa tarde|boa noite|tudo bem|tudo bom)[\s!?.,]*(vyta)?[\s!?.,]*$/.test(n))return {h:`Oi${S.name?', '+esc(S.name.split(' ')[0]):''}! Posso mostrar o que falta hoje, anotar uma dúvida para a consulta ou preparar o resumo. É só perguntar.`,a:[['O que falta hoje','#inicio'],['Preparar o resumo','resumo']]};
+  return {h:`Essa eu ainda não sei responder. Posso ajudar a <b>organizar seus registros</b>, <b>anotar uma dúvida para a consulta</b> e <b>preparar o resumo</b>. Não faço diagnóstico nem indico doses. <b>Se for urgente, ligue 192 (SAMU).</b>`,a:[['Preparar o resumo','resumo'],['Ver minha rotina','#inicio']]};
 }
 const aiSug=()=>['Hábitos para '+(MAIN_T[habGoal()]||'dormir melhor'),FEAT.sensores?'Entender meus indicadores':'Como está meu peso?','Organizar meus registros','Preparar resumo da consulta','O que ajuda com enjoo?','Posso aumentar minha dose?'];
 const aiCount=()=>(S.log||[]).filter(m=>m.d===tday()).length;
@@ -2289,7 +2330,7 @@ R.ia=()=>{
   const bub=m=>m.me?`<div class="msg me">${esc(m.t)}</div>`:`<div class="msg ai">${m.h}${(m.a||[]).length?`<div class="row" style="flex-wrap:wrap;gap:6px;margin-top:8px">${m.a.map(([l,x])=>`<button class="pill" data-ai="${x}" style="border:0;min-height:36px;padding:0 12px;font-size:13px">${l}</button>`).join('')}</div>`:''}</div>`;
   const left=pro()?null:Math.max(0,5-aiCount());
   return `${header('Vyta AI','Explica, organiza e resume',FEAT.descubra?'':'inicio')}
-<section class="card" style="gap:8px;border:2px solid var(--lime)"><span class="pill" style="align-self:flex-start;background:var(--lime);color:var(--lime-ink)">${ic('spark',14)} Versão de teste</span><b>As respostas são prontas, montadas no aparelho a partir dos seus registros.</b><div class="sub">Ainda não é uma inteligência artificial de conversa livre. Não diagnostica nem indica doses. O que você escreve fica no seu histórico${S.log.length?` (${S.log.length} mensagens)`:''} e só entra no resumo da consulta se você escolher.</div></section>
+<section class="card" style="gap:8px;border:2px solid var(--lime)"><span class="pill" style="align-self:flex-start;background:var(--lime);color:var(--lime-ink)">${ic('spark',14)} Versão de teste</span><b>As respostas são prontas, montadas no aparelho a partir dos seus registros.</b><div class="sub">Ainda não é uma inteligência artificial de conversa livre. Não diagnostica nem indica doses. O que você escreve fica no seu histórico${S.log.length?` (${S.log.length} mensagens)`:''} e só entra no resumo da consulta se você escolher.</div><button class="link" id="sos" style="align-self:flex-start;color:var(--red);font-weight:700">Preciso de ajuda agora</button></section>
 <div class="chat" id="chat" aria-live="polite">
 <div class="msg ai">${dn?`${S.name?esc(S.name.split(' ')[0])+', você':'Você'} já fez ${dn} de ${it.length} itens hoje. Bom ritmo! Posso organizar o resto do dia ou preparar o resumo para a consulta.`:`Oi${S.name?', '+esc(S.name.split(' ')[0]):''}! Posso explicar um hábito, organizar o seu dia ou anotar uma dúvida para a consulta.`}</div>
 ${S.chat.slice(-20).map(bub).join('')}</div>
@@ -2302,6 +2343,7 @@ M.ia=()=>{
     const r=aiAnswer(q);S.chat.push({me:1,t:q,d:tday()},{h:r.h,a:r.a});
     const n=new Date();S.log.push({d:tday(),h:pad(n.getHours())+':'+pad(n.getMinutes()),t:q,tag:r.tag||'conversa'});if(r.note)noteQuestion(q);if(S.chat.length>60)S.chat=S.chat.slice(-60);save();route();const c=document.getElementById('chat');c.lastElementChild.scrollIntoView({block:'center'})};
   document.getElementById('askf').addEventListener('submit',e=>{e.preventDefault();ask(document.getElementById('askq').value)});
+  on('sos',sosSheet);
   V.querySelectorAll('[data-q]').forEach(b=>b.addEventListener('click',()=>ask(b.dataset.q)));
   V.querySelectorAll('[data-ai]').forEach(b=>b.addEventListener('click',()=>{const x=b.dataset.ai;
     if(x[0]==='#'){location.hash=x.slice(1);return}
@@ -2449,13 +2491,14 @@ function endDemo(){try{sessionStorage.removeItem('vyta.modo');sessionStorage.rem
 document.addEventListener('click',e=>{if(e.target.closest('#demoX'))sheet(`<h2 style="font-size:20px">Modo demonstração</h2><div class="sub">Você está vendo a Marina, uma pessoa de exemplo. Nada do que for feito aqui mexe nos seus dados.</div><button class="btn b1" id="demoEnd" style="flex:none">Sair da demonstração</button><button class="btn b3" id="demoRe" style="flex:none">Recomeçar o exemplo</button><button class="btn b3" data-close style="flex:none">Continuar explorando</button>`,(el)=>{el.querySelector('#demoEnd').onclick=endDemo;el.querySelector('#demoRe').onclick=startDemo})});
 
 /* Foto de perfil: a pessoa pode escolher a dela; sem foto, o protótipo mostra uma de exemplo (Unsplash). */
-const avatarSrc=()=>S.avatar||(S.avatarOff?'':(O().sex==='F'?'imagens/lia.jpg':'imagens/leo.jpg'));
-const meBtn=()=>`${DEMO?'<button class="pill" id="demoX" style="margin-left:auto;margin-right:8px;border:0;background:var(--lime);color:var(--lime-ink);min-height:32px">Demonstração · sair</button>':''}<a href="#perfil" class="me" aria-label="Meu perfil">${avatarSrc()?`<img alt="" src="${esc(avatarSrc())}">`:ic('user',20)}</a>`;
+const avatarSrc=()=>S.avatar||(DEMO&&!S.avatarOff?(O().sex==='F'?'imagens/lia.jpg':'imagens/leo.jpg'):'');
+const meIni=()=>String(S.name||'').trim().split(/\s+/).slice(0,2).map(w=>w.charAt(0)).join('').toUpperCase();
+const meBtn=()=>`${DEMO?'<button class="pill" id="demoX" style="margin-left:auto;margin-right:8px;border:0;background:var(--lime);color:var(--lime-ink);min-height:32px">Demonstração · sair</button>':''}<a href="#perfil" class="me" aria-label="Meu perfil">${avatarSrc()?`<img alt="" src="${esc(avatarSrc())}">`:(meIni()?`<span class="me-i">${esc(meIni())}</span>`:ic('user',20))}</a>`;
 function photoSheet(){
   sheet(`<h2 style="font-size:20px">Foto de perfil</h2><div class="row" style="justify-content:center">${portrait(S.name||'Você',avatarSrc(),96)}</div>
-<div class="sub" style="text-align:center">A foto fica só neste aparelho.${S.avatar?'':' A atual é uma foto de exemplo do protótipo.'}</div>
+<div class="sub" style="text-align:center">A foto fica só neste aparelho.${S.avatar||!avatarSrc()?'':' A atual é uma foto de exemplo do protótipo.'}</div>
 <input type="file" accept="image/*" id="avf" hidden><button class="btn b1" id="avpick" style="flex:none">${ic('cam',18)}Escolher foto</button>
-${S.avatar||!S.avatarOff?'<button class="btn b3" id="avrm" style="flex:none">Tirar a foto</button>':''}${S.avatar||S.avatarOff?'<button class="btn b3" id="avex" style="flex:none">Usar a foto de exemplo</button>':''}<button class="btn b3" data-close style="flex:none">Fechar</button>`,(el,close)=>{
+${avatarSrc()?'<button class="btn b3" id="avrm" style="flex:none">Tirar a foto</button>':''}${DEMO&&(S.avatar||S.avatarOff)?'<button class="btn b3" id="avex" style="flex:none">Usar a foto de exemplo</button>':''}<button class="btn b3" data-close style="flex:none">Fechar</button>`,(el,close)=>{
     const f=el.querySelector('#avf');el.querySelector('#avpick').onclick=()=>f.click();
     f.onchange=async()=>{const file=f.files[0];if(!file)return;try{const prev=S.avatar;S.avatar=await readPhoto(file,320,true);S.avatarOff=0;if(!save()){S.avatar=prev;toast('Sem espaço no aparelho.');return}close();route();toast('Foto atualizada')}catch(e){toast(e.message)}};
     const rm=el.querySelector('#avrm');if(rm)rm.onclick=()=>{S.avatar='';S.avatarOff=1;save();close();route()};
@@ -3104,23 +3147,27 @@ ${FEAT.descubra?`<section class="card" style="gap:10px"><h2 style="font-size:17p
 ${S.blocked.length?`<div class="lbl" style="color:var(--mut)">Perfis bloqueados</div>${S.blocked.map(id=>{const c=crOf(id);return c?`<div class="between"><span>${crName(c)}</span><button class="link" data-unb="${id}">Desbloquear</button></div>`:''}).join('')}`:''}</section>`:''}
 ${FEAT.descubra&&S.clubs.length?`<section class="card" style="gap:8px"><h2 style="font-size:17px">Assinaturas de conteúdo</h2>${S.clubs.map(k=>{const c=crOf(k.cr);return c?`<div class="between" style="gap:8px;min-height:44px"><div style="flex:1;min-width:0"><b style="font-size:15px">${crName(c)}</b><div class="sub">${brl(k.price)} por mês · desde ${fmtD(k.since)}</div></div><button class="link" data-club="${k.cr}">Gerenciar</button></div>`:''}).join('')}<div class="sub">Total: ${brl(S.clubs.reduce((a,k)=>a+k.price,0))} por mês (simulado, nada é cobrado)</div></section>`:''}
 <section class="card" style="gap:2px"><h2 style="font-size:17px">Meus profissionais</h2><div class="sub">Acesso só sob a sua autorização</div>
-<div class="list">${S.pros.map(p=>`<div><div class="between"><b>${esc(p.role)}</b><span class="pill" style="${p.status==='revogado'?'background:var(--line);color:var(--mut)':''}">${p.status==='revogado'?'Revogado':'Convite pendente'}</span></div><div class="sub">${p.cats.map(k=>CATS.find(c=>c[0]===k)[1]).join(', ')} · ${p.perm==='editar'?'leitura e edição':'somente leitura'} · ${esc(p.until)}</div><div class="sub">${esc(p.contact)} · desde ${fmtD(p.date)}</div>${p.status!=='revogado'?`<button class="link" data-rev="${p.id}" style="color:var(--red);padding:0">Revogar acesso</button>`:''}</div>`).join('')||'<div class="sub" style="padding:10px 0">Nenhum profissional convidado.</div>'}</div>
-<button class="btn b1" id="inv" style="flex:none;margin-top:8px">${ic('users',18)}Convidar profissional</button></section>
+<div class="list">${S.pros.map(p=>`<div><div class="between"><b>${esc(p.role)}</b><span class="pill" style="${p.status==='revogado'?'background:var(--line);color:var(--mut)':''}">${p.status==='revogado'?'Revogado':'Convite pendente'}</span></div><div class="sub">${p.cats.map(k=>CATS.find(c=>c[0]===k)[1]).join(', ')} · ${p.perm==='editar'?'leitura e edição':'somente leitura'} · ${esc(p.until)}</div><div class="sub">${esc(p.contact)} · desde ${fmtD(p.date)}</div>${p.status!=='revogado'?`<button class="link" data-rev="${p.id}" style="color:var(--red);padding:0">Revogar acesso</button>`:''}</div>`).join('')||(DEMO?'<div class="sub" style="padding:10px 0">Nenhum profissional convidado.</div>':'')}</div>
+${DEMO?`<button class="btn b1" id="inv" style="flex:none;margin-top:8px">${ic('users',18)}Convidar profissional</button>`:`<div class="sub" style="padding-top:6px">Para mostrar seus registros a quem acompanha você, envie o resumo da consulta. O acesso direto do profissional chega numa próxima versão.</div><button class="btn b1" id="sendRep" style="flex:none;margin-top:8px">${ic('share',18)}Enviar resumo ao profissional</button>`}</section>
 <section class="card"><div class="row"><span class="ib" style="border-radius:12px">${ic('doc',20)}</span><div><b>Resumo para a consulta</b><div class="sub">Você escolhe o que entra: rotina, registros, peso, sintomas, exames e perguntas. Doses e conversas só se você ligar.</div></div></div><button class="btn b2" id="rep" style="flex:none">Ver resumo</button></section>
 <section class="card" style="gap:10px"><h2 style="font-size:17px">Privacidade e dados</h2>
 <div class="sub">Consentimento para dados de saúde ${S.consent.health?'concedido em '+fmtD(S.consent.date||tday()):'não concedido'}.</div>
-<div class="sub">A Vyta AI guarda ${S.log.length} mensagem(ns) suas e ${S.questions.length} dúvida(s) anotada(s) para o resumo.</div><button class="btn b3" id="exp" style="flex:none">Exportar meus dados</button><button class="btn b3" id="clog" style="flex:none">Apagar histórico da Vyta AI</button><button class="btn b3" id="revk" style="flex:none;color:var(--red)">Revogar consentimento e apagar dados</button></section>
+<div class="sub">A Vyta AI guarda ${S.log.length} mensagem(ns) suas e ${S.questions.length} dúvida(s) anotada(s) para o resumo.</div><div class="sub">Tudo fica só neste aparelho. Se trocar de celular ou limpar o navegador, só a cópia de segurança traz os registros de volta.${S.backupAt?' Última cópia: '+fmtD(S.backupAt)+'.':''}</div><button class="btn b2" id="bkp" style="flex:none">Fazer cópia de segurança</button><button class="btn b3" id="rst" style="flex:none">Restaurar uma cópia</button><button class="btn b3" id="clog" style="flex:none">Apagar histórico da Vyta AI</button><button class="btn b3" id="revk" style="flex:none;color:var(--red)">Revogar consentimento e apagar dados</button></section>
 <section class="card" style="gap:10px"><div class="between"><div><b>Aparência</b><div class="sub">Tema claro, escuro ou do sistema</div></div></div><div class="seg" role="group" aria-label="Tema" style="align-self:stretch;display:flex">${[['auto','Automático'],['light','Claro'],['dark','Escuro']].map(([k,l])=>`<button class="${(S.theme||'auto')===k?'on':''}" data-th="${k}" style="flex:1">${l}</button>`).join('')}</div>
 <div class="between"><div><b>Notificações</b><div class="sub">${o.notif&&notifOk()?'Ativadas':o.notif&&notifSup()&&Notification.permission!=='granted'?'Falta liberar no navegador':'Desativadas'}</div></div><button class="btn b3" id="nt" style="flex:none;min-height:40px">${o.notif&&notifOk()?'Desativar':'Ativar'}</button></div>
-<div class="sub">Os lembretes chegam no horário de cada item que ainda não foi marcado. Nesta versão de teste, eles aparecem enquanto o Vyta estiver aberto ou em segundo plano. No iPhone, adicione o Vyta à tela inicial antes de ativar.</div>
+<div class="sub">Nesta versão de teste, o aviso aparece só com o Vyta aberto ou minimizado. Para o celular avisar sempre, mesmo com o app fechado, coloque os lembretes no calendário. No iPhone, as notificações só funcionam com o Vyta na tela inicial.</div>
+<button class="btn b2" id="calP" style="flex:none">${ic('cal',18)}Colocar meus lembretes no calendário</button>${isStandalone()?'':'<button class="btn b3" id="instP" style="flex:none">Colocar o Vyta na tela inicial</button>'}
 <div class="between" style="gap:10px"><div><b>Mostrar o nome dos itens</b><div class="sub">${S.notifNames?'Ligado: a notificação mostra o nome de cada item.':'Desligado: a notificação diz só “itens da manhã”, sem o nome do remédio ou suplemento.'}</div></div><button class="btn b3" id="ntn" style="flex:none;min-height:40px">${S.notifNames?'Desligar':'Ligar'}</button></div>
 <button class="link" id="ntt" style="align-self:flex-start">Enviar uma notificação de teste</button></section>
 <section class="card"><button class="btn b3" id="tourAgain" style="flex:none">Rever o tutorial</button>${DEMO?'':'<button class="btn b3" id="demoP" style="flex:none">Ver o app com dados de exemplo</button>'}<button class="btn b3" id="replan" style="flex:none">Refazer o cadastro inicial</button><a class="btn b3" href="#aprender" style="flex:none">Aulas e fontes</a></section>
 <p class="demo">O Vyta apoia o acompanhamento e não substitui a orientação de profissionais de saúde.</p>`;
 };
+function exSexSheet(cb){let done=0;sheet(`<h2 style="font-size:20px">Qual faixa vale para você?</h2><div class="sub">Este laudo tem faixas de referência diferentes para homens e mulheres. A resposta fica guardada para os próximos exames, e você pode mudar em Perfil › Sobre você.</div>
+<button class="btn b2" data-sx="F" style="flex:none">Mulher</button><button class="btn b2" data-sx="M" style="flex:none">Homem</button><button class="btn b3" data-sx="" style="flex:none">Prefiro preencher em cada exame</button>`,(el,close)=>{
+  el.querySelectorAll('[data-sx]').forEach(b=>b.onclick=()=>{const v=b.dataset.sx;done=1;if(v)O().sex=v;else S.exSex='cada';save();close();cb(v||null)})})}
 function bodySheet(){const o=O();
   sheet(`<h2 style="font-size:20px">Sobre você</h2><div class="sub">Para calcular metas de calorias, proteína e água. Fica só no seu aparelho.</div>
-<div class="lbl" style="color:var(--mut)">Sexo biológico</div><div class="chips" id="bsx">${[['F','Feminino'],['M','Masculino']].map(([v,t])=>`<button class="chip ${o.sex===v?'on':''}" data-v="${v}">${t}</button>`).join('')}</div>
+<div class="lbl" style="color:var(--mut)">Sexo biológico <span style="font-weight:500">· também escolhe a faixa certa nos exames</span></div><div class="chips" id="bsx">${[['F','Feminino'],['M','Masculino']].map(([v,t])=>`<button class="chip ${o.sex===v?'on':''}" data-v="${v}">${t}</button>`).join('')}</div>
 <label class="f">Data de nascimento<input class="in" type="date" id="bbd" value="${esc(o.birth||'')}"></label>
 <div class="grid2"><label class="f">Altura (cm)<input class="in" id="bhc" type="number" inputmode="numeric" min="120" max="220" value="${o.hcm||''}"></label><label class="f">Peso (kg)<input class="in" id="bkg" type="number" inputmode="decimal" step="0.1" min="30" max="300" value="${o.kg||''}"></label></div>
 <label class="f">Atividade física<select class="in" id="bac">${ACT.map(a=>`<option value="${a[0]}" ${(o.act||'leve')===a[0]?'selected':''}>${a[1]} · ${a[2]}</option>`).join('')}</select></label>
@@ -3151,7 +3198,7 @@ M.perfil=()=>{on('goalm',goalSheet);on('toolsP',toolsSheet);on('bodyP',()=>bodyS
   on('refok',()=>{const c=applyCode(document.getElementById('refc').value);if(!c){toast('Código não encontrado');return}route();toast(c.friend?'Convite de um amigo aplicado: você ganhou 1 mês de Vyta Plus.':'Convite de '+c.h+' aplicado'+(c.ch?'. Você já está no desafio.':''))});
   V.querySelectorAll('[data-unb]').forEach(b=>b.addEventListener('click',()=>{S.blocked=S.blocked.filter(x=>x!==b.dataset.unb);save();route()}));
   on('nmed',nameSheet);
-  on('rep',report);on('upg2',toPay);on('inv',inviteSheet);on('exp',exportData);
+  on('rep',report);on('upg2',toPay);on('inv',inviteSheet);on('sendRep',()=>report());on('bkp',()=>backupMake());on('rst',restorePick);on('calP',calSheet);on('instP',installSheet);
   on('clog',()=>sheet(`<h2 style="font-size:20px">Apagar o histórico da Vyta AI?</h2><p style="margin:0">As mensagens guardadas e as dúvidas anotadas saem do resumo para a consulta. Os outros registros continuam.</p><button class="btn b1" id="clk" style="flex:none;background:var(--red);color:#fff">Apagar histórico</button><button class="btn b3" data-close style="flex:none">Cancelar</button>`,(el,close)=>el.querySelector('#clk').addEventListener('click',()=>{S.log=[];S.questions=[];S.chat=[];save();close();route();toast('Histórico apagado')})));
   on('ntn',()=>{S.notifNames=!S.notifNames;save();route()});
   on('nt',async()=>{if(O().notif){O().notif=false}else{O().notif=await askNotif()}save();route()});
@@ -3162,7 +3209,7 @@ M.perfil=()=>{on('goalm',goalSheet);on('toolsP',toolsSheet);on('bodyP',()=>bodyS
     if(i>=0){a.splice(i,1);save();route();toast(d[1]+' desconectado');return}
     sheet(`<h2 style="font-size:20px">Conectar ${d[1]}</h2><p style="margin:0">No app instalado, o Vyta pede a sua permissão ao ${d[1]} e mostra exatamente o que será lido: sono, passos, frequência cardíaca em repouso e HRV. Você pode desconectar quando quiser.</p><div class="warn" style="background:var(--soft);color:var(--soft-ink)">Neste protótipo a conexão não acontece. Registre os indicadores à mão em Saúde.</div><button class="btn b1" id="dok" style="flex:none">Marcar como pendente</button><button class="btn b3" data-close style="flex:none">Cancelar</button>`,(el,close)=>el.querySelector('#dok').addEventListener('click',()=>{a.push(k);save();close();route()}));}));
   on('demoP',startDemo);on('tourAgain',()=>{location.hash='inicio';setTimeout(startTour,300)});on('replan',()=>{S.stage='quiz';S.step=0;save();render()});
-  on('revk',()=>sheet(`<h2 style="font-size:20px">Revogar e apagar?</h2><p style="margin:0">Sem o consentimento, o app não pode usar seus dados de saúde. Todos os registros deste aparelho serão apagados. Exporte antes, se quiser guardar.</p><button class="btn b1" id="rk" style="flex:none;background:var(--red);color:#fff">Revogar e apagar tudo</button><button class="btn b3" data-close style="flex:none">Cancelar</button>`,(el,close)=>el.querySelector('#rk').addEventListener('click',()=>{S=fresh();calc={dose:null,cap:100,conc:null,mode:null,vmg:0,vml:0,unit:'mg'};save();applyTheme();close();location.hash='';render()})));
+  on('revk',()=>sheet(`<h2 style="font-size:20px">Revogar e apagar?</h2><p style="margin:0">Sem o consentimento, o app não pode usar seus dados de saúde. Todos os registros deste aparelho serão apagados. Faça uma cópia de segurança antes, se quiser guardar.</p><button class="btn b1" id="rk" style="flex:none;background:var(--red);color:#fff">Revogar e apagar tudo</button><button class="btn b3" data-close style="flex:none">Cancelar</button>`,(el,close)=>el.querySelector('#rk').addEventListener('click',()=>{S=fresh();calc={dose:null,cap:100,conc:null,mode:null,vmg:0,vml:0,unit:'mg'};save();applyTheme();close();location.hash='';render()})));
 };
 
 /* Resumo para a consulta (19/12, avaliação do Astra): a pessoa escolhe os blocos e o texto copiado é igual ao que aparece.
@@ -3185,7 +3232,8 @@ function reportText(sel){
     const dr=dayRespTxt(14);if(dr)L.push(dr);
     if(S.rx)L.push(`Aplicações registradas: ${apps.length}${apps.length?' · no dia previsto: '+apps.filter(a=>!a.late).length+' de '+apps.length+' · '+apps.slice(-8).map(a=>fmtD(a.date)+(D?' '+br(a.dose)+' mg':'')+(a.late?' (+'+a.late+'d)':'')).join('; '):''}`)}
   if(sel.peso)L.push('','PESO',ws.length?ws.map(w=>`${fmtD(w.date)}: ${br(w.kg,1)} kg`).join('; '):'Sem registro.');
-  if(sel.sint)L.push('','COMO ME SENTI',...(S.symptoms.length?S.symptoms.slice().sort((a,b)=>a.date<b.date?-1:1).map(x=>`${fmtD(x.date)}: ${x.what} (${String(x.level).toLowerCase()})${x.note?' · '+x.note:''}`):['Nenhum sintoma registrado.']));
+  if(sel.sint&&feelTxt())L.push('','COMO ME SENTI',feelTxt());
+  if(sel.sint)L.push(...(feelTxt()?[]:['','COMO ME SENTI']),...(S.symptoms.length?S.symptoms.slice().sort((a,b)=>a.date<b.date?-1:1).map(x=>`${fmtD(x.date)}: ${x.what} (${String(x.level).toLowerCase()})${x.note?' · '+x.note:''}`):['Nenhum sintoma registrado.']));
   if(sel.exam)L.push('','EXAMES (comparados com a faixa impressa no laudo)',...(S.exams.length?S.exams.slice().sort((a,b)=>a.date<b.date?-1:1).flatMap(e=>[`${fmtD(e.date)}${e.lab?' · '+e.lab:''}:`,...e.items.map(i=>`  ${mName(i)}: ${br(i.v)} ${i.u} (ref. ${refTxt(i)})${i.min!=null||i.max!=null?' · '+mStatus(i)+' da faixa':''}`)]):['Nenhum exame registrado.']));
   if(sel.quest)L.push('','PERGUNTAS PARA A CONSULTA',...(S.questions.length?S.questions.map(x=>`- ${x.t}`):['Nenhuma anotada.']));
   if(sel.conv){const TAG={duvida:'dúvida',relato:'relato',alerta:'sinal de alerta',conversa:'conversa'},by={};S.log.forEach(m=>(by[m.d]=by[m.d]||[]).push(m));
@@ -3401,6 +3449,67 @@ async function showNotif(title,body,tag){
   try{if(reg&&reg.showNotification)await reg.showNotification(title,opt);else new Notification(title,opt)}catch(e){}
 }
 /* Itens com horário de hoje: hábitos, suplementos/prescritos e a aplicação semanal. */
+/* Lembretes no calendário, tela inicial e cópia de segurança (19/12, a partir do relatório de experiência). */
+let BIP=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();BIP=e});
+const isStandalone=()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}};
+const isIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const persistAsk=()=>{try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}};
+function dlFile(name,type,txt){const u=URL.createObjectURL(new Blob([txt],{type}));const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(u);a.remove()},4000)}
+function calFile(){
+  const G={},WD=['SU','MO','TU','WE','TH','FR','SA'];
+  const add=(at,days,name,pub)=>{if(!/^\d\d:\d\d$/.test(at||''))return;const ds=days&&days.length&&days.length<7?[...days].sort((a,b)=>a-b):null;const k=at+'|'+(ds?ds.join(''):'all');(G[k]=G[k]||{at,days:ds,names:[],pubs:[]});G[k].names.push(name);G[k].pubs.push(pub)};
+  (S.habits||[]).forEach(x=>add(x.time,x.days,x.name,habCat(x.hid)==='trat'?null:x.name));
+  (S.sups||[]).forEach(x=>{const ts=soloItem(x)&&x.times&&x.times.length?x.times:[x.at||SUP_T[x.time]||'08:00'];ts.forEach(t=>add(t,x.days,x.name,null))});
+  if(S.rx)add(pad(S.rx.hour)+':00',[S.rx.day],'Aplicação · '+S.rx.med,null);
+  const ks=Object.keys(G).sort();if(!ks.length)return null;
+  const z=new Date(),stamp=z.getUTCFullYear()+pad(z.getUTCMonth()+1)+pad(z.getUTCDate())+'T'+pad(z.getUTCHours())+pad(z.getUTCMinutes())+'00Z';
+  const ie=t=>String(t).replace(/\\/g,'\\\\').replace(/;/g,'\;').replace(/,/g,'\\,').replace(/\n/g,'\\n');
+  const fold=l=>{const o=[];while(l.length>72){o.push(l.slice(0,72));l=' '+l.slice(72)}o.push(l);return o.join('\r\n')};
+  const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Vyta//Lembretes//PT-BR','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:Vyta'];
+  ks.forEach((k,i)=>{const g=G[k],d=new Date();d.setHours(0,0,0,0);
+    if(g.days)for(let j=0;j<7&&!g.days.includes(d.getDay());j++)d.setDate(d.getDate()+1);
+    const title=S.notifNames?'Vyta · '+g.names.slice(0,3).join(', ')+(g.names.length>3?'…':''):(g.names.length===1&&g.pubs[0]?'Vyta · '+g.pubs[0]:'Vyta · itens da '+turnoOf(g.at));
+    L.push('BEGIN:VEVENT','UID:vyta-'+k.replace(/[^0-9a-z]/gi,'')+'-'+i+'@vyta.app','DTSTAMP:'+stamp,'DTSTART:'+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'T'+g.at.replace(':','')+'00','DURATION:PT10M',
+      'RRULE:'+(g.days?'FREQ=WEEKLY;BYDAY='+g.days.map(n=>WD[n]).join(','):'FREQ=DAILY'),'SUMMARY:'+ie(title),'DESCRIPTION:'+ie('Abra o Vyta para marcar: '+location.origin+location.pathname),
+      'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+ie(title),'TRIGGER:PT0M','END:VALARM','END:VEVENT')});
+  L.push('END:VCALENDAR');
+  return {txt:L.map(fold).join('\r\n')+'\r\n',n:ks.length};
+}
+function calSheet(){const c=calFile();if(!c){toast('Cadastre um hábito ou item com horário primeiro.');return}
+  sheet(`<h2 style="font-size:20px">Lembretes no calendário</h2><div class="sub">Nesta versão de teste, o aviso do Vyta só aparece com o app aberto ou minimizado. O calendário do celular avisa sempre, mesmo com o Vyta fechado.</div>
+<div class="card" style="gap:6px"><b>${c.n} lembrete${c.n>1?'s':''}, cada um repetindo nos dias certos</b><div class="sub">${S.notifNames?'Com o nome de cada item.':'Sem o nome do remédio ou do suplemento, como nas notificações. Dá para mudar em Perfil.'}</div></div>
+<button class="btn b1" id="calgo" style="flex:none">${ic('cal',18)}Baixar o arquivo do calendário</button>
+<div class="sub"><b>No iPhone:</b> toque no arquivo baixado e depois em "Adicionar tudo".<br><b>No Android:</b> abra o arquivo com o app de calendário do celular.<br>Se mudar a rotina, apague os lembretes "Vyta" do calendário e baixe o arquivo de novo.</div>
+<button class="btn b3" data-close style="flex:none">Fechar</button>`,(el,close)=>{el.querySelector('#calgo').onclick=()=>{dlFile('vyta-lembretes.ics','text/calendar',c.txt);S.calAt=tday();save();close();route();toast('Arquivo pronto. Abra-o para adicionar ao calendário.')}})}
+function installSheet(){const ios=isIOS();
+  sheet(`<h2 style="font-size:20px">Colocar o Vyta na tela inicial</h2><div class="sub">Assim ele abre como um app, avisa melhor e os seus registros ficam mais protegidos.</div>
+${ios?`<ol style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px"><li>No Safari, toque em <b>Compartilhar</b> (o quadrado com a seta para cima).</li><li>Toque em <b>Adicionar à Tela de Início</b>.</li><li>Abra o Vyta pelo ícone novo.</li></ol>
+<div class="card" style="gap:8px;border:2px solid var(--lime)"><b>Importante no iPhone</b><div class="sub">O app da tela inicial começa vazio: os registros feitos no Safari não passam para ele. Antes de instalar, faça uma cópia de segurança aqui. Depois, no app novo, toque em "Restaurar uma cópia de segurança".</div><button class="btn b2" id="ibk" style="flex:none">Fazer cópia de segurança</button></div>`
+:BIP?`<button class="btn b1" id="inow" style="flex:none">Instalar agora</button>`
+:`<ol style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px"><li>Toque no menu do navegador (os três pontinhos).</li><li>Toque em <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.</li><li>Abra o Vyta pelo ícone novo. Seus registros continuam lá.</li></ol>`}
+<button class="btn b3" id="idone" style="flex:none">Já coloquei</button><button class="btn b3" data-close style="flex:none">Fechar</button>`,(el,close)=>{
+    const b=el.querySelector('#inow');if(b)b.onclick=async()=>{try{BIP.prompt();const r=await BIP.userChoice;BIP=null;if(r&&r.outcome==='accepted'){S.instAt=tday();save();close();route();toast('Pronto! Agora abra o Vyta pelo ícone.')}}catch(e){}};
+    const k=el.querySelector('#ibk');if(k)k.onclick=()=>backupMake();
+    el.querySelector('#idone').onclick=()=>{S.instAt=tday();save();close();route()}})}
+async function backupMake(){if(DEMO){toast('Na demonstração não há registros seus para copiar.');return}
+  const txt=JSON.stringify({app:'vyta',ver:1,date:tday(),S}),name='vyta-copia-'+tday()+'.json';
+  const ok=()=>{S.backupAt=tday();save();route()};
+  try{const f=new File([txt],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Cópia de segurança do Vyta'});ok();toast('Cópia pronta. Guarde só com você: ela tem seus dados de saúde.');return}}catch(e){if(e&&e.name==='AbortError')return}
+  dlFile(name,'application/json',txt);ok();toast('Cópia salva nos downloads. Guarde só com você.')}
+function restorePick(){if(DEMO){toast('Saia da demonstração para restaurar uma cópia.');return}
+  const inp=document.createElement('input');inp.type='file';inp.accept='.json,application/json';
+  inp.onchange=()=>{const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{let d=null;try{d=JSON.parse(r.result)}catch(e){}
+    if(!d||d.app!=='vyta'||!d.S||typeof d.S!=='object'){toast('Este arquivo não é uma cópia do Vyta.');return}
+    sheet(`<h2 style="font-size:20px">Restaurar a cópia de ${esc(fmtD(d.date||tday()))}?</h2><div class="sub">${S.stage==='app'?'Os registros que estão neste aparelho agora serão substituídos pelos da cópia.':'O Vyta volta com a rotina e os registros da cópia.'}</div><button class="btn b1" id="rsok" style="flex:none">Restaurar</button><button class="btn b3" data-close style="flex:none">Cancelar</button>`,(el,close)=>{
+      el.querySelector('#rsok').onclick=()=>{try{STORE.setItem(KEY,JSON.stringify(d.S));location.hash='inicio';location.reload()}catch(e){toast('Não deu para restaurar: falta espaço no aparelho.')}}})};r.readAsText(f)};
+  inp.click()}
+function setupCard(){if(DEMO||(S.setupHide&&tday()<S.setupHide))return '';
+  const it=[],jd=S.joined?Math.round((parse(tday())-parse(S.joined))/864e5):0;
+  if(!isStandalone()&&!S.instAt)it.push(['inst','phone','Colocar o Vyta na tela inicial','Abre como um app e protege seus registros.','Como fazer']);
+  if(!S.calAt&&calFile())it.push(['cal','cal','Avisos mesmo com o app fechado','Seus lembretes no calendário do celular.','Adicionar']);
+  if(jd>=3&&(!S.backupAt||(parse(tday())-parse(S.backupAt))/864e5>=7))it.push(['bkp','shield','Cópia de segurança',S.backupAt?'A última foi em '+fmtD(S.backupAt)+'.':'Guarde seus registros fora do celular.','Fazer cópia']);
+  if(!it.length)return '';
+  return `<section class="card" style="gap:12px"><div class="between"><b>Deixe o Vyta pronto no seu celular</b><button class="link" id="setno" style="font-size:13px;white-space:nowrap;flex:none">Agora não</button></div>${it.map(([k,i,t,s,b])=>`<div class="row" style="gap:12px;align-items:center"><span style="flex:none;width:36px;height:36px;border-radius:12px;background:var(--soft);display:grid;place-items:center">${ic(i,18)}</span><div style="flex:1;min-width:0"><b style="font-size:15px">${t}</b><div class="sub">${s}</div></div><button class="btn b2" data-set="${k}" style="flex:none;min-height:40px;padding:0 14px">${b}</button></div>`).join('')}</section>`}
 function remindersFor(dk){
   const L=[],hl=S.habLog[dk]||[],sl=S.supLog[dk]||[];
   (S.habits||[]).filter(x=>habOn(x,dk)).forEach(x=>L.push({at:x.time,id:'h:'+x.id,t:x.name,pub:habCat(x.hid)==='trat'?null:x.name,done:hl.includes(x.id)}));
@@ -3423,6 +3532,7 @@ function checkReminders(){
   showNotif(due.length===1?'Vyta · '+due[0].at:'Vyta · '+due.length+' lembretes agora',body,'vyta-'+dk+'-'+due[0].at);
 }
 setInterval(checkReminders,30000);document.addEventListener('visibilitychange',checkReminders);
+if(S&&S.stage==='app'&&!DEMO)persistAsk();
 
 function route(){
   let r=location.hash.slice(1)||'inicio',arg=null;const mm=r.match(/^(pep|art|cri)-(.+)$/);if(mm){r=mm[1];arg=decodeURIComponent(mm[2])}
