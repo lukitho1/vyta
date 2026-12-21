@@ -153,10 +153,17 @@ nav.tabs a.on .ti{background:var(--soft);color:var(--soft-ink)}nav.tabs a[href="
 .retoma p{margin:0;font-size:14.5px;line-height:1.45}.retoma.fm{background:var(--acc-soft);color:var(--acc-ink);border-left:4px solid var(--acc)}.retoma.lv{background:var(--soft);color:var(--soft-ink)}
 .rnote{display:flex;align-items:flex-start;gap:8px;font-size:13.5px;line-height:1.4;color:var(--acc-ink);background:var(--acc-soft);border-radius:12px;padding:9px 12px;margin:10px 0 2px}.rnote svg{flex:none;margin-top:2px}
 /* Trilhas de objetivos (Sprint 2, 21/12) */
-.trl-ch .chip{display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:var(--ink)}.trl-ch .chip.on{color:var(--soft-ink)}
+.chips.trl-ch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.trl-ch .chip{display:flex;align-items:center;gap:8px;padding:6px 12px;min-height:48px;line-height:1.25;text-decoration:none;color:var(--ink);overflow-wrap:anywhere;text-wrap:balance}
+.trl-ch .chip svg{flex:none}.trl-ch .chip.on{color:var(--soft-ink)}
+@media(max-width:374px){.trl-ch .chip{font-size:13px;padding:6px 7px;gap:5px;letter-spacing:-.01em}}
 .trl-row{display:flex;flex-direction:column;gap:6px;padding:12px 0;border-top:1px solid var(--line)}
 .trl-top{display:flex;align-items:center;gap:10px}.trl-top>b,.trl-b{flex:1;min-width:0}.trl-top b{font-size:15px;line-height:1.3}.trl-b .sub{display:block}
-.trl-tm{flex:none;min-width:54px;text-align:center}
+.trl-hab{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}
+.trl-tm{grid-area:2/1;justify-self:start;padding:2px 8px}
+.trl-hab>b{grid-area:1/1}.trl-hab button{grid-area:1/2/3/3}
+.trl-top b{overflow-wrap:anywhere}
+@media(max-width:359px){.trl-top .tic{display:none}.trl-top .trl-add,.trl-top .trl-in{padding:0 10px}}
 .trl-why{margin:0;font-size:14px;line-height:1.45;color:color-mix(in srgb,var(--ink) 80%,transparent)}
 .trl-add,.trl-in{flex:none;display:inline-flex;align-items:center;gap:5px;min-height:44px;padding:0 14px;border-radius:22px;border:0;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
 .trl-add{background:var(--pri);color:var(--pri-ink)}.trl-in{background:var(--soft);color:var(--soft-ink)}
@@ -164,7 +171,7 @@ nav.tabs a.on .ti{background:var(--soft);color:var(--soft-ink)}nav.tabs a[href="
 .trl-at summary{cursor:pointer;font-size:13.5px;font-weight:600;color:var(--pri);min-height:36px;display:inline-flex;align-items:center;list-style:none}.trl-at summary::-webkit-details-marker{display:none}
 .trl-at p{margin:0 0 4px;font-size:13.5px;line-height:1.45}
 .trl-pep>summary{display:flex;align-items:center;gap:12px;cursor:pointer;list-style:none;min-height:48px}.trl-pep>summary::-webkit-details-marker{display:none}.trl-pep>summary .sub{display:block}
-.trl-pep[open]>summary>svg:last-child{transform:rotate(90deg)}.trl-pb{flex:1;min-height:44px;font-size:14px;white-space:nowrap;padding:0 12px}.trl-pf{flex:none;padding:0 16px;text-decoration:none}
+.trl-pep[open]>summary>svg:last-child{transform:rotate(90deg)}.trl-pep .trl-pf{flex:none;min-height:44px;font-size:14px}
 /* Comunidade: Ajudou muito, melhor resposta, ordenação e selo (Sprint 2, 21/12) */
 .csort{display:inline-flex;flex:none;background:var(--line);border-radius:12px;padding:3px;gap:2px}
 .csort button{border:0;background:none;min-height:40px;padding:0 12px;border-radius:9px;font:inherit;font-size:13px;font-weight:600;color:var(--mut);cursor:pointer}
@@ -912,7 +919,7 @@ const SUP_T={'manhã':'08:00','tarde':'14:00','noite':'21:00'};
 const HAB_IC={e_agua:'drop',s_acordar:'sun',s_sol:'sun',e_sol:'sun',s_cafe:'cup',s_jantar:'food',s_luzes:'moon',s_oculos:'glasses',s_telas:'phone',s_banho:'drop',s_desacelerar:'book',s_deitar:'bed',e_caminhada:'walk',e_resp:'leaf',p_pesar:'chart',p_forca:'dumb',p_registro:'cam',a_treino:'dumb',a_preparar:'shirt',a_mobilidade:'walk',t_devagar:'food',t_anotar:'pen',su_cafe:'pill',su_caixa:'pill',l_social:'users',
  s_cochilo:'bed',s_quarto:'moon',s_alcool:'cup',s_diario:'pen',e_proteina:'food',e_garrafa:'drop',e_pausa:'leaf',e_almoco:'food',e_arlivre:'sun',p_prato:'food',p_bebida:'drop',
  p_lanche:'food',p_semtela:'phone',m_ordem:'food',m_lista:'list',p_passos:'walk',a_levantar:'walk',a_fds:'walk',a_agenda:'cal',a_equilibrio:'walk',m_pos_jantar:'walk',
- t_proteina:'food',t_saciedade:'food',t_leve:'food',t_fibras:'leaf',t_duvidas:'doc',su_estoque:'list',su_noite:'pill',l_gratidao:'pen',l_leitura:'book',l_natureza:'leaf',l_dentes:'spark'};
+ t_proteina:'food',t_saciedade:'food',t_leve:'food',t_fibras:'leaf',t_duvidas:'doc',su_estoque:'list',su_noite:'pill',l_gratidao:'pen',l_leitura:'book',l_natureza:'leaf',l_dentes:'spark',f_bloco:'bulb',a_aquecer:'walk',p_protecao:'shield',p_cuidado:'drop',a_cargas:'pen'};
 const rxNextRow=()=>{const n=nextApp(),w=n.days===1?'amanhã':WD[n.date.getDay()]+(n.days>6?' ('+fmtD(ymd(n.date))+')':'');return `<div class="tl"><span class="tt"></span><span class="tic">${ic('syr',18)}</span><a class="tb" href="#protocolo" style="text-decoration:none"><b>${esc(S.rx.med)}</b><span class="sub">Próxima aplicação: ${w}, ${pad(S.rx.hour)}h</span></a>${ic('chev',16)}</div>`};
 /* Aplicação em destaque (20/12, a partir do Pepvida): a próxima aplicação injetável de hoje (tratamento semanal ou peptídeo).
    Sem nenhuma hoje, a contagem até a próxima com a barra do tempo desde a última. Mostra só a dose que a pessoa anotou. */
@@ -1021,7 +1028,7 @@ const ckBtn=(x,lg)=>`<button class="ck ${lg?'lg':''} ${x.done?'on':''}" data-act
 const tlRow=x=>`<div class="tl ${x.done?'done':''}"><span class="tt">${x.at||''}</span><span class="tic ${ticC(x)}">${ic(x.icn,18)}</span><button class="tb" ${x.k==='supg'?`data-supg="${x.id}"`:x.k==='hab'?`data-hinfo="${x.id}"`:x.k==='meal'?`data-mslot="${x.slot}"`:x.k==='dose'?'data-go="protocolo"':x.k==='mov'?'data-go="treino"':''}><b>${x.t}</b><span class="sub">${x.s}</span></button>${S.track==='dia'?'':ckBtn(x)}</div>`;
 /* Hoje mais limpo (19/12, avaliação do Astra): o resumo do dia e o "Agora" vêm primeiro; convites, retrospectivas,
    resumo da consulta e Vyta AI ficam abaixo da rotina. Na rotina simples, sem pontos e sem atalhos extras. */
-const TOOLS=[['report','doc','Resumo para a consulta','Você escolhe o que levar'],['#ia','spark','Vyta AI','Versão de teste: respostas prontas do app'],['#exames','flask','Exames','Envie o PDF do laudo ou digite'],['sint','pulse','Sintomas','Enjoo, intestino e outros'],['ci','heart','Check-in do dia','Sono, energia, enjoo e humor'],['peso','chart','Peso','Uma vez por semana'],['#progresso','chart','Evolução','Constância, peso, medidas e fotos'],['#dieta','food','Nutrição e água','Refeições, por foto ou pela lista'],['#treino','dumb','Treino e movimento','Registre o que fez'],['#trilhas','compass','Trilhas de objetivos','Sono, energia, ansiedade e emagrecimento'],['#quadro','doc','Quadro de parede','Imprima a sua rotina'],['imp','doc','Importar protocolo','PDF ou texto'],['#calculadora','calc','Calculadora de reconstituição','Só converte a dose informada. Não indica dose'],['#peptideos','book','Biblioteca de peptídeos','O que é, como age e situação no Brasil'],['#aprender','book','Aulas e artigos',''],['#conquistas','award','Conquistas','Pontos e semanas completas'],['#comunidade','users','Comunidade','Postagens e enquetes, com análise']];
+const TOOLS=[['report','doc','Resumo para a consulta','Você escolhe o que levar'],['#ia','spark','Vyta AI','Versão de teste: respostas prontas do app'],['#exames','flask','Exames','Envie o PDF do laudo ou digite'],['sint','pulse','Sintomas','Enjoo, intestino e outros'],['ci','heart','Check-in do dia','Sono, energia, enjoo e humor'],['peso','chart','Peso','Uma vez por semana'],['#progresso','chart','Evolução','Constância, peso, medidas e fotos'],['#dieta','food','Nutrição e água','Refeições, por foto ou pela lista'],['#treino','dumb','Treino e movimento','Registre o que fez'],['#trilhas','compass','Trilhas de objetivos','Hábitos e suplementos por objetivo'],['#quadro','doc','Quadro de parede','Imprima a sua rotina'],['imp','doc','Importar protocolo','PDF ou texto'],['#calculadora','calc','Calculadora de reconstituição','Só converte a dose informada. Não indica dose'],['#peptideos','book','Biblioteca de peptídeos','O que é, como age e situação no Brasil'],['#aprender','book','Aulas e artigos',''],['#conquistas','award','Conquistas','Pontos e semanas completas'],['#comunidade','users','Comunidade','Postagens e enquetes, com análise']];
 function toolsSheet(){sheet(`<h2 style="font-size:20px">Todas as ferramentas</h2><div class="sub">Tudo continua disponível, nos dois modos.</div><div class="list">${TOOLS.map(([k,i,t,s])=>`<button class="rrow" data-tool="${k}" style="width:100%;border:0;background:none;text-align:left;padding:8px 0;color:var(--ink)"><span class="ib" style="border-radius:12px;width:40px;height:40px">${ic(i,18)}</span><div style="flex:1"><b style="font-size:15px">${t}</b>${s?`<div class="sub">${s}</div>`:''}</div>${ic('chev',16)}</button>`).join('')}</div><button class="btn b3" data-close style="flex:none">Fechar</button>`,(el,close)=>{
   el.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{const k=b.dataset.tool;close();if(k[0]==='#'){location.hash=k.slice(1);return}if(k==='report')report();if(k==='sint')symptomSheet();if(k==='ci')checkinSheet();if(k==='com'){DEMO?location.hash='comunidade':comSoon()}if(k==='peso')weightSheet();if(k==='imp')importSheet()})})}
 const cmpCard=()=>{if(S.cmpHide||!S.joined||dayDiff(parse(S.joined),today())>14)return '';const o=[];
@@ -1761,7 +1768,12 @@ const HABS=[
  {id:'l_gratidao',g:['long','ansi'],n:'Três coisas boas do dia',t:['B',-40],how:'Anote três coisas, mesmo pequenas, que deram certo hoje.',why:'Registrar o que deu certo está ligado a mais bem-estar em estudos.',ev:'inicial'},
  {id:'l_leitura',g:['long','sono'],n:'Ler algumas páginas',t:['B',-50],how:'Um livro de papel, longe das telas.',why:'Ler antes de dormir ajuda a desacelerar e troca o tempo de tela.',ev:'inicial'},
  {id:'l_natureza',g:['long','ansi'],n:'Tempo na natureza',t:'09:30',d:[0,6],how:'Um parque, uma praça arborizada, a praia ou um passeio a pé.',why:'Contato com áreas verdes está ligado a menos estresse.',ev:'moderada'},
- {id:'l_dentes',g:['long'],n:'Fio dental antes de dormir',t:['B',-20],how:'Passe o fio entre todos os dentes antes de escovar.',why:'Ajuda a cuidar da gengiva, onde a escova sozinha não alcança.',ev:'moderada'}
+ {id:'l_dentes',g:['long'],n:'Fio dental antes de dormir',t:['B',-20],how:'Passe o fio entre todos os dentes antes de escovar.',why:'Ajuda a cuidar da gengiva, onde a escova sozinha não alcança.',ev:'moderada'},
+ {id:'f_bloco',g:['foco'],n:'Uma tarefa por vez',t:['W',90],how:'Escolha uma tarefa, silencie os avisos e feche as abas que não vai usar.',why:'Com menos interrupções, fica mais fácil manter a atenção na tarefa que você escolheu.',ev:'moderada'},
+ {id:'a_aquecer',g:['art','forca'],n:'Aquecer antes do treino',t:'18:20',d:[1,3,5],how:'Comece com movimentos leves e aumente o ritmo aos poucos, sem forçar se sentir dor.',why:'O aquecimento prepara os músculos e as articulações para os movimentos do treino.',ev:'moderada'},
+ {id:'p_protecao',g:['pele'],n:'Proteger a pele do sol',t:['W',30],how:'Antes de sair, passe protetor solar nas áreas expostas. Reaplique conforme o rótulo e procure sombra.',why:'A proteção diária reduz os danos que a radiação solar acumula na pele.',ev:'forte'},
+ {id:'p_cuidado',g:['pele'],n:'Cuidar dos fios e das unhas',t:['B',-60],how:'Desembarace o cabelo das pontas para a raiz. Seque as mãos com cuidado e hidrate as cutículas.',why:'Menos atrito nos fios e hidratação ao redor das unhas podem ajudar a evitar quebras.',ev:'inicial'},
+ {id:'a_cargas',g:['forca'],n:'Anotar o treino',t:'19:30',d:[1,3,5],how:'Anote o exercício, a carga, as repetições e como foi o esforço.',why:'Comparar os treinos ajuda a perceber quando a mesma carga começa a ficar mais fácil.',ev:'inicial'}
 ];
 /* Categorias para organizar a escolha e o Meu Protocolo (18/12). Cada hábito fica em uma só; "Gerais" servem para qualquer objetivo. */
 const HAB_CATS=[['sono','Sono','moon'],['ener','Energia','bolt'],['peso','Peso e alimentação','chart'],['ativ','Movimento','walk'],['trat','Tratamento','syr'],['sup','Suplementos','pill'],['geral','Gerais','heart']];
@@ -1771,7 +1783,7 @@ const HAB_CAT={s_acordar:'sono',s_sol:'sono',s_cafe:'sono',s_luzes:'sono',s_ocul
  s_cochilo:'sono',s_quarto:'sono',s_alcool:'sono',s_diario:'sono',e_proteina:'peso',e_garrafa:'geral',e_pausa:'ener',e_almoco:'ener',e_arlivre:'ener',
  p_prato:'peso',p_bebida:'peso',p_lanche:'peso',p_semtela:'peso',m_ordem:'peso',m_lista:'peso',p_passos:'ativ',a_levantar:'ativ',a_fds:'ativ',a_agenda:'ativ',
  a_equilibrio:'ativ',m_pos_jantar:'ativ',t_proteina:'trat',t_saciedade:'trat',t_leve:'trat',t_fibras:'trat',t_duvidas:'trat',su_estoque:'sup',su_noite:'sup',
- l_gratidao:'geral',l_leitura:'geral',l_natureza:'geral',l_dentes:'geral'};
+ l_gratidao:'geral',l_leitura:'geral',l_natureza:'geral',l_dentes:'geral',f_bloco:'ener',a_aquecer:'ativ',p_protecao:'geral',p_cuidado:'geral',a_cargas:'ativ'};
 const habCat=hid=>HAB_CAT[hid]||'geral';
 const catOfGoal=g=>({sono:'sono',ener:'ener',peso:'peso',meta:'peso',ativ:'ativ',trat:'trat',sup:'sup',long:'geral'})[g]||'geral';
 const catOrder=()=>{const o=S.ob||{},first=[...new Set([o.main,...(o.goals||[])].filter(Boolean).map(catOfGoal))];return [...first,...HAB_CATS.map(c=>c[0]).filter(c=>!first.includes(c))]};
@@ -1859,8 +1871,8 @@ M.meu=()=>{V.querySelectorAll('[data-stk]').forEach(b=>b.addEventListener('click
 /* ---------- Trilhas de objetivos (Sprint 2, 21/12) ----------
    Camada ativa: hábitos da biblioteca (HABS) e suplementos do guia (SUPG), cada um com o porquê, o horário sugerido nos
    horários de acordar e dormir e "Adicionar" em um toque, que manda para Meu Protocolo sem duplicar. Nenhuma dose.
-   Camada passiva: peptídeos estudados para o objetivo, num cartão recolhido, com a situação no Brasil e a ficha. "Já utilizo"
-   abre a tela do item para a pessoa registrar o que ela já usa: o app não indica peptídeo.
+   Camada passiva: cartão recolhido com a situação no Brasil e links de leitura. As fichas abertas pelas trilhas
+   não oferecem inclusão nem edição na rotina. Peptídeos ficam fora do progresso.
    Ficam fora da sugestão ativa (rodada de polimento de 21/12): ashwagandha (a Anvisa proíbe em suplementos; alerta reforçado em
    outubro de 2026), rhodiola (no Brasil é fitoterápico) e ferro (só com exame). Continuam na lista de escolha e no guia, para quem
    já usa. Os campos nt/ntl (nota à vista no item) continuam disponíveis. Textos para revisão de nutricionista ou farmacêutico. */
@@ -1888,38 +1900,67 @@ const TRL=[
    {n:'Creatina',re:/^creatina/,w:'Ajuda a preservar a massa muscular durante a perda de peso, junto com o treino de força.',t:['W',60],ev:'forte',evt:'Forte, uma das mais estudadas'},
    {n:'Psyllium (fibra)',re:/^psyllium/,w:'Fibra que aumenta a saciedade e ajuda o intestino e a glicemia. Sempre com bastante água.',t:'11:30',ev:'moderada',evt:'Moderada a forte'},
    {n:'Ômega 3',re:/^omega3|^oleodepeixe/,w:'Ajuda a baixar os triglicerídeos e cuida do coração.',t:'12:30',ev:'moderada',evt:'Moderada; mais forte para triglicerídeos altos'}],
-  pep:['tirzepatida','retatrutida','cagrilintide','tesamorelin','aod-9604']}];
+  pep:['tirzepatida','retatrutida','cagrilintide','tesamorelin','aod-9604']},
+ {id:'foco',t:'Foco e clareza mental',h:'Dar atenção a uma tarefa por vez',ic:'bulb',d:'Escolha uma prioridade, reserve um tempo sem avisos e faça pausas longe da tela.',
+  hab:['e_agua','f_bloco','e_pausa','e_arlivre','s_cafe','s_deitar'],
+  sup:[{n:'Creatina',re:/^creatina/,w:'A creatina é estudada em tarefas de memória. O efeito na concentração do dia a dia ainda é incerto.',t:['W',60],ev:'inicial',evt:'Inicial para atenção, com resultados variados'},
+   {n:'Vitamina B12',w:'A falta de B12 pode dificultar a concentração. Com níveis adequados, não há ganho de foco comprovado com a suplementação.',t:['W',45],ev:'forte',evt:'Forte para corrigir deficiência confirmada'}],
+  pep:['semax','n-acetyl-semax']},
+ {id:'art',t:'Articulações e recuperação',h:'Manter o movimento com conforto',ic:'walk',d:'Comece com movimentos leves, respeite seus limites e reserve tempo para descansar.',
+  hab:['a_mobilidade','a_levantar','e_caminhada','a_aquecer','s_deitar'],
+  sup:[{n:'Colágeno',w:'Alguns estudos relatam melhora discreta no desconforto do joelho. Os resultados variam conforme o produto.',t:'12:30',ev:'inicial',evt:'Limitada para desconforto articular'},
+   {n:'Whey protein',re:/^whey/,w:'Pode complementar a alimentação quando falta proteína para a recuperação muscular.',t:['W',60],ev:'forte',evt:'Forte como fonte de proteína, sem efeito comprovado na reparação das articulações'}],
+  pep:['bpc-157','tb-500','cartalax']},
+ {id:'pele',t:'Pele, cabelo e unhas',h:'Cuidar da pele, dos fios e das unhas',ic:'spark',d:'Combine proteção solar, refeições variadas e cuidados suaves no fim do dia.',
+  hab:['p_protecao','e_proteina','p_prato','p_cuidado','s_deitar'],
+  sup:[{n:'Vitamina C',w:'O corpo usa vitamina C para formar colágeno. Frutas e verduras podem suprir a necessidade diária.',t:'12:30',ev:'forte',evt:'Forte para corrigir deficiência, sem benefício estético comprovado quando a ingestão já é suficiente'},
+   {n:'Colágeno',w:'Há estudos sobre a hidratação da pele, mas os resultados ainda são incertos. Faltam bons estudos sobre cabelo e unhas.',t:'12:30',ev:'inicial',evt:'Limitada para hidratação da pele'}],
+  pep:['ghk-cu','glow']},
+ {id:'forca',t:'Massa muscular e força',h:'Acompanhar a evolução no treino',ic:'dumb',d:'Planeje os treinos de força, anote o que fez e cuide da alimentação e do sono entre as sessões.',
+  hab:['a_agenda','e_proteina','a_aquecer','p_forca','a_cargas','s_deitar'],
+  sup:[{n:'Creatina',re:/^creatina/,w:'Com treino de força, a creatina pode ajudar a ganhar força e massa muscular.',t:['W',60],ev:'forte',evt:'Forte em conjunto com treino de força'},
+   {n:'Whey protein',re:/^whey/,w:'É uma fonte de proteína do leite para complementar as refeições quando a alimentação sozinha não é suficiente.',t:['W',60],ev:'forte',evt:'Forte para a combinação de proteína suficiente e treino de força'}],
+  pep:['ipamorelin-cjc','tesamorelin']}];
 const TRL_EV={forte:'Forte',moderada:'Moderada',inicial:'Inicial, em estudos pequenos'};
 const trlT=t=>{const o=S.ob||{},W=(o.wake??7)*60,B=(o.bed??23)*60;return typeof t==='string'?t:hm((t[0]==='W'?W:B)+t[1])};
 const trlTurno=t=>{const h=+String(t).slice(0,2);return h>=4&&h<12?'manhã':h>=12&&h<18?'tarde':'noite'};
 const trlDef=()=>{const o=S.ob||{},ids=TRL.map(x=>x.id);return [o.main,...(o.goals||[])].find(g=>ids.includes(g))||({meta:'peso',ativ:'ener',long:'sono'})[o.main]||'sono'};
 const trlMine=id=>{const o=S.ob||{};return o.main===id||(o.goals||[]).includes(id)};
 const trlSupHas=s=>(S.sups||[]).find(x=>(s.al||[s.n]).some(a=>sameItem(x.name,a))||(s.re&&s.re.test(normN(baseName(x.name)))));
-const trlPepHas=p=>findItem(p.nome)||(p.slug==='tirzepatida'&&S.rx&&/tirzep|mounjaro/.test(norm(S.rx.med||''))?{rx:1}:null);
+// A consulta pela trilha usa os resumos educativos e as fontes da biblioteca, sem ações de protocolo.
+function trlFicha(g,p){
+  const [resumo,estudo]=pepBrief(p),f=p.ficha,refs=f&&f.secoes.find(([t])=>t==='Referências');
+  return `${header(esc(p.nome),'Biblioteca · '+esc(g.t),'trilha-'+g.id)}
+<section class="hero" style="gap:8px"><span class="lbl">O que é</span><b style="font-size:19px;line-height:1.3">${esc(resumo)}</b>
+<div style="font-size:14px;color:var(--hero-mut)"><b>No Brasil:</b> ${esc(p.br||'sem registro na Anvisa para uso humano, segundo a biblioteca.')}</div></section>
+<section class="card"><h2 style="font-size:17px">O que se sabe</h2><p style="margin:0">${esc(estudo)}</p></section>
+${f&&f.overview?`<details class="lesson art"><summary><span style="flex:1">Entenda a pesquisa</span>${ic('chev',18)}</summary><div style="padding-bottom:12px">${f.overview}</div></details>`:''}
+${refs?`<details class="lesson art"><summary><span style="flex:1">Referências</span>${ic('chev',18)}</summary><div style="padding-bottom:12px">${refs[1]}</div></details>`:''}
+<p class="demo">Conteúdo educativo. Não é indicação de uso nem substitui orientação médica.</p>`
+}
 const trlSupAt=s=>(s.at||((typeof SUPG!=='undefined'&&SUPG.find(x=>x[0]===(s.g||s.n)))||[])[4]||'');
 function trlSupAdd(s){if(trlSupHas(s))return null;const at=trlT(s.t),it={id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name:s.n,amount:'',time:trlTurno(at),at,freq:'',note:'',kind:'sup'};S.sups.push(it);if(!S.meu.desde)S.meu.desde=(S.rx&&S.rx.start)||tday();return it}
 const trlProg=g=>{const hs=g.hab.filter(id=>HABS.some(h=>h.id===id)),n=hs.filter(hasHab).length+g.sup.filter(trlSupHas).length;return [n,hs.length+g.sup.length]};
 R.trilha=arg=>{const g=TRL.find(x=>x.id===arg)||TRL.find(x=>x.id===trlDef()),[n,tot]=trlProg(g),mine=trlMine(g.id);
   const hs=g.hab.map(id=>HABS.find(h=>h.id===id)).filter(Boolean).sort((a,b)=>habTime(a)<habTime(b)?-1:1);
   const inB=(k,id,nm)=>`<button class="trl-in" data-trlo="${k}:${id}" aria-label="${esc(nm)} já está na sua rotina. Abrir">${ic('check',15)}Na rotina</button>`;
-  const hrow=h=>{const on=S.habits.find(x=>x.hid===h.id);return `<div class="trl-row"><div class="trl-top"><span class="pill trl-tm">${esc(on?on.time:habTime(h))}</span><b>${h.n}</b>${on?inB('h',on.id,h.n):`<button class="trl-add" data-trlh="${h.id}" aria-label="Adicionar ${esc(h.n)} à rotina">${ic('plus',15)}Adicionar</button>`}</div><p class="trl-why">${h.why}</p></div>`};
+  const hrow=h=>{const on=S.habits.find(x=>x.hid===h.id);return `<div class="trl-row"><div class="trl-top trl-hab"><span class="pill trl-tm">${esc(on?on.time:habTime(h))}</span><b>${h.n}</b>${on?inB('h',on.id,h.n):`<button class="trl-add" data-trlh="${h.id}" aria-label="Adicionar ${esc(h.n)} à rotina">${ic('plus',15)}Adicionar</button>`}</div><p class="trl-why">${h.why}</p></div>`};
   const srow=(s,i)=>{const on=trlSupHas(s),at=on?(on.at||SUP_T[on.time]||''):trlT(s.t),tu=on?itTurno(on):trlTurno(at),att=trlSupAt(s);
     return `<div class="trl-row"><div class="trl-top"><span class="tic c-sup" aria-hidden="true">${ic('pill',17)}</span><div class="trl-b"><b>${esc(on?on.name:s.n)}</b><span class="sub">${tu}${at?' · '+esc(at):''}</span></div>${on?inB('s',on.id,on.name):`<button class="trl-add" data-trls="${g.id}|${i}" aria-label="Adicionar ${esc(s.n)} à rotina">${ic('plus',15)}Adicionar</button>`}</div><p class="trl-why">${esc(s.w)}</p><div class="trl-ev">Evidência: ${esc(s.evt||TRL_EV[s.ev]||'')}</div>${s.nt?`<div class="trl-nt"><b>${esc(s.ntl||'No Brasil')}:</b> ${esc(s.nt)}</div>`:''}${att?`<details class="trl-at"><summary>Antes de usar</summary><p>${esc(att)}</p></details>`:''}</div>`};
   const ps=g.pep.map(sl=>kbBy[sl]).filter(Boolean);
-  const prow=pk=>{const on=trlPepHas(pk),b=pepBrief(pk);return `<div class="trl-row"><div class="trl-top"><span class="tic c-pep" aria-hidden="true">${ic('syr',17)}</span><div class="trl-b"><b>${esc(pk.nome)}</b> ${stars(pk.selos)}<span class="sub">No Brasil: ${esc(pk.br||'sem registro na Anvisa para uso humano')}</span></div></div><p class="trl-why">${esc(b[0]||pk.resumo||'')}</p><div class="row" style="gap:8px"><a href="#pep-${pk.slug}" class="btn b3 trl-pb trl-pf">Ver ficha</a><button class="btn ${on?'b3':'b2'} trl-pb" data-trlp="${pk.slug}">${on?ic('check',15)+'Na sua rotina':'Já utilizo · adicionar'}</button></div></div>`};
+  const prow=pk=>{const b=pepBrief(pk);return `<div class="trl-row"><div class="trl-top"><span class="tic c-pep" aria-hidden="true">${ic('book',17)}</span><div class="trl-b"><b>${esc(pk.nome)}</b> ${stars(pk.selos)}<span class="sub">No Brasil: ${esc(pk.br||'sem registro na Anvisa para uso humano')}</span></div></div><p class="trl-why">${esc(b[0]||pk.resumo||'')}</p><a href="#pep-${pk.slug}?trilha=${g.id}" class="btn b3 trl-pf" aria-label="Ver ficha de ${esc(pk.nome)}">Ver ficha ${ic('chev',16)}</a></div>`};
   return `${header('Meu Protocolo','Trilhas de objetivos')}${protoNav('trilhas')}
 <div class="chips trl-ch" role="group" aria-label="Escolha o objetivo">${TRL.map(x=>`<a href="#trilha-${x.id}" class="chip ${x.id===g.id?'on':''}" ${x.id===g.id?'aria-current="page"':''}>${ic(x.ic,15)}${x.t}</a>`).join('')}</div>
 <section class="hero" style="gap:8px"><div class="between"><span class="lbl">Trilha · ${g.t}</span>${mine?'<span class="pill" style="background:var(--lime);color:var(--lime-ink)">Seu foco</span>':''}</div><b style="font-size:22px;font-family:Manrope,sans-serif;line-height:1.2">${g.h}</b><div style="color:var(--hero-mut);font-size:14.5px;line-height:1.45">${g.d}</div><div class="sub" style="color:var(--hero-mut)">${n} de ${tot} já na sua rotina</div><div class="bar" style="background:var(--hero2)"><i style="width:${tot?Math.round(n/tot*100):0}%;background:var(--lime)"></i></div></section>
 <section class="card" style="gap:0"><h2 style="font-size:17px">Hábitos diários</h2><div class="sub" style="margin-bottom:4px">Já nos seus horários de acordar e dormir. Escolha os que fazem sentido.</div>${hs.map(hrow).join('')}</section>
 <section class="card" style="gap:0"><h2 style="font-size:17px">Vitaminas e suplementos</h2><div class="sub" style="margin-bottom:4px">Com estudos para este objetivo. O app não indica dose: se usar, anote a sua no item.</div>${g.sup.map(srow).join('')}</section>
-${ps.length?`<details class="card trl-pep"><summary><span class="tic c-pep" aria-hidden="true">${ic('book',17)}</span><span style="flex:1"><b>Peptídeos estudados na literatura para este objetivo</b><span class="sub">${ps.length} na biblioteca · toque para ver</span></span>${ic('chev',18)}</summary><div class="sub" style="margin:6px 0 2px">Para quem já usa com acompanhamento. O Vyta não indica peptídeos: ele só organiza o protocolo que você decidiu registrar.</div>${ps.map(prow).join('')}</details>`:''}
+${ps.length?`<details class="card trl-pep"><summary><span class="tic c-pep" aria-hidden="true">${ic('book',17)}</span><span style="flex:1"><b>Peptídeos na biblioteca</b><span class="sub">${ps.length} fichas · somente leitura</span></span>${ic('chev',18)}</summary><div class="sub" style="margin:6px 0 2px">A presença na lista não comprova eficácia. O Vyta não recomenda o uso de peptídeos.</div>${ps.map(prow).join('')}</details>`:''}
 <p class="demo">Registro pessoal. O Vyta organiza sua rotina e não prescreve doses.</p>`};
 R.trilhas=()=>R.trilha();
 M.trilha=()=>{
   V.querySelectorAll('[data-trlh]').forEach(b=>b.addEventListener('click',()=>{const h=HABS.find(x=>x.id===b.dataset.trlh);if(!h||hasHab(h.id))return;addHabit(h.id,1);save();route();toast(h.n+': na sua rotina, às '+habTime(h)+'.');habWarn()}));
   V.querySelectorAll('[data-trls]').forEach(b=>b.addEventListener('click',()=>{const [gid,i]=b.dataset.trls.split('|'),g=TRL.find(x=>x.id===gid),s=g&&g.sup[+i];if(!s)return;const prev=alKeys(),it=trlSupAdd(s);if(!it){route();return}save();route();toast(s.n+': na sua rotina, '+it.time+' ('+it.at+'). A dose, se quiser, você anota no item.');alAfter(prev)}));
   V.querySelectorAll('[data-trlo]').forEach(b=>b.addEventListener('click',()=>{const [k,id]=b.dataset.trlo.split(':');k==='h'?habitSheet(id):itemSheet(id)}));
-  V.querySelectorAll('[data-trlp]').forEach(b=>b.addEventListener('click',()=>{const pk=kbBy[b.dataset.trlp];if(!pk)return;const on=trlPepHas(pk);if(on&&on.rx){location.hash='protocolo';return}if(on){itemSheet(on.id);return}if(pk.slug==='tirzepatida'){rxAddSheet();return}addItemFlow(pk.nome,'pep')}));
 };
 M.trilhas=()=>M.trilha();
 R.habitos=()=>{
@@ -2381,8 +2422,11 @@ M.peptideos=()=>{
   pq.addEventListener('keydown',e=>{if(e.key==='Enter'){pepQ=pq.value;route()}});
   document.getElementById('pcat').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(b){pepCat=b.dataset.cat;route()}});
 };
-R.pep=slug=>{
+R.pep=arg=>{
+  const [slug,origem]=String(arg).split('?trilha=');
+  const trilha=origem&&TRL.find(g=>g.id===origem&&g.pep.includes(slug));
   const p=kbBy[slug];if(!p||p.cat==='insumos')return `${header('Peptídeo','','peptideos')}<div class="card">Esta ficha não faz parte da biblioteca.</div>`;
+  if(trilha)return trlFicha(trilha,p);
   const f=p.ficha,c=kbCat[p.cat];
   return `${header(esc(p.nome),esc(c.nome),'peptideos')}
 <section class="hero" style="gap:8px"><div class="lbl">${esc(f&&f.grupo||c.nome)}</div><b style="font-size:20px;font-family:Manrope,sans-serif;line-height:1.25">${esc(f&&f.tagline||p.resumo||'')}</b>
@@ -2693,7 +2737,7 @@ const LESSONS=[
 R.aprender=()=>{
   const n=LESSONS.filter(l=>S.lessons[l.id]).length;
   return `${header('Aprender','Aulas curtas, com fontes')}${pepNav('aprender')}
-<a href="#trilhas" class="card" style="flex-direction:row;align-items:center;gap:12px;text-decoration:none;color:var(--ink)"><span class="tic">${ic('compass',18)}</span><div style="flex:1"><b style="font-size:15px">Trilhas de objetivos</b><div class="sub">Um plano pronto para sono, energia, ansiedade ou emagrecimento</div></div>${ic('chev',16)}</a>
+<a href="#trilhas" class="card" style="flex-direction:row;align-items:center;gap:12px;text-decoration:none;color:var(--ink)"><span class="tic">${ic('compass',18)}</span><div style="flex:1"><b style="font-size:15px">Trilhas de objetivos</b><div class="sub">Conheça as ${TRL.length} trilhas de hábitos e suplementos</div></div>${ic('chev',16)}</a>
 <section class="hero"><div class="between"><span class="lbl">Seu progresso</span><span class="sub">${n} de ${LESSONS.length} aulas</span></div><div class="bar" style="background:var(--hero2)"><i style="width:${n/LESSONS.length*100}%;background:#fff"></i></div></section>
 ${LESSONS.map((l,i)=>{const lock=!pro()&&i>2;return `<details class="lesson" ${l.id==='aplic'&&!S.lessons.aplic?'open':''}><summary><span class="num" style="${S.lessons[l.id]?'background:var(--pri);color:var(--pri-ink)':''}">${S.lessons[l.id]?ic('check',14):lock?ic('lock',12):''}</span><span style="flex:1">${l.t}<span class="sub" style="display:block;font-weight:400">${l.src}${lock?' · Pro':''}</span></span>${ic('chev',18)}</summary>${lock?`<p class="sub">Esta aula faz parte do Pro.</p><button class="btn b1" data-upg style="width:100%;margin-bottom:12px">Ver planos</button>`:`${l.body}<button class="btn b2" data-done="${l.id}" style="width:100%;margin-bottom:12px">${S.lessons[l.id]?'Aula concluída':'Marcar como concluída'}</button>`}</details>`}).join('')}
 <p class="demo">Conteúdo de exemplo. Na versão final, cada aula traz a referência e a data de revisão.</p>`;
