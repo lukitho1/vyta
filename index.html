@@ -662,7 +662,7 @@ normS();
 const FEAT={sensores:false,descubra:false,piloto:true,d2:false,aulas:false};
 /* aulas=false (21/12, refino): esconde as Aulas; Aprender abre em Artigos, com Artigos, Suplementos e Biblioteca. */
 const applyTheme=()=>{const t=S.theme||'auto';if(t==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t};applyTheme();
-const save=()=>{try{STORE.setItem(KEY,JSON.stringify(S));return true}catch(e){return false}};
+const save=()=>{try{sanitizeState(S)}catch(e){}try{STORE.setItem(KEY,JSON.stringify(S));return true}catch(e){return false}};
 const V=document.getElementById('view');
 function toast(t){const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),Math.max(2400,t.length*55))}
 /* Voltar fecha a janela (19/12): cada janela acrescenta uma entrada no histórico, com o mesmo endereço. */
@@ -727,7 +727,9 @@ ener:['Entenda o que mexe com a sua energia','Água, refeições, movimento e so
 mal:['Atravesse os efeitos com mais tranquilidade','Registre sintomas e saiba o que ajuda e quando procurar ajuda.',[['pulse','Diário de sintomas','Intensidade e frequência'],['book','O que fazer','Aulas sobre náusea, intestino e hidratação'],['bell','Sinais de atenção','Quando procurar atendimento']]]};
 const GOALS=[['peso','Cuidar do peso','chart'],['trat','Acompanhar um tratamento prescrito','syr'],['sono','Dormir melhor','moon'],['ener','Ter mais energia e disposição','bolt'],['ansi','Menos ansiedade e estresse','leaf'],['sup','Organizar vitaminas e suplementos','pill'],['meta','Saúde metabólica e exames','pulse'],['ativ','Ser mais ativo(a)','walk'],['long','Longevidade e bons hábitos','heart']];
 const supsList=()=>SUPS.filter(x=>x!=='Whey protein'||((S.ob&&S.ob.goals)||[]).some(g=>g==='peso'||g==='ativ'||g==='sup'));
-const SUPS=['Vitamina D','Ômega 3','Multivitamínico','Magnésio','Creatina','Whey protein','Vitamina B12','Ferro','Colágeno'];
+/* Sugestão rápida sem ferro (só com exame), ashwagandha (proibida pela Anvisa em suplementos) e rhodiola (fitoterápico no
+   Brasil), decisão dos donos de 21/12. Continuam na lista completa e no guia, para quem já usa. */
+const SUPS=['Vitamina D','Ômega 3','Multivitamínico','Magnésio','Creatina','Whey protein','Vitamina B12','Colágeno'];
 const DEVS=[['apple','Apple Saúde','iPhone','heart'],['watch','Apple Watch','Via Apple Saúde','watch'],['ring','Smart ring','Anéis compatíveis','ring'],['hc','Health Connect','Android','pulse']];
 const WHY=[['acordar','Acordar descansado(a)','moon'],['humor','Ter mais bom humor e paciência','heart'],['foco','Ter mais foco no trabalho ou nos estudos','spark'],['fam','Ter disposição para a família','users'],['treino','Render mais nos treinos','walk'],['velho','Envelhecer com saúde','leaf'],['org','Parar de esquecer o que eu tomo','pill'],['tratbem','Tirar o melhor do meu tratamento','syr'],['conf','Me sentir mais confiante','spark'],['ener','Ter mais disposição e energia','bolt'],['exam','Melhorar meus exames','pulse'],['roupa','Voltar a usar as roupas que eu gosto','shirt'],['evento','Tenho um evento especial chegando','cal'],['sono','Melhorar o meu sono','moon'],['ex','Ser exemplo para quem eu amo','heart']];
 
@@ -1062,6 +1064,44 @@ const firstTok=t=>String(t||'').trim().split(/\s+/)[0];
 const baseName=t=>String(t||'').replace(/\s+\d[\d.,]*\s*(mg|mcg|µg|μg|ug|g|ui|iu|ml|unidades|u)(?![a-zà-ú]).*$/i,'').trim();
 const sameItem=(a,b)=>{const x=normN(baseName(a)),y=normN(baseName(b));return !!x&&!!y&&x===y};
 const findItem=n=>(S.sups||[]).find(x=>sameItem(x.name,n));
+/* Itens repetidos (teste real de 21/12: "Biotina, Biotina, Whey protein, Whey protein"). Repetido = mesmo nome (sem a dose
+   do fim, sem acento e sem maiúscula) no mesmo turno, ou nos mesmos horários, e nos mesmos dias. sanitizeState junta os
+   repetidos, leva as marcações do que sai para o que fica e mantém a cafeína só de manhã. Roda ao abrir o app, ao chegar
+   uma rotina de fora e a cada save(); nada do histórico se perde. */
+const CAFE=x=>/cafein|caffein/.test(normN(x&&x.name));
+const dupKey=x=>normN(baseName(x.name))+'|'+(x.times&&x.times.length>1?x.times.slice().sort().join(','):itTurno(x))+'|'+(x.every?'e'+x.every:(x.days||[0,1,2,3,4,5,6]).slice().sort().join(''));
+const dupOf=(x,skip)=>(S.sups||[]).find(y=>y&&y.id!==skip&&dupKey(y)===dupKey(x));
+/* Cafeína só de manhã (regra dos donos): à tarde e à noite ela pode atrapalhar o sono. Devolve 1 se mudou algo. */
+function cafFix(x){if(!x||!CAFE(x))return 0;let mv=0;
+  if(x.times&&x.times.length){const m=x.times.filter(t=>turnoOf(t)==='manhã');if(m.length!==x.times.length){mv=1;x.times=m.length?m:['08:00']}}
+  if(x.at&&turnoOf(x.at)!=='manhã'){x.at=undefined;mv=1}
+  if(x.time!=='manhã'){if(x.time)mv=1;x.time='manhã'}
+  return mv}
+function sanitizeState(s){if(!s||!Array.isArray(s.sups))return 0;let ch=0;
+  s.sups.forEach(x=>{if(cafFix(x))ch++});
+  const seen=new Map(),drop=new Set();
+  s.sups.forEach(x=>{if(!x||!x.name||!x.id)return;const k=dupKey(x),f=seen.get(k);if(!f){seen.set(k,x);return}
+    drop.add(x);ch++;
+    ['amount','note','ui','via','vspec','vial','stock','presc','at','every','since'].forEach(p=>{if((f[p]==null||f[p]==='')&&x[p]!=null&&x[p]!=='')f[p]=x[p]});
+    if(f.amount&&x.amount&&normN(f.amount)!==normN(x.amount)&&String(f.note||'').indexOf(x.amount)<0)f.note=[f.note,'outra dose anotada: '+x.amount].filter(Boolean).join(' · ');
+    const re=new RegExp('^'+String(x.id).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?=@|$)');
+    Object.keys(s.supLog||{}).forEach(d=>{const L=s.supLog[d];if(Array.isArray(L))s.supLog[d]=[...new Set(L.map(i=>String(i).replace(re,f.id)))]});
+    Object.keys(s.siteLog||{}).forEach(d=>{const o=s.siteLog[d];if(!o||typeof o!=='object')return;Object.keys(o).forEach(m=>{const n=m.replace(re,f.id);if(n!==m){if(!(n in o))o[n]=o[m];delete o[m]}})})});
+  if(drop.size)s.sups=s.sups.filter(x=>!drop.has(x));
+  return ch}
+/* Zerar minha rotina (teste real de 21/12): saem os itens, os hábitos, o tratamento semanal e as marcações de hoje; ficam o
+   nome, o histórico (peso, exames, sintomas e dias anteriores) e os ajustes. Depois oferece escolher o foco de novo. */
+function resetSheet(){
+  sheet(`<h2 style="font-size:20px">Zerar minha rotina?</h2><div class="sub"><b>Saem da rotina:</b> seus itens (suplementos, peptídeos e remédios), seus hábitos, o tratamento semanal e as marcações de hoje.</div><div class="sub"><b>Continuam:</b> seu nome, seu histórico (peso, exames, sintomas e os dias anteriores) e seus ajustes.</div>${DEMO?'':'<button class="link" id="rzBk" style="align-self:flex-start;padding:0">Fazer uma cópia de segurança antes</button>'}<button class="btn b1" id="rzGo" style="flex:none;background:var(--red);color:#fff">Zerar minha rotina</button><button class="btn b3" data-close style="flex:none">Cancelar</button>`,(el,close)=>{
+    const bk=el.querySelector('#rzBk');if(bk)bk.onclick=()=>backupMake();
+    el.querySelector('#rzGo').onclick=()=>{resetRoutine();close();route();setTimeout(restartSheet,200)}})}
+function resetRoutine(){const dk=tday(),o=O();
+  S.sups=[];S.habits=[];S.rx=null;S.pendRot=null;S.snooze={};S.notified=null;
+  [S.supLog,S.habLog,S.dayLog,S.siteLog,S.checkin].forEach(L=>{if(L&&typeof L==='object')delete L[dk]});
+  Object.assign(o,{main:'',goals:[],sups:[],supT:{},peps:[],pepOther:'',pepCfg:{},habSel:null,habG:'',habAll:0,marks:[],med:'',phase:'',form:'',conc:'',dose:null,day:null,freq:'',days:[]});
+  S.meu=Object.assign(S.meu||{},{titulo:'',objetivo:'',desde:''});save()}
+function restartSheet(){sheet(`<h2 style="font-size:20px">Rotina zerada</h2><div class="sub">Quer escolher de novo por onde começar? Leva menos de um minuto.</div><button class="btn b1" id="rsGo" style="flex:none">Escolher meu foco</button><button class="btn b3" data-close style="flex:none">Agora não</button>`,(el,close)=>{
+  el.querySelector('#rsGo').onclick=()=>{close();S.stage='quiz';S.step=Math.max(0,visible().findIndex(s=>s.id==='foco'));save();location.hash='';render()}})}
 /* Dose à vista: o que a pessoa anotou e, nos peptídeos, quanto puxa na seringa (UI). */
 const amtOf=x=>[x&&x.amount,x&&x.ui>0?br(+x.ui,1)+' UI':''].filter(Boolean).join(' · ');
 const WDT=['todo domingo','toda segunda','toda terça','toda quarta','toda quinta','toda sexta','todo sábado'];
@@ -1367,7 +1407,7 @@ function timeline(dk){
     if(!same)return acc.concat(x);
     const g=same.k==='supg'?same:Object.assign({},same,{k:'supg',act:'supg',id:same.turno+'|'+same.at,icn:'pill',ids:[same.id],names:[same.t]});
     g.ids.push(x.id);g.names.push(x.t);const n=g.ids.length,d=g.ids.filter(i=>(S.supLog[dk]||[]).includes(i)).length;
-    g.t='Suplementos da '+g.turno;g.s=(d&&d<n?d+' de '+n+' · ':'')+g.names.join(', ');g.done=d===n;
+    g.t='Suplementos da '+g.turno;g.s=(d&&d<n?d+' de '+n+' · ':'')+[...new Map(g.names.map(t=>[normN(t),t])).values()].join(', ');g.done=d===n;
     return acc.filter(y=>y!==same).concat(g)},[]);
 }
 const greet=()=>{const h=new Date().getHours();return (h<5?'Boa noite':h<12?'Bom dia':h<18?'Boa tarde':'Boa noite')+(S.name?', '+esc(S.name.trim().split(' ')[0]):'')};
@@ -2303,11 +2343,12 @@ ${desde||S.rx?`<div class="sub" style="color:var(--hero-mut)">${desde?'Desde '+f
 ${alertCard()}
 ${vialWarn()}${items}
 <div class="row" style="gap:8px"><a href="#peptideos" class="btn b3" style="flex:1;min-height:44px;font-size:14px">${ic('book',16)}Biblioteca de peptídeos</a><a href="#calculadora" class="btn b3" style="flex:1;min-height:44px;font-size:14px">${ic('calc',16)}Calculadora</a></div>
+${nI+nH?`<button class="btn b3" id="rzP" style="flex:none;min-height:44px;font-size:14px;color:var(--red)">${ic('x',16)}Zerar minha rotina</button>`:''}
 <p class="demo">Registro pessoal. O Vyta organiza sua rotina e não prescreve doses.</p>`;
 };
 M.meu=()=>{on('mxT',()=>{MI_OPEN=!MI_OPEN;const b=V.querySelector('#mxB'),t=V.querySelector('#mxT');if(b)b.hidden=!MI_OPEN;if(t){t.setAttribute('aria-expanded',String(MI_OPEN));t.textContent=MI_OPEN?'Fechar a lista':'Abrir / Editar'}});
   V.querySelectorAll('[data-vact]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.vact;if(k==='rx')location.hash='protocolo';else itemSheet(k.slice(2))}));if(FLASH){const fb=V.querySelector(`[data-item="${FLASH}"]`);FLASH=null;if(fb){fb.classList.add('flash');setTimeout(()=>fb.scrollIntoView({block:'center',behavior:'smooth'}),60)}}
-  on('impP',importSheet);const alc=V.querySelector('.alc');if(alc)alBind(alc,route);on('alall',alDoneSheet);
+  on('impP',importSheet);on('rzP',resetSheet);const alc=V.querySelector('.alc');if(alc)alBind(alc,route);on('alall',alDoneSheet);
   on('shr',shareSheet);on('mtit',titleSheet);on('rxadd',rxAddSheet);
   V.querySelectorAll('[data-item]').forEach(b=>b.addEventListener('click',()=>itemSheet(b.dataset.item)));
   V.querySelectorAll('[data-add]').forEach(b=>b.addEventListener('click',()=>pickSheet(b.dataset.add)));
@@ -2483,8 +2524,8 @@ function pickSheet(turno){
     el.querySelector('#pq').addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();draw()});
     el.querySelector('#pl').addEventListener('click',e=>{const c=e.target.closest('[data-pk]');if(!c||c.disabled)return;const n=c.dataset.pk;sel.has(n)?sel.delete(n):sel.set(n,tab);draw()});
     el.querySelector('#pok').addEventListener('click',()=>{const _ak=alKeys();let k=0,first=null;const t0=SUP_T[turno]||'08:00',tms=vx===2?[t0,pad((+t0.slice(0,2)+12)%24)+t0.slice(2)].sort():null;
-      sel.forEach((t,n)=>{if(findItem(n))return;const it={id:'s'+Date.now().toString(36)+(k++),name:n,amount:'',time:turno,freq:'',note:'',kind:t};if(tms||t==='pep')it.times=tms||[t0];S.sups.push(it);first=first||it.id});
-      if(!S.meu.desde)S.meu.desde=(S.rx&&S.rx.start)||tday();save();close();if(first)goFlash(first);else route();toast(sel.size===1?'Item adicionado. Toque nele para anotar a dose, se quiser.':sel.size+' itens adicionados. Toque em cada um para anotar a dose, se quiser.');alAfter(_ak)});
+      let cafMv=0;sel.forEach((t,n)=>{if(findItem(n))return;const it={id:'s'+Date.now().toString(36)+(k++),name:n,amount:'',time:turno,freq:'',note:'',kind:t};if(tms||t==='pep')it.times=tms||[t0];if(cafFix(it))cafMv=1;S.sups.push(it);first=first||it.id});
+      if(!S.meu.desde)S.meu.desde=(S.rx&&S.rx.start)||tday();save();close();if(first)goFlash(first);else route();toast(cafMv?'A cafeína ficou de manhã: à tarde e à noite ela pode atrapalhar o sono.':sel.size===1?'Item adicionado. Toque nele para anotar a dose, se quiser.':sel.size+' itens adicionados. Toque em cada um para anotar a dose, se quiser.');alAfter(_ak)});
     el.querySelector('#pman').addEventListener('click',()=>{close();itemSheet(null,turno)});
     draw()});
 }
@@ -2605,10 +2646,11 @@ ${rx?'':`<label class="row" style="gap:10px;align-items:center;min-height:44px">
       d.via=(pep||rx)&&via?via:undefined;
       if(x.kind)d.kind=x.kind;
       if(!rx){const pc=$('#ipresc');d.presc=pc&&pc.checked?true:undefined}
+      const cafMv=cafFix(d),twin=dupOf(Object.assign({},x,d),id);if(twin){toast(twin.name+' já está na sua rotina nesse horário');return}
       const _ak=alKeys();let nid=id;if(id)Object.assign(x,d);else{nid='s'+Date.now().toString(36);S.sups.push({id:nid,...d})}
       if(!S.meu.desde)S.meu.desde=(S.rx&&S.rx.start)||tday();save();close();
       if(!id||o.from==='add')goFlash(nid);else route();
-      alAfter(_ak);toast(id?'Item atualizado':rx?'Tratamento adicionado. Ele aparece em Hoje nos dias escolhidos.':d.name+' entrou na sua rotina')});
+      alAfter(_ak);toast(cafMv?'A cafeína ficou de manhã: à tarde e à noite ela pode atrapalhar o sono.':id?'Item atualizado':rx?'Tratamento adicionado. Ele aparece em Hoje nos dias escolhidos.':d.name+' entrou na sua rotina')});
     const del=$('#idel');if(del)del.addEventListener('click',()=>{S.sups=S.sups.filter(i=>i.id!==id);save();close();route();toast('Item removido')});
   });
 }
@@ -3268,6 +3310,26 @@ function impAssign(found,dm){
     const c=dm.filter(d=>!used.has(d)&&d.i>lo&&d.i<hi).sort((a,b)=>Math.abs(a.i-f.pos)-Math.abs(b.i-f.pos))[0];if(c){out[k].s=c.s;used.add(c)}});
   if(n>1&&dm.length===1&&!before&&out[n-1].s&&out.slice(0,-1).every(o=>!o.s)){const s=out[n-1].s;out.forEach(o=>{o.s=s;o.shared=true})}
   return out}
+/* Frasco não é dose (teste real de 21/12): "Retatrutida 10 mg", "NAD+ 100 mg" e "3 ml de água bac" falam do frasco. Uma
+   quantidade só vira dose quando o texto diz que é dose ("aplicar 2 mg", "250 mcg por dia") ou, nos suplementos, quando não
+   fala de frasco, pote ou diluente. Nos peptídeos e prescritos, mg ou ml sem palavra de dose ficam "A definir". */
+const IMP_VW=/(frasco|vial|ampola|caneta|refil|cartucho|pote|lata|embalagem|caixa|seringa)\s*(de|com|:)?\s*$/;
+const IMP_VA=/^\s*[(\-–,:]?\s*(por |cada |o |um |no |do )?(frasco|vial|ampola|caneta|refil|cartucho|pote|lata|embalagem|caixa|de agua|agua bac|bac\b|de diluente|diluente|liofiliz|em po)/;
+const IMP_DW=/(aplicar|aplique|aplica|dose|doses|usar|use|tomar|tome|injetar|injete|administrar)\s*(de|:)?\s*$/;
+const IMP_DA=/^\s*(por dia|ao dia|\/\s*dia|por semana|na semana|\/\s*sem|semanal|semanais|diari|por aplicac|em cada aplicac|cada aplicac|por noite|a noite|ao deitar|antes de dormir|\d\s*x\b|\d\s*vezes|uma vez|duas vezes|tres vezes)/;
+function impClass(line,found,dm0){
+  const n=nrm(line).replace(/µ/g,'u'),owner=i=>{let o=0;found.forEach((f,k)=>{if(f.pos<=i)o=k});return o};
+  const L=dm0.map(m=>{const k=owner(m.i),f=found[k]||{kind:'sup'},e=m.i+m.s.length,pre=n.slice(Math.max(0,m.i-24),m.i),post=n.slice(e,e+26),u=nrm(m.s).replace(/[\d.,\s]/g,'');
+    const c=/^\s*\/\s*m?l\b/.test(post)||IMP_VW.test(pre)||IMP_VA.test(post)?'vial':IMP_DW.test(pre)||IMP_DA.test(post)?'dose':f.kind==='sup'?'ok':/^(mcg|ug|µg|μg|ui|iu|u|unidades|unid)$/.test(u)?'ok':'vial';
+    return {s:m.s,i:m.i,k,c}});
+  const vial=new Set(),out=[];
+  found.forEach((f,k)=>{const mine=L.filter(m=>m.k===k),good=mine.filter(m=>m.c==='dose'),use=good.length?good:mine.filter(m=>m.c==='ok');if(!use.length&&mine.length)vial.add(k);out.push(...use)});
+  return {dm:out.sort((a,b)=>a.i-b.i).map(m=>({s:m.s,i:m.i})),vial}}
+/* Itens que a importação cria a partir de uma linha (um por turno nos suplementos) e as chaves de repetido. */
+function impMake(d){const base={name:d.name,amount:d.amount,days:d.days.slice(),freq:daysTxt(d.days),note:d.note,kind:d.kind};
+  if(d.kind==='sup')return [...new Set(d.times.map(turnoOf))].map(tu=>{const ts=d.times.filter(t=>turnoOf(t)===tu);return Object.assign({time:tu},base,d.exact?{at:ts[0]}:{},d.exact&&ts.length>1?{note:[d.note,'também às '+ts.slice(1).join(' e ')].filter(Boolean).join(' · ')}:{})});
+  return [Object.assign({time:turnoOf(d.times[0]),times:[...new Set(d.times)].sort()},base)]}
+const impKeys=d=>impMake(d).map(dupKey);
 function impParse(text){
   const D=impDict(),lines=String(text||'').split(/\r?\n/).map(l=>l.replace(/\s+/g,' ').trim()).filter(Boolean);
   let ctx={},ctxLine='';const items=[],unk=[];
@@ -3275,7 +3337,7 @@ function impParse(text){
     line=line.normalize('NFC');let t=impTok(line);const found=[];
     D.forEach(d=>{if(t.includes(d.a)&&!found.some(f=>f.name===d.name)){found.push(Object.assign({},d,{pos:impPos(line,d.a)}));t=t.replace(d.a,' ')}});
     found.sort((a,b)=>a.pos-b.pos);
-    const info=impInfo(line),dm=[...line.matchAll(IMP_DOSE)].map(m=>({s:m[0].replace(/\s+/g,' '),i:m.index})),doses=dm.map(x=>x.s),am=impAssign(found,dm);
+    const info=impInfo(line),dm0=[...line.matchAll(IMP_DOSE)].map(m=>({s:m[0].replace(/\s+/g,' '),i:m.index})),doses=dm0.map(x=>x.s),cl=impClass(line,found,dm0),am=impAssign(found,cl.dm);
     if(!found.length){
       if(doses.length){unk.push(line);return}
       if(info.turn||info.times||info.days){ctx={turn:info.turn,times:info.times,timesApp:info.timesApp,days:info.days,daysApp:info.daysApp,notes:info.notes};ctxLine=line}
@@ -3289,12 +3351,15 @@ function impParse(text){
       if(info.cycle)flags.push('Ciclo ou duração: confira as datas');
       if(am[i].multi)flags.push('Mais de uma dose para este item: confira');
       if(am[i].shared)flags.push('A mesma dose vale para os itens da linha: confira');
-      if(!am[i].s)flags.push('Dose não encontrada');
-      const tt=times||[SUP_T[turn||'manhã']];
-      items.push({on:true,src:line,ctx:(!info.turn&&!info.times&&ctxLine)||'',name:d.name,kind:d.kind,amount:am[i].s||'',times:tt,exact:!!(times&&!(info.timesApp||(!info.times&&ctx.timesApp))),days:days.slice(),note:[...new Set([...(info.notes||[]),...((!info.turn&&!info.times&&ctx.notes)||[])])].join(' · '),flags})});
+      if(!am[i].s)flags.push(cl.vial.has(i)?'O texto fala do tamanho do frasco, não da dose: confirme a dose que você usa':'Dose não encontrada no texto');
+      let tt=times||[SUP_T[turn||'manhã']],ex=!!(times&&!(info.timesApp||(!info.times&&ctx.timesApp)));
+      if(CAFE(d)&&tt.some(t=>turnoOf(t)!=='manhã')){const m=tt.filter(t=>turnoOf(t)==='manhã');tt=m.length?m:['08:00'];if(!m.length)ex=false;flags.push('Cafeína fica só de manhã: o app trocou o horário')}
+      items.push({on:true,src:line,ctx:(!info.turn&&!info.times&&ctxLine)||'',name:d.name,kind:d.kind,amount:am[i].s||'',times:tt,exact:ex,days:days.slice(),note:[...new Set([...(info.notes||[]),...((!info.turn&&!info.times&&ctx.notes)||[])])].join(' · '),flags})});
   });
-  items.forEach(d=>{if(d.kind==='rx'&&S.rx&&nrm(S.rx.med)===nrm(d.name)){d.on=false;d.flags.unshift('Você já tem esse tratamento em Protocolo prescrito: desmarcado para não duplicar o lembrete')}
-    else if((S.sups||[]).some(x=>nrm(x.name)===nrm(d.name))){d.on=false;d.dup=1}});
+  const seenK=new Set();
+  items.forEach(d=>{if(d.kind==='rx'&&S.rx&&nrm(S.rx.med)===nrm(d.name)){d.on=false;d.lock=1;d.flags.unshift('Você já tem esse tratamento em Protocolo prescrito: desmarcado para não duplicar o lembrete');return}
+    const ks=impKeys(d);if(ks.some(k=>seenK.has(k))){d.on=false;d.lock=1;d.flags.unshift('Repetido no protocolo: este item já aparece acima');return}
+    ks.forEach(k=>seenK.add(k));if(ks.every(k=>(S.sups||[]).some(x=>dupKey(x)===k))){d.on=false;d.dup=1}});
   return {items,unk,lines}}
 function loadPdfJs(){if(window.pdfjsLib)return Promise.resolve(window.pdfjsLib);return new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';sc.onload=()=>{window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';ok(window.pdfjsLib)};sc.onerror=()=>no(new Error('Não consegui carregar o leitor de PDF. Confira a internet ou cole o texto.'));document.head.appendChild(sc)})}
 async function pdfText(file){const lib=await loadPdfJs(),doc=await lib.getDocument({data:await file.arrayBuffer()}).promise,out=[];
@@ -3324,28 +3389,26 @@ function impReview(r,txt){
     const draw=()=>{const n=ds.filter(d=>d.on).length;
       box.innerHTML=`<h2 style="font-size:20px">Confira antes de criar a rotina</h2>
 <div class="warn"><b>Atenção:</b> compare cada item com o seu protocolo original, principalmente <b>doses e unidades</b> (mg, mcg, UI), <b>horários</b> e <b>dias</b>. A leitura automática pode errar. Na dúvida, confirme com quem prescreveu antes de seguir a rotina.</div>
-<div class="seg" role="group" aria-label="Como importar" style="display:flex"><button class="${mode==='add'?'on':''}" data-im="add" style="flex:1">Acrescentar aos meus itens</button><button class="${mode==='rep'?'on':''}" data-im="rep" style="flex:1">Substituir meus itens</button></div>
+<div class="seg" role="group" aria-label="Como importar" style="display:flex"><button class="${mode==='add'?'on':''}" data-im="add" aria-pressed="${mode==='add'}" style="flex:1">Adicionar sem duplicar</button><button class="${mode==='rep'?'on':''}" data-im="rep" aria-pressed="${mode==='rep'}" style="flex:1">Substituir minha rotina atual</button></div>
 ${mode==='rep'?'<div class="sub">Substituir apaga os itens atuais de Meu Protocolo (suplementos, peptídeos e prescritos da lista). Hábitos, aplicação semanal e histórico continuam.</div>':''}
 <div class="imp-h"><span>No seu protocolo</span><span>Como fica no app</span></div>
 ${ds.map((d,i)=>`<div class="imp-r ${d.on?'':'off'}"><div class="imp-o">${d.ctx?`<span class="sub" style="font-size:11px;display:block">${esc(d.ctx)}</span>`:''}${esc(d.src)}</div>
-<div class="imp-a"><label class="row" style="gap:6px;align-items:flex-start"><input type="checkbox" data-ion="${i}" ${d.on?'checked':''} style="width:20px;height:20px;accent-color:var(--pri);flex:none;margin-top:2px"><b style="font-size:14px">${esc(d.name)}</b></label>
+<div class="imp-a"><label class="row" style="gap:6px;align-items:flex-start"><input type="checkbox" data-ion="${i}" ${d.on?'checked':''} ${d.lock||(d.dup&&mode==='add')?'disabled':''} aria-label="Importar ${esc(d.name)}" style="width:20px;height:20px;accent-color:var(--pri);flex:none;margin-top:2px"><b style="font-size:14px">${esc(d.name)}</b></label>
 <span class="sub" style="font-size:12px">${KIND_L[d.kind]}${d.edited?' · editado por você':''}</span>
-<div style="font-size:13px"><b>${esc(d.amount)||'<i>sem dose</i>'}</b></div><div style="font-size:13px">${esc(impWhen(d))} · ${esc(daysTxt(d.days))}</div>${d.note?`<div class="sub" style="font-size:12px">${esc(d.note)}</div>`:''}
-${(d.dup&&mode==='add'?['Já existe nos seus itens: marque para importar mesmo assim']:[]).concat(d.flags).map(f=>`<div class="imp-f">${ic('bell',12)} ${esc(f)}</div>`).join('')}<button class="link" data-ied="${i}" style="font-size:13px;align-self:flex-start">Editar</button></div></div>`).join('')}
+<div style="font-size:13px">Dose: <b>${d.amount?esc(d.amount):'A definir'}</b></div><div style="font-size:13px">Frequência: ${esc(daysTxt(d.days))} · ${esc(impWhen(d))}</div>${d.note?`<div class="sub" style="font-size:12px">${esc(d.note)}</div>`:''}
+${(d.dup&&mode==='add'?['Já está na sua rotina nesse horário: não será duplicado']:[]).concat(d.flags).map(f=>`<div class="imp-f">${ic('bell',12)} ${esc(f)}</div>`).join('')}<button class="link" data-ied="${i}" style="font-size:13px;align-self:flex-start">Editar</button></div></div>`).join('')}
 ${r.unk.length?`<div class="lbl" style="color:var(--mut)">Linhas que o app não reconheceu</div>${r.unk.map((u,j)=>`<div class="imp-r"><div class="imp-o">${esc(u)}</div><div class="imp-a"><button class="btn b3" data-iun="${j}" style="flex:none;min-height:36px;font-size:13px">Adicionar como item</button></div></div>`).join('')}`:''}
 <details><summary class="sub" style="cursor:pointer">Ver o texto completo lido</summary><pre style="white-space:pre-wrap;font-size:12px;max-height:240px;overflow:auto;background:var(--soft);padding:10px;border-radius:12px">${esc(txt)}</pre></details>
 <label class="row" style="gap:10px;align-items:flex-start;min-height:44px"><input type="checkbox" id="ichk" ${checked?'checked':''} style="width:24px;height:24px;accent-color:var(--pri);flex:none"><span style="font-size:14px"><b>Conferi item por item</b> com o protocolo original (doses, unidades, horários e dias).</span></label>
-<button class="btn b1" id="iok" style="flex:none" ${checked&&n?'':'disabled'}>Criar rotina com ${n} ${n===1?'item':'itens'}</button><button class="btn b3" data-close style="flex:none">Cancelar</button>`;
+<button class="btn b1" id="iok" style="flex:none" ${checked&&n?'':'disabled'}>${mode==='rep'?'Substituir minha rotina por':'Adicionar'} ${n} ${n===1?'item':'itens'}</button><button class="btn b3" data-close style="flex:none">Cancelar</button>`;
       box.querySelectorAll('[data-im]').forEach(b=>b.onclick=()=>{mode=b.dataset.im;ds.filter(d=>d.dup).forEach(d=>d.on=mode==='rep');draw()});
       box.querySelectorAll('[data-ion]').forEach(b=>b.onchange=()=>{ds[+b.dataset.ion].on=b.checked;draw()});
       box.querySelectorAll('[data-ied]').forEach(b=>b.onclick=()=>impEdit(ds[+b.dataset.ied],draw));
-      box.querySelectorAll('[data-iun]').forEach(b=>b.onclick=()=>{const u=r.unk.splice(+b.dataset.iun,1)[0],dm=u.match(IMP_DOSE);const nm=u.split(IMP_DOSE)[0].replace(/[:\-–•*]+$/,'').trim().slice(0,40)||'Item';const d={on:true,src:u,ctx:'',name:nm,kind:'sup',amount:dm?dm[0]:'',times:['08:00'],exact:false,days:[0,1,2,3,4,5,6],note:'',flags:['Item não reconhecido: confira nome e tipo']};ds.push(d);impEdit(d,draw)});
+      box.querySelectorAll('[data-iun]').forEach(b=>b.onclick=()=>{const u=r.unk.splice(+b.dataset.iun,1)[0],dm=impClass(u,[{pos:0,kind:'sup'}],[...u.matchAll(IMP_DOSE)].map(m=>({s:m[0].replace(/\s+/g,' '),i:m.index}))).dm;const nm=u.split(IMP_DOSE)[0].replace(/[:\-–•*]+$/,'').trim().slice(0,40)||'Item';const d={on:true,src:u,ctx:'',name:nm,kind:'sup',amount:dm[0]?dm[0].s:'',times:['08:00'],exact:false,days:[0,1,2,3,4,5,6],note:'',flags:['Item não reconhecido: confira nome e tipo']};ds.push(d);impEdit(d,draw)});
       box.querySelector('#ichk').onchange=e=>{checked=e.target.checked;draw()};
-      box.querySelector('#iok').onclick=()=>{const prev=alKeys(),on=ds.filter(d=>d.on);if(mode==='rep')S.sups=[];let k=0;const nid=()=>'s'+Date.now().toString(36)+(k++);
-        on.forEach(d=>{const base={name:d.name,amount:d.amount,days:d.days.slice(),freq:daysTxt(d.days),note:d.note,kind:d.kind};
-          if(d.kind==='sup'){[...new Set(d.times.map(turnoOf))].forEach(tu=>{const ts=d.times.filter(t=>turnoOf(t)===tu);S.sups.push(Object.assign({id:nid(),time:tu},base,d.exact?{at:ts[0]}:{},d.exact&&ts.length>1?{note:[d.note,'também às '+ts.slice(1).join(' e ')].filter(Boolean).join(' · ')}:{}))})}
-          else S.sups.push(Object.assign({id:nid(),time:turnoOf(d.times[0]),times:[...new Set(d.times)].sort()},base))});
-        if(!S.meu.desde)S.meu.desde=tday();save();close();if(IMP_OB&&S.stage==='quiz'){IMP_OB=false;obImported();return}IMP_OB=false;location.hash='meu';route();toast(on.length+(on.length===1?' item criado':' itens criados')+'. Os lembretes seguem os horários.');alAfter(prev)};
+      box.querySelector('#iok').onclick=()=>{const prev=alKeys(),on=ds.filter(d=>d.on);if(mode==='rep')S.sups=[];let k=0,made=0,skip=0;const nid=()=>'s'+Date.now().toString(36)+(k++);
+        on.forEach(d=>impMake(d).forEach(it=>{cafFix(it);if(dupOf(it)){skip++;return}S.sups.push(Object.assign({id:nid()},it));made++}));
+        if(!S.meu.desde)S.meu.desde=tday();save();close();if(IMP_OB&&S.stage==='quiz'){IMP_OB=false;obImported();return}IMP_OB=false;location.hash='meu';route();toast(made+(made===1?' item criado':' itens criados')+(skip?' ('+skip+' já estava'+(skip===1?'':'m')+' na rotina)':'')+'. Os lembretes seguem os horários.');alAfter(prev)};
     };draw()});
 }
 function impEdit(d,done){
@@ -3366,7 +3429,7 @@ function impEdit(d,done){
       box.querySelectorAll('[data-ix]').forEach(b=>b.onclick=()=>{keep();times.splice(+b.dataset.ix,1);draw()});
       box.querySelector('#iet').onclick=()=>{keep();times.push('20:00');draw()};
       box.querySelector('#ies').onclick=()=>{keep();if(!d.name.trim()){toast('Informe o nome');return}if(!days.length){toast('Escolha pelo menos um dia');return}
-        d.kind=kind;d.days=days;d.times=[...new Set(times.filter(t=>/^\d\d:\d\d$/.test(t)))].sort();if(!d.times.length)d.times=['08:00'];d.exact=true;d.edited=1;d.flags=[];close();done()}};draw()});
+        d.kind=kind;d.days=days;d.times=[...new Set(times.filter(t=>/^\d\d:\d\d$/.test(t)))].sort();if(!d.times.length)d.times=['08:00'];d.exact=true;d.edited=1;d.flags=[];d.lock=0;d.dup=impKeys(d).every(k=>(S.sups||[]).some(x=>dupKey(x)===k))?1:0;d.on=!d.dup;close();done()}};draw()});
 }
 
 /* ---------- Pontos para conferir no protocolo (combinações e horários) ----------
@@ -4715,6 +4778,7 @@ ${FEAT.descubra&&S.clubs.length?`<section class="card" style="gap:8px"><h2 style
 <section class="card setl" aria-label="Ajustes"><h2 style="font-size:17px">Ajustes</h2>
 <button class="setr" id="ntRow"><span class="tic">${ic('bell',18)}</span><span class="setr-t"><b>Notificações e calendário</b><span class="sub">${(o.notif&&notifOk()?'Ativadas':o.notif&&notifSup()&&Notification.permission!=='granted'?'Falta liberar no navegador':'Desativadas')+(S.calAt?' · calendário em '+fmtD(S.calAt):'')}</span></span>${ic('chev',16)}</button>
 <button class="setr" id="pvRow"><span class="tic">${ic('shield',18)}</span><span class="setr-t"><b>Privacidade e dados</b><span class="sub">${S.backupAt?'Última cópia: '+fmtD(S.backupAt):'Cópia de segurança, restaurar e apagar'}</span></span>${ic('chev',16)}</button>
+<button class="setr" id="rzRow"><span class="tic">${ic('x',18)}</span><span class="setr-t"><b>Zerar minha rotina</b><span class="sub">Recomeçar do zero; seu nome e seu histórico ficam</span></span>${ic('chev',16)}</button>
 </section>
 <section class="card" style="gap:10px"><h2 style="font-size:17px">Aparência e sons</h2><div class="seg" role="group" aria-label="Tema" style="align-self:stretch;display:flex">${[['auto','Automático'],['light','Claro'],['dark','Escuro']].map(([k,l])=>`<button class="${(S.theme||'auto')===k?'on':''}" data-th="${k}" style="flex:1">${l}</button>`).join('')}</div>
 <button id="vySound" type="button" role="switch" aria-label="Sons do app" aria-checked="${!S.soundOff}"><span><b>Sons do app</b><span class="sub" style="display:block">Hábitos, check-in e novos níveis</span></span><span class="vy-track" aria-hidden="true"></span></button>
@@ -4813,7 +4877,7 @@ function goalSheet(){
 function nameSheet(){sheet(`<h2 style="font-size:20px">Seu nome</h2><label class="f">Como você quer ser chamado(a)<input class="in" id="nmv" value="${esc(S.name)}"></label><button class="btn b1" id="nmok" style="flex:none">Salvar</button>`,(el,close)=>el.querySelector('#nmok').addEventListener('click',()=>{S.name=el.querySelector('#nmv').value.trim();save();close();route()}))}
 M.perfil=()=>{
   on('vySound',e=>{S.soundOff=!S.soundOff;e.currentTarget.setAttribute('aria-checked',String(!S.soundOff));save()});
-  on('vyReplay',e=>{vyTone(e,1.1);vyOpening(true)});
+  on('vyReplay',e=>{vyTone(e,1.1);vyOpening(true)});on('rzRow',resetSheet);
   on('hlpIdea',()=>COM_ON?comCompose('post',IDEA_TAG):bugSheet('ideia'));on('hlpBug',()=>bugSheet('erro'));on('goalm',goalSheet);on('toolsP',toolsSheet);on('bodyP',()=>bodySheet());
   V.querySelectorAll('[data-tone]').forEach(b=>b.addEventListener('click',()=>{S.tone=b.dataset.tone;save();route();toast(S.tone==='leve'?'Tom leve: mensagens acolhedoras':'Tom firme: direto ao ponto')}));
   V.querySelectorAll('[data-modo]').forEach(b=>b.addEventListener('click',()=>{S.modo=b.dataset.modo;save();route();toast(S.modo==='simples'?'Rotina simples: o essencial à vista':'Acompanhamento detalhado: tudo à vista')}));on('avedit',photoSheet);V.querySelectorAll('[data-club]').forEach(b=>b.addEventListener('click',()=>clubSheet(b.dataset.club)));
@@ -5214,6 +5278,7 @@ function render(){
 }
 window.addEventListener('hashchange',()=>{if(S.stage==='app')route()});
 if(DEMO_NEW)demoState();
+try{if(sanitizeState(S))save()}catch(e){}
 (function(){try{const u=new URLSearchParams(location.search),q=u.get('c'),d=u.get('d'),r=u.get('r');if(q)applyCode(q);if(d&&Object.prototype.hasOwnProperty.call(CHALLENGES,d))S.duoJoin=d;if(r)S.pendRot=r.split('.').filter(h=>HABS.some(x=>x.id===h)).slice(0,12);save();if(S.stage==='app')applyPending();if(q||d||r)history.replaceState(null,'',location.pathname+location.hash)}catch(e){}})();
 render();
 vyOpening();
