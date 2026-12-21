@@ -5511,7 +5511,7 @@ async function accSignOut(swap){const id=ACC&&ACC.id,legacy=!!(SYNC_META&&SYNC_M
 
 /* Tela de acesso: Criar conta, Entrar, Esqueci minha senha e Nova senha (link do e-mail). Fica por cima do app enquanto não
    há sessão. Erros em português; o botão mostra que está enviando e os campos não se perdem. */
-const AU={tab:'criar',email:'',name:'',wa:'',terms:false,err:'',ok:'',busy:'',leaving:0,show:0};
+const AU={tab:'criar',email:'',name:'',wa:'',terms:false,health:false,err:'',ok:'',busy:'',leaving:0,show:0};
 const waMask=v=>{let d=String(v||'').replace(/\D/g,'');if(d.length>11&&d.slice(0,2)==='55')d=d.slice(2);d=d.slice(0,11);if(!d)return '';if(d.length<3)return '('+d;const a=d.slice(0,2),b=d.slice(2);if(b.length<=4)return `(${a}) ${b}`;return d.length<=10?`(${a}) ${b.slice(0,4)}-${b.slice(4)}`:`(${a}) ${b.slice(0,5)}-${b.slice(5)}`};
 const waDigits=v=>{let d=String(v||'').replace(/\D/g,'');if(d.length>11&&d.slice(0,2)==='55')d=d.slice(2);return d.slice(0,11)};
 const auErrText=e=>{const c=String(e&&(e.code||e.error_code)||''),s=String(e&&(e.message||e.msg||e.error_description)||'').toLowerCase();
@@ -5541,14 +5541,14 @@ function auMsg(){const b=document.getElementById('auMsg');if(b){b.innerHTML=auMs
 function auBusy(l){AU.busy=l||'';const el=document.getElementById('auth');if(!el)return;const b=el.querySelector('.au-go');
   if(b){if(!b.dataset.l)b.dataset.l=b.textContent;b.disabled=!!l;b.innerHTML=l?`<span class="au-spin" aria-hidden="true"></span>${esc(l)}`:esc(b.dataset.l)}
   el.querySelectorAll('.au-form .in,.au-chk input,.au-tabs button,.au-lnk,.au-eye').forEach(n=>{n.disabled=!!l})}
-function auKeep(){const g=id=>{const n=document.getElementById(id);return n?n.value:null},e=g('auEmail'),n=g('auNome'),w=g('auWa'),c=document.getElementById('auOk');
-  if(e!==null)AU.email=e.trim();if(n!==null)AU.name=n;if(w!==null)AU.wa=w;if(c)AU.terms=c.checked}
+function auKeep(){const g=id=>{const n=document.getElementById(id);return n?n.value:null},e=g('auEmail'),n=g('auNome'),w=g('auWa'),c=document.getElementById('auOk'),hc=document.getElementById('auHealth');
+  if(e!==null)AU.email=e.trim();if(n!==null)AU.name=n;if(w!==null)AU.wa=w;if(c)AU.terms=c.checked;if(hc)AU.health=hc.checked}
 function auDraw(focus){const el=document.getElementById('auth');if(!el)return;const t=AU.tab;
   const em=ac=>`<label class="f">E-mail<input class="in" id="auEmail" type="email" inputmode="email" autocomplete="${ac}" autocapitalize="off" spellcheck="false" value="${esc(AU.email)}" placeholder="voce@email.com"></label>`,
     pw=(ac,l)=>`<label class="f">${l}<span class="au-pw"><input class="in" id="auPw" type="password" autocomplete="${ac}" placeholder="${ac==='new-password'?'Mínimo de 6 caracteres':'Sua senha'}"><button type="button" class="au-eye" id="auEye" aria-label="Mostrar senha" aria-pressed="false">${ic('eye',20)}</button></span></label>`,
     go=l=>`<div id="auMsg">${auMsgHtml()}</div><button class="au-go" type="submit">${l}</button>`;
   let body;
-  if(t==='criar')body=`<form class="au-form" id="auF" novalidate><label class="f">Nome completo<input class="in" id="auNome" autocomplete="name" autocapitalize="words" value="${esc(AU.name)}" placeholder="Seu nome e sobrenome"></label>${em('email')}<label class="f"><span>WhatsApp <small>(opcional)</small></span><input class="in" id="auWa" type="tel" inputmode="tel" autocomplete="tel-national" value="${esc(AU.wa)}" placeholder="(11) 98765-4321"></label>${pw('new-password','Senha')}<label class="au-chk"><input type="checkbox" id="auOk" ${AU.terms?'checked':''}><span>Li e aceito os ${legalA('termos','Termos de Uso')} e a ${legalA('priv','Política de Privacidade')}.</span></label>${legacyState()?'<div class="au-note">Você já usa o Vyta neste aparelho: ao criar a conta, sua rotina e seus registros vão junto.</div>':''}${go('Criar conta')}</form>`;
+  if(t==='criar')body=`<form class="au-form" id="auF" novalidate><label class="f">Nome completo<input class="in" id="auNome" autocomplete="name" autocapitalize="words" value="${esc(AU.name)}" placeholder="Seu nome e sobrenome"></label>${em('email')}<label class="f"><span>WhatsApp <small>(opcional)</small></span><input class="in" id="auWa" type="tel" inputmode="tel" autocomplete="tel-national" value="${esc(AU.wa)}" placeholder="(11) 98765-4321"></label>${pw('new-password','Senha')}<label class="au-chk"><input type="checkbox" id="auOk" ${AU.terms?'checked':''}><span>Li e aceito os ${legalA('termos','Termos de Uso')} e a ${legalA('priv','Política de Privacidade')}.</span></label><label class="au-chk"><input type="checkbox" id="auHealth" ${AU.health?'checked':''}><span>Autorizo o uso dos meus dados de saúde (rotina, protocolos, exames e check-ins) para organizar minha rotina no Vyta, como explica a ${legalA('priv','Política de Privacidade')}.</span></label>${legacyState()?'<div class="au-note">Você já usa o Vyta neste aparelho: ao criar a conta, sua rotina e seus registros vão junto.</div>':''}${go('Criar conta')}</form>`;
   else if(t==='entrar')body=`<form class="au-form" id="auF" novalidate>${em('username')}${pw('current-password','Senha')}${(legacyState()||{}).stage==='app'?'<div class="au-note">Você já usa o Vyta neste aparelho: se a sua conta ainda estiver vazia, sua rotina vai junto.</div>':''}${go('Entrar')}<button type="button" class="au-lnk" id="auForgot">Esqueci minha senha</button></form>`;
   else if(t==='reset')body=`<div><h2>Recuperar a senha</h2><p>Digite o e-mail da sua conta. Vamos enviar um link para você criar uma senha nova.</p></div><form class="au-form" id="auF" novalidate>${em('username')}${go('Enviar link')}<button type="button" class="au-lnk" data-aut="entrar">Voltar para Entrar</button></form>`;
   else if(t==='nova')body=`<div><h2>Crie uma senha nova</h2><p>${AU.email?'Conta '+esc(AU.email)+'. ':''}Depois de salvar, você já entra no app.</p></div><form class="au-form" id="auF" novalidate>${pw('new-password','Senha nova')}${go('Salvar e entrar')}</form>`;
@@ -5570,14 +5570,14 @@ async function auSubmit(){if(AU.busy)return;auKeep();AU.err='';AU.ok='';
     if(nm.length<3)return bad('Digite seu nome completo.');
     if(wd&&wd.length!==10&&wd.length!==11)return bad('Confira o WhatsApp: DDD e número, com 10 ou 11 dígitos.');
     if(pwv.length<6)return bad('A senha precisa ter pelo menos 6 caracteres.');
-    if(!AU.terms)return bad('Para criar a conta, marque que leu e aceita os Termos de Uso e a Política de Privacidade.')}
+    if(!AU.terms)return bad('Para criar a conta, marque que leu e aceita os Termos de Uso e a Política de Privacidade.');if(!AU.health)return bad('Para criar a conta, marque a autorização para o uso dos seus dados de saúde.')}
   if(t==='entrar'&&!pwv)return bad('Digite sua senha.');
   if(t==='nova'&&pwv.length<6)return bad('A senha precisa ter pelo menos 6 caracteres.');
   if(!sb)return bad('Sem conexão com a internet. Confira a conexão e tente de novo.');
   auBusy({criar:'Criando conta…',entrar:'Entrando…',reset:'Enviando…',nova:'Salvando…'}[t]||'Enviando…');
   try{const back=location.origin+location.pathname;
     if(t==='criar'){const nm=AU.name.trim().replace(/\s+/g,' '),wd=waDigits(AU.wa),wa=wd?'+55'+wd:null;
-      const {data,error}=await sb.auth.signUp({email,password:pwv,options:{data:{name:nm,whatsapp:wa,terms_at:new Date().toISOString()},emailRedirectTo:back}});
+      const {data,error}=await sb.auth.signUp({email,password:pwv,options:{data:{name:nm,whatsapp:wa,terms_at:new Date().toISOString(),health_at:new Date().toISOString()},emailRedirectTo:back}});
       if(error)throw error;
       if(data.user&&Array.isArray(data.user.identities)&&!data.user.identities.length)throw {code:'user_already_exists'};
       if(!data.session){auBusy('');AU.tab='confirme';auDraw();return}
@@ -5607,7 +5607,7 @@ async function enterAccount(user,o){o=o||{};
   const lg=legacyState();
   if(lg&&(!st||lg.stage==='app'&&st.stage!=='app')){if(st)keepPrev(id,st);st=lg;m.legacy=1;if(name)st.name=name;m.dirty=1;m.mod=ok||o.signup?Date.now():0;m.h=''}
   if(!st){st=fresh();if(name)st.name=name;m.dirty=1;m.mod=ok||o.signup?Date.now():0;m.h=''}
-  if(o.signup)st.consent=Object.assign({},st.consent,{terms:true,date:tday(),via:'cadastro'});
+  if(o.signup)st.consent=Object.assign({},st.consent,{terms:true,health:true,date:tday(),via:'cadastro'});
   const js=JSON.stringify(st);
   try{localStorage.setItem(key,js)}catch(e){if(!m.legacy)throw e;const raw=localStorage.getItem(LEGACY);localStorage.removeItem(LEGACY);delete m.legacy;
     try{localStorage.setItem(key,js)}catch(e2){try{localStorage.setItem(LEGACY,raw)}catch(e3){}throw e2}}
