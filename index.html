@@ -44,9 +44,39 @@ main.ob{padding:16px 20px 20px}
 .lbl{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
 .hero .lbl{color:var(--lime)}
 /* 20/12: Vy no "Seu dia", aplicação em destaque, contagem e botão "+" (blueprint: lima para ação, números tabulares, animação curta) */
-@keyframes vySway{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}@keyframes vyBob{from{transform:translateY(0)}to{transform:translateY(-4px)}}@keyframes vyBlink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.15)}}@keyframes cfPop{from{transform:translateY(12px) scale(.3);opacity:0}}
-.vy-sway{transform-origin:100px 104px;animation:vySway 2.8s ease-in-out infinite alternate}.vy-bob{animation:vyBob 2.4s ease-in-out infinite alternate}.vy-eye{transform-box:fill-box;transform-origin:center;animation:vyBlink 5s infinite}.cf{animation:cfPop .6s ease-out}
-@media (prefers-reduced-motion:reduce){.vy-sway,.vy-bob,.vy-eye,.cf{animation:none}}
+/* Vy • luz e ritmo */
+.vy-light{display:block;flex:none;overflow:visible}
+.vy-breath,.vy-wave,.vy-dust{transform-origin:50% 50%;transform-box:view-box}
+.vy-breath{animation:vyBreathe 4.8s cubic-bezier(.42,0,.36,1) infinite}
+.vy-calm .vy-breath{animation-duration:7.4s}
+.vy-wave{animation:vyPulse 2.5s cubic-bezier(.22,.56,.34,1) infinite}
+.vy-wave+.vy-wave{animation-delay:-1.25s}
+.vy-dust{animation:vyDrift 9s ease-in-out infinite alternate}
+@keyframes vyBreathe{0%,100%{opacity:.86;transform:scale(.95)}46%{opacity:1;transform:scale(1.05)}}
+@keyframes vyPulse{0%{transform:scale(.56);opacity:0}16%{opacity:.7}100%{transform:scale(1.08);opacity:0}}
+@keyframes vyDrift{from{transform:rotate(-8deg);opacity:.7}to{transform:rotate(12deg);opacity:1}}
+#vyIntro{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#203D35;color:#F7F5EF;cursor:pointer;touch-action:manipulation;overflow:hidden;outline:0}
+#vyIntro[open]{display:grid;place-items:center}
+#vyIntro::backdrop{background:transparent}
+#vyIntro svg{width:min(76vw,72vh,310px);height:auto;display:block}
+#vyIntro .vy-v{transform-origin:center}
+#vyIntro .vy-tail{stroke-linecap:round;fill:none;stroke:#C9E879}
+#vyIntro .vy-flight{fill:#C9E879}
+#vyReplay{background:#203D35;color:#F7F5EF;display:flex;gap:10px;justify-content:center;align-items:center;border:none;font-weight:700;font-size:15px;border-radius:14px;min-height:50px}
+#vySound{background:none;display:flex;justify-content:space-between;align-items:center;text-align:left;padding:0;gap:12px;min-height:48px;border:none}
+#vySound .vy-track{width:48px;height:28px;flex:none;padding:3px;border-radius:16px;background:var(--mut);transition:background .2s}
+#vySound .vy-track:after{content:"";display:block;background:var(--card);width:22px;height:22px;border-radius:50%;transition:transform .2s}
+#vySound[aria-checked=true] .vy-track{background:var(--pri)}
+#vySound[aria-checked=true] .vy-track:after{transform:translateX(20px);background:var(--pri-ink)}
+.vy-ai-head,.vy-thinking{display:flex;gap:12px;align-items:center}
+.vy-ai-head h1{font-size:23px;line-height:1.15}
+.vy-ai-head .sub{font-size:14px}
+.vy-thinking{padding:8px 14px 8px 8px;background:var(--card);border-radius:24px;align-self:flex-start;color:var(--mut);font-size:14px}
+.vy-thinking .vy-wave,.vy-ai-head .vy-wave{animation-duration:1.5s}
+.vy-thinking .vy-wave+.vy-wave,.vy-ai-head .vy-wave+.vy-wave{animation-delay:-.75s}
+@media(prefers-reduced-motion:reduce){.vy-breath,.vy-wave,.vy-dust{animation:none}.vy-wave{opacity:.54}.vy-wave+.vy-wave{transform:scale(.75)}}
+
+
 .vyh{flex-direction:row;align-items:center;gap:12px;position:relative;overflow:hidden;text-decoration:none}.vyok{position:absolute;right:12px;top:12px;background:var(--lime);color:var(--lime-ink)}
 .hbar{height:8px;border-radius:99px;background:var(--hero2);overflow:hidden}.hbar>div{height:100%;border-radius:99px;background:var(--lime)}
 .cbar{height:8px;border-radius:99px;background:var(--soft);overflow:hidden}.cbar>div{height:100%;border-radius:99px;background:var(--pri)}
@@ -457,13 +487,14 @@ watch:'<rect x="6" y="6" width="12" height="12" rx="3"/><path d="M9 6V2h6v4M9 18
 };
 const ic=(n,s=22)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="${n==='play'?'currentColor':'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]||''}</svg>`;
 
-function fresh(){return {v:2,stage:'welcome',step:0,name:'',
+function fresh(){return {v:2,soundOff:false,stage:'welcome',step:0,name:'',
   ob:{goals:[],devs:[],sups:[],phase:'',med:'',form:'',conc:'',dose:null,day:null,hour:20,diff:'',sex:'',birth:'',hcm:null,kg:null,start:'',startKg:null,goal:null,pace:0.5,act:'',why:[],notif:false,units:'m',main:'',sleepIssue:[],bed:23,wake:7,enerWhen:'',enerCause:[],ativDays:3,ativKind:[],marks:[],habits:[]},
   plan:null,sub:null,rx:null,apps:[],weights:[],water:{},meals:{},workouts:{},symptoms:[],lessons:{},measures:[],photos:[],plateau:{},consent:{terms:false,health:false,news:false,date:''},sups:[],supLog:{},habits:[],habLog:{},reports:[],ch:[],follow:[],saved:[],liked:[],hidden:[],blocked:[],myPosts:[],role:'user',verif:null,ref:null,bio:{sono:{},fc:{},passos:{},hrv:{}},chat:[],log:[],questions:[],meu:{titulo:'',objetivo:'',desde:''},exams:[],pros:[],theme:'auto'}}
 let S;try{S=JSON.parse(STORE.getItem(KEY))}catch(e){S=null}
 if(!S||S.v!==2)S=fresh();
 const DEMO_NEW=DEMO&&S.stage!=='app';
 function normS(){
+S.soundOff=S.soundOff===true;
 S.measures=S.measures||[];S.photos=S.photos||[];S.plateau=S.plateau||{};
 /* Histórico da Vyta AI: tudo o que a pessoa conta fica guardado para o resumo da consulta (não é apagado com "Limpar conversa"). */
 S.log=S.log||[];S.questions=S.questions||[];
@@ -832,7 +863,7 @@ function renderTabs(cur){
   if(S.stage!=='app'){T.innerHTML='';T.style.display='none';return}
   T.style.display='';const c={rotina:'inicio',conquistas:'inicio',cri:'descubra',perfil:'',convite:'',calculadora:'inicio',peptideos:'saude',artigos:'saude',suplementos:'saude',pep:'saude',art:'saude',exames:'meu',habitos:'meu',trilha:'meu',trilhas:'meu',protocolo:'meu',quadro:'meu',dieta:'inicio',treino:'inicio',progresso:'saude',aprender:'saude',moderacao:'comunidade'}[cur]||cur,has=id=>tabs.some(t=>t[0]===id);let cc=c;
   if(!has(cc))cc=cc==='saude'&&has('progresso')?'progresso':cc==='progresso'&&has('saude')?'saude':['ia','descubra','cri'].includes(cc)?'inicio':cc;
-  T.innerHTML=tabs.map(([id,l,i])=>`<a href="#${id}" class="${cc===id?'on':''}" ${cc===id?'aria-current="page"':''}><span class="ti">${ic(i,22)}</span>${l}</a>`).join('');
+  T.innerHTML=tabs.map(([id,l,i])=>`<a href="#${id}" class="${cc===id?'on':''}" ${cc===id?'aria-current="page"':''}><span class="ti" aria-hidden="true">${id==='ia'?vySvg('grow',26,true):ic(i,22)}</span>${l}</a>`).join('');
 }
 const header=(title,sub,backTo)=>backTo?`<div class="top"><div class="row"><a href="#${backTo}" class="ib" style="background:transparent;color:var(--ink);margin-left:-10px" aria-label="Voltar">${ic('back')}</a><div><h1>${title}</h1>${sub?`<div class="sub">${sub}</div>`:''}</div></div></div>`
  :`<div class="brandrow"><span class="wm" style="font-size:24px">vyta.</span>${meBtn()}</div><div><h1 style="font-size:23px;line-height:1.15;font-weight:800">${title}</h1>${sub?`<div class="sub" style="font-size:14px">${sub}</div>`:''}</div>`;
@@ -953,31 +984,169 @@ function appCard(ap){const mn=t=>+t.slice(0,2)*60+ +t.slice(3,5),now=nowHM();
 <div class="sub">${esc(n.name)} · ${w}, ${n.at}${n.dose?' · '+esc(n.dose):''}</div>
 <div class="cbar" role="progressbar" aria-label="Tempo desde a última aplicação" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><div style="width:${pct}%"></div></div>
 ${dn?`<div class="sub" style="display:flex;align-items:center;gap:6px">${ic('check',14)}Hoje: ${esc(dn.name)}${dn.site?' · '+esc(dn.site):''}</div>`:''}<button class="link aprod" style="align-self:flex-start;padding:0;min-height:40px">Ver rodízio</button></section>`}
-/* Vy no "Seu dia" (broto aprovado em 20/12). Regras: reage só a hábitos e cuidados (suplementos, água, refeição, movimento);
-   nunca a dose, remédio, peptídeo ou peso; não cobra e nunca fica triste; animação curta que para com "reduzir movimento". */
-let VYP=null;
-const VY_CF=['left:22px;top:12px;width:9px;height:9px;border-radius:50%;background:#F6B8C8','left:96px;top:18px;width:7px;height:7px;border-radius:50%;background:#F7C948','left:60px;top:8px;width:6px;height:6px;border-radius:2px;background:#8CC4EA','left:112px;bottom:14px;width:8px;height:8px;border-radius:50%;background:#C9E879','left:14px;bottom:22px;width:7px;height:7px;border-radius:2px;background:#F7C948'].map(s=>`<span class="cf" aria-hidden="true" style="position:absolute;${s}"></span>`).join('');
-const vyOf=tl=>{if(S.track==='dia'){const a=S.dayLog[tday()];return !a?{k:'rest',line:'O Vy está descansando. Como foi o seu dia?'}:a.a==='tudo'?{k:'flor',line:'O Vy floresceu com você hoje!'}:a.a==='parte'?{k:'grow',line:'Cada parte conta. O Vy está crescendo.'}:{k:'rest',line:'Amanhã é outro dia. O Vy espera por você.'}}
-  const sc=tl.filter(x=>x.k!=='dose'&&!(x.k==='sup'&&(q=>q&&(isPep(q)||isRx(q)))(supOf(x.id)))),n=sc.length,d=sc.filter(x=>x.done).length;
-  if(!n)return {k:'grow',line:tl.length||S.rx?'O Vy cresce com os seus hábitos. Que tal acrescentar um?':'Monte a sua rotina e o Vy cresce com você.'};
-  if(!d)return {k:'rest',line:'O Vy está descansando. Que tal começar por um item?'};
-  if(d<n){const l=n-d;return {k:'grow',line:'Mais '+l+(l===1?' item':' itens')+' e o Vy floresce.'}}
-  return {k:'flor',line:'O Vy floresceu com você hoje!'}};
-const vySvg=(k,sz,lt)=>{const fl=k==='flor',cl=k==='rest',mo=cl?'M93 151 Q100 155 107 151':fl?'M84 147 Q100 165 116 147':'M89 149 Q100 159 111 149';
-  return `<svg viewBox="0 0 200 200" width="${sz}" height="${sz}" role="img" aria-label="Vy, o broto, ${cl?'descansando':fl?'florido':'crescendo'}" style="flex:none"><ellipse cx="100" cy="186" rx="44" ry="7" fill="${lt?'#203D35':'#0F241E'}" opacity="${lt?0.14:0.5}"/><g class="vy-bob"><g class="vy-sway"><path d="M100 104 C100 88 100 72 100 54" stroke="#6FAE62" stroke-width="6" stroke-linecap="round" fill="none"/><path d="M100 74 C84 52 58 54 50 66 C62 82 88 84 100 74 Z" fill="#8FC77A"/><path d="M100 70 C116 48 142 50 150 62 C138 78 112 80 100 70 Z" fill="#A9D98F"/>${fl?'<circle cx="100" cy="33" r="8" fill="#F6B8C8"/><circle cx="110" cy="41" r="8" fill="#F6B8C8"/><circle cx="106" cy="53" r="8" fill="#F6B8C8"/><circle cx="94" cy="53" r="8" fill="#F6B8C8"/><circle cx="90" cy="41" r="8" fill="#F6B8C8"/><circle cx="100" cy="44" r="6" fill="#F7C948"/>':''}</g><ellipse cx="100" cy="138" rx="50" ry="46" fill="#C9E879"${lt?' stroke="#8DB86A" stroke-width="3"':''}/><ellipse cx="72" cy="151" rx="8" ry="5" fill="#F29BB0" opacity="0.55"/><ellipse cx="128" cy="151" rx="8" ry="5" fill="#F29BB0" opacity="0.55"/>${cl?'<path d="M77 134 Q84 140 91 134" stroke="#203D35" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M109 134 Q116 140 123 134" stroke="#203D35" stroke-width="4" fill="none" stroke-linecap="round"/>':'<ellipse class="vy-eye" cx="84" cy="132" rx="5.5" ry="7.5" fill="#203D35"/><ellipse class="vy-eye" cx="116" cy="132" rx="5.5" ry="7.5" fill="#203D35"/>'}<path d="${mo}" stroke="#203D35" stroke-width="4" fill="none" stroke-linecap="round"/></g>${cl?'<g fill="'+(lt?'#6FAE62':'#C9E879')+'" font-family="Manrope, sans-serif" font-weight="800"><text x="150" y="96" font-size="22">z</text><text x="166" y="74" font-size="16">z</text></g>':''}</svg>`};
+/* Vy • hábitos e cuidados. Peso e itens clínicos ficam fora da reação visual e sonora. */
+const vyHabit=h=>h.hid!=='p_pesar';
+const vyHabitId=id=>S.habits.some(h=>h.id===id&&vyHabit(h));
+const vyCare=x=>{
+  if(x.k==='hab')return vyHabitId(x.id);
+  if(x.k==='sup'||x.k==='supg')return (x.ids||[x.id]).every(id=>{
+    const item=supOf(id);return item&&!isPep(item)&&!isRx(item)&&!injOf(item);
+  });
+  return ['agua','meal','mov','sono'].includes(x.k)
+};
+const vyOf=tl=>{
+  const pause={k:'rest',line:'O Vy está em pausa. Comece no seu ritmo.'},
+        glow={k:'grow',line:'O Vy está ganhando brilho.'},
+        bright={k:'flor',line:'O Vy brilhou com você hoje!'};
+  const care=tl.filter(vyCare);
+  if(!care.length)return {k:'rest',line:'O Vy está em pausa. Que tal incluir um hábito?'};
+  if(S.track==='dia'){
+    const a=S.dayLog[tday()]?.a;
+    return a==='tudo'?bright:a==='parte'?glow:a==='nao'?{k:'rest',line:'O Vy está em pausa. Amanhã tem um novo ritmo.'}:{k:'rest',line:'O Vy está em pausa. Como foi o seu dia?'}
+  }
+  return care.every(x=>x.done)?bright:care.some(x=>x.done)?glow:pause
+};
+let vySerial=0;
+function vySvg(k,sz,lt){
+  const calm=k==='rest'||k==='sono',peak=k==='flor'||k==='fim',waves=k==='energia';
+  const id='vy'+(++vySerial),tone=calm?'#E5D880':'#C9E879';
+  const label=calm?'em pausa':peak?'brilho pleno':waves?'pulso de energia':'ganhando brilho';
+  const r=calm?13:peak?19:16;
+  return `<svg class="vy-light${calm?' vy-calm':''}" data-vy="${k}" viewBox="0 0 120 120" width="${sz}" height="${sz}" role="img" aria-label="Vy, ${label}" focusable="false">
+  <defs>
+    <radialGradient id="${id}field"><stop stop-color="#325747"/><stop offset="1" stop-color="${lt?'#203D35':'#16342C'}"/></radialGradient>
+    <radialGradient id="${id}halo"><stop stop-color="${tone}" stop-opacity=".96"/><stop offset=".3" stop-color="${tone}" stop-opacity=".62"/><stop offset=".62" stop-color="${tone}" stop-opacity=".13"/><stop offset="1" stop-color="${tone}" stop-opacity="0"/></radialGradient>
+    <radialGradient id="${id}core" cx=".39" cy=".3" r=".74"><stop stop-color="${peak?'#FEFFF0':'#F4FFCA'}"/><stop offset=".67" stop-color="${tone}"/><stop offset="1" stop-color="${calm?'#EDBA68':'#B6E856'}"/></radialGradient>
+  </defs>
+  <circle cx="60" cy="60" r="59" fill="url(#${id}field)"/>
+  ${waves?`<g fill="none" stroke="#C9E879" stroke-width="${sz<60?3:1.6}"><circle class="vy-wave" cx="60" cy="60" r="50"/><circle class="vy-wave" cx="60" cy="60" r="50"/></g>`:''}
+  <g class="vy-breath">
+    <circle cx="60" cy="60" r="${calm?44:peak?57:50}" fill="url(#${id}halo)" opacity="${calm ? .68 : 1}"/>
+    <circle cx="60" cy="60" r="${r}" fill="url(#${id}core)" stroke="${tone}" stroke-width="1.3"/>
+  </g>
+  ${peak?`<g class="vy-dust" fill="#DFFF95"><path d="M22 78C4 42 60 11 93 28" fill="none" stroke="#C9E879" stroke-width="1.7" stroke-linecap="round"/>
+    <circle cx="93" cy="28" r="8" fill="url(#${id}halo)"/><circle cx="93" cy="28" r="2.4"/>
+    <circle cx="82" cy="96" r="2.1"/><circle cx="100" cy="74" r="1.6"/><circle cx="37" cy="91" r="1.4"/><circle cx="49" cy="18" r="1.6"/></g>`:''}</svg>`
+}
+/* Assinatura local. O contexto só nasce no gesto que autoriza o som. */
+let vyAudio=null;
+function vyTone(event){
+  if(!event?.isTrusted||S.soundOff||document.hidden)return;
+  const AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC)return;
+  try{
+    if(!vyAudio||vyAudio.state==='closed')vyAudio=new AC();
+    const ctx=vyAudio;
+    if(ctx.state!=='running')ctx.resume().catch(()=>{});
+    const start=ctx.currentTime+.008;
+    function note(hz,offset,attack,duration,volume,endHz){
+      const t=start+offset,osc=ctx.createOscillator(),env=ctx.createGain();
+      osc.type='sine';osc.frequency.setValueAtTime(hz,t);
+      if(endHz)osc.frequency.exponentialRampToValueAtTime(endHz,t+.12);
+      env.gain.setValueAtTime(0,t);
+      env.gain.linearRampToValueAtTime(volume,t+attack);
+      env.gain.exponentialRampToValueAtTime(.00005,t+duration);
+      osc.connect(env);env.connect(ctx.destination);
+      osc.onended=()=>{osc.disconnect();env.disconnect()};
+      osc.start(t);osc.stop(t+duration+.005)
+    }
+    note(196,0,.023,.21,.067,146.83);
+    note(587.33,.078,.014,.35,.039);
+    note(880,.091,.012,.32,.023);
+    note(1108.73,.104,.01,.29,.014)
+  }catch(e){/* A interface funciona mesmo sem saída de áudio. */}
+}
+// Compara os valores antes e após o mesmo clique, sem som na carga, restauração ou troca de tela.
+function vyAllHabits(){
+  const dk=tday(),due=S.habits.filter(h=>vyHabit(h)&&habOn(h,dk));
+  return due.length>0&&due.every(h=>(S.habLog[dk]||[]).includes(h.id))
+}
+const vyEvents=new WeakMap();
+document.addEventListener('click',e=>{
+  if(!e.isTrusted||S.soundOff||S.stage!=='app')return;
+  const b=e.target.closest('button');if(!b)return;
+  const habit=b.dataset.act==='hab'&&vyHabitId(b.dataset.id);
+  const day=b.dataset.dka&&b.dataset.dka!=='nao'&&routine(b.dataset.dk).some(vyCare);
+  if(!habit&&!day&&!b.matches('[data-act="agua"],#aguaP,#dP,[data-ai="agua"],[data-fa="agua"],#mok,#rr,[data-ex],[data-done],#exok'))return;
+  vyEvents.set(e,{level:levelOf(points()).i,canFinish:(habit||(day&&b.dataset.dk===tday()))&&!vyAllHabits()})
+},true);
+document.addEventListener('click',e=>{
+  const before=vyEvents.get(e);if(!before)return;
+  if((before.canFinish&&vyAllHabits())||levelOf(points()).i>before.level)vyTone(e)
+});
+
+const vyV='M77 87H98L130 174L162 87H183L141 196H119Z';
+function vyOpening(replay=false){
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!replay){
+    try{
+      if(sessionStorage.getItem('vyta.abertura'))return;
+      sessionStorage.setItem('vyta.abertura','1')
+    }catch(e){return}
+    if(reduced)return
+  }
+  if(document.getElementById('vyIntro'))return;
+  const cover=document.createElement('dialog');
+  cover.id='vyIntro';cover.setAttribute('aria-label','Abertura do Vyta. Toque para pular.');
+  cover.innerHTML=`<svg viewBox="0 0 260 260" aria-hidden="true">
+    <defs>
+      <radialGradient id="vyAura"><stop stop-color="#E9FFAB"/><stop offset=".19" stop-color="#C9E879" stop-opacity=".72"/><stop offset=".46" stop-color="#C9E879" stop-opacity=".19"/><stop offset="1" stop-color="#C9E879" stop-opacity="0"/></radialGradient>
+      <filter id="vyFeather" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="3.5"/></filter>
+      <path id="vyOrbit" d="M204 155C172 217 49 224 37 150C27 90 113 32 173 68"/>
+    </defs>
+    <path class="vy-v" fill="#F7F5EF" d="${vyV}"/>
+    <g class="vy-tail" opacity="0"><use href="#vyOrbit" stroke-width="5" opacity=".48" filter="url(#vyFeather)"/><use href="#vyOrbit" stroke-width="1.65"/></g>
+    <g class="vy-flight" transform="translate(173 68)"><circle r="36" fill="url(#vyAura)"/><circle r="8"/></g>
+  </svg>`;
+  const path=cover.querySelector('#vyOrbit'),trail=cover.querySelector('.vy-tail'),dot=cover.querySelector('.vy-flight'),v=cover.querySelector('.vy-v');
+  let raf,timeout;
+  function hide(){
+    cancelAnimationFrame(raf);clearTimeout(timeout);
+    document.removeEventListener('visibilitychange',hide);
+    if(cover.open&&cover.close)cover.close();
+    cover.remove()
+  }
+  cover.addEventListener('click',hide);
+  cover.addEventListener('cancel',hide);
+  cover.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();hide()}});
+  document.addEventListener('visibilitychange',hide);
+  document.body.append(cover);
+  if(cover.showModal)cover.showModal();else cover.setAttribute('open','');
+  timeout=setTimeout(hide,reduced?1100:1150);
+  if(reduced)return;
+  const len=path.getTotalLength(),start=performance.now(),clamp=x=>Math.max(0,Math.min(1,x));
+  function frame(now){
+    const ms=Math.max(0,now-start);
+    if(ms>=1100){hide();return}
+    const u=clamp(ms/765),p=1-Math.pow(1-u,2.25),head=len*p;
+    const tail=Math.min(head,len*.54)*(1-clamp((ms-455)/355));
+    const pos=path.getPointAtLength(head);
+    const landing=Math.sin(Math.PI*clamp((ms-665)/240));
+    dot.setAttribute('transform',`translate(${pos.x} ${pos.y}) scale(${.77+.23*p+.23*landing})`);
+    dot.style.opacity=clamp(ms/65);
+    trail.setAttribute('stroke-dasharray',tail+' '+(len+1));
+    trail.setAttribute('stroke-dashoffset',tail-head);
+    trail.style.opacity=clamp(ms/140)*(1-clamp((ms-555)/248));
+    v.style.opacity=clamp((ms-70)/310);
+    v.style.transform='translateY('+(5*Math.pow(1-clamp(ms/545),3))+'px)';
+    cover.style.opacity=1-clamp((ms-905)/195);
+    raf=requestAnimationFrame(frame)
+  }
+  frame(start)
+}
+
 /* Check-in em cartões com o Vy (20/12, a partir do Flo; aprovado no quadro). Quatro perguntas de sim ou não, uma por vez.
    Enjoo com "sim" pergunta a intensidade e vira um registro de sintoma. Vai para a Evolução e para o resumo da consulta.
    As cores por tipo ainda não foram decididas: por enquanto, só as cores da marca. */
 const CI=[{k:'sono',cat:'Sono',q:'Você dormiu bem esta noite?',yes:'dormiu bem',no:'dormiu mal',vy:'sono'},{k:'ener',cat:'Energia',q:'Teve energia para o seu dia?',yes:'com energia',no:'pouca energia',vy:'energia'},{k:'enjoo',cat:'Corpo',q:'Sentiu enjoo hoje?',yes:'teve enjoo',no:'sem enjoo',vy:'corpo',bad:1},{k:'humor',cat:'Humor',q:'Você se sentiu bem na maior parte do dia?',yes:'se sentiu bem',no:'dia mais difícil',vy:'humor'}];
-const vyCi=(v,sz)=>{const z=v==='sono',fl=v==='humor'||v==='fim',mo=z?'M93 151 Q100 155 107 151':v==='corpo'?'M90 150 Q100 157 110 150':'M84 147 Q100 165 116 147';
-  return `<svg viewBox="0 0 200 200" width="${sz}" height="${sz}" role="img" aria-label="Vy, o broto, ${({sono:'dormindo',energia:'animado',corpo:'oferecendo um copo de água',humor:'sorrindo',fim:'florido'})[v]}" style="flex:none"><ellipse cx="100" cy="186" rx="44" ry="7" fill="#203D35" opacity="0.14"/>${z?'<path d="M164 30a18 18 0 1 0 14 29 14 14 0 1 1-14-29z" fill="#203D35" opacity="0.8"/>':''}${v==='energia'?'<g fill="#F2B233"><path d="M36 62l10-18h8l-6 12h9l-15 22 4-16z"/><path d="M160 84l8-14h6l-5 9h7l-12 17 3-12z"/></g>':''}${fl?'<g fill="#F7C948"><path d="M40 92l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/><path d="M162 104l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></g>':''}<g class="vy-bob"><g class="vy-sway"><path d="M100 104 C100 88 100 72 100 54" stroke="#6FAE62" stroke-width="6" stroke-linecap="round" fill="none"/><path d="M100 74 C84 52 58 54 50 66 C62 82 88 84 100 74 Z" fill="#8FC77A"/><path d="M100 70 C116 48 142 50 150 62 C138 78 112 80 100 70 Z" fill="#A9D98F"/>${fl?'<circle cx="100" cy="33" r="8" fill="#F6B8C8"/><circle cx="110" cy="41" r="8" fill="#F6B8C8"/><circle cx="106" cy="53" r="8" fill="#F6B8C8"/><circle cx="94" cy="53" r="8" fill="#F6B8C8"/><circle cx="90" cy="41" r="8" fill="#F6B8C8"/><circle cx="100" cy="44" r="6" fill="#F7C948"/>':''}</g><ellipse cx="100" cy="138" rx="50" ry="46" fill="#C9E879" stroke="#8DB86A" stroke-width="3"/><ellipse cx="72" cy="151" rx="8" ry="5" fill="#F29BB0" opacity="0.55"/><ellipse cx="128" cy="151" rx="8" ry="5" fill="#F29BB0" opacity="0.55"/>${z?'<path d="M77 134 Q84 140 91 134" stroke="#203D35" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M109 134 Q116 140 123 134" stroke="#203D35" stroke-width="4" fill="none" stroke-linecap="round"/>':'<ellipse class="vy-eye" cx="84" cy="132" rx="5.5" ry="7.5" fill="#203D35"/><ellipse class="vy-eye" cx="116" cy="132" rx="5.5" ry="7.5" fill="#203D35"/>'}<path d="${mo}" stroke="#203D35" stroke-width="4" fill="none" stroke-linecap="round"/>${v==='corpo'?'<path d="M146 128h26l-3 40h-20z" fill="#FFFFFF" stroke="#203D35" stroke-width="2.5" stroke-linejoin="round"/><path d="M148.5 142h21l-2 23.5h-17z" fill="#8CC4EA"/>':''}</g>${z?'<g fill="#203D35" font-family="Manrope, sans-serif" font-weight="800"><text x="146" y="100" font-size="22">z</text><text x="162" y="80" font-size="16">z</text></g>':''}</svg>`};
+const vyCi=(v,sz)=>vySvg(v,sz,true);
 const ciShow=()=>S.modo!=='simples'&&!(S.checkin||{})[tday()]&&S.ciHide!==tday();
 const ciCard=()=>ciShow()?`<section class="card" style="gap:10px"><div class="row" style="gap:12px;align-items:center">${vyCi('humor',56)}<div style="flex:1"><b style="font-size:16px">Como você está hoje?</b><div class="sub">4 perguntas rápidas, sim ou não. Vai para a sua evolução.</div></div></div><div class="row" style="gap:8px"><button class="btn b1" id="ciGo" style="flex:1">Fazer o check-in</button><button class="link" id="ciNo" style="flex:none">Agora não</button></div></section>`:'';
 function checkinSheet(){const dk=tday(),A=S.checkin[dk]=Object.assign({},S.checkin[dk]||{});let i=0,lvl=false;
   sheet('<div id="cib" style="display:flex;flex-direction:column;gap:12px"></div>',(el,close)=>{
     const keep=()=>{S.checkin[dk]=A;save()};
-    const draw=()=>{const box=el.querySelector('#cib');
-      if(i>=CI.length){const hard=A.humor===false;box.innerHTML=`<div class="cicard" style="background:var(--card)">${vyCi('fim',120)}<div class="q">Check-in feito!</div><div class="sub">Suas respostas entram em Evolução e, se você quiser, no resumo da consulta.</div></div>
+    const draw=event=>{const box=el.querySelector('#cib');
+      if(i>=CI.length){if(CI.some(c=>typeof A[c.k]==='boolean'))vyTone(event);const hard=A.humor===false;box.innerHTML=`<div class="cicard" style="background:var(--card)">${vyCi('fim',120)}<div class="q">Check-in feito!</div><div class="sub">Suas respostas entram em Evolução e, se você quiser, no resumo da consulta.</div></div>
 <div style="display:flex;flex-direction:column;gap:8px">${CI.map(c=>`<div class="between" style="background:var(--card);border-radius:14px;padding:10px 12px;font-size:14px"><span class="pill">${c.cat}</span><span>${A[c.k]===true?c.yes+(c.k==='enjoo'&&A.lvl?' ('+A.lvl.toLowerCase()+')':''):A[c.k]===false?c.no:'pulou'}</span></div>`).join('')}</div>
 ${A.lvl==='Forte'?'<div class="warn">Enjoo forte: fale com quem prescreveu. Com vômitos que não param, dor abdominal intensa e persistente ou sinais de desidratação, procure atendimento de urgência (SAMU 192).</div>':''}${hard?'<div class="card" style="gap:4px;background:var(--soft);color:var(--soft-ink);font-size:15px">Dias mais pesados acontecem. Hoje, foque só no essencial da sua rotina.</div>':''}
 <button class="btn b1" id="ciEnd" style="flex:none">Fechar</button>`;el.querySelector('#ciEnd').onclick=()=>{close();route()};return}
@@ -985,12 +1154,12 @@ ${A.lvl==='Forte'?'<div class="warn">Enjoo forte: fale com quem prescreveu. Com 
       box.innerHTML=`<div class="between"><span class="lbl" style="color:var(--mut)">Check-in · ${i+1} de ${CI.length}</span><button class="link" id="ciSkip" style="min-height:36px">Pular</button></div><div class="cisg" aria-hidden="true">${CI.map((_,k)=>`<i class="${k<=i?'on':''}"></i>`).join('')}</div>
 <div class="cicard"><span class="pill" style="background:var(--card);color:var(--ink)">${c.cat}</span>${vyCi(c.vy,150)}<div class="q">${lvl?'Qual foi a intensidade do enjoo?':c.q}</div><div class="sub">${lvl?'Fica no seu histórico de sintomas.':'Toque em Sim ou Não. Dá para mudar depois.'}</div></div>
 ${lvl?`<div class="grid3">${['Leve','Moderada','Forte'].map(v=>`<button class="btn b2" data-lv="${v}" style="min-height:56px">${v}</button>`).join('')}</div>`:`<div class="grid2"><button class="btn b3" data-ci="0" style="min-height:56px;font-size:17px;font-weight:800">${ic('x',18)}Não</button><button class="btn bl" data-ci="1" style="min-height:56px;font-size:17px;font-weight:800">${ic('check',18)}Sim</button></div>`}`;
-      el.querySelector('#ciSkip').onclick=()=>{if(lvl){lvl=false;i++;keep();draw();return}if(A[c.k]===undefined)A[c.k]=null;i++;keep();draw()};
-      el.querySelectorAll('[data-ci]').forEach(b=>b.onclick=()=>{const v=b.dataset.ci==='1';A[c.k]=v;
-        if(c.k==='enjoo'&&v){lvl=true;keep();draw();return}
+      el.querySelector('#ciSkip').onclick=event=>{if(lvl){lvl=false;i++;keep();draw(event);return}if(A[c.k]===undefined)A[c.k]=null;i++;keep();draw(event)};
+      el.querySelectorAll('[data-ci]').forEach(b=>b.onclick=event=>{const v=b.dataset.ci==='1';A[c.k]=v;
+        if(c.k==='enjoo'&&v){lvl=true;keep();draw(event);return}
         if(c.k==='enjoo'&&!v){delete A.lvl;S.symptoms=S.symptoms.filter(s=>!(s.date===dk&&s.ci))}
-        i++;keep();draw()});
-      el.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{A.lvl=b.dataset.lv;S.symptoms=S.symptoms.filter(s=>!(s.date===dk&&s.ci));S.symptoms.push({date:dk,what:'Náusea',level:A.lvl,note:'Check-in do dia',ci:1});lvl=false;i++;keep();draw()})};
+        i++;keep();draw(event)});
+      el.querySelectorAll('[data-lv]').forEach(b=>b.onclick=event=>{A.lvl=b.dataset.lv;S.symptoms=S.symptoms.filter(s=>!(s.date===dk&&s.ci));S.symptoms.push({date:dk,what:'Náusea',level:A.lvl,note:'Check-in do dia',ci:1});lvl=false;i++;keep();draw(event)})};
     draw()})}
 /* Check-in na Evolução: últimos 7 dias, com símbolo além da cor (blueprint: não depender só de cor). */
 const ciEvo=()=>{if(S.modo==='simples'&&!Object.keys(S.checkin||{}).length)return '';const C=S.checkin||{},days=Array.from({length:7},(_,k)=>ymd(addDays(today(),k-6)));
@@ -1087,10 +1256,10 @@ R.inicio=()=>{
   const nxL=!nx?'':nx.snz?'Adiado para '+nx.at:cur?'Agora · '+nx.at:soon?'A seguir · '+nx.at:old?'Ainda dá tempo · era às '+nx.at:'Ainda sem registro · era às '+nx.at;
   const w=S.water[tday()]||0,g=G(),ap=appInfo(),mn=t=>+t.slice(0,2)*60+ +t.slice(3,5),T=h=>+h.slice(0,2);
   const rxFree=!tl.length&&!!S.rx,big=rxFree?'Dia sem aplicação':S.track==='dia'?(S.dayLog[tday()]?dayL(S.dayLog[tday()].a):tl.length+(tl.length===1?' lembrete':' lembretes')):dn+' de '+tl.length;
-  const vy=vyOf(tl),hp=S.track==='dia'?dayPct(tday()):pc,full=S.track!=='dia'&&tl.length>0&&dn===tl.length,burst=vy.k==='flor'&&VYP!=null&&VYP!=='flor';VYP=vy.k;
+  const vy=vyOf(tl),hp=S.track==='dia'?dayPct(tday()):pc,full=S.track!=='dia'&&tl.length>0&&dn===tl.length;
   /* bloco 1: cabeçalho e resumo do dia */
   const b1=`<header class="hhd2"><div class="between" style="gap:8px;min-height:40px"><span class="lbl hdt">${longDate()}</span><div class="row" style="gap:8px;flex:none">${meBtn()}</div></div><h1 class="hgr">${greet()}</h1><p class="hfr">${esc(fraseDia())}</p></header>${backCard()}
-<section class="dayc" aria-label="Seu dia: ${esc(big)}">${vySvg(vy.k,64,1)}<div class="dayc-b"><div class="between" style="gap:6px"><span class="lbl" style="color:var(--mut)">Seu dia</span>${full?'<span class="pill" style="background:var(--lime);color:var(--lime-ink)">Dia completo</span>':det?`<a href="#conquistas" class="pill dayc-p" aria-label="Nível ${lv.name}, ${pts} pontos">${ic('award',13)}${lv.name} · ${pts}</a>`:''}</div><div class="dayc-n">${big}</div>${rxFree?'':`<div class="dbar" aria-hidden="true"><div style="width:${hp}%"></div></div>`}<div class="sub">${vy.line}</div>${S.track==='dia'&&tl.length?(S.dayLog[tday()]?`<button class="link" data-dkc="${tday()}" style="align-self:flex-start;min-height:36px;padding:0">Mudar a resposta de hoje</button>`:dayBtns(tday())):''}</div>${burst?VY_CF:''}</section>`;
+<section class="dayc" aria-label="Seu dia: ${esc(big)}">${vySvg(vy.k,64,1)}<div class="dayc-b"><div class="between" style="gap:6px"><span class="lbl" style="color:var(--mut)">Seu dia</span>${full?'<span class="pill" style="background:var(--lime);color:var(--lime-ink)">Dia completo</span>':det?`<a href="#conquistas" class="pill dayc-p" aria-label="Nível ${lv.name}, ${pts} pontos">${ic('award',13)}${lv.name} · ${pts}</a>`:''}</div><div class="dayc-n">${big}</div>${rxFree?'':`<div class="dbar" aria-hidden="true"><div style="width:${hp}%"></div></div>`}<div class="sub">${vy.line}</div>${S.track==='dia'&&tl.length?(S.dayLog[tday()]?`<button class="link" data-dkc="${tday()}" style="align-self:flex-start;min-height:36px;padding:0">Mudar a resposta de hoje</button>`:dayBtns(tday())):''}</div></section>`;
   /* bloco 2: cartão principal */
   const apP=ap.pend[0],same=x=>!!x&&!!apP&&((x.k==='dose'&&apP.rx)||(x.k==='sup'&&x.id===apP.mid)),showAp=!!apP&&(!nx||same(nx)||mn(apP.at)-mn(now)<=180);
   const nTxt=n=>{const k=dayDiff(today(),parse(n.date));return (k===1?'amanhã':WD[parse(n.date).getDay()])+', '+n.at};
@@ -1197,7 +1366,7 @@ M.inicio=()=>{bindFs();
 };
 
 /* ---------- Recompensas: pontos por constância, nunca por dose, remédio ou quilos ---------- */
-const LEVELS=[['Semente',0],['Broto',100],['Raiz',300],['Tronco',700],['Copa',1500],['Floresta',3000]];
+const LEVELS=[['Faísca',0],['Pulso',100],['Brilho',300],['Ritmo',700],['Fluxo',1500],['Plenitude',3000]];
 const wkKey=dk=>{const x=parse(dk);return ymd(addDays(x,-((x.getDay()+6)%7)))};
 function activeDays(){const s=new Set(),g=G().water;Object.keys(S.habLog||{}).forEach(d=>{if(S.habLog[d].length)s.add(d)});Object.keys(S.meals||{}).forEach(d=>{if((S.meals[d]||[]).length)s.add(d)});Object.keys(S.water||{}).forEach(d=>{if(S.water[d]>=g)s.add(d)});Object.keys(S.workouts||{}).forEach(d=>{if((S.workouts[d]||[]).length)s.add(d)});Object.keys(S.dayLog||{}).forEach(d=>{const a=S.dayLog[d].a;if(a==='tudo'||a==='parte')s.add(d)});Object.keys(S.supLog||{}).forEach(d=>{if((S.supLog[d]||[]).length)s.add(d)});(S.apps||[]).forEach(a=>s.add(a.date));Object.keys(S.feel||{}).forEach(d=>s.add(d));Object.keys(S.checkin||{}).forEach(d=>{if(Object.values(S.checkin[d]||{}).some(v=>v!=null))s.add(d)});return s}
 function points(f,t){const inR=d=>(!f||d>=f)&&(!t||d<=t);let p=0;const g=G().water;
@@ -3133,7 +3302,8 @@ R.ia=()=>{
   const it=timeline(tday()),dn=it.filter(x=>x.done).length;
   const bub=m=>m.me?`<div class="msg me">${esc(m.t)}</div>`:`<div class="msg ai">${m.h}${(m.a||[]).length?`<div class="row" style="flex-wrap:wrap;gap:6px;margin-top:8px">${m.a.map(([l,x])=>`<button class="pill" data-ai="${x}" style="border:0;min-height:36px;padding:0 12px;font-size:13px">${l}</button>`).join('')}</div>`:''}</div>`;
   const left=pro()?null:Math.max(0,5-aiCount());
-  return `${header('Vyta AI','Explica, organiza e resume')}
+  return `<div class="brandrow"><span class="wm" style="font-size:24px">vyta.</span>${meBtn()}</div>
+<div class="vy-ai-head">${vySvg('grow',50,true)}<div><h1>Vyta AI</h1><div class="sub">Explica, organiza e resume</div></div></div>
 <section class="card" style="gap:8px;border:2px solid var(--lime)"><span class="pill" style="align-self:flex-start;background:var(--lime);color:var(--lime-ink)">${ic('spark',14)} Versão de teste</span><b>As respostas são prontas, montadas no aparelho a partir dos seus registros.</b><div class="sub">Ainda não é uma inteligência artificial de conversa livre. Não diagnostica nem indica doses. O que você escreve fica no seu histórico${S.log.length?` (${S.log.length} mensagens)`:''} e só entra no resumo da consulta se você escolher.</div><button class="link" id="sos" style="align-self:flex-start;color:var(--red);font-weight:700">Preciso de ajuda agora</button></section>
 <div class="chat" id="chat" aria-live="polite">
 <div class="msg ai">${dn?`${S.name?esc(S.name.split(' ')[0])+', você':'Você'} já fez ${dn} de ${it.length} itens hoje. Bom ritmo! Posso organizar o resto do dia ou preparar o resumo para a consulta.`:`Oi${S.name?', '+esc(S.name.split(' ')[0]):''}! Tire dúvidas sobre peptídeos, suplementos e a sua rotina. Eu não indico doses: quando a pergunta for de dose, anoto para a sua consulta.`}</div>
@@ -3142,10 +3312,27 @@ ${S.chat.slice(-20).map(bub).join('')}</div>
 <form class="ask" id="askf"><input class="in" id="askq" placeholder="Pergunte à Vyta…" autocomplete="off" aria-label="Pergunta para a Vyta AI"><button class="ib" style="background:var(--pri);color:var(--pri-ink);width:50px;height:50px" aria-label="Enviar">${ic('send',20)}</button></form>
 <p class="demo">IA demonstrativa: as respostas são montadas no aparelho a partir dos seus registros.${left!=null?` Plano gratuito: ${left} pergunta(s) hoje.`:''}${S.chat.length?' <button class="link" id="clr" style="font-size:12px;min-height:32px">Limpar a tela</button> (o histórico continua guardado; para apagar, vá em Perfil › Privacidade)':''}</p>`;
 };
+// A resposta local já está salva. A transição é só visual e nunca atrasa os alertas.
+function vyReply(urgent){
+  const chat=document.getElementById('chat'),msg=chat.lastElementChild;
+  const show=()=>msg.scrollIntoView({block:msg.offsetHeight>innerHeight*.68?'start':'center'});
+  if(urgent||matchMedia('(prefers-reduced-motion: reduce)').matches){show();return}
+  const thinking=document.createElement('div');
+  thinking.className='vy-thinking';thinking.setAttribute('role','status');
+  thinking.innerHTML=vySvg('energia',40,true)+'<span>Preparando resposta…</span>';
+  msg.replaceWith(thinking);
+  thinking.scrollIntoView({block:'center'});
+  setTimeout(()=>{
+    if(!thinking.isConnected)return;
+    const r=thinking.getBoundingClientRect();
+    thinking.replaceWith(msg);
+    if(r.top>=0&&r.bottom<=innerHeight)show()
+  },620)
+}
 M.ia=()=>{
   const ask=q=>{q=q.trim();if(!q)return;if(!pro()&&aiCount()>=5&&!isUrgent(q)){S.chat.push({me:1,t:q,d:tday()},{h:'Você usou as 5 perguntas do plano gratuito hoje. Com o Vyta Plus, a conversa não tem limite diário.',a:[['Ver planos','plus']]});save();route();return}
     const r=aiAnswer(q);S.chat.push({me:1,t:q,d:tday()},{h:r.h,a:r.a});
-    const n=new Date();S.log.push({d:tday(),h:pad(n.getHours())+':'+pad(n.getMinutes()),t:q,tag:r.tag||'conversa'});if(r.note)noteQuestion(q);if(S.chat.length>60)S.chat=S.chat.slice(-60);save();route();const c=document.getElementById('chat');c.lastElementChild.scrollIntoView({block:'center'})};
+    const n=new Date();S.log.push({d:tday(),h:pad(n.getHours())+':'+pad(n.getMinutes()),t:q,tag:r.tag||'conversa'});if(r.note)noteQuestion(q);if(S.chat.length>60)S.chat=S.chat.slice(-60);save();route();vyReply(isUrgent(q))};
   document.getElementById('askf').addEventListener('submit',e=>{e.preventDefault();ask(document.getElementById('askq').value)});
   on('sos',sosSheet);
   V.querySelectorAll('[data-q]').forEach(b=>b.addEventListener('click',()=>ask(b.dataset.q)));
@@ -4172,6 +4359,8 @@ ${DEMO?`<button class="btn b1" id="inv" style="flex:none;margin-top:8px">${ic('u
 <div class="sub">Consentimento para dados de saúde ${S.consent.health?'concedido em '+fmtD(S.consent.date||tday()):'não concedido'}.</div>
 <div class="sub">A Vyta AI guarda ${S.log.length} mensagem(ns) suas e ${S.questions.length} dúvida(s) anotada(s) para o resumo.</div><div class="sub">Tudo fica só neste aparelho. Se trocar de celular ou limpar o navegador, só a cópia de segurança traz os registros de volta.${S.backupAt?' Última cópia: '+fmtD(S.backupAt)+'.':''}</div><button class="btn b2" id="bkp" style="flex:none">Fazer cópia de segurança</button><button class="btn b3" id="rst" style="flex:none">Restaurar uma cópia</button><button class="btn b3" id="clog" style="flex:none">Apagar histórico da Vyta AI</button><button class="btn b3" id="revk" style="flex:none;color:var(--red)">Revogar consentimento e apagar dados</button></section>
 <section class="card" style="gap:10px"><div class="between"><div><b>Aparência</b><div class="sub">Tema claro, escuro ou do sistema</div></div></div><div class="seg" role="group" aria-label="Tema" style="align-self:stretch;display:flex">${[['auto','Automático'],['light','Claro'],['dark','Escuro']].map(([k,l])=>`<button class="${(S.theme||'auto')===k?'on':''}" data-th="${k}" style="flex:1">${l}</button>`).join('')}</div>
+<button id="vySound" type="button" role="switch" aria-label="Sons do app" aria-checked="${!S.soundOff}"><span><b>Sons do app</b><span class="sub" style="display:block">Hábitos, check-in e novos níveis</span></span><span class="vy-track" aria-hidden="true"></span></button>
+<button id="vyReplay" type="button"><svg width="28" height="28" viewBox="30 27 196 196" aria-hidden="true"><path d="${vyV}" fill="#F7F5EF"/><circle cx="173" cy="61" r="13" fill="#C9E879"/></svg>Ver abertura</button>
 <div class="between"><div><b>Notificações</b><div class="sub">${o.notif&&notifOk()?'Ativadas':o.notif&&notifSup()&&Notification.permission!=='granted'?'Falta liberar no navegador':'Desativadas'}</div></div><button class="btn b3" id="nt" style="flex:none;min-height:40px">${o.notif&&notifOk()?'Desativar':'Ativar'}</button></div>
 <div class="sub">Nesta versão de teste, o aviso aparece só com o Vyta aberto ou minimizado. Para o celular avisar sempre, mesmo com o app fechado, coloque os lembretes no calendário. No iPhone, as notificações só funcionam com o Vyta na tela inicial.</div>
 <button class="btn b2" id="calP" style="flex:none">${ic('cal',18)}Colocar meus lembretes no calendário</button>${isStandalone()?'':'<button class="btn b3" id="instP" style="flex:none">Colocar o Vyta na tela inicial</button>'}
@@ -4230,7 +4419,10 @@ function goalSheet(){
   });
 }
 function nameSheet(){sheet(`<h2 style="font-size:20px">Seu nome</h2><label class="f">Como você quer ser chamado(a)<input class="in" id="nmv" value="${esc(S.name)}"></label><button class="btn b1" id="nmok" style="flex:none">Salvar</button>`,(el,close)=>el.querySelector('#nmok').addEventListener('click',()=>{S.name=el.querySelector('#nmv').value.trim();save();close();route()}))}
-M.perfil=()=>{on('hlpIdea',()=>COM_ON?comCompose('post',IDEA_TAG):bugSheet('ideia'));on('hlpBug',()=>bugSheet('erro'));on('goalm',goalSheet);on('toolsP',toolsSheet);on('bodyP',()=>bodySheet());
+M.perfil=()=>{
+  on('vySound',e=>{S.soundOff=!S.soundOff;e.currentTarget.setAttribute('aria-checked',String(!S.soundOff));save()});
+  on('vyReplay',e=>{vyTone(e);vyOpening(true)});
+  on('hlpIdea',()=>COM_ON?comCompose('post',IDEA_TAG):bugSheet('ideia'));on('hlpBug',()=>bugSheet('erro'));on('goalm',goalSheet);on('toolsP',toolsSheet);on('bodyP',()=>bodySheet());
   V.querySelectorAll('[data-tone]').forEach(b=>b.addEventListener('click',()=>{S.tone=b.dataset.tone;save();route();toast(S.tone==='leve'?'Tom leve: mensagens acolhedoras':'Tom firme: direto ao ponto')}));
   V.querySelectorAll('[data-modo]').forEach(b=>b.addEventListener('click',()=>{S.modo=b.dataset.modo;save();route();toast(S.modo==='simples'?'Rotina simples: o essencial à vista':'Acompanhamento detalhado: tudo à vista')}));on('avedit',photoSheet);V.querySelectorAll('[data-club]').forEach(b=>b.addEventListener('click',()=>clubSheet(b.dataset.club)));
   V.querySelectorAll('[data-trk]').forEach(b=>b.addEventListener('click',()=>{S.track=b.dataset.trk;save();route();toast(S.track==='dia'?'Pronto: Hoje mostra só os lembretes':'Pronto: você marca cada item')}));
@@ -4292,9 +4484,16 @@ ${pro()?'':`<section class="card" style="gap:8px;background:var(--soft)"><b>Sint
 <button class="btn b1" id="cp" style="flex:none">${ic('doc',18)}Copiar texto</button>${navigator.share?`<button class="btn b2" id="rsh" style="flex:none">${ic('share',18)}Compartilhar</button>`:''}<button class="btn b3" data-close style="flex:none">Fechar</button>`;
       box.querySelectorAll('[data-rk]').forEach(c=>c.onchange=()=>{rptSel[c.dataset.rk]=c.checked?1:0;draw()});
       const rpu=box.querySelector('#rpu');if(rpu)rpu.onclick=()=>{close();toPay()};
-      const used=()=>{S.reports=S.reports||[];if(!S.reports.includes(tday())){S.reports.push(tday());save()}};
-      box.querySelector('#cp').onclick=async()=>{try{await navigator.clipboard.writeText(txt);used();toast('Copiado')}catch(e){toast('Não deu para copiar aqui')}};
-      const sh=box.querySelector('#rsh');if(sh)sh.onclick=async()=>{try{await navigator.share({title:'Resumo Vyta',text:txt});used()}catch(e){}};
+      // Só após o gesto ter concluído a cópia ou o compartilhamento do resumo.
+      const used=event=>{
+        S.reports=S.reports||[];
+        if(S.reports.includes(tday()))return;
+        const before=levelOf(points()).i;
+        S.reports.push(tday());save();
+        if(levelOf(points()).i>before&&navigator.userActivation?.isActive)vyTone(event)
+      };
+      box.querySelector('#cp').onclick=async event=>{try{await navigator.clipboard.writeText(txt);used(event);toast('Copiado')}catch(e){toast('Não deu para copiar aqui')}};
+      const sh=box.querySelector('#rsh');if(sh)sh.onclick=async event=>{try{await navigator.share({title:'Resumo Vyta',text:txt});used(event)}catch(e){}};
     };draw()});
 }
 
@@ -4604,6 +4803,7 @@ window.addEventListener('hashchange',()=>{if(S.stage==='app')route()});
 if(DEMO_NEW)demoState();
 (function(){try{const u=new URLSearchParams(location.search),q=u.get('c'),d=u.get('d'),r=u.get('r');if(q)applyCode(q);if(d&&Object.prototype.hasOwnProperty.call(CHALLENGES,d))S.duoJoin=d;if(r)S.pendRot=r.split('.').filter(h=>HABS.some(x=>x.id===h)).slice(0,12);save();if(S.stage==='app')applyPending();if(q||d||r)history.replaceState(null,'',location.pathname+location.hash)}catch(e){}})();
 render();
+vyOpening();
 }
 </script>
 </body>
