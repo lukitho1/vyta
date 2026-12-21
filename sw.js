@@ -3,7 +3,7 @@
      sem conexão, usa a última cópia guardada.
    - Ícones e fotos vêm da cópia guardada e são atualizados em segundo plano.
    Ao mudar a lista abaixo, troque o número da versão para o celular baixar de novo. */
-const CACHE = 'vyta-v1';
+const CACHE = 'vyta-v2';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png',
   './icon-maskable-512.png', './apple-touch-icon.png', './favicon-32.png'];
 
