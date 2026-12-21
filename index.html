@@ -16,6 +16,8 @@
 <meta name="claude:search" content="Protótipo funcional do Vyta, app de saúde pessoal: onboarding com consentimento e objetivos, rotina diária com protocolos prescritos, suplementos, nutrição, água, movimento e sono, calculadora de dose em unidades de seringa, assistente Vyta AI com limites clínicos, indicadores de saúde, evolução, dispositivos e convite a profissionais. Verde floresta e lima.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://toboqahlntoceyirkwlx.supabase.co" crossorigin>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha256-TsO36HseQcOxHmL/OloGa7jzXMGKnwbql+A+1YlSt4I=" crossorigin="anonymous"></script>
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#F7F5EF,#0F1A16);--card:light-dark(#FFFFFF,#18261F);--ink:light-dark(#1B2B25,#EAF0EC);--mut:light-dark(#56675F,#A6B8AE);
@@ -583,6 +585,62 @@ html.touring #view{padding-bottom:55vh}
 .setr .tic{width:36px;height:36px;border-radius:11px;flex:none}
 .setr-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}.setr-t b{font-size:15px}.setr-t .sub{font-size:13px}
 .setr>svg{flex:none;color:var(--mut)}
+/* Acesso e conta (21/12): login obrigatório na identidade do Vyta (fundo floresta, V com o ponto de luz lima, cartão claro). */
+html.au-on,html.au-on body{overflow:hidden}
+#auth{position:fixed;inset:0;z-index:60;background:radial-gradient(120% 55% at 50% 0%,#2A4C41 0%,#203D35 62%);color:#F7F5EF;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;align-items:center;padding:max(22px,env(safe-area-inset-top)) 16px max(22px,env(safe-area-inset-bottom))}
+.au-wrap{width:100%;max-width:420px;margin:auto 0;display:flex;flex-direction:column;gap:18px}
+.au-brand{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.au-logo{width:92px;height:92px;overflow:visible}
+.au-halo{transform-box:fill-box;transform-origin:center;animation:auGlow 3.4s ease-in-out infinite}
+@keyframes auGlow{0%,100%{opacity:.55;transform:scale(.9)}50%{opacity:1;transform:scale(1.08)}}
+.au-wm{font-family:Manrope,sans-serif;font-weight:800;font-size:42px;letter-spacing:-.055em;line-height:1;color:#F7F5EF}
+.au-tag{color:#C9E879;font-size:15px}
+.au-card{background:light-dark(#F7F5EF,#14241E);color:light-dark(#1B2B25,#EAF0EC);border-radius:24px;padding:18px;display:flex;flex-direction:column;gap:14px;box-shadow:0 18px 50px rgba(0,0,0,.3)}
+.au-card h2{font-size:21px;line-height:1.2;margin-bottom:4px}
+.au-card p{margin:0;font-size:14.5px;line-height:1.45;color:light-dark(#56675F,#A6B8AE)}
+.au-tabs{display:flex;background:light-dark(#E3E5DC,#24382F);border-radius:14px;padding:4px;gap:4px}
+.au-tabs button{flex:1;min-height:46px;border:0;background:none;border-radius:11px;font-weight:700;font-size:15px;color:light-dark(#56675F,#A6B8AE)}
+.au-tabs button[aria-selected=true]{background:light-dark(#FFFFFF,#203D35);color:light-dark(#203D35,#F7F5EF);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.au-form{display:flex;flex-direction:column;gap:12px}
+.au-form label.f{font-size:13.5px}
+.au-form label.f small{font-weight:500;color:light-dark(#56675F,#A6B8AE)}
+.au-form .in{background:light-dark(#FFFFFF,#18261F);border-color:light-dark(#D5D9CE,#33473D)}
+.au-form .in:focus{border-color:#8FAE9B;outline:0;box-shadow:0 0 0 3px rgba(143,174,155,.35)}
+.au-pw{position:relative;display:block}.au-pw .in{padding-right:54px}
+.au-eye{position:absolute;right:3px;top:3px;bottom:3px;width:46px;border:0;background:none;border-radius:10px;color:light-dark(#56675F,#A6B8AE);display:grid;place-items:center}
+.au-chk{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.4;font-weight:500;cursor:pointer;padding:4px 0}
+.au-chk input{width:22px;height:22px;margin:0;flex:none;accent-color:#203D35}
+.au-go{min-height:52px;border-radius:14px;border:0;background:#C9E879;color:#1B2B25;font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center;gap:10px;width:100%}
+.au-go:disabled{opacity:.75;cursor:progress}
+.au-spin{width:18px;height:18px;flex:none;border-radius:50%;border:2.5px solid currentColor;border-right-color:transparent;animation:auSpin .75s linear infinite;opacity:.85}
+@keyframes auSpin{to{transform:rotate(360deg)}}
+.au-msg{border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.4}
+.au-msg.err{background:light-dark(#FCE8E6,#3A1A17);color:light-dark(#8C1D18,#F6B8B1)}
+.au-msg.ok{background:light-dark(#EEF5DA,#2C3A1B);color:light-dark(#3D5410,#DDF0A8)}
+.au-lnk{background:none;border:0;color:light-dark(#203D35,#C9E879);font-weight:700;font-size:14.5px;min-height:44px;padding:0 6px;align-self:center;text-decoration:underline;text-underline-offset:3px}
+.au-note{font-size:13px;line-height:1.45;color:light-dark(#3D5410,#DDF0A8);background:light-dark(#EEF5DA,#2C3A1B);border-radius:12px;padding:9px 12px}
+.au-foot{text-align:center;font-size:12.5px;color:#C3D5CA;line-height:1.5;margin:0}
+.acc-sync{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;border-radius:999px;padding:4px 10px;background:var(--acc-soft);color:var(--acc-ink);white-space:nowrap}
+.acc-sync.wait{background:var(--line);color:var(--mut)}
+.acc-sync i{width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
+/* Termos e Privacidade (21/12): janela por cima de tudo, inclusive da tela de acesso */
+.sheet-bg.top{z-index:70}
+.lg-tabs{position:sticky;top:0;z-index:2;display:flex;gap:4px;padding:5px;border-radius:999px;background:#203D35;box-shadow:0 0 0 8px var(--bg),0 8px 18px rgba(32,61,53,.2);flex:none}
+.lg-tabs button{flex:1;min-height:44px;border:0;border-radius:999px;background:none;color:#DCE7D8;font-weight:700;font-size:14px;line-height:1.2;padding:0 10px}
+.lg-tabs button[aria-selected=true]{background:#C9E879;color:#203D35}
+.lg-doc{display:flex;flex-direction:column;gap:10px;font-size:15px;line-height:1.62;color:var(--ink);outline:none;overflow-wrap:anywhere}
+.lg-doc h2{font-size:21px;line-height:1.25;margin:6px 0 2px;color:light-dark(#203D35,#C9E879)}
+.lg-doc h3{font-size:16px;line-height:1.35;margin:10px 0 0;color:light-dark(#203D35,#DCE7D8)}
+.lg-doc p,.lg-doc ul{margin:0}
+.lg-doc ul{padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.lg-doc a{color:light-dark(#203D35,#C9E879);font-weight:600}
+.lg-doc .lg-up{font-size:13px;color:var(--mut)}
+.lg-ok{flex:none;min-height:52px;border:0;border-radius:14px;background:#C9E879;color:#203D35;font-weight:800;font-size:16px;margin-top:6px}
+.au-doc{display:inline;background:none;border:0;padding:0;margin:0;min-height:0;font:inherit;font-weight:700;line-height:inherit;vertical-align:baseline;color:light-dark(#203D35,#C9E879);text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+.acc-lnk{background:none;border:0;padding:0;min-height:40px;font-size:13.5px;font-weight:600;color:var(--mut);text-decoration:underline;text-underline-offset:3px}
+.sync-bar{position:fixed;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(420px,calc(100% - 24px));z-index:25;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:var(--acc-soft);color:var(--acc-ink);font-size:14px;line-height:1.35;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.sync-bar span{flex:1;min-width:0}.sync-bar .link{min-height:36px;color:inherit;font-weight:800;flex:none}
+@media (prefers-reduced-motion:reduce){.au-halo,.au-spin{animation:none}}
 </style>
 </head>
 <body>
@@ -592,7 +650,20 @@ html.touring #view{padding-bottom:55vh}
 {
 /* Modo demonstração: dados de exemplo em sessionStorage, separados dos dados da pessoa. */
 const DEMO=(()=>{try{return sessionStorage.getItem('vyta.modo')==='demo'}catch(e){return false}})();
-const KEY=DEMO?'vyta.exemplo':'vyta.v1',STORE=DEMO?sessionStorage:localStorage;
+/* Conta e nuvem (21/12): entrar é obrigatório e a rotina sincroniza com o Supabase. A chave publishable pode ficar no
+   código: quem protege os dados é a regra de acesso (RLS) das tabelas, que só deixa cada pessoa ler e gravar a própria
+   linha (ver documentacao/supabase_tabelas.sql). Cada conta guarda a rotina numa chave própria no aparelho
+   (vyta_state_<id>); vyta.acc diz qual conta está aberta. A rotina de antes do login (vyta.v1) vai para a primeira conta
+   criada aqui. O endereço é lido antes de tudo porque o link do e-mail (nova senha) chega com o token nele. */
+const SUPABASE_URL='https://toboqahlntoceyirkwlx.supabase.co';
+const SUPABASE_KEY='sb_publishable_uVuOpaGk4CfXK07VgJqlzQ_PblOX4py';
+const AUTH_URL=location.hash,AUTH_Q=location.search;
+const sb=(()=>{try{return window.supabase?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}):null}catch(e){return null}})();
+const LEGACY='vyta.v1';
+let ACC=(()=>{try{const a=JSON.parse(localStorage.getItem('vyta.acc'));return a&&a.id?a:null}catch(e){return null}})();
+let KEY=DEMO?'vyta.exemplo':ACC?'vyta_state_'+ACC.id:'',SYNC_K=ACC?'vyta_sync_'+ACC.id:'';
+const STORE=DEMO?sessionStorage:localStorage;
+let SYNC_META=null,LAST_JS='',APP_ON=0;const SYNC={t:0,busy:0,again:0,err:'',late:0,miss:0,fail:0,hid:0};
 const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const parse=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
@@ -641,7 +712,7 @@ const ic=(n,s=22)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="${
 function fresh(){return {v:2,soundOff:false,stage:'welcome',step:0,name:'',
   ob:{goals:[],devs:[],sups:[],phase:'',med:'',form:'',conc:'',dose:null,day:null,hour:20,diff:'',sex:'',birth:'',hcm:null,kg:null,start:'',startKg:null,goal:null,pace:0.5,act:'',why:[],notif:false,units:'m',main:'',sleepIssue:[],bed:23,wake:7,enerWhen:'',enerCause:[],ativDays:3,ativKind:[],marks:[],habits:[]},
   plan:null,sub:null,rx:null,apps:[],weights:[],water:{},meals:{},workouts:{},symptoms:[],lessons:{},measures:[],photos:[],plateau:{},consent:{terms:false,health:false,news:false,date:''},sups:[],supLog:{},habits:[],habLog:{},reports:[],ch:[],follow:[],saved:[],liked:[],hidden:[],blocked:[],myPosts:[],role:'user',verif:null,ref:null,bio:{sono:{},fc:{},passos:{},hrv:{}},chat:[],log:[],questions:[],meu:{titulo:'',objetivo:'',desde:''},exams:[],pros:[],theme:'auto'}}
-let S;try{S=JSON.parse(STORE.getItem(KEY))}catch(e){S=null}
+let S;try{LAST_JS=KEY?STORE.getItem(KEY)||'':'';S=LAST_JS?JSON.parse(LAST_JS):null}catch(e){S=null}
 if(!S||S.v!==2)S=fresh();
 const DEMO_NEW=DEMO&&S.stage!=='app';
 function normS(){
@@ -652,9 +723,10 @@ S.log=S.log||[];S.questions=S.questions||[];
 S.meu=S.meu||{titulo:'',objetivo:'',desde:''};S.exams=S.exams||[];S.habits=S.habits||[];S.habLog=S.habLog||{};S.reports=S.reports||[];S.ch=S.ch||[];S.follow=S.follow||[];S.saved=S.saved||[];S.liked=S.liked||[];S.hidden=S.hidden||[];S.blocked=S.blocked||[];S.myPosts=S.myPosts||[];S.role=S.role||'user';S.clubs=S.clubs||[];S.myClub=S.myClub||{on:0,price:5.9,sim:100};S.inv=S.inv||{friends:[],founder:true};S.inv.friends=S.inv.friends||[];S.duo=S.duo||{};S.dayLog=S.dayLog||{};S.track=S.track||'itens';
 S.siteLog=S.siteLog||{};S.checkin=S.checkin||{};S.tone=S.tone==='leve'?'leve':'firme';S.com=S.com||{likes:[],votes:{},mine:[],dec:{},reps:[],blk:[],hid:[],removed:[]};(S.com.mine||[]).forEach(m=>{if(m.st==='analise')m.st='ok'});S.snooze=Object.fromEntries(Object.entries(S.snooze||{}).filter(([k,v])=>v&&v.d>=ymd(new Date())));
 }
-normS();
-/* Frequência digitada antes (texto livre) vira dias da semana quando é reconhecida. */
-(S.sups||[]).forEach(x=>{if(x.days||!x.freq)return;const f=x.freq.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');if(/^(seg a seg|seg a dom|todos? os dias|todo dia|diariamente|diario)$/.test(f))x.days=[0,1,2,3,4,5,6];else if(/^seg(unda)? a sex(ta)?$/.test(f))x.days=[1,2,3,4,5]});
+/* Frequência digitada antes (texto livre) vira dias da semana quando é reconhecida. prepS roda ao abrir e quando a rotina
+   chega da nuvem. */
+function prepS(){normS();(S.sups||[]).forEach(x=>{if(x.days||!x.freq)return;const f=x.freq.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');if(/^(seg a seg|seg a dom|todos? os dias|todo dia|diariamente|diario)$/.test(f))x.days=[0,1,2,3,4,5,6];else if(/^seg(unda)? a sex(ta)?$/.test(f))x.days=[1,2,3,4,5]})}
+prepS();
 /* Fase 1: sensores (sono, FC, HRV, passos, relógios) ficam para depois. Trocar para true reativa tudo. */
 /* Piloto (19/12, avaliação do Astra): descubra=false esconde o Descubra (rede, parceiros, assinaturas de profissionais);
    piloto=true libera todas as funções sem preço nem oferta do Plus e esconde os convites; d2=false tira as perguntas do
@@ -662,7 +734,7 @@ normS();
 const FEAT={sensores:false,descubra:false,piloto:true,d2:false,aulas:false};
 /* aulas=false (21/12, refino): esconde as Aulas; Aprender abre em Artigos, com Artigos, Suplementos e Biblioteca. */
 const applyTheme=()=>{const t=S.theme||'auto';if(t==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t};applyTheme();
-const save=()=>{try{sanitizeState(S)}catch(e){}try{STORE.setItem(KEY,JSON.stringify(S));return true}catch(e){return false}};
+const save=()=>{if(!KEY)return false;try{sanitizeState(S)}catch(e){}try{const js=JSON.stringify(S);if(js===LAST_JS)return true;STORE.setItem(KEY,js);LAST_JS=js;if(!DEMO)syncMark();return true}catch(e){return false}};
 const V=document.getElementById('view');
 function toast(t){const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),Math.max(2400,t.length*55))}
 /* Voltar fecha a janela (19/12): cada janela acrescenta uma entrada no histórico, com o mesmo endereço. */
@@ -782,7 +854,7 @@ const obL=t=>`<div class="lbl" style="color:var(--mut);margin-top:6px">${t}</div
 const pepCfgCard=n=>{const c=pepCfg(n);return `<div class="card obpc"><b style="font-size:16px">${esc(n)}</b><div class="chips">${[['todo','Todo dia'],['util','Seg a sex'],['sem','1x por semana']].map(([v,t])=>`<button class="chip ${c.f===v?'on':''}" data-pf="${esc(n)}|${v}" aria-pressed="${c.f===v}">${t}</button>`).join('')}</div>${c.f==='sem'?`<div class="chips">${WDs.map((d,i)=>`<button class="chip ${c.day===i?'on':''}" data-pw="${esc(n)}|${i}" aria-pressed="${c.day===i}">${d}</button>`).join('')}</div>`:''}<div class="grid2"><label class="f">Horário<select class="in" data-ph="${esc(n)}">${Array.from({length:24},(_,h)=>`<option value="${h}" ${c.hour===h?'selected':''}>${pad(h)}:00</option>`).join('')}</select></label><label class="f">Dose (opcional)<input class="in" data-pd="${esc(n)}" value="${esc(c.dose)}" placeholder="Ex.: 250 mcg" autocomplete="off"></label></div></div>`};
 const STEPS=[
 {id:'conta',q:'Vamos começar',s:'Como você quer ser chamado(a)?',r:()=>`<label class="f">Nome<input class="in" id="nm0" value="${esc(S.name)}" autocomplete="given-name" placeholder="Seu nome" enterkeyhint="next"></label>`,
- foot:()=>'<p class="obterms">Ao continuar, você declara ter 18 anos ou mais e concorda com os Termos de Uso e Privacidade.</p>',ok:()=>S.name.trim().length>0},
+ foot:()=>`<p class="obterms">Ao continuar, você declara ter 18 anos ou mais e concorda com os ${legalA('termos','Termos de Uso e Privacidade')}.</p>`,ok:()=>S.name.trim().length>0},
 {id:'foco',q:'Por onde você quer começar?',s:'O resto você acrescenta depois, em Meu Protocolo.',
  r:()=>`<button class="obimp" id="obImp"><span class="oi">${ic('doc',22)}</span><span><b>Já tenho um protocolo</b><small>Importar PDF ou texto e conferir antes de salvar</small></span>${ic('chev',18)}</button>`+OB_FOCOS.map(([h,xs],gi)=>obL(h)+`<div class="${gi?'obg':'obl'}">${xs.map(([k,t,i,s])=>`<button class="opt ${gi?'obt':''} ${O().main===k?'on':''}" data-v="${k}" aria-pressed="${O().main===k}"><span class="oi">${ic(i,20)}</span><span>${t}<small>${s}</small></span>${gi?'':`<span class="dot">${O().main===k?ic('check',14):''}</span>`}</button>`).join('')}</div>`).join(''),
  pick:v=>{const o=O();if(o.main!==v){o.habSel=null;o.habG='';o.habAll=0}o.main=v;o.goals=v==='pep'?['pep','trat']:[v];o.phase=v==='trat'?'ja':'sem'},ok:()=>!!O().main},
@@ -826,10 +898,10 @@ function renderWelcome(){
 <div><div class="wm" style="font-size:76px;color:#F7F5EF">vyta.</div><div style="color:var(--lime);font-size:22px;font-weight:300;margin-top:6px">Sua vida conectada.</div></div>
 <svg viewBox="0 0 300 150" width="100%" aria-hidden="true"><rect x="0" y="0" width="300" height="70" rx="18" fill="#2E5146"/><text x="18" y="28" font-family="Inter" font-size="11" font-weight="700" fill="#C9E879">ROTINA DE HOJE</text><text x="18" y="56" font-family="Manrope" font-size="24" font-weight="800" fill="#fff">6 de 8</text><circle cx="262" cy="35" r="22" fill="none" stroke="#203D35" stroke-width="7"/><circle cx="262" cy="35" r="22" fill="none" stroke="#C9E879" stroke-width="7" stroke-dasharray="103.7 138.2" stroke-linecap="round" transform="rotate(-90 262 35)"/><rect x="0" y="80" width="145" height="70" rx="16" fill="#DCE7D8"/><text x="14" y="104" font-family="Inter" font-size="10" font-weight="700" fill="#56675F">PRÓXIMO LEMBRETE</text><text x="14" y="132" font-family="Manrope" font-size="22" font-weight="800" fill="#203D35">20:00</text><rect x="155" y="80" width="145" height="70" rx="16" fill="#F7F5EF"/><text x="169" y="104" font-family="Inter" font-size="10" font-weight="700" fill="#56675F">RESUMO DA CONSULTA</text><text x="169" y="132" font-family="Manrope" font-size="22" font-weight="800" fill="#203D35">Pronto</text></svg></div>
 <div style="text-align:center;display:flex;flex-direction:column;gap:8px"><h1 style="font-size:28px;line-height:1.15;font-weight:800">Tudo o que você já faz pela sua saúde, em um só lugar</h1><p class="sub" style="margin:0;font-size:15px">Transforme intenção em disciplina diária. Organize seus peptídeos, suplementos, remédios e hábitos no seu ritmo e chegue à consulta com tudo em mãos.</p></div></div>
-<div class="obfoot" style="display:flex;flex-direction:column;gap:6px"><button class="btn b1" id="go" style="flex:none">Começar</button><div class="sub" style="text-align:center"><button class="link" id="login">Restaurar uma cópia de segurança</button><button class="link" id="demoGo" style="font-weight:600">Explorar com dados de exemplo</button></div>${isIOS()&&!isStandalone()?'<div class="sub" style="text-align:center;font-size:13px">No iPhone, coloque o Vyta na tela inicial antes de começar (Compartilhar › Adicionar à Tela de Início): os registros do Safari não passam para o app da tela inicial.</div>':''}</div>`;
+<div class="obfoot" style="display:flex;flex-direction:column;gap:6px"><button class="btn b1" id="go" style="flex:none">Começar</button><div class="sub" style="text-align:center"><button class="link" id="login">Restaurar uma cópia de segurança</button><button class="link" id="demoGo" style="font-weight:600">Explorar com dados de exemplo</button>${ACC&&!DEMO?'<button class="link" id="wOut" style="font-size:14px;color:var(--mut)">Sair desta conta</button>':''}</div>${isIOS()&&!isStandalone()?'<div class="sub" style="text-align:center;font-size:13px">No iPhone, dá para colocar o Vyta na tela inicial (Compartilhar › Adicionar à Tela de Início). Lá, é só entrar com o mesmo e-mail: seus registros vêm junto.</div>':''}</div>`;
   on('go',()=>{S.stage='quiz';S.step=0;save();render()});
   on('login',restorePick);
-  on('demoGo',startDemo);
+  on('demoGo',startDemo);on('wOut',()=>accOutSheet('sair'));
 }
 
 function renderQuiz(){
@@ -838,7 +910,7 @@ function renderQuiz(){
   const st=vs[S.step],pct=(S.step+1)/vs.length*100;
   if(st.id==='inicio'&&!O().start){O().start=ymd(addDays(today(),-28));save()}
   V.innerHTML=`<div class="prog"><button class="ib" style="background:transparent;color:var(--ink);margin-left:-10px" id="bk" aria-label="Voltar">${ic('back')}</button>${obBar(vs,st)}</div>
-${st.value||st.notif?'':(()=>{const q=typeof st.q==='function'?st.q():st.q,sb=typeof st.s==='function'?st.s():st.s;return `<h1 class="q">${q}</h1>${sb?`<p class="sub" style="margin:0 0 8px;font-size:14px">${sb}</p>`:''}`})()}
+${st.value||st.notif?'':(()=>{const q=typeof st.q==='function'?st.q():st.q,subt=typeof st.s==='function'?st.s():st.s;return `<h1 class="q">${q}</h1>${subt?`<p class="sub" style="margin:0 0 8px;font-size:14px">${subt}</p>`:''}`})()}
 <div id="body" style="display:flex;flex-direction:column;gap:10px">${st.r()}</div>
 <div class="obfoot">${st.foot?st.foot():''}${st.done?`<button class="btn b1" id="dn1" style="width:100%" ${st.ok()?'':'disabled'}>Ativar lembretes e começar</button><button class="link" id="dn0" style="width:100%" ${st.ok()?'':'disabled'}>Começar sem lembretes</button>`:st.notif?`<button class="btn b1" id="nt" style="width:100%">Ativar notificações</button><button class="link" id="nn" style="width:100%">Agora não, obrigado</button>`:`<button class="btn b1" id="nx" style="width:100%" ${st.ok()?'':'disabled'}>Continuar</button>`}</div>`;
   bindQuiz(st);
@@ -1477,12 +1549,12 @@ function fraseAct(b){const k=b.dataset.fr,F=FR(),dk=tday();
   if(k==='com'){fraseComSheet();return}
   if(k==='share')fraseShare()}
 function fraseComSheet(){const dk=tday(),F=FR();
-  sheet(`<h2 style="font-size:20px">Comentários</h2><div class="frase mini"><p class="frase-t">${esc(fraseDia())}</p></div>${PRV?'<div class="sub">Prévia: os comentários de exemplo mostram como vai ficar. O seu fica só neste aparelho.</div>':''}<div id="frl" style="display:flex;flex-direction:column;gap:2px"></div>
+  sheet(`<h2 style="font-size:20px">Comentários</h2><div class="frase mini"><p class="frase-t">${esc(fraseDia())}</p></div>${PRV?'<div class="sub">Prévia: os comentários de exemplo mostram como vai ficar. O seu, só você vê.</div>':''}<div id="frl" style="display:flex;flex-direction:column;gap:2px"></div>
 <label class="f">Seu comentário<textarea class="in" id="frx" rows="3" maxlength="280" style="min-height:88px;padding-top:12px" placeholder="Como essa frase entra no seu dia?"></textarea></label><div id="frw" class="sub" aria-live="polite"></div>
 <button class="btn b1" id="frok" style="flex:none" disabled>Comentar</button><button class="btn b3" data-close style="flex:none">Fechar</button>`,(el)=>{
     const L=el.querySelector('#frl'),x=el.querySelector('#frx'),ok=el.querySelector('#frok'),w=el.querySelector('#frw');
     const draw=()=>{L.innerHTML=frComEx().map(([u,t])=>`<div class="cmt">${cAv(u)}<div class="cmt-b"><div><b style="font-size:14px">${cName(u)}</b> <span class="sub">hoje${PRV?' · exemplo':''}</span></div><div class="cmt-x">${esc(t)}</div></div></div>`).join('')
-      +(F.com[dk]||[]).map((c,i)=>`<div class="cmt">${cAv('me')}<div class="cmt-b"><div><b style="font-size:14px">Você</b> <span class="sub">${esc(c.h)}${PRV?' · só neste aparelho':''}</span></div><div class="cmt-x">${esc(c.t)}</div><div class="cmt-a"><button class="link" data-frdel="${i}">Apagar</button></div></div></div>`).join('');
+      +(F.com[dk]||[]).map((c,i)=>`<div class="cmt">${cAv('me')}<div class="cmt-b"><div><b style="font-size:14px">Você</b> <span class="sub">${esc(c.h)}${PRV?' · só você vê':''}</span></div><div class="cmt-x">${esc(c.t)}</div><div class="cmt-a"><button class="link" data-frdel="${i}">Apagar</button></div></div></div>`).join('');
       L.querySelectorAll('[data-frdel]').forEach(b=>b.onclick=()=>{F.com[dk].splice(+b.dataset.frdel,1);save();draw();route()})};
     const chk=()=>{const t=x.value.trim(),hard=comHard(comFlags(t));w.textContent=hard.length?(COM_RULES.find(r=>r[1]===hard[0])||[])[2]||'':'';ok.disabled=t.length<2||hard.length>0};
     x.addEventListener('input',chk);
@@ -2082,7 +2154,7 @@ function appPick(){const L=[],dk=tday(),SL=S.supLog[dk]||[];if(S.rx)L.push(['rx'
   if(!L.length){sheet(`<h2 style="font-size:20px">Nenhuma aplicação na rotina</h2><div class="sub">Acrescente o peptídeo ou o tratamento que você usa. Depois é só registrar por aqui, com o local da aplicação.</div><button class="btn b1" id="apadd" style="flex:none">Abrir Meu Protocolo</button><button class="btn b3" data-close style="flex:none">Agora não</button>`,(el,close)=>el.querySelector('#apadd').onclick=()=>{close();location.hash='meu'});return}
   if(L.length===1){L[0][0]==='rx'?registerApp():pepAppSheet(L[0][0]);return}
   sheet(`<h2 style="font-size:20px">Qual aplicação?</h2><div style="display:flex;flex-direction:column;gap:8px">${L.map(([m,n,s])=>`<button class="opt" data-apm="${esc(m)}"><span class="oi">${ic('syr',20)}</span><span>${esc(n)}<small>${esc(s)}</small></span></button>`).join('')}</div><button class="btn b3" data-close style="flex:none">Cancelar</button>`,(el,close)=>el.querySelectorAll('[data-apm]').forEach(b=>b.addEventListener('click',()=>{close();const m=b.dataset.apm;m==='rx'?registerApp():pepAppSheet(m)})))}
-function noteSheet(){sheet(`<h2 style="font-size:20px">Anotar</h2><div class="sub">Algo que você quer lembrar ou levar para a consulta. Fica só no seu aparelho.</div><label class="f">Nota<textarea class="in" id="ntx" rows="4" maxlength="400" style="min-height:110px;padding-top:12px" placeholder="Ex.: senti mais fome à noite nesta semana"></textarea></label>
+function noteSheet(){sheet(`<h2 style="font-size:20px">Anotar</h2><div class="sub">Algo que você quer lembrar ou levar para a consulta. Só você vê.</div><label class="f">Nota<textarea class="in" id="ntx" rows="4" maxlength="400" style="min-height:110px;padding-top:12px" placeholder="Ex.: senti mais fome à noite nesta semana"></textarea></label>
 <label class="row" style="gap:10px;align-items:center;min-height:44px"><input type="checkbox" id="nq" checked style="width:22px;height:22px;accent-color:var(--pri);flex:none"><span style="font-size:14px">Levar para a consulta<span class="sub" style="display:block">Entra no resumo, em “Perguntas e anotações”</span></span></label><button class="btn b1" id="nok" style="flex:none">Salvar</button><button class="btn b3" data-close style="flex:none">Cancelar</button>`,(el,close)=>el.querySelector('#nok').onclick=()=>{
     const t=el.querySelector('#ntx').value.trim();if(t.length<2){toast('Escreva a nota');return}S.log.push({d:tday(),h:nowHM(),t,tag:'relato'});if(el.querySelector('#nq').checked)noteQuestion(t);save();close();toast('Nota salva')})}
 function fabSheet(){const A=[['app','syr','Aplicação'],['sint','pulse','Sintoma'],['peso','chart','Peso'],['agua','drop','Água'],['meal','food','Refeição'],['nota','pen','Nota']];
@@ -4327,7 +4399,7 @@ const cHelpBy=u=>cAllCm().filter(c=>c.u===u).reduce((a,c)=>a+cHelpN(c),0);
 const cBadge=u=>{if(u==='me'||u==='eq')return '';const n=cHelpBy(u);return n>=10?`<span class="cbadge" title="Ajudas recebidas em comentários">${ic('bulb',12)}Contribuidor útil · ${n}</span>`:''};
 const cScore=x=>x.q?(x.v||[]).reduce((a,b)=>a+b,0)+((CM().votes||{})[x.id]!=null?1:0):(x.likes||0)+((CM().likes||[]).includes(x.id)?1:0)+comComments(x.id).reduce((a,c)=>a+cHelpN(c),0)+(cBest(x.id)?2:0);
 const cSortSeg=(k,cur,lab)=>`<div class="csort" role="group" aria-label="${lab}">${[['util','Mais úteis'],['rec','Mais recentes']].map(([v,l])=>`<button data-${k}="${v}" aria-pressed="${cur===v}">${l}</button>`).join('')}</div>`;
-const cStat=x=>x.st==='recusado'?`<span class="cstat no">Removido pela equipe${x.why?': '+esc(x.why):''}</span>`:x.own||x.st?(PRV?'<span class="cstat ok">Publicado na prévia · só neste aparelho</span>':'<span class="cstat ok">Publicado</span>'):'';
+const cStat=x=>x.st==='recusado'?`<span class="cstat no">Removido pela equipe${x.why?': '+esc(x.why):''}</span>`:x.own||x.st?(PRV?'<span class="cstat ok">Publicado na prévia · só você vê</span>':'<span class="cstat ok">Publicado</span>'):'';
 /* Seguir pessoas (S.comFollow) e Meus temas (S.comTopics), 21/12 (refino). "Para você" põe no topo os posts das pessoas
    seguidas e dos seus temas, sem esconder o resto. Sem temas escolhidos, valem os sugeridos pelas trilhas e objetivos. */
 const comFol=u=>Array.isArray(S.comFollow)&&S.comFollow.includes(u);
@@ -4434,7 +4506,7 @@ function comCompose(kind,presetTag,pre){kind=kind==='poll'?'poll':'post';let tag
   sheet(`<h2 style="font-size:20px">Criar publicação</h2><div class="seg" role="group" aria-label="Tipo" style="display:flex;align-self:stretch"><button class="${kind==='post'?'on':''}" data-ck="post" style="flex:1">Postagem</button><button class="${kind==='poll'?'on':''}" data-ck="poll" style="flex:1">Enquete</button></div>
 <label class="f">Assunto<select class="in" id="ctag">${COM_TAGS.map(t=>`<option ${t===tag?'selected':''}>${esc(t)}</option>`).join('')}</select></label>
 <div id="cbody" style="display:flex;flex-direction:column;gap:12px"></div><div id="cw"></div>
-<div class="sub">${PRV?'Na prévia, o que você publicar fica só neste aparelho. ':''}Nada de venda, preço, link ou contato.</div>
+<div class="sub">${PRV?'Na prévia, só você vê o que publicar. ':''}Nada de venda, preço, link ou contato.</div>
 <button class="btn b1" id="cok" style="flex:none" disabled>${PRV?'Publicar na prévia':'Publicar'}</button><button class="btn b3" data-close style="flex:none">Cancelar</button>`,(el,close)=>{
     const body=()=>{el.querySelector('#cbody').innerHTML=kind==='post'?`<label class="f">Título<input class="in" id="ctt" maxlength="70" placeholder="${phT()}"></label><label class="f">Texto<textarea class="in" id="ctx" rows="5" maxlength="600" style="min-height:120px;padding-top:12px" placeholder="${phX()}"></textarea></label>`
       :`<label class="f">Pergunta<input class="in" id="ctt" maxlength="90" placeholder="${phT()}"></label>${[0,1,2,3].map(i=>`<input class="in" data-co="${i}" maxlength="40" placeholder="Opção ${i+1}${i>1?' (opcional)':''}">`).join('')}`;
@@ -4449,7 +4521,7 @@ function comCompose(kind,presetTag,pre){kind=kind==='poll'?'poll':'post';let tag
     el.querySelector('#ctag').addEventListener('change',e=>{tag=e.target.value;const a=el.querySelector('#ctt'),b=el.querySelector('#ctx');if(a)a.placeholder=phT();if(b)b.placeholder=phX()});
     el.querySelector('#cok').onclick=()=>{const [t,x]=val(),C=CM(),fl=comFlags(t+' '+x),id='m'+Date.now().toString(36);C.mine=C.mine||[];
       C.mine.push(kind==='post'?{id,kind,tag,t,x,d:tday(),st:'ok',flags:fl}:{id,kind,tag,q:t,o:[...el.querySelectorAll('[data-co]')].map(i=>i.value.trim()).filter(Boolean),d:tday(),st:'ok',flags:fl});
-      save();close();comTab=kind;if((location.hash.slice(1)||'inicio')==='comunidade'){comF='';route();window.scrollTo(0,0)}else{comF=tag;location.hash='comunidade'}toast(PRV?'Publicado na prévia, só neste aparelho.':'Publicado.')};
+      save();close();comTab=kind;if((location.hash.slice(1)||'inicio')==='comunidade'){comF='';route();window.scrollTo(0,0)}else{comF=tag;location.hash='comunidade'}toast(PRV?'Publicado na prévia. Só você vê.':'Publicado.')};
     body();if(pre){const a=el.querySelector('#ctt'),b=el.querySelector('#ctx');if(a&&pre.t)a.value=pre.t;if(b&&pre.x)b.value=pre.x;[a,b].forEach(i=>i&&i.dispatchEvent(new Event('input',{bubbles:true})))}})}
 function comThread(pid){const x=comPosts().find(k=>k.id===pid);if(!x)return;const own=!!x.own;
   const draw=el=>{const C=CM(),srt=C.csort||'util',bid=cBest(pid),cs=comComments(pid).map((c,k)=>Object.assign(c,{k,n:cHelpN(c),best:c.id===bid}));
@@ -4463,7 +4535,7 @@ function comThread(pid){const x=comPosts().find(k=>k.id===pid);if(!x)return;cons
       e2.querySelector('#ccblk').onclick=()=>{C.blk=C.blk||[];if(!C.blk.includes(cu))C.blk.push(cu);save();c2();draw(el);route();toast('Pessoa bloqueada. Dá para desbloquear em Análise › Decididos.')};
       e2.querySelector('#ccrep').onclick=()=>{C.reps=C.reps||[];C.reps.push({id:'r'+Date.now().toString(36),ref:cid,why:'Comentário denunciado'});C.hid=C.hid||[];C.hid.push(cid);save();c2();draw(el);route();toast('Obrigado. O comentário sumiu para você e foi para análise.')}})})};
   sheet(`<h2 style="font-size:18px">${esc(x.t)}</h2><div class="sub">${cName(x.u)} · ${esc(x.tag)}</div>${x.img?`<img class="cimg cimg-th" src="${esc(x.img)}" alt="${esc(x.alt||'')}" loading="lazy" decoding="async">`:''}<div id="csrt"></div><div id="cth"></div>
-<label class="f">Comentar<textarea class="in" id="cmx" rows="3" maxlength="300" style="min-height:84px;padding-top:12px" placeholder="${PRV?'Escreva com respeito. Na prévia, fica só neste aparelho.':'Escreva com respeito.'}"></textarea></label><div id="cmw"></div>
+<label class="f">Comentar<textarea class="in" id="cmx" rows="3" maxlength="300" style="min-height:84px;padding-top:12px" placeholder="${PRV?'Escreva com respeito. Na prévia, só você vê.':'Escreva com respeito.'}"></textarea></label><div id="cmw"></div>
 <button class="btn b1" id="cmok" style="flex:none" disabled>${PRV?'Comentar na prévia':'Comentar'}</button><button class="btn b3" data-close style="flex:none">Fechar</button>`,(el,close)=>{draw(el);
     const tx=el.querySelector('#cmx'),ok=el.querySelector('#cmok');
     tx.addEventListener('input',()=>{const fl=comFlags(tx.value),hard=comHard(fl);el.querySelector('#cmw').innerHTML=(fl.includes('risco')?'<div class="card" style="gap:4px;background:var(--soft);color:var(--soft-ink);font-size:14px">Se estiver em risco, ligue 188 (CVV, 24 horas) ou 192 (SAMU).</div>':'')+(fl.filter(k=>k!=='risco').length?`<div class="warn">${fl.filter(k=>k!=='risco').map(k=>'• '+COM_RULES.find(r=>r[1]===k)[2]).join('<br>')}</div>`:'');ok.disabled=hard.length>0||tx.value.trim().length<2});
@@ -4746,12 +4818,12 @@ function bugSheet(kind){const idea=kind==='ideia',now=new Date(),hr=pad(now.getH
   sheet(`<h2 style="font-size:20px">${idea?'Sugerir uma melhoria':'Relatar um erro'}</h2><div class="sub">${idea?'Conte o que deixaria o Vyta mais útil na sua rotina.':'Fica fora da comunidade: só a equipe do Vyta vê.'}</div>
 <label class="f">${idea?'Sobre qual parte?':'Onde aconteceu?'}<select class="in" id="bgW">${BUG_WHERE.map(w=>`<option>${w}</option>`).join('')}</select></label>
 <label class="f">${idea?'Sua ideia':'O que aconteceu?'}<textarea class="in" id="bgT" rows="5" maxlength="1000" style="min-height:120px;padding-top:12px" placeholder="${idea?'Ex.: a meta de água subir nos dias de treino.':'Ex.: toquei em Adicionar e o item não apareceu em Hoje.'}"></textarea></label>
-<div class="sub">Por enquanto, o relato fica guardado neste aparelho. Para mandar à equipe agora, toque em Copiar relato e cole numa mensagem.</div>
+<div class="sub">Por enquanto, o relato fica guardado no app e não chega à equipe. Para mandar à equipe agora, toque em Copiar relato e cole numa mensagem.</div>
 <button class="btn b1" id="bgOk" style="flex:none" disabled>Enviar relato</button><button class="btn b3" id="bgCp" style="flex:none" disabled>${ic('doc',16)}Copiar relato</button><button class="btn b3" data-close style="flex:none">Cancelar</button>`,(el,close)=>{
     const t=el.querySelector('#bgT'),w=el.querySelector('#bgW'),ok=el.querySelector('#bgOk'),cp=el.querySelector('#bgCp');w.value=bugWhere(PREVR);
     const txt=()=>`${idea?'Sugestão':'Relato de erro'} · Vyta\nTela: ${w.value}\nData: ${fmtD(tday())}, ${hr}\n\n${t.value.trim()}`;
     t.addEventListener('input',()=>{const v=t.value.trim().length>=3;ok.disabled=!v;cp.disabled=!v});
-    ok.onclick=()=>{if(t.value.trim().length<3)return;S.bugReports=S.bugReports||[];S.bugReports.push({id:'b'+Date.now().toString(36),tipo:idea?'ideia':'erro',d:tday(),h:hr,tela:w.value,texto:t.value.trim()});save();close();route();toast(idea?'Obrigado pela ideia! Ela ficou guardada neste aparelho.':'Obrigado! O relato ficou guardado neste aparelho.')};
+    ok.onclick=()=>{if(t.value.trim().length<3)return;S.bugReports=S.bugReports||[];S.bugReports.push({id:'b'+Date.now().toString(36),tipo:idea?'ideia':'erro',d:tday(),h:hr,tela:w.value,texto:t.value.trim()});save();close();route();toast(idea?'Obrigado pela ideia! Ela ficou guardada no app.':'Obrigado! O relato ficou guardado no app.')};
     cp.onclick=async()=>{const s=txt();let ok=false;try{await navigator.clipboard.writeText(s);ok=true}catch(e){try{const a=document.createElement('textarea');a.value=s;a.setAttribute('readonly','');a.style.cssText='position:fixed;opacity:0;top:0';document.body.appendChild(a);a.select();ok=document.execCommand('copy');a.remove()}catch(e2){}}
       if(ok){toast('Relato copiado. É só colar numa mensagem.');return}let f=el.querySelector('#bgFb');if(!f){f=document.createElement('textarea');f.id='bgFb';f.className='in';f.readOnly=true;f.style.cssText='min-height:130px;padding-top:12px;font-size:14px';cp.after(f)}f.value=s;f.focus();f.select();toast('Não deu para copiar sozinho. O texto está selecionado logo abaixo: copie e cole numa mensagem.')}})}
 R.perfil=()=>{
@@ -4759,6 +4831,7 @@ R.perfil=()=>{
   return `${header('Meu perfil',FEAT.sensores?'Conta, fontes, profissionais e privacidade':'Conta, profissionais e privacidade')}
 <section class="card"><div class="row"><button id="avedit" aria-label="Trocar foto de perfil" style="border:0;background:none;padding:0;position:relative">${portrait(S.name||'Você',avatarSrc(),56,true)}</button><div style="flex:1"><div class="row" style="gap:8px;align-items:baseline"><b style="font-size:18px">${esc(S.name||'Você')}</b><button class="link" id="nmed" style="min-height:28px;font-size:13px">Editar</button></div><div class="sub">${bodyOk()?age()+' anos · '+o.hcm+' cm'+(o.goals.includes('peso')&&o.goal>0?' · meta '+br(o.goal,1)+' kg':'')+' · ':''}<button class="link" id="bodyP" style="min-height:28px;font-size:13px;padding:0">${bodyOk()?'Editar dados':'Sobre você (para metas de nutrição)'}</button></div></div><span class="pill">${FEAT.piloto?'Piloto':pro()?'Plus':'Gratuito'}</span></div>
 ${FEAT.piloto?'<div class="sub">Versão de teste: todas as funções estão liberadas, sem cobrança.</div>':pro()?'':'<button class="btn bl" id="upg2" style="flex:none">Conhecer o Vyta Plus</button>'}</section>
+${accCard()}
 ${FEAT.piloto?'':`<a href="#convite" class="card" style="flex-direction:row;align-items:center;gap:12px;text-decoration:none;color:var(--ink)"><span class="tic" style="background:var(--lime);color:var(--lime-ink)">${ic('user',18)}</span><div style="flex:1"><b>Convide amigos</b><div class="sub">${S.inv.founder?'Membro fundador · ':''}${invMonths()?`${invMonths()} ${invMonths()===1?'mês':'meses'} de Plus guardados`:'1 mês de Plus por amigo ativo'}</div></div>${ic('chev',16)}</a>`}
 <button class="card" id="goalm" style="border:0;flex-direction:row;align-items:center;text-align:left;color:var(--ink)"><span class="ib" style="border-radius:12px">${ic((FOCOS().find(g=>g[0]===o.main)||GOALS[0])[2],20)}</span><div style="flex:1"><div class="sub">Objetivo principal</div><b>${(FOCOS().find(g=>g[0]===o.main)||['','Não definido'])[1]}</b><div class="sub">Trocar muda as sugestões de hábitos e da Vyta AI</div></div>${ic('chev',18)}</button>
 <section class="card prefs" aria-label="Preferências da rotina"><h2 style="font-size:17px">Preferências da rotina</h2>
@@ -4778,14 +4851,14 @@ ${FEAT.descubra&&S.clubs.length?`<section class="card" style="gap:8px"><h2 style
 <section class="card setl" aria-label="Ajustes"><h2 style="font-size:17px">Ajustes</h2>
 <button class="setr" id="ntRow"><span class="tic">${ic('bell',18)}</span><span class="setr-t"><b>Notificações e calendário</b><span class="sub">${(o.notif&&notifOk()?'Ativadas':o.notif&&notifSup()&&Notification.permission!=='granted'?'Falta liberar no navegador':'Desativadas')+(S.calAt?' · calendário em '+fmtD(S.calAt):'')}</span></span>${ic('chev',16)}</button>
 <button class="setr" id="pvRow"><span class="tic">${ic('shield',18)}</span><span class="setr-t"><b>Privacidade e dados</b><span class="sub">${S.backupAt?'Última cópia: '+fmtD(S.backupAt):'Cópia de segurança, restaurar e apagar'}</span></span>${ic('chev',16)}</button>
-<button class="setr" id="rzRow"><span class="tic">${ic('x',18)}</span><span class="setr-t"><b>Zerar minha rotina</b><span class="sub">Recomeçar do zero; seu nome e seu histórico ficam</span></span>${ic('chev',16)}</button>
+${ACC&&!DEMO?'':`<button class="setr" id="rzRow"><span class="tic">${ic('x',18)}</span><span class="setr-t"><b>Zerar minha rotina</b><span class="sub">Recomeçar do zero; seu nome e seu histórico ficam</span></span>${ic('chev',16)}</button>`}
 </section>
 <section class="card" style="gap:10px"><h2 style="font-size:17px">Aparência e sons</h2><div class="seg" role="group" aria-label="Tema" style="align-self:stretch;display:flex">${[['auto','Automático'],['light','Claro'],['dark','Escuro']].map(([k,l])=>`<button class="${(S.theme||'auto')===k?'on':''}" data-th="${k}" style="flex:1">${l}</button>`).join('')}</div>
 <button id="vySound" type="button" role="switch" aria-label="Sons do app" aria-checked="${!S.soundOff}"><span><b>Sons do app</b><span class="sub" style="display:block">Hábitos, check-in e novos níveis</span></span><span class="vy-track" aria-hidden="true"></span></button>
 <button id="vyReplay" type="button"><svg width="28" height="28" viewBox="55 55 150 150" aria-hidden="true">${vyMark()}<circle cx="${VY_DOT[0]}" cy="${VY_DOT[1]}" r="10" fill="#C9E879"/></svg>Ver abertura</button></section>
 <section class="card setl" aria-label="Ajuda e mais"><h2 style="font-size:17px">Ajuda e mais</h2>
 <button class="setr" id="hlpIdea"><span class="tic">${ic('bulb',18)}</span><span class="setr-t"><b>Sugerir uma melhoria</b><span class="sub">${COM_ON?'Outras pessoas votam nas melhores ideias':'Conte o que deixaria o Vyta mais útil'}</span></span>${ic('chev',16)}</button>
-<button class="setr" id="hlpBug"><span class="tic">${ic('flag',18)}</span><span class="setr-t"><b>Relatar um erro</b><span class="sub">${(S.bugReports||[]).length?S.bugReports.length+(S.bugReports.length===1?' relato guardado':' relatos guardados')+' neste aparelho':'Fica fora da comunidade'}</span></span>${ic('chev',16)}</button>
+<button class="setr" id="hlpBug"><span class="tic">${ic('flag',18)}</span><span class="setr-t"><b>Relatar um erro</b><span class="sub">${(S.bugReports||[]).length?S.bugReports.length+(S.bugReports.length===1?' relato guardado':' relatos guardados')+' no app':'Fica fora da comunidade'}</span></span>${ic('chev',16)}</button>
 <button class="setr" id="tourAgain"><span class="tic">${ic('compass',18)}</span><span class="setr-t"><b>Rever o tutorial</b><span class="sub">As 5 abas do app</span></span>${ic('chev',16)}</button>
 <button class="setr" id="fontesP"><span class="tic">${ic('book',18)}</span><span class="setr-t"><b>Fontes e referências</b><span class="sub">De onde vêm os textos do app</span></span>${ic('chev',16)}</button>
 ${DEMO?'':`<button class="setr" id="demoP"><span class="tic">${ic('play',18)}</span><span class="setr-t"><b>Ver o app com dados de exemplo</b><span class="sub">Não mexe nos seus registros</span></span>${ic('chev',16)}</button>`}
@@ -4813,14 +4886,14 @@ function privSheet(){
   sheet(`<h2 style="font-size:20px">Privacidade e dados</h2>
 <div class="sub">Consentimento para dados de saúde ${S.consent.health?'concedido em '+fmtD(S.consent.date||tday()):'não concedido'}.</div>
 <div class="sub">A Vyta AI guarda ${S.log.length} mensagem(ns) suas e ${S.questions.length} dúvida(s) anotada(s) para o resumo.</div>
-<div class="sub">Tudo fica só neste aparelho. Se trocar de celular ou limpar o navegador, só a cópia de segurança traz os registros de volta.${S.backupAt?' Última cópia: '+fmtD(S.backupAt)+'.':''}</div>
+<div class="sub">${ACC&&!DEMO?'Seus registros ficam neste aparelho e na sua conta na nuvem, protegidos pela sua senha: ao entrar em outro celular, eles voltam. As fotos (perfil, progresso, refeições e laudos) ficam só neste aparelho; para levá-las, use a cópia de segurança.':'Tudo fica só neste aparelho. Se trocar de celular ou limpar o navegador, só a cópia de segurança traz os registros de volta.'}${S.backupAt?' Última cópia: '+fmtD(S.backupAt)+'.':''}</div>
 <button class="btn b2" id="bkp" style="flex:none">Fazer cópia de segurança</button><button class="btn b3" id="rst" style="flex:none">Restaurar uma cópia</button><button class="btn b3" id="clog" style="flex:none">Apagar histórico da Vyta AI</button><button class="btn b3" id="revk" style="flex:none;color:var(--red)">Revogar consentimento e apagar dados</button><button class="btn b3" data-close style="flex:none">Fechar</button>`,(el,close)=>{
     el.querySelector('#bkp').onclick=()=>backupMake();
     el.querySelector('#rst').onclick=()=>{close();restorePick()};
     el.querySelector('#clog').onclick=()=>{close();clogSheet()};
     el.querySelector('#revk').onclick=()=>{close();revkSheet()}})}
 function clogSheet(){sheet(`<h2 style="font-size:20px">Apagar o histórico da Vyta AI?</h2><p style="margin:0">As mensagens guardadas e as dúvidas anotadas saem do resumo para a consulta. Os outros registros continuam.</p><button class="btn b1" id="clk" style="flex:none;background:var(--red);color:#fff">Apagar histórico</button><button class="btn b3" data-close style="flex:none">Cancelar</button>`,(el,close)=>el.querySelector('#clk').addEventListener('click',()=>{S.log=[];S.questions=[];S.chat=[];save();close();route();toast('Histórico apagado')}))}
-function revkSheet(){sheet(`<h2 style="font-size:20px">Revogar e apagar?</h2><p style="margin:0">Sem o consentimento, o app não pode usar seus dados de saúde. Todos os registros deste aparelho serão apagados. Faça uma cópia de segurança antes, se quiser guardar.</p><button class="btn b1" id="rk" style="flex:none;background:var(--red);color:#fff">Revogar e apagar tudo</button><button class="btn b3" data-close style="flex:none">Cancelar</button>`,(el,close)=>el.querySelector('#rk').addEventListener('click',()=>{S=fresh();calc={dose:null,cap:100,conc:null,mode:null,vmg:0,vml:0,unit:'mg'};save();applyTheme();close();location.hash='';render()}))}
+function revkSheet(){sheet(`<h2 style="font-size:20px">Revogar e apagar?</h2><p style="margin:0">Sem o consentimento, o app não pode usar seus dados de saúde. ${ACC&&!DEMO?'Todos os seus registros serão apagados deste aparelho e da sua conta na nuvem.':'Todos os registros deste aparelho serão apagados.'} Faça uma cópia de segurança antes, se quiser guardar.</p><button class="btn b1" id="rk" style="flex:none;background:var(--red);color:#fff">Revogar e apagar tudo</button><button class="btn b3" data-close style="flex:none">Cancelar</button>`,(el,close)=>el.querySelector('#rk').addEventListener('click',()=>{S=fresh();calc={dose:null,cap:100,conc:null,mode:null,vmg:0,vml:0,unit:'mg'};save();applyTheme();close();location.hash='';render()}))}
 /* Fontes e referências (antes "Aulas e fontes"; as Aulas estão ocultas por FEAT.aulas). */
 function fontesSheet(){sheet(`<h2 style="font-size:20px">Fontes e referências</h2><div class="sub">O conteúdo do Vyta é educativo e não substitui a orientação de profissionais de saúde.</div>
 <div class="setl" style="padding:0"><a class="setr" href="#peptideos" data-close><span class="tic">${ic('book',18)}</span><span class="setr-t"><b>Biblioteca de peptídeos</b><span class="sub">Cada ficha traz as referências dos estudos e a situação no Brasil</span></span>${ic('chev',16)}</a><a class="setr" href="#artigos" data-close><span class="tic">${ic('doc',18)}</span><span class="setr-t"><b>Artigos</b><span class="sub">Guias e leituras, com a data de cada um</span></span>${ic('chev',16)}</a><a class="setr" href="#suplementos" data-close><span class="tic">${ic('pill',18)}</span><span class="setr-t"><b>Guia de suplementos</b><span class="sub">Para que serve, evidência e atenção, sem doses</span></span>${ic('chev',16)}</a></div>
@@ -4849,7 +4922,7 @@ function metaSheet(){const o=O(),cur=curKg();let pace=PACES.includes(o.pace)?o.p
     el.querySelector('#mok').onclick=()=>{const v=g();if(!(v>=30&&v<cur)){toast('A meta precisa ser menor que o peso atual');return}o.goal=Math.round(v*10)/10;o.pace=pace;o.goalOn=true;if(bodyOk())S.plan=makePlan();save();close();route();toast('Meta salva')};
     const off=el.querySelector('#moff');if(off)off.onclick=()=>{o.goalOn=false;if(!(o.goals||[]).includes('peso'))o.goal=null;if(bodyOk())S.plan=makePlan();save();close();route();toast('Meta retirada')}})}
 function bodySheet(){const o=O();
-  sheet(`<h2 style="font-size:20px">Sobre você</h2><div class="sub">Para calcular metas de calorias, proteína e água. Fica só no seu aparelho.</div>
+  sheet(`<h2 style="font-size:20px">Sobre você</h2><div class="sub">Para calcular metas de calorias, proteína e água. Só você vê.</div>
 <div class="lbl" style="color:var(--mut)">Sexo biológico <span style="font-weight:500">· também escolhe a faixa certa nos exames</span></div><div class="chips" id="bsx">${[['F','Feminino'],['M','Masculino']].map(([v,t])=>`<button class="chip ${o.sex===v?'on':''}" data-v="${v}">${t}</button>`).join('')}</div>
 <label class="f">Data de nascimento<input class="in" type="date" id="bbd" value="${esc(o.birth||'')}"></label>
 <div class="grid2"><label class="f">Altura (cm)<input class="in" id="bhc" type="number" inputmode="numeric" min="120" max="220" value="${o.hcm||''}"></label><label class="f">Peso (kg)<input class="in" id="bkg" type="number" inputmode="decimal" step="0.1" min="30" max="300" value="${o.kg||''}"></label></div>
@@ -4877,7 +4950,7 @@ function goalSheet(){
 function nameSheet(){sheet(`<h2 style="font-size:20px">Seu nome</h2><label class="f">Como você quer ser chamado(a)<input class="in" id="nmv" value="${esc(S.name)}"></label><button class="btn b1" id="nmok" style="flex:none">Salvar</button>`,(el,close)=>el.querySelector('#nmok').addEventListener('click',()=>{S.name=el.querySelector('#nmv').value.trim();save();close();route()}))}
 M.perfil=()=>{
   on('vySound',e=>{S.soundOff=!S.soundOff;e.currentTarget.setAttribute('aria-checked',String(!S.soundOff));save()});
-  on('vyReplay',e=>{vyTone(e,1.1);vyOpening(true)});on('rzRow',resetSheet);
+  on('vyReplay',e=>{vyTone(e,1.1);vyOpening(true)});on('rzRow',resetSheet);on('rzAcc',resetSheet);on('accOut',()=>accOutSheet('sair'));on('accPw',pwSheet);on('accSwap',()=>accOutSheet('trocar'));
   on('hlpIdea',()=>COM_ON?comCompose('post',IDEA_TAG):bugSheet('ideia'));on('hlpBug',()=>bugSheet('erro'));on('goalm',goalSheet);on('toolsP',toolsSheet);on('bodyP',()=>bodySheet());
   V.querySelectorAll('[data-tone]').forEach(b=>b.addEventListener('click',()=>{S.tone=b.dataset.tone;save();route();toast(S.tone==='leve'?'Tom leve: mensagens acolhedoras':'Tom firme: direto ao ponto')}));
   V.querySelectorAll('[data-modo]').forEach(b=>b.addEventListener('click',()=>{S.modo=b.dataset.modo;save();route();toast(S.modo==='simples'?'Rotina simples: o essencial à vista':'Acompanhamento detalhado: tudo à vista')}));on('avedit',photoSheet);V.querySelectorAll('[data-club]').forEach(b=>b.addEventListener('click',()=>clubSheet(b.dataset.club)));
@@ -4929,7 +5002,7 @@ function report(){
   sheet('<div id="rptb" style="display:flex;flex-direction:column;gap:12px"></div>',(el,close)=>{const box=el.querySelector('#rptb');
     const draw=()=>{const sel={};Object.keys(rptSel).forEach(k=>sel[k]=rptSel[k]&&can(k));const txt=reportText(sel);
       box.innerHTML=`<h2 style="font-size:20px">Resumo para a consulta</h2><div class="sub">Escolha o que entra. O texto abaixo é exatamente o que será copiado ou compartilhado.</div>
-<div class="card" style="gap:2px;padding:6px 14px">${RPT_B.map(([k,l])=>`<label class="between" style="min-height:44px;gap:10px;${k==='dose'?'border-top:1px solid var(--line);margin-top:4px;padding-top:6px':''}"><span style="font-size:15px">${l}${can(k)?'':' <span class="pill" style="font-size:11px">Plus</span>'}${k==='dose'||k==='conv'?`<span class="sub" style="display:block;font-size:12px">${k==='dose'?'Desligado: o resumo leva os nomes, sem as quantidades.':'Desligado: as conversas ficam só no seu aparelho.'}</span>`:''}</span><input type="checkbox" data-rk="${k}" ${sel[k]?'checked':''} ${can(k)?'':'disabled'} style="width:22px;height:22px;accent-color:var(--pri);flex:none"></label>`).join('')}</div>
+<div class="card" style="gap:2px;padding:6px 14px">${RPT_B.map(([k,l])=>`<label class="between" style="min-height:44px;gap:10px;${k==='dose'?'border-top:1px solid var(--line);margin-top:4px;padding-top:6px':''}"><span style="font-size:15px">${l}${can(k)?'':' <span class="pill" style="font-size:11px">Plus</span>'}${k==='dose'||k==='conv'?`<span class="sub" style="display:block;font-size:12px">${k==='dose'?'Desligado: o resumo leva os nomes, sem as quantidades.':'Desligado: as conversas não entram no resumo.'}</span>`:''}</span><input type="checkbox" data-rk="${k}" ${sel[k]?'checked':''} ${can(k)?'':'disabled'} style="width:22px;height:22px;accent-color:var(--pri);flex:none"></label>`).join('')}</div>
 <pre id="rptt" style="white-space:pre-wrap;font-size:13px;background:var(--card);border-radius:12px;padding:12px;margin:0">${esc(txt)}</pre>
 ${pro()?'':`<section class="card" style="gap:8px;background:var(--soft)"><b>Sintomas, exames e conversas entram no Vyta Plus</b><button class="btn b1" id="rpu" style="flex:none">Ver planos</button></section>`}
 <button class="btn b1" id="cp" style="flex:none">${ic('doc',18)}Copiar texto</button>${navigator.share?`<button class="btn b2" id="rsh" style="flex:none">${ic('share',18)}Compartilhar</button>`:''}<button class="btn b3" data-close style="flex:none">Fechar</button>`;
@@ -5009,7 +5082,7 @@ function measureSheet(){
 function addPhoto(file){
   const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const s=Math.min(1,360/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
     S.photos=S.photos||[];S.photos.push({date:tday(),src:c.toDataURL('image/jpeg',0.7)});if(S.photos.length>8)S.photos.shift();
-    try{STORE.setItem(KEY,JSON.stringify(S));toast('Foto salva')}catch(e){S.photos.pop();toast('Sem espaço para mais fotos neste aparelho')}route()};img.src=r.result};r.readAsDataURL(file);
+    if(save())toast('Foto salva');else{S.photos.pop();toast('Sem espaço para mais fotos neste aparelho')}route()};img.src=r.result};r.readAsDataURL(file);
 }
 R.progresso=()=>{
   const ws=S.weights.slice().sort((a,b)=>a.date<b.date?-1:1),lw=ws[ws.length-1],fw=ws[0],o=O();
@@ -5036,7 +5109,7 @@ R.progresso=()=>{
 <div class="dsum-g"><div><b>${r}</b><span>${r===1?'dia seguido':'dias seguidos'}</span></div><div><b>${a7}%</b><span>da rotina nesta semana</span></div><div><b>${n}/14</b><span>dias com registro</span></div></div>
 <div class="sub">Disciplina é voltar, não ser perfeito. ${r>=2?'Siga no seu ritmo.':'Um item hoje já conta.'}</div></section>`})();
   const bodyCard=bodyOn?`<button class="link" id="bodyOff" style="align-self:center;font-size:13px;color:var(--mut)">Ocultar peso, medidas e fotos</button>`
-    :`<button class="card bodyon" id="bodyOn"><span class="tic">${ic('chart',18)}</span><span style="flex:1;min-width:0"><b style="font-size:15px">Acompanhar peso, medidas e fotos</b><span class="sub" style="display:block">Opcional. Tudo fica só neste aparelho.</span></span><span class="pill" style="background:var(--lime);color:var(--lime-ink)">Ativar</span></button>`;
+    :`<button class="card bodyon" id="bodyOn"><span class="tic">${ic('chart',18)}</span><span style="flex:1;min-width:0"><b style="font-size:15px">Acompanhar peso, medidas e fotos</b><span class="sub" style="display:block">Opcional. Só você vê; as fotos ficam só neste aparelho.</span></span><span class="pill" style="background:var(--lime);color:var(--lime-ink)">Ativar</span></button>`;
   const bodyH=bodyOn?`<div class="lbl blk-h">Corpo</div>${wOn||S.bodyTrack===true?`<section class="card"><div class="between"><div><span class="sub">Peso atual</span><div class="big" style="font-size:30px;font-weight:800">${lw?br(lw.kg,1)+' kg':'—'}</div></div>${pesoOn()&&o.goal>0?`<div style="text-align:right"><span class="sub">Meta</span><div class="big" style="font-size:20px;font-weight:800;color:var(--acc)">${br(o.goal,1)} kg</div></div>`:''}</div>
 ${ws.length>1?lineChart(ws.map(w=>w.kg),{label:'Gráfico de peso',goal:pesoOn()&&o.goal>0?o.goal:null,min:Math.min(pesoOn()&&o.goal>0?o.goal:99999,...ws.map(w=>w.kg))-1,max:Math.max(...ws.map(w=>w.kg))+1}):'<div class="sub">Registre o peso toda semana para ver o gráfico.</div>'}
 <div class="between sub"><span>${fw?fmtD(fw.date):''}</span><span>${lw&&ws.length>1?(lw.kg<=fw.kg?'−':'+')+br(Math.abs(fw.kg-lw.kg),1)+' kg no total':''}</span><span>${lw&&ws.length>1?fmtD(lw.date):''}</span></div>
@@ -5206,7 +5279,7 @@ function calSheet(){const c=calFile();if(!c){toast('Cadastre um hábito ou item 
 function installSheet(){const ios=isIOS();
   sheet(`<h2 style="font-size:20px">Colocar o Vyta na tela inicial</h2><div class="sub">Assim ele abre como um app, avisa melhor e os seus registros ficam mais protegidos.</div>
 ${ios?`<ol style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px"><li>No Safari, toque em <b>Compartilhar</b> (o quadrado com a seta para cima).</li><li>Toque em <b>Adicionar à Tela de Início</b>.</li><li>Abra o Vyta pelo ícone novo.</li></ol>
-<div class="card" style="gap:8px;border:2px solid var(--lime)"><b>Importante no iPhone</b><div class="sub">O app da tela inicial começa vazio: os registros feitos no Safari não passam para ele. Antes de instalar, faça uma cópia de segurança aqui. Depois, no app novo, toque em "Restaurar uma cópia de segurança".</div><button class="btn b2" id="ibk" style="flex:none">Fazer cópia de segurança</button></div>`
+<div class="card" style="gap:8px;border:2px solid var(--lime)"><b>Importante no iPhone</b><div class="sub">O app da tela inicial pede para entrar de novo: use o mesmo e-mail e senha, e seus registros voltam pela sua conta. As fotos (perfil, progresso e refeições) ficam só neste aparelho; para levá-las, faça uma cópia de segurança aqui e restaure no app novo.</div><button class="btn b2" id="ibk" style="flex:none">Fazer cópia de segurança</button></div>`
 :BIP?`<button class="btn b1" id="inow" style="flex:none">Instalar agora</button>`
 :`<ol style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px"><li>Toque no menu do navegador (os três pontinhos).</li><li>Toque em <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.</li><li>Abra o Vyta pelo ícone novo. Seus registros continuam lá.</li></ol>`}
 <button class="btn b3" id="idone" style="flex:none">Já coloquei</button><button class="btn b3" data-close style="flex:none">Fechar</button>`,(el,close)=>{
@@ -5222,8 +5295,8 @@ function restorePick(){if(DEMO){toast('Saia da demonstração para restaurar uma
   const inp=document.createElement('input');inp.type='file';inp.accept='.json,application/json';
   inp.onchange=()=>{const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{let d=null;try{d=JSON.parse(r.result)}catch(e){}
     if(!d||d.app!=='vyta'||!d.S||typeof d.S!=='object'){toast('Este arquivo não é uma cópia do Vyta.');return}
-    sheet(`<h2 style="font-size:20px">Restaurar a cópia de ${esc(fmtD(d.date||tday()))}?</h2><div class="sub">${S.stage==='app'?'Os registros que estão neste aparelho agora serão substituídos pelos da cópia.':'O Vyta volta com a rotina e os registros da cópia.'}</div><button class="btn b1" id="rsok" style="flex:none">Restaurar</button><button class="btn b3" data-close style="flex:none">Cancelar</button>`,(el,close)=>{
-      el.querySelector('#rsok').onclick=()=>{try{STORE.setItem(KEY,JSON.stringify(d.S));location.hash='inicio';location.reload()}catch(e){toast('Não deu para restaurar: falta espaço no aparelho.')}}})};r.readAsText(f)};
+    sheet(`<h2 style="font-size:20px">Restaurar a cópia de ${esc(fmtD(d.date||tday()))}?</h2><div class="sub">${S.stage==='app'?(ACC&&!DEMO?'Os registros da sua conta serão substituídos pelos da cópia, neste e nos outros aparelhos.':'Os registros que estão neste aparelho agora serão substituídos pelos da cópia.'):'O Vyta volta com a rotina e os registros da cópia.'}</div><button class="btn b1" id="rsok" style="flex:none">Restaurar</button><button class="btn b3" data-close style="flex:none">Cancelar</button>`,(el,close)=>{
+      el.querySelector('#rsok').onclick=()=>{try{STORE.setItem(KEY,JSON.stringify(d.S));syncDirty();location.hash='inicio';location.reload()}catch(e){toast('Não deu para restaurar: falta espaço no aparelho.')}}})};r.readAsText(f)};
   inp.click()}
 function setupCard(){if(DEMO||(S.setupHide&&tday()<S.setupHide))return '';
   const it=[],jd=S.joined?Math.round((parse(tday())-parse(S.joined))/864e5):0;
@@ -5276,12 +5349,307 @@ function render(){
   else route();
   window.scrollTo(0,0);
 }
-window.addEventListener('hashchange',()=>{if(S.stage==='app')route()});
+/* ===================== Conta e nuvem (21/12) =====================
+   Entrar é obrigatório (Supabase Auth, e-mail e senha). A rotina vai para a tabela user_states e o perfil (nome, e-mail,
+   WhatsApp, modo de acompanhar e último acesso) para profiles. Sem internet, o app abre com a cópia do aparelho e
+   sincroniza quando a conexão volta. Regras de acesso das tabelas: documentacao/supabase_tabelas.sql. */
+I.eye='<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>';
+I.eyeoff='<path d="M3 3l18 18M10.6 5.1A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.2M6.6 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7a10 10 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/>';
+const fnv=s=>{let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)+'.'+s.length};
+const cloudT=v=>{const t=Date.parse(String(v||'').replace(/(\.\d{3})\d+/,'$1'));return isNaN(t)?0:t};
+const isNetErr=e=>!navigator.onLine||!!e&&(e.name==='AuthRetryableFetchError'||e.status===0||/failed to fetch|networkerror|load failed|network request failed|fetch failed/i.test(String(e.message||'')));
+/* O que vai para a nuvem: a rotina sem as fotos (perfil, progresso, refeições e laudos), que ficam só no aparelho: pesam e
+   foram prometidas como locais. Quando a rotina chega da nuvem, as fotos deste aparelho voltam para o lugar. */
+function cloudOut(s){return JSON.stringify(s,function(k,v){if(this===s&&k==='photos')return [];return typeof v==='string'&&v.slice(0,11)==='data:image/'?undefined:v})}
+function cloudIn(c,local){const st=JSON.parse(JSON.stringify(c));if(!local)return st;
+  st.photos=local.photos||[];if(local.avatar)st.avatar=local.avatar;
+  const lm=local.meals||{};Object.keys(st.meals||{}).forEach(d=>(st.meals[d]||[]).forEach((x,i)=>{const y=(lm[d]||[])[i];if(x&&y&&y.photo&&!x.photo&&y.name===x.name)x.photo=y.photo}));
+  const le=local.exams||[];(st.exams||[]).forEach(x=>{const y=x&&le.find(e=>e&&(e.id?e.id===x.id:e.date===x.date&&e.lab===x.lab));if(y&&y.photo&&!x.photo)x.photo=y.photo});
+  return st}
+function legacyState(){try{const s=JSON.parse(localStorage.getItem(LEGACY));return s&&s.v===2?s:null}catch(e){return null}}
+function keepPrev(id,st){try{localStorage.setItem('vyta_prev_'+id,typeof st==='string'?st:JSON.stringify(st))}catch(e){}}
+/* Aparelho ou nuvem? A nuvem vazia recebe o que há no aparelho; se a nuvem não mudou desde a última sincronização, vale o
+   aparelho; se mudou em outro aparelho, vale a mudança mais nova. A versão que perde fica guardada em vyta_prev_<id>. */
+function syncDecide(row,local,m){
+  if(!row||!row.state_json){m.at=null;if(local){m.dirty=1;m.mod=m.mod||Date.now();m.h='';return 'push'}return 'empty'}
+  if(!local)return 'take';
+  if(row.updated_at===m.at)return m.dirty?'push':'none';
+  if(m.legacy&&local.stage==='app'&&row.state_json.stage!=='app'){m.dirty=1;m.mod=m.mod||Date.now();return 'keep'}
+  if(m.dirty&&(m.mod||0)>cloudT(row.updated_at))return 'keep';
+  return 'take'}
+function syncMeta(){if(!SYNC_META){try{SYNC_META=JSON.parse(localStorage.getItem(SYNC_K))||{}}catch(e){SYNC_META={}}}return SYNC_META}
+function syncPut(){try{if(SYNC_K)localStorage.setItem(SYNC_K,JSON.stringify(SYNC_META||{}))}catch(e){}}
+function syncDirty(){if(!ACC||DEMO)return;const m=syncMeta();m.dirty=1;m.mod=Date.now();syncPut()}
+/* save() grava na hora no aparelho; 1,5 s depois da última mudança, a rotina vai para a nuvem. */
+function syncMark(){if(!ACC||DEMO)return;syncDirty();clearTimeout(SYNC.t);SYNC.t=setTimeout(syncPush,1500);syncBadge()}
+async function syncPush(){
+  if(!ACC||DEMO||!sb||SYNC.late)return;const m=syncMeta();if(!m.dirty)return;
+  if(!m.pulled){await syncPull();return}
+  if(SYNC.busy){SYNC.again=1;return}
+  const cs=cloudOut(S),h=fnv(cs),mod0=m.mod;
+  if(h===m.h){m.dirty=0;syncPut();syncBadge();return}
+  SYNC.busy=1;syncBadge();let again=0,fail=0;
+  try{const body={state_json:JSON.parse(cs),updated_at:new Date().toISOString()};
+    /* Com a linha já na nuvem, só grava se ela não mudou desde a última leitura (outro aparelho); senão lê de novo e decide. */
+    const q=m.at&&SYNC.miss<3?await sb.from('user_states').update(body).eq('user_id',ACC.id).eq('updated_at',m.at).select('updated_at')
+      :await sb.from('user_states').upsert(Object.assign({user_id:ACC.id},body),{onConflict:'user_id'}).select('updated_at');
+    if(q.error)throw q.error;
+    const r=(q.data||[])[0];
+    if(!r){SYNC.miss++;again=1}
+    else{SYNC.miss=0;SYNC.fail=0;SYNC.err='';m.at=r.updated_at;m.h=h;m.ok=Date.now();if(m.mod===mod0)m.dirty=0;
+      if(m.legacy){try{localStorage.removeItem(LEGACY)}catch(e){}delete m.legacy}
+      syncPut();profTouch()}
+  }catch(e){fail=1;SYNC.fail++;SYNC.err=String(e&&(e.code||e.message)||'erro');console.warn('Vyta · nuvem',e)}
+  SYNC.busy=0;syncBadge();
+  if(again){await syncPull();return}
+  if(fail){clearTimeout(SYNC.t);SYNC.t=setTimeout(syncPush,Math.min(6e5,15e3*Math.pow(2,SYNC.fail)));return}
+  if(SYNC.again||syncMeta().dirty){SYNC.again=0;clearTimeout(SYNC.t);SYNC.t=setTimeout(syncPush,1500)}}
+async function syncPull(){
+  if(!ACC||DEMO||!sb)return '';
+  let q;try{q=await sb.from('user_states').select('state_json,updated_at').eq('user_id',ACC.id).maybeSingle()}catch(e){q={error:e}}
+  if(q.error){SYNC.err=String(q.error.code||q.error.message||'erro');console.warn('Vyta · nuvem',q.error);syncBadge();return 'err'}
+  const m=syncMeta(),row=q.data,has=!!LAST_JS,a=syncDecide(row,has?S:null,m);m.pulled=1;SYNC.err='';
+  if(a==='take'){const st=cloudIn(row.state_json,has?S:null),nm={at:row.updated_at,pulled:1,h:fnv(cloudOut(st)),ok:Date.now()};
+    if(APP_ON){ /* o app já está aberto: recarrega com a versão nova se nada estiver em andamento; senão, avisa no topo */
+      if(m.dirty||shOpen()||isField(document.activeElement)){SYNC.late=1;syncPut();syncLate();return a}
+      try{STORE.setItem(KEY,JSON.stringify(st))}catch(e){SYNC.late=1;syncPut();syncLate();return a}
+      SYNC_META=nm;syncPut();location.reload();return a}
+    if(has&&m.dirty)keepPrev(ACC.id,LAST_JS);
+    S=st;prepS();applyTheme();const js=JSON.stringify(S);try{STORE.setItem(KEY,js);LAST_JS=js}catch(e){}
+    SYNC_META=nm;syncPut();return a}
+  if(a==='keep')keepPrev(ACC.id,row.state_json);
+  if(a==='keep'||a==='none')m.at=row.updated_at;
+  if(a==='none')m.ok=Date.now();
+  syncPut();syncBadge();
+  if(a==='push'||a==='keep')await syncPush();
+  return a}
+/* Perfil na nuvem: modo de acompanhar e último acesso, no máximo a cada 5 minutos (ou quando o modo muda). */
+function profTouch(){if(!ACC||DEMO||!sb)return;const m=syncMeta(),t=S.track||null;if(m.pt===t&&Date.now()-(m.ps||0)<3e5)return;m.pt=t;m.ps=Date.now();syncPut();
+  sb.from('profiles').upsert({id:ACC.id,name:ACC.name||S.name||'',email:ACC.email||'',track:t,last_seen_at:new Date().toISOString()},{onConflict:'id'}).then(r=>{if(r.error)console.warn('Vyta · perfil',r.error)},e=>console.warn('Vyta · perfil',e))}
+async function syncFlush(){if(!ACC||DEMO)return true;clearTimeout(SYNC.t);if(!syncMeta().dirty)return true;
+  if(!syncMeta().pulled)await syncPull();if(syncMeta().dirty)await syncPush();return !syncMeta().dirty}
+function syncPill(){const m=syncMeta(),st=SYNC.busy?'busy':m.dirty?(SYNC.err||!navigator.onLine?'off':'busy'):m.at||m.ok?'ok':'off';
+  return `<span class="acc-sync${st==='ok'?'':' wait'}" id="accSync" role="status"><i aria-hidden="true"></i>${st==='ok'?'Sincronizado na nuvem':st==='busy'?'Sincronizando…':'Salvo neste aparelho'}</span>`}
+function syncBadge(){const b=document.getElementById('accSync');if(b)b.outerHTML=syncPill()}
+function syncLate(){if(document.getElementById('syncNew'))return;const d=document.createElement('div');d.id='syncNew';d.className='sync-bar';d.setAttribute('role','status');
+  d.innerHTML='<span>Sua conta tem registros mais novos, feitos em outro aparelho.</span><button class="link" type="button">Atualizar</button>';
+  d.querySelector('button').onclick=()=>location.reload();document.body.appendChild(d)}
+addEventListener('online',()=>{syncBadge();if(ACC&&!DEMO&&syncMeta().dirty){clearTimeout(SYNC.t);SYNC.t=setTimeout(syncPush,800)}});
+addEventListener('offline',()=>syncBadge());
+document.addEventListener('visibilitychange',()=>{if(!ACC||DEMO||!APP_ON)return;
+  if(document.visibilityState==='hidden'){SYNC.hid=Date.now();if(syncMeta().dirty){clearTimeout(SYNC.t);syncPush()}}
+  else if(SYNC.hid&&Date.now()-SYNC.hid>6e4&&!syncMeta().dirty&&!SYNC.busy&&!SYNC.late)syncPull()});
+
+/* Minha conta (Perfil): nome e e-mail da conta, situação da nuvem, sair, trocar de conta e zerar a rotina. */
+/* Termos de Uso e Política de Privacidade (21/12): os textos oficiais ficam em LEGAL e abrem numa janela por cima de tudo
+   (inclusive da tela de acesso), sem apagar o que a pessoa já digitou. Sem texto, os links não aparecem. */
+const LEGAL={termos:{t:'Termos de Uso',txt:"=== TERMOS DE USO DO VYTA ===\nÚltima atualização: 21 de dezembro de 2026\n\n1. Natureza do aplicativo: o Vyta é uma ferramenta digital de organização pessoal voltada para rotina, hábitos, acompanhamento de exames e gestão de protocolos cadastrados pelo próprio usuário. O Vyta não presta atendimento médico, não realiza diagnósticos, não prescreve doses ou tratamentos e não comercializa medicamentos ou suplementos.\n\n2. Responsabilidade do usuário: todo item, protocolo, suplemento ou exame inserido ou importado em \"Meu Protocolo\" é de escolha e responsabilidade exclusiva do usuário. Os conteúdos da biblioteca têm finalidade estritamente educativa e informativa, não substituindo avaliação de médico ou profissional de saúde habilitado.\n\n3. Conta e maioridade: o uso do aplicativo é destinado a maiores de 18 anos. O usuário é responsável pela confidencialidade da sua senha e pela veracidade das informações fornecidas no cadastro.\n\n4. Comunidade e evolução do app: nos espaços de comunidade, é proibido prescrever doses a terceiros, fazer promessas de cura ou divulgar vendas de produtos. Por estar em evolução contínua, o Vyta pode receber atualizações de layout, recursos e termos a qualquer momento."},priv:{t:'Política de Privacidade',txt:"=== POLÍTICA DE PRIVACIDADE DO VYTA (LGPD) ===\nÚltima atualização: 21 de dezembro de 2026\n\n1. Dados coletados: coletamos dados cadastrais (nome, e-mail e, de forma opcional, WhatsApp) para criação e identificação da conta, além de dados sensíveis de saúde inseridos voluntariamente pelo usuário (metas, rotinas, check-ins, protocolos e registros de exames). Fotos de perfil, progresso, refeições ou laudos permanecem salvas apenas no armazenamento local do aparelho e não são enviadas para a nuvem nesta versão.\n\n2. Finalidade e consentimento (LGPD, Lei nº 13.709/2018, art. 11): ao marcar a caixa de aceite no cadastro, você fornece consentimento específico e destacado para que seus dados cadastrais e de saúde sejam tratados exclusivamente para autenticar sua conta, sincronizar sua rotina entre dispositivos, personalizar sua experiência no app e permitir suporte técnico do piloto. O Vyta não vende nem compartilha seus dados com terceiros para fins comerciais ou publicitários.\n\n3. Armazenamento e segurança: os dados sincronizados ficam protegidos na infraestrutura em nuvem da Supabase, com criptografia em trânsito e isolamento rigoroso por conta (Row Level Security), impedindo que outros usuários acessem suas informações.\n\n4. Seus direitos e exclusão de dados (LGPD, art. 18): a qualquer momento você pode solicitar confirmação de tratamento, correção, portabilidade ou exclusão definitiva da sua conta e de todos os seus dados, além de revogar seu consentimento, enviando uma mensagem para o canal da Equipe Vyta: lukitho1@gmail.com."}};
+const legalOn=()=>!!(LEGAL.termos.txt||LEGAL.priv.txt);
+const legalA=(k,l)=>LEGAL[k]&&LEGAL[k].txt?`<button type="button" class="au-doc" data-legal="${k}">${l}</button>`:l;
+const legalInl=s=>esc(s).replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/\bhttps?:\/\/[^\s<]+[^\s<.,;:)!?]/g,u=>`<a href="${u}" target="_blank" rel="noopener">${u}</a>`).replace(/(^|[\s(])([\w.+-]+@[\w-]+(?:\.[\w-]+)+)/g,(m,a,e)=>`${a}<a href="mailto:${e}">${e}</a>`);
+/* Só muda a apresentação: título, seções, listas e parágrafos; as palavras ficam como no texto oficial. */
+function legalFmt(txt){const out=[];let ul=null,prev='';
+  const head=s=>{const md=/^#{1,4}\s+/.test(s)||/^\*\*[^*]+\*\*$/.test(s)||/^={2,}.+={2,}$/.test(s),t=s.replace(/^#{1,4}\s+/,'').replace(/^\*\*([^*]+)\*\*$/,'$1').replace(/^=+\s*|\s*=+$/g,'').trim();
+    if(!t||t.length>90||/[.;,]$/.test(t))return '';if(md)return t;
+    if(/^(\d{1,2}(\.\d{1,2})*\.?|[IVXLC]{1,6}[.)\-–])\s+\S/.test(t)&&!/:$/.test(t))return t;
+    if(/[A-ZÀ-Ý]/.test(t)&&t===t.toUpperCase()&&t.replace(/[^A-Za-zÀ-ÿ]/g,'').length>=4)return t;return ''};
+  for(const raw of String(txt||'').replace(/\r\n?/g,'\n').split('\n')){const s=raw.trim();if(!s){ul=null;prev='';continue}
+    const h=head(s);if(h){ul=null;prev='';out.push(`<h3>${legalInl(h)}</h3>`);continue}
+    const bm=s.match(/^(?:[-•*–]|\(?[a-z]\))\s+(.+)$/);if(bm){if(!ul){ul=[];out.push(ul)}ul.push(`<li>${legalInl(bm[1])}</li>`);prev='';continue}
+    ul=null;if(prev&&!/[.!?:;)"”]$/.test(prev)&&/^[a-zà-ÿ(]/.test(s)&&typeof out[out.length-1]==='string'&&/<\/p>$/.test(out[out.length-1])){out[out.length-1]=out[out.length-1].replace(/<\/p>$/,' '+legalInl(s)+'</p>');prev=s;continue}
+    const ld=s.match(/^(\d{1,2}\.\s+[^:]{2,80}:)\s+(.+)$/);out.push(/^(última atualização|atualizado em|data de vigência|vigência|versão)\b/i.test(s)?`<p class="lg-up">${legalInl(s)}</p>`:ld?`<p><b>${legalInl(ld[1])}</b> ${legalInl(ld[2])}</p>`:`<p>${legalInl(s)}</p>`);prev=s}
+  return out.map(x=>Array.isArray(x)?`<ul>${x.join('')}</ul>`:x).join('')}
+/* Se o texto começa com o próprio título ("Termos de Uso do Vyta"), ele vira o título da janela. */
+const legalDoc=d=>{const n=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),L=String(d.txt).replace(/\r\n?/g,'\n').split('\n'),i=L.findIndex(s=>s.trim());
+  if(i>=0){const f=L[i].trim().replace(/^#{1,4}\s+/,'').replace(/^\*\*([^*]+)\*\*$/,'$1').replace(/^=+\s*|\s*=+$/g,'');if(f.length<=90&&n(f).includes(n(d.t)))return {h:f,body:L.slice(i+1).join('\n')}}
+  return {h:d.t,body:d.txt}};
+function legalSheet(k){if(!legalOn())return;let cur=LEGAL[k]&&LEGAL[k].txt?k:LEGAL.termos.txt?'termos':'priv';const both=!!(LEGAL.termos.txt&&LEGAL.priv.txt);
+  sheet(`${both?`<div class="lg-tabs" role="tablist" aria-label="Documentos">${['termos','priv'].map(x=>`<button type="button" role="tab" data-lgt="${x}">${LEGAL[x].t}</button>`).join('')}</div>`:''}<article class="lg-doc" id="lgD" tabindex="-1"></article><button type="button" class="lg-ok" data-close>Fechar</button>`,b=>{
+    const bg=b.closest('.sheet-bg');if(bg)bg.classList.add('top');
+    const draw=()=>{const d=legalDoc(LEGAL[cur]);b.querySelector('#lgD').innerHTML=`<h2>${legalInl(d.h)}</h2>`+legalFmt(d.body);b.querySelectorAll('[data-lgt]').forEach(x=>x.setAttribute('aria-selected',String(x.dataset.lgt===cur)));b.scrollTop=0};
+    b.querySelectorAll('[data-lgt]').forEach(x=>x.onclick=()=>{if(x.dataset.lgt===cur)return;cur=x.dataset.lgt;draw()});draw()})}
+/* Links dos Termos em qualquer tela (tela de acesso, cadastro e Perfil). Dentro do aceite, o toque abre o texto e não marca a caixa. */
+document.addEventListener('click',e=>{const b=e.target&&e.target.closest?e.target.closest('[data-legal]'):null;if(!b)return;e.preventDefault();e.stopPropagation();if(AU.show)auKeep();legalSheet(b.dataset.legal)},true);
+/* Alterar senha (21/12): nova senha e confirmação; a pessoa continua conectada neste aparelho. */
+function pwSheet(){if(!ACC||DEMO)return;
+  const fld=(id,l,ph)=>`<label class="f">${l}<span class="au-pw"><input class="in" id="${id}" type="password" autocomplete="new-password" placeholder="${ph}"><button type="button" class="au-eye" data-eye="${id}" aria-label="Mostrar senha" aria-pressed="false">${ic('eye',20)}</button></span></label>`;
+  sheet(`<h2 style="font-size:22px">Alterar senha</h2><p class="sub" style="margin:-6px 0 0">Use pelo menos 6 caracteres. Você continua conectado neste aparelho.</p><form id="pwF" novalidate style="display:flex;flex-direction:column;gap:14px"><input type="email" autocomplete="username" value="${esc(ACC.email||'')}" hidden>${fld('pwN','Nova senha','Mínimo de 6 caracteres')}${fld('pwC','Confirmar nova senha','Digite a nova senha de novo')}<div id="pwMsg"></div><button class="btn b1" id="pwGo" type="submit" style="width:100%;flex:none">Salvar nova senha</button></form>`,(b,close)=>{
+    const msg=t=>{b.querySelector('#pwMsg').innerHTML=t?`<div class="au-msg err" role="alert">${esc(t)}</div>`:''},go=b.querySelector('#pwGo');let busy=0;
+    b.querySelectorAll('[data-eye]').forEach(eye=>eye.onclick=()=>{const i=b.querySelector('#'+eye.dataset.eye),sh=i.type==='password';i.type=sh?'text':'password';eye.setAttribute('aria-pressed',String(sh));eye.setAttribute('aria-label',sh?'Esconder senha':'Mostrar senha');eye.innerHTML=ic(sh?'eyeoff':'eye',20)});
+    b.querySelector('#pwF').addEventListener('submit',async e=>{e.preventDefault();if(busy)return;const n=b.querySelector('#pwN').value,c=b.querySelector('#pwC').value;msg('');
+      if(n.length<6)return msg('A nova senha precisa ter pelo menos 6 caracteres.');
+      if(n!==c)return msg('As duas senhas não conferem. Digite a mesma senha nos dois campos.');
+      if(!sb||navigator.onLine===false)return msg('Sem conexão com a internet. Conecte-se para trocar a senha.');
+      busy=1;go.disabled=true;go.innerHTML='<span class="au-spin" aria-hidden="true"></span>Salvando…';
+      try{const {error}=await sb.auth.updateUser({password:n});if(error)throw error;close();toast('Senha atualizada com sucesso')}
+      catch(err){console.warn('Vyta · senha',err);busy=0;go.disabled=false;go.textContent='Salvar nova senha';msg(auErrText(err))}})})}
+function accCard(){if(!ACC||DEMO)return '';
+  return `<section class="card" aria-label="Minha conta" style="gap:12px"><div class="between" style="gap:8px;flex-wrap:wrap"><h2 style="font-size:17px">Minha conta</h2>${syncPill()}</div>
+<div class="row" style="gap:12px;align-items:center"><span class="tic">${ic('user',18)}</span><div style="flex:1;min-width:0"><b style="display:block;overflow-wrap:anywhere">${esc(ACC.name||S.name||'Sua conta')}</b><div class="sub" style="overflow-wrap:anywhere">${esc(ACC.email||'')}</div></div></div>
+<button class="btn b3" id="accPw" style="min-height:46px;font-size:15px;width:100%;flex:none">${ic('lock',18)}Alterar senha</button>
+<div class="row" style="gap:8px"><button class="btn b3" id="accOut" style="min-height:46px;font-size:15px">Sair da conta</button><button class="btn b3" id="accSwap" style="min-height:46px;font-size:15px">Trocar de conta</button></div>
+<div class="row" style="gap:6px 16px;flex-wrap:wrap;justify-content:space-between;align-items:center"><button class="link" id="rzAcc" style="color:var(--red);padding:0;min-height:40px;font-size:14px">Zerar minha rotina</button>${legalOn()?'<button type="button" class="acc-lnk" data-legal="termos">Termos de Uso e Privacidade</button>':''}</div></section>`}
+/* Sair ou trocar de conta: antes, manda para a nuvem o que falta; sem internet, avisa o que se perderia aqui. Sai só deste
+   aparelho (scope local, os outros continuam conectados) e apaga daqui a rotina da conta, para a próxima pessoa começar limpa. */
+function accOutSheet(kind){if(!ACC)return;const swap=kind==='trocar',ph=(S.photos||[]).length||!!S.avatar||Object.values(S.meals||{}).some(L=>(L||[]).some(m=>m&&m.photo))||(S.exams||[]).some(e=>e&&e.photo);
+  sheet(`<h2 style="font-size:20px">${swap?'Trocar de conta?':'Sair da conta?'}</h2><div class="sub">Seus registros continuam guardados na sua conta. Para vê-los de novo, é só entrar com ${esc(ACC.email||'o seu e-mail')}.</div>${ph?'<div class="sub">As fotos (perfil, progresso, refeições e laudos) ficam só neste aparelho e serão apagadas daqui ao sair.</div><button class="link" id="aoBk" style="align-self:flex-start;padding:0">Fazer uma cópia de segurança antes</button>':''}<div id="aoMsg"></div><button class="btn b1" id="aoGo" style="flex:none">${swap?'Sair e entrar com outra conta':'Sair da conta'}</button><button class="btn b3" data-close style="flex:none">Cancelar</button>`,(el,close)=>{
+    const go=el.querySelector('#aoGo'),msg=el.querySelector('#aoMsg'),bk=el.querySelector('#aoBk');let force=0;if(bk)bk.onclick=()=>backupMake();
+    go.onclick=async()=>{go.disabled=true;go.innerHTML='<span class="au-spin" aria-hidden="true"></span>Saindo…';
+      if(!force&&!(await syncFlush())){force=1;go.disabled=false;go.textContent='Sair mesmo assim';
+        msg.innerHTML='<div class="au-msg err" role="alert">Sem conexão com a nuvem: os registros mais recentes ainda não foram para a sua conta. Se sair agora, eles serão apagados deste aparelho. Tente de novo com internet ou saia mesmo assim.</div>';return}
+      await accSignOut(swap)}})}
+async function accSignOut(swap){const id=ACC&&ACC.id,legacy=!!(SYNC_META&&SYNC_META.legacy);AU.leaving=1;clearTimeout(SYNC.t);
+  try{if(sb)await sb.auth.signOut({scope:'local'})}catch(e){}
+  try{if(id)['vyta_state_','vyta_sync_','vyta_prev_'].forEach(k=>localStorage.removeItem(k+id));if(legacy)localStorage.removeItem(LEGACY);localStorage.removeItem('vyta.acc')}catch(e){}
+  try{sessionStorage.removeItem('vyta.modo');sessionStorage.removeItem('vyta.exemplo')}catch(e){}
+  S=fresh();KEY='';SYNC_K='';ACC=null;SYNC_META=null;LAST_JS='';APP_ON=0;SYNC.late=0;
+  document.querySelectorAll('.sheet-bg,#vyIntro,#tour,#syncNew,.toast').forEach(n=>n.remove());
+  V.className='';V.innerHTML='';renderTabs('');
+  try{history.replaceState(null,'',location.pathname)}catch(e){}
+  Object.assign(AU,{email:'',name:'',wa:'',terms:false,err:'',ok:'',busy:''});
+  showAuth('entrar',null,swap);AU.leaving=0}
+
+/* Tela de acesso: Criar conta, Entrar, Esqueci minha senha e Nova senha (link do e-mail). Fica por cima do app enquanto não
+   há sessão. Erros em português; o botão mostra que está enviando e os campos não se perdem. */
+const AU={tab:'criar',email:'',name:'',wa:'',terms:false,err:'',ok:'',busy:'',leaving:0,show:0};
+const waMask=v=>{let d=String(v||'').replace(/\D/g,'');if(d.length>11&&d.slice(0,2)==='55')d=d.slice(2);d=d.slice(0,11);if(!d)return '';if(d.length<3)return '('+d;const a=d.slice(0,2),b=d.slice(2);if(b.length<=4)return `(${a}) ${b}`;return d.length<=10?`(${a}) ${b.slice(0,4)}-${b.slice(4)}`:`(${a}) ${b.slice(0,5)}-${b.slice(5)}`};
+const waDigits=v=>{let d=String(v||'').replace(/\D/g,'');if(d.length>11&&d.slice(0,2)==='55')d=d.slice(2);return d.slice(0,11)};
+const auErrText=e=>{const c=String(e&&(e.code||e.error_code)||''),s=String(e&&(e.message||e.msg||e.error_description)||'').toLowerCase();
+  if(isNetErr(e))return 'Sem conexão com a internet. Confira a conexão e tente de novo.';
+  if(c==='user_already_exists'||c==='email_exists'||/already (been )?registered|already exists/.test(s))return 'Este e-mail já tem uma conta. Toque em “Entrar” para acessar.';
+  if(c==='invalid_credentials'||/invalid login credentials/.test(s))return 'E-mail ou senha incorretos.';
+  if(c==='email_not_confirmed'||/email not confirmed/.test(s))return 'Falta confirmar o e-mail: abra o link que enviamos para você.';
+  if(c==='same_password'||/different from the old/.test(s))return 'A senha nova precisa ser diferente da anterior.';
+  if(c==='weak_password'||/password should be at least|at least 6 char/.test(s))return 'A senha precisa ter pelo menos 6 caracteres.';
+  if(c==='over_email_send_rate_limit'||c==='over_request_rate_limit'||e&&e.status===429||/rate limit|security purposes|too many/.test(s))return 'Muitas tentativas seguidas. Espere alguns minutos e tente de novo.';
+  if(c==='email_address_not_authorized'||/not authorized/.test(s))return 'Ainda não conseguimos enviar e-mail para este endereço. Fale com a equipe do Vyta.';
+  if(c==='email_address_invalid'||c==='validation_failed'||/invalid format|unable to validate email|email address .* is invalid/.test(s))return 'Confira o e-mail digitado.';
+  if(c==='signup_disabled'||/signups not allowed/.test(s))return 'Novos cadastros estão fechados no momento.';
+  if(c==='otp_expired'||c==='access_denied'||/expired|invalid.*link/.test(s))return 'Este link expirou ou já foi usado. Peça um novo em “Esqueci minha senha”.';
+  if(c==='reauthentication_needed'||c==='reauthentication_not_valid'||/reauthenticat/.test(s))return 'Por segurança, saia da conta, entre de novo e troque a senha logo em seguida.';
+  if(c==='session_not_found'||c==='session_expired'||c==='refresh_token_not_found')return 'Sua sessão terminou. Entre de novo.';
+  return 'Não foi possível concluir agora. Tente de novo em instantes.'};
+const auLogo=()=>`<svg class="au-logo" viewBox="40 40 180 180" aria-hidden="true"><defs><radialGradient id="auHalo"><stop offset="0" stop-color="#C9E879" stop-opacity=".75"/><stop offset=".45" stop-color="#C9E879" stop-opacity=".22"/><stop offset="1" stop-color="#C9E879" stop-opacity="0"/></radialGradient></defs>${vyMark()}<circle class="au-halo" cx="${VY_DOT[0]}" cy="${VY_DOT[1]}" r="24" fill="url(#auHalo)"/><circle cx="${VY_DOT[0]}" cy="${VY_DOT[1]}" r="6.6" fill="#C9E879"/></svg>`;
+function showAuth(tab,err,focus){if(tab)AU.tab=tab;if(err)AU.err=err;
+  let el=document.getElementById('auth');
+  if(!el){el=document.createElement('div');el.id='auth';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Acesso ao Vyta');document.body.appendChild(el)}
+  document.documentElement.classList.add('au-on');
+  ['app','tabs'].forEach(i=>{const n=document.getElementById(i);if(n){n.inert=true;n.setAttribute('aria-hidden','true')}});
+  AU.show=1;auDraw(focus)}
+const auMsgHtml=()=>(AU.err?`<div class="au-msg err" role="alert">${esc(AU.err)}</div>`:'')+(AU.ok?`<div class="au-msg ok" role="status">${esc(AU.ok)}</div>`:'');
+function auMsg(){const b=document.getElementById('auMsg');if(b){b.innerHTML=auMsgHtml();if(AU.err)try{b.scrollIntoView({block:'nearest'})}catch(e){}}}
+function auBusy(l){AU.busy=l||'';const el=document.getElementById('auth');if(!el)return;const b=el.querySelector('.au-go');
+  if(b){if(!b.dataset.l)b.dataset.l=b.textContent;b.disabled=!!l;b.innerHTML=l?`<span class="au-spin" aria-hidden="true"></span>${esc(l)}`:esc(b.dataset.l)}
+  el.querySelectorAll('.au-form .in,.au-chk input,.au-tabs button,.au-lnk,.au-eye').forEach(n=>{n.disabled=!!l})}
+function auKeep(){const g=id=>{const n=document.getElementById(id);return n?n.value:null},e=g('auEmail'),n=g('auNome'),w=g('auWa'),c=document.getElementById('auOk');
+  if(e!==null)AU.email=e.trim();if(n!==null)AU.name=n;if(w!==null)AU.wa=w;if(c)AU.terms=c.checked}
+function auDraw(focus){const el=document.getElementById('auth');if(!el)return;const t=AU.tab;
+  const em=ac=>`<label class="f">E-mail<input class="in" id="auEmail" type="email" inputmode="email" autocomplete="${ac}" autocapitalize="off" spellcheck="false" value="${esc(AU.email)}" placeholder="voce@email.com"></label>`,
+    pw=(ac,l)=>`<label class="f">${l}<span class="au-pw"><input class="in" id="auPw" type="password" autocomplete="${ac}" placeholder="${ac==='new-password'?'Mínimo de 6 caracteres':'Sua senha'}"><button type="button" class="au-eye" id="auEye" aria-label="Mostrar senha" aria-pressed="false">${ic('eye',20)}</button></span></label>`,
+    go=l=>`<div id="auMsg">${auMsgHtml()}</div><button class="au-go" type="submit">${l}</button>`;
+  let body;
+  if(t==='criar')body=`<form class="au-form" id="auF" novalidate><label class="f">Nome completo<input class="in" id="auNome" autocomplete="name" autocapitalize="words" value="${esc(AU.name)}" placeholder="Seu nome e sobrenome"></label>${em('email')}<label class="f"><span>WhatsApp <small>(opcional)</small></span><input class="in" id="auWa" type="tel" inputmode="tel" autocomplete="tel-national" value="${esc(AU.wa)}" placeholder="(11) 98765-4321"></label>${pw('new-password','Senha')}<label class="au-chk"><input type="checkbox" id="auOk" ${AU.terms?'checked':''}><span>Li e aceito os ${legalA('termos','Termos de Uso')} e a ${legalA('priv','Política de Privacidade')}.</span></label>${legacyState()?'<div class="au-note">Você já usa o Vyta neste aparelho: ao criar a conta, sua rotina e seus registros vão junto.</div>':''}${go('Criar conta')}</form>`;
+  else if(t==='entrar')body=`<form class="au-form" id="auF" novalidate>${em('username')}${pw('current-password','Senha')}${(legacyState()||{}).stage==='app'?'<div class="au-note">Você já usa o Vyta neste aparelho: se a sua conta ainda estiver vazia, sua rotina vai junto.</div>':''}${go('Entrar')}<button type="button" class="au-lnk" id="auForgot">Esqueci minha senha</button></form>`;
+  else if(t==='reset')body=`<div><h2>Recuperar a senha</h2><p>Digite o e-mail da sua conta. Vamos enviar um link para você criar uma senha nova.</p></div><form class="au-form" id="auF" novalidate>${em('username')}${go('Enviar link')}<button type="button" class="au-lnk" data-aut="entrar">Voltar para Entrar</button></form>`;
+  else if(t==='nova')body=`<div><h2>Crie uma senha nova</h2><p>${AU.email?'Conta '+esc(AU.email)+'. ':''}Depois de salvar, você já entra no app.</p></div><form class="au-form" id="auF" novalidate>${pw('new-password','Senha nova')}${go('Salvar e entrar')}</form>`;
+  else body=`<div><h2>Confirme seu e-mail</h2><p>Enviamos um link para <b>${esc(AU.email)}</b>. Abra o link neste aparelho para entrar.</p></div><div class="au-form"><div id="auMsg">${auMsgHtml()}</div><button class="au-go" type="button" id="auResend">Reenviar o link</button><button type="button" class="au-lnk" data-aut="entrar">Voltar para Entrar</button></div>`;
+  const tabH=t==='criar'||t==='entrar'?`<div class="au-tabs" role="tablist" aria-label="Acesso">${[['criar','Criar conta'],['entrar','Entrar']].map(([k,l])=>`<button type="button" role="tab" aria-selected="${t===k}" data-aut="${k}">${l}</button>`).join('')}</div>`:'';
+  el.innerHTML=`<div class="au-wrap"><div class="au-brand">${auLogo()}<div class="au-wm">vyta.</div><div class="au-tag">Sua vida conectada.</div></div><div class="au-card">${tabH}${body}</div><p class="au-foot">Seus registros ficam na sua conta, protegidos pela sua senha.<br>O Vyta organiza sua rotina e não prescreve doses.</p></div>`;
+  el.querySelectorAll('[data-aut]').forEach(b=>b.onclick=()=>{if(AU.busy)return;auKeep();AU.tab=b.dataset.aut;AU.err='';AU.ok='';auDraw()});
+  const eye=el.querySelector('#auEye');if(eye)eye.onclick=()=>{const i=el.querySelector('#auPw'),sh=i.type==='password';i.type=sh?'text':'password';eye.setAttribute('aria-pressed',String(sh));eye.setAttribute('aria-label',sh?'Esconder senha':'Mostrar senha');eye.innerHTML=ic(sh?'eyeoff':'eye',20)};
+  const wa=el.querySelector('#auWa');if(wa)wa.addEventListener('input',()=>{wa.value=waMask(wa.value)});
+  const f=el.querySelector('#auF');if(f)f.addEventListener('submit',e=>{e.preventDefault();auSubmit()});
+  const fg=el.querySelector('#auForgot');if(fg)fg.onclick=()=>{if(AU.busy)return;auKeep();AU.tab='reset';AU.err='';AU.ok='';auDraw()};
+  const rs=el.querySelector('#auResend');if(rs)rs.onclick=auResend;
+  if(AU.busy)auBusy(AU.busy);
+  if(focus){const i=el.querySelector('#auEmail')||el.querySelector('.au-form .in');if(i)try{i.focus({preventScroll:true})}catch(e){}}}
+async function auSubmit(){if(AU.busy)return;auKeep();AU.err='';AU.ok='';
+  const t=AU.tab,email=AU.email.toLowerCase(),pwv=(document.getElementById('auPw')||{}).value||'',bad=m=>{AU.err=m;auMsg()};
+  if(t!=='nova'&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email))return bad(email?'Confira o e-mail digitado.':'Digite seu e-mail.');
+  if(t==='criar'){const nm=AU.name.trim().replace(/\s+/g,' '),wd=waDigits(AU.wa);
+    if(nm.length<3)return bad('Digite seu nome completo.');
+    if(wd&&wd.length!==10&&wd.length!==11)return bad('Confira o WhatsApp: DDD e número, com 10 ou 11 dígitos.');
+    if(pwv.length<6)return bad('A senha precisa ter pelo menos 6 caracteres.');
+    if(!AU.terms)return bad('Para criar a conta, marque que leu e aceita os Termos de Uso e a Política de Privacidade.')}
+  if(t==='entrar'&&!pwv)return bad('Digite sua senha.');
+  if(t==='nova'&&pwv.length<6)return bad('A senha precisa ter pelo menos 6 caracteres.');
+  if(!sb)return bad('Sem conexão com a internet. Confira a conexão e tente de novo.');
+  auBusy({criar:'Criando conta…',entrar:'Entrando…',reset:'Enviando…',nova:'Salvando…'}[t]||'Enviando…');
+  try{const back=location.origin+location.pathname;
+    if(t==='criar'){const nm=AU.name.trim().replace(/\s+/g,' '),wd=waDigits(AU.wa),wa=wd?'+55'+wd:null;
+      const {data,error}=await sb.auth.signUp({email,password:pwv,options:{data:{name:nm,whatsapp:wa,terms_at:new Date().toISOString()},emailRedirectTo:back}});
+      if(error)throw error;
+      if(data.user&&Array.isArray(data.user.identities)&&!data.user.identities.length)throw {code:'user_already_exists'};
+      if(!data.session){auBusy('');AU.tab='confirme';auDraw();return}
+      await enterAccount(data.user,{signup:true,name:nm,whatsapp:wa});return}
+    if(t==='entrar'){const {data,error}=await sb.auth.signInWithPassword({email,password:pwv});if(error)throw error;await enterAccount(data.user,{});return}
+    if(t==='reset'){const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:back});if(error)throw error;auBusy('');AU.ok='Se existir uma conta com esse e-mail, enviamos um link para criar uma senha nova. Confira também a caixa de spam.';auMsg();return}
+    if(t==='nova'){const {data,error}=await sb.auth.updateUser({password:pwv});if(error)throw error;await enterAccount(data.user,{});return}
+  }catch(e){console.warn('Vyta · acesso',e);auBusy('');AU.err=auErrText(e);auMsg()}}
+async function auResend(){if(AU.busy||!sb)return;AU.err='';AU.ok='';auBusy('Enviando…');
+  try{const {error}=await sb.auth.resend({type:'signup',email:AU.email,options:{emailRedirectTo:location.origin+location.pathname}});if(error)throw error;AU.ok='Enviamos o link de novo. Confira também a caixa de spam.'}catch(e){AU.err=auErrText(e)}
+  auBusy('');auMsg()}
+/* Entrou (cadastro, login ou link do e-mail): junta o que há no aparelho com o que há na nuvem, grava na chave da conta e
+   recarrega a página, para o app abrir só com os dados dessa conta. Conta nova sem nada na nuvem leva a rotina de antes do
+   login (vyta.v1), com o nome do cadastro; a cópia antiga só sai do aparelho depois de chegar à nuvem. */
+async function enterAccount(user,o){o=o||{};
+  const id=user.id,md=user.user_metadata||{},name=String(o.name||md.name||'').trim(),email=user.email||'',key='vyta_state_'+id,mk='vyta_sync_'+id;
+  let m={},local=null,row=null,ok=false;
+  try{m=JSON.parse(localStorage.getItem(mk))||{}}catch(e){}
+  try{local=JSON.parse(localStorage.getItem(key))}catch(e){}if(!local||local.v!==2)local=null;
+  try{const q=await sb.from('user_states').select('state_json,updated_at').eq('user_id',id).maybeSingle();if(q.error)console.warn('Vyta · nuvem',q.error);else{ok=true;row=q.data}}catch(e){console.warn('Vyta · nuvem',e)}
+  let st=local;
+  if(ok){const a=syncDecide(row,local,m);m.pulled=1;
+    if(a==='take'){if(local&&m.dirty)keepPrev(id,local);st=cloudIn(row.state_json,local);m={at:row.updated_at,pulled:1,h:fnv(cloudOut(st)),ok:Date.now()}}
+    else if(a==='keep'){keepPrev(id,row.state_json);m.at=row.updated_at}
+    else if(a==='none')m.at=row.updated_at}
+  else if(!local&&o.signup)m.pulled=1;
+  const lg=legacyState();
+  if(lg&&(!st||lg.stage==='app'&&st.stage!=='app')){if(st)keepPrev(id,st);st=lg;m.legacy=1;if(name)st.name=name;m.dirty=1;m.mod=ok||o.signup?Date.now():0;m.h=''}
+  if(!st){st=fresh();if(name)st.name=name;m.dirty=1;m.mod=ok||o.signup?Date.now():0;m.h=''}
+  if(o.signup)st.consent=Object.assign({},st.consent,{terms:true,date:tday(),via:'cadastro'});
+  const js=JSON.stringify(st);
+  try{localStorage.setItem(key,js)}catch(e){if(!m.legacy)throw e;const raw=localStorage.getItem(LEGACY);localStorage.removeItem(LEGACY);delete m.legacy;
+    try{localStorage.setItem(key,js)}catch(e2){try{localStorage.setItem(LEGACY,raw)}catch(e3){}throw e2}}
+  if(m.dirty&&(ok&&(!row||m.legacy)||!ok&&o.signup)){try{const cs=cloudOut(st),q=await sb.from('user_states').upsert({user_id:id,state_json:JSON.parse(cs),updated_at:new Date().toISOString()},{onConflict:'user_id'}).select('updated_at');
+    if(q.error)throw q.error;const r=(q.data||[])[0];if(r){m.at=r.updated_at;m.h=fnv(cs);m.dirty=0;m.ok=Date.now();m.pulled=1;if(m.legacy){try{localStorage.removeItem(LEGACY)}catch(e){}delete m.legacy}}}catch(e){console.warn('Vyta · nuvem',e)}}
+  try{const p={id,name:name||st.name||'',email,track:st.track||null,last_seen_at:new Date().toISOString()};if(o.signup)p.whatsapp=o.whatsapp||null;else if(md.whatsapp)p.whatsapp=md.whatsapp;
+    const q=await sb.from('profiles').upsert(p,{onConflict:'id'});if(q.error)console.warn('Vyta · perfil',q.error);else{m.pt=p.track;m.ps=Date.now()}}catch(e){console.warn('Vyta · perfil',e)}
+  try{localStorage.setItem(mk,JSON.stringify(m));localStorage.setItem('vyta.acc',JSON.stringify({id,email,name:name||st.name||''}));localStorage.setItem('vyta.hadAcc','1')}catch(e){}
+  try{sessionStorage.removeItem('vyta.modo');sessionStorage.removeItem('vyta.exemplo')}catch(e){}
+  try{history.replaceState(null,'',location.pathname+location.search+(st.stage==='app'?'#inicio':''))}catch(e){}
+  location.reload()}
+function authWatch(){try{sb.auth.onAuthStateChange((ev,ses)=>{
+  if(ev==='PASSWORD_RECOVERY')setTimeout(()=>{AU.email=ses&&ses.user&&ses.user.email||AU.email;AU.err='';showAuth('nova')},0);
+  else if(ev==='SIGNED_OUT'&&ACC&&!AU.leaving)setTimeout(()=>{if(!AU.show)showAuth('entrar','Sua sessão terminou. Entre de novo para continuar.')},0)})}catch(e){}}
+/* Abertura: sem sessão, a tela de acesso; com sessão, lê a nuvem antes de desenhar (até 2,5 s; sem internet, abre com a
+   cópia do aparelho e sincroniza depois). */
+async function authBoot(){
+  const P=new URLSearchParams(AUTH_URL.replace(/^#/,'')+'&'+AUTH_Q.replace(/^\?/,'')),tok=P.has('access_token'),recov=P.get('type')==='recovery',bad=P.get('error_code')||P.get('error_description');
+  if(bad){AU.err=auErrText({code:P.get('error_code')||'',message:P.get('error_description')||''});try{history.replaceState(null,'',location.pathname)}catch(e){}}
+  AU.tab=localStorage.getItem('vyta.hadAcc')?'entrar':'criar';
+  if(!sb){if(ACC){startApp();return}showAuth(null,'Sem conexão com a internet. Conecte-se para criar sua conta ou entrar.');return}
+  authWatch();
+  const wait=ACC&&!tok?setTimeout(()=>{if(!AU.show)startApp()},2500):0;
+  let r;try{r=await sb.auth.getSession()}catch(e){r={data:{session:null},error:e}}
+  const user=r&&r.data&&r.data.session?r.data.session.user:null;
+  if(user&&recov){clearTimeout(wait);AU.email=user.email||'';showAuth('nova');return}
+  if(user&&ACC&&ACC.id===user.id){if(!DEMO){if(APP_ON)syncPull();else await syncPull()}clearTimeout(wait);startApp();if(bad&&AU.err)toast(AU.err);return}
+  clearTimeout(wait);
+  if(user){try{await enterAccount(user,{})}catch(e){console.warn('Vyta · acesso',e);showAuth('entrar',auErrText(e))}return}
+  if(ACC&&r&&r.error&&isNetErr(r.error)){startApp();return}
+  if(ACC){showAuth('entrar','Sua sessão terminou. Entre de novo para continuar.');return}
+  showAuth()}
+
+window.addEventListener('hashchange',()=>{if(S.stage==='app'&&APP_ON)route()});
+function startApp(){if(APP_ON)return;APP_ON=1;
 if(DEMO_NEW)demoState();
 try{if(sanitizeState(S))save()}catch(e){}
 (function(){try{const u=new URLSearchParams(location.search),q=u.get('c'),d=u.get('d'),r=u.get('r');if(q)applyCode(q);if(d&&Object.prototype.hasOwnProperty.call(CHALLENGES,d))S.duoJoin=d;if(r)S.pendRot=r.split('.').filter(h=>HABS.some(x=>x.id===h)).slice(0,12);save();if(S.stage==='app')applyPending();if(q||d||r)history.replaceState(null,'',location.pathname+location.hash)}catch(e){}})();
 render();
 vyOpening();
+if(ACC&&!DEMO)setTimeout(profTouch,2000)}
+authBoot();
 }
 </script>
 </body>

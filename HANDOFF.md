@@ -1,11 +1,12 @@
 # Vyta: notas técnicas para quem continua o protótipo
-- `index.html`: o app inteiro (HTML, CSS e JS num arquivo só, sem build e sem dependências). Estado no `localStorage` (`vyta.v1`); o modo demonstração usa `sessionStorage`.
+- `index.html`: o app inteiro (HTML, CSS e JS num arquivo só, sem build; a única dependência é o `supabase-js`, carregado da CDN). Estado no `localStorage`, por conta (`vyta_state_<id>`; antes do login era `vyta.v1`); o modo demonstração usa `sessionStorage`.
 - Código: rotas por hash (`#inicio`, `#meu`, `#trilha-sono`, `#pep-<slug>`); `R` desenha cada tela e `M` liga os eventos; estado em `S`; recursos ligados e desligados em `FEAT`.
 - `sw.js`: service worker. A página vem da rede quando há conexão (atualiza na hora); ícones e fotos vêm do cache. Ao mudar a lista `CORE`, troque `CACHE`.
 - `manifest.webmanifest` e os ícones (`icon-*.png`, `apple-touch-icon.png`, `favicon-32.png`): instalação como app (PWA).
 - `imagens/`: fotos de banco de imagens do modo demonstração. A comunidade usa fotos de exemplo do randomuser.me. Trocar por imagens licenciadas antes de lançar.
 - Deploy: GitHub Pages, branch `main`, raiz do repositório, sem build. Publicar é enviar os arquivos alterados e fazer commit (no site do GitHub: Add file › Upload files); o site atualiza em 1 a 2 minutos.
-- Sem servidor: os dados ficam só no aparelho (há cópia de segurança em JSON); a Vyta AI e a moderação são locais; os lembretes só tocam com o app aberto ou minimizado.
+- Conta e nuvem: login obrigatório com o Supabase (`supabase-js` 2.121.0 fixo, com `integrity`; a chave publishable fica no código). A rotina vai para `user_states` (uma linha por conta) e o perfil para `profiles`; a RLS deixa cada conta ler e gravar só a própria linha. As fotos ficam só no aparelho. A Vyta AI e a moderação continuam locais; os lembretes só tocam com o app aberto ou minimizado.
+- Termos de Uso e Política de Privacidade: textos em `LEGAL`, abertos por `legalSheet` (no aceite de Criar conta, no cadastro e em Minha conta).
 - Fora deste repositório (pasta local do projeto): a base de conhecimento dos peptídeos, os scripts que a geram e a embutem no `index.html` (`const KB=`) e as notas completas de decisões e histórico.
 - As doses descritas nos estudos ficam em `PEP_LIT`, fora da base de conhecimento, para os scripts de limpeza não apagarem.
 - Para testar: servir a pasta num servidor local, abrir em largura de celular (375 px) e conferir o console.

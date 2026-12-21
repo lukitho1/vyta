@@ -2,10 +2,13 @@
    - A página (index.html) vem sempre da rede quando há conexão, para as atualizações chegarem na hora;
      sem conexão, usa a última cópia guardada.
    - Ícones e fotos vêm da cópia guardada e são atualizados em segundo plano.
+   - Conta e nuvem (Supabase): os pedidos vão sempre direto pela rede, nunca pelo cache.
+   - A biblioteca do Supabase (versão fixa no jsDelivr) fica guardada, para o app abrir sem internet.
    Ao mudar a lista abaixo, troque o número da versão para o celular baixar de novo. */
-const CACHE = 'vyta-v6';
+const CACHE = 'vyta-v7';
+const SB_JS = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png?v=3', './icon-512.png?v=3',
-  './icon-maskable-512.png?v=3', './apple-touch-icon.png?v=3', './favicon-32.png?v=3'];
+  './icon-maskable-512.png?v=3', './apple-touch-icon.png?v=3', './favicon-32.png?v=3', SB_JS];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => Promise.all(CORE.map(u => c.add(u).catch(() => null)))).then(() => self.skipWaiting()));
@@ -17,7 +20,16 @@ self.addEventListener('activate', e => {
 
 self.addEventListener('fetch', e => {
   const req = e.request, url = new URL(req.url);
-  if (req.method !== 'GET' || url.origin !== location.origin) return;
+  if (url.hostname.endsWith('.supabase.co') || url.hostname.endsWith('.supabase.in')) return;
+  if (req.method !== 'GET') return;
+  if (url.href === SB_JS) {
+    e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(res => {
+      if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
+      return res;
+    })));
+    return;
+  }
+  if (url.origin !== location.origin) return;
   const isPage = req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/');
   if (isPage) {
     e.respondWith(fetch(req).then(res => {
