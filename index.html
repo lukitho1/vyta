@@ -928,6 +928,26 @@ main.ox::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-g
 .dayc-vy{display:flex;flex-direction:column;align-items:center;gap:3px;flex:none}
 .dayc-st{font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);line-height:1}
 @media(prefers-reduced-motion:reduce){.vy-orb,.vy-aura{animation:none}}
+/* 22/12: guia na Vyta AI e foto na importação */
+.ai-guia{display:flex;flex-direction:column;gap:10px}
+.gchips{display:flex;flex-direction:column;gap:6px}
+.gchip{display:flex;align-items:center;gap:10px;width:100%;text-align:left;min-height:44px;padding:8px 12px;border-radius:14px;border:1px solid color-mix(in srgb,var(--lime) 60%,var(--line));background:var(--card);color:var(--ink);font:600 14px/1.3 Inter,sans-serif;cursor:pointer}
+.gchip svg{flex:none;color:var(--pri)}
+.ai-steps{margin:6px 0 2px;padding-left:22px;display:flex;flex-direction:column;gap:6px}
+.ai-steps li{line-height:1.45}
+.ai-map{margin:6px 0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+.ai-go{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 14px 0 16px;border:0;border-radius:12px;background:var(--lime);color:var(--lime-ink);font:700 14px Inter,sans-serif;cursor:pointer}
+.imp-img{display:flex;flex-direction:column;gap:8px}
+.imp-img[hidden]{display:none}
+.imp-ph{position:relative;display:block;width:100%;padding:0;border:0;border-radius:14px;overflow:hidden;background:#111;cursor:zoom-in}
+.imp-ph img{display:block;width:100%;max-height:300px;object-fit:contain}
+.imp-zb{position:absolute;right:8px;bottom:8px;display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:99px;background:rgba(0,0,0,.62);color:#fff;font-size:12px;font-weight:700}
+.imp-tip{font-size:13.5px;line-height:1.45;padding:10px 12px;border-radius:12px;background:var(--soft);color:var(--soft-ink)}
+.imp-zoom{position:fixed;inset:0;z-index:95;background:rgba(10,18,15,.95);display:flex;align-items:center;justify-content:center;padding:12px;overflow:auto}
+.imp-zoom img{max-width:100%;max-height:100%;object-fit:contain}
+.imp-zoom.x2{display:block}
+.imp-zoom.x2 img{max-width:none;max-height:none;width:220%}
+.imp-zx{position:fixed;top:max(12px,env(safe-area-inset-top));right:12px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;display:grid;place-items:center;cursor:pointer}
 </style>
 </head>
 <body>
@@ -1028,7 +1048,7 @@ function toast(t){const d=document.createElement('div');d.className='toast';d.se
 let SH_SKIP=0;
 const shOpen=()=>document.querySelectorAll('.sheet-bg').length;
 const shDrop=()=>setTimeout(()=>{if(!shOpen()){document.documentElement.classList.remove('sh-open');vpFix()}if(!shOpen()&&history.state&&history.state.vs){SH_SKIP++;history.back()}},0);
-addEventListener('popstate',()=>{if(SH_SKIP){SH_SKIP--;return}const bs=[...document.querySelectorAll('.sheet-bg')];if(bs.length){bs[bs.length-1].remove();if(bs.length===1)shDrop()}else{if(oxPop())return;shDrop()}});
+addEventListener('popstate',()=>{if(SH_SKIP){SH_SKIP--;return}const iz=document.querySelector('.imp-zoom');if(iz){iz.remove();return}const bs=[...document.querySelectorAll('.sheet-bg')];if(bs.length){bs[bs.length-1].remove();if(bs.length===1)shDrop()}else{if(oxPop())return;shDrop()}});
 new MutationObserver(ms=>{if(ms.some(m=>[...m.removedNodes].some(n=>n.classList&&n.classList.contains('sheet-bg'))))shDrop()}).observe(document.body,{childList:true});
 /* Janela (19/12, teste no iPhone): setinha de voltar sempre à vista; o foco vai para a setinha, para o teclado não abrir
    sozinho; a página de trás não rola enquanto a janela está aberta. */
@@ -1635,7 +1655,7 @@ function ox1Html(){const HM=ONBOARDING_MEDIA.hero,sd=!!(navigator.connection&&na
   const media=sd?ox1Mock():rm?`<img src="${HM.poster}" alt="">`:`<video id="ox1v" muted loop playsinline autoplay preload="auto" poster="${HM.poster}" disablepictureinpicture disableremoteplayback aria-hidden="true"><source src="${HM.video}" type="video/mp4"></video>`;
   return `<div class="ox1"><div class="ox1-wm" aria-label="Vyta">vyta<i>.</i></div><div class="ox1-ph" role="img" aria-label="O Vyta em uso: o dia de hoje, um hábito marcado, o rodízio de locais e os exames"><span class="ox1-notch" aria-hidden="true"></span>${media}</div>
 <h1 class="ox1-h">Tudo o que você faz pela sua saúde, em um só lugar</h1><p class="ox1-s">Organize peptídeos, suplementos, remédios e hábitos no seu ritmo e chegue à consulta com tudo em mãos.</p>
-<div id="auMsg" style="width:100%">${auMsgHtml()}</div><div class="ox1-b"><button type="button" class="ox-go" data-aut="criar">Começar</button><button type="button" class="ox-lnk" data-aut="entrar">Já tenho uma conta</button></div><p class="au-foot">O Vyta organiza sua rotina e não prescreve doses.</p></div>`}
+<div id="auMsg" style="width:100%">${auMsgHtml()}</div><div class="ox1-b"><button type="button" class="ox-go" data-aut="criar">Começar</button>${AU.restart?'<button type="button" class="ox-lnk" data-aut="fechar">Agora não</button>':'<button type="button" class="ox-lnk" data-aut="entrar">Já tenho uma conta</button>'}</div><p class="au-foot">O Vyta organiza sua rotina e não prescreve doses.</p></div>`}
 /* Tela 14: vídeo do cartão do topo. Fica a foto da trilha com economia de dados, com "reduzir movimento", se o vídeo
    falhar ou se o celular bloquear a reprodução automática (modo de pouca energia do iPhone). Aparece suave ao começar. */
 function ox14Vid(){const PV=ONBOARDING_MEDIA.plano,sd=!!(navigator.connection&&navigator.connection.saveData),rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1846,7 +1866,13 @@ function sanitizeState(s){if(!s)return 0;let ch=0;
 function resetSheet(){
   sheet(`<h2 style="font-size:20px">Zerar minha rotina?</h2><div class="sub"><b>Saem da rotina:</b> seus itens (suplementos, peptídeos e remédios), seus hábitos, o tratamento semanal e as marcações de hoje.</div><div class="sub"><b>Continuam:</b> seu nome, seu histórico (peso, exames, sintomas e os dias anteriores) e seus ajustes.</div>${DEMO?'':'<button class="link" id="rzBk" style="align-self:flex-start;padding:0">Fazer uma cópia de segurança antes</button>'}<button class="btn b1" id="rzGo" style="flex:none;background:var(--red);color:#fff">Zerar minha rotina</button><button class="btn b3" data-close style="flex:none">Cancelar</button>`,(el,close)=>{
     const bk=el.querySelector('#rzBk');if(bk)bk.onclick=()=>backupMake();
-    el.querySelector('#rzGo').onclick=()=>{resetRoutine();close();setTimeout(oxRestart,250)}})}
+    el.querySelector('#rzGo').onclick=()=>{resetRoutine();close();setTimeout(ACC&&!DEMO?ox1Restart:oxRestart,250)}})}
+/* Zerar com a conta conectada (22/12): volta pela Tela 01, com o vídeo, sem "Já tenho uma conta" (no lugar, "Agora não",
+   que volta para Hoje). "Começar" pula a tela de criar conta e vai direto à Tela 03; a rotina nova fica na conta já
+   conectada e o fim do cadastro entra em Hoje. Nas aberturas normais nada muda: quem tem rotina entra direto em Hoje. */
+function ox1Restart(){AU.restart=1;AU.err='';AU.ok='';showAuth('inicio')}
+function auClose(){const el=document.getElementById('auth');if(el)el.remove();document.documentElement.classList.remove('au-on');
+  ['app','tabs'].forEach(i=>{const n=document.getElementById(i);if(n){n.inert=false;n.removeAttribute('aria-hidden')}});AU.show=0;AU.restart=0;AU.tab='inicio'}
 function resetRoutine(){const dk=tday(),o=O();
   S.sups=[];S.habits=[];S.rx=null;S.pendRot=null;S.snooze={};S.notified=null;
   [S.supLog,S.habLog,S.dayLog,S.siteLog,S.checkin].forEach(L=>{if(L&&typeof L==='object')delete L[dk]});
@@ -2362,7 +2388,7 @@ R.inicio=()=>{
   const dL=mk?(abI.length?T2.concat(abI):tl).filter(x=>x.done&&!held(x)).sort((a,b)=>tK(a.at||'99:99')<tK(b.at||'99:99')?-1:1):[];
   const dB=dL.length?`<details class="rdone" id="rdone"${DONE_OPEN?' open':''}><summary><span class="tbi">${ic('check',16)}</span><b>Concluídos (${dL.length})</b><span class="rdone-c" aria-hidden="true">${ic('chev',16)}</span></summary>${dL.map(tlRow).join('')}</details>`:'';
   const allD=mk&&tl.length>0&&!tl.some(open);
-  const b4=lst||dB?`<section class="card rlist" aria-label="Sua rotina de hoje"><div class="between"><h2 style="font-size:17px">Sua rotina</h2><a href="#meu" class="link" style="min-height:36px;font-size:14px;text-decoration:none;display:flex;align-items:center">Editar</a></div>${hasSup?`<div class="vtog" role="group" aria-label="Organizar a rotina"><button type="button" data-hv="hora" aria-pressed="${!AV}">Por horário</button><button type="button" data-hv="abs" aria-pressed="${AV}">Por absorção</button></div>`:''}${lateNote(tl)}${lst||(allD?`<div class="rall">${ic('check',16)}<span>Tudo feito por hoje. Disciplina no seu ritmo.</span></div>`:'')}${dB}</section>`:'';
+  const b4=lst||dB?`<section class="card rlist" aria-label="Sua rotina de hoje"><div class="between"><h2 style="font-size:17px">Sua rotina</h2><a href="#meu" class="link" style="min-height:36px;font-size:14px;text-decoration:none;display:flex;align-items:center">Editar</a></div>${hasSup?`<div class="vtog" role="group" aria-label="Organizar a rotina"><button type="button" data-hv="hora" aria-pressed="${!AV}">Por horário</button><button type="button" data-hv="abs" aria-pressed="${AV}">Como tomar</button></div>`:''}${lateNote(tl)}${lst||(allD?`<div class="rall">${ic('check',16)}<span>Tudo feito por hoje. Disciplina no seu ritmo.</span></div>`:'')}${dB}</section>`:'';
   return `${b1}${b2v}${b3}${fraseCard()}${b4}${doseNote()}`;
 };
 /* 2º dia: motivação, atividade física e suplementos saem do cadastro e são perguntados aqui. */
@@ -3317,13 +3343,13 @@ const trlBio=(g,inB)=>{const bs=BIOH.filter(b=>b.tr.includes(g.id));if(!bs.lengt
   const row=b=>{const h=b.h&&HABS.find(x=>x.id===b.h),has=h&&S.habits.find(x=>x.hid===h.id),nt=b.nt&&b.nt[g.id];
     return `<div class="trl-row"><div class="trl-top"><span class="tic c-hab" aria-hidden="true">${ic(b.ic,17)}</span><div class="trl-b"><b>${esc(b.n)}</b><span class="sub">${h?(has?'Hábito':'Hábito · '+esc(habTime(h))):'Utensílio'}</span></div>${h?(has?inB('h',has.id,h.n):`<button class="trl-add" data-trlh="${h.id}" aria-label="Adicionar ${esc(b.n)} à rotina">${ic('plus',15)}Adicionar</button>`):''}</div><p class="trl-why">${esc(b.why)} ${esc(b.how)}</p>${nt?`<div class="trl-nt"><b>${esc(nt[0])}:</b> ${esc(nt[1])}</div>`:''}${b.at?`<details class="trl-at"><summary>Antes de usar</summary><p>${esc(b.at)}</p></details>`:''}</div>`};
   return `<section class="card" style="gap:0"><h2 style="font-size:17px">Biohacking e utensílios</h2><div class="sub" style="margin-bottom:4px">Hábitos e objetos simples para este objetivo.</div>${bs.map(row).join('')}</section>${g.id==='sono'?rinH():''}`};
-/* Blocos de absorção em Hoje: visão opcional "Por absorção" (S.hojeView='abs'). Os suplementos vão para um bloco (o
+/* Blocos de absorção em Hoje: visão opcional "Como tomar" (S.hojeView='abs'; antes "Por absorção"). Os suplementos vão para um bloco (o
    escolhido na tela do item, x.bloco, ou pelo nome e pela observação); peptídeos, remédios, hábitos e o resto ficam nos
    turnos de sempre. Só organiza a tela: não muda horário nem dose. */
-const ABS=[['jejum','Jejum','sun','Com o estômago vazio, alguns itens não disputam a absorção com a comida.'],
+const ABS=[['jejum','Em jejum','sun','Com o estômago vazio, alguns itens não disputam a absorção com a comida.'],
  ['gord','Com refeição gordurosa','food','D3, K2, CoQ10 e ômega 3 se dissolvem em gordura: com uma refeição que tenha gordura, o corpo absorve melhor.'],
  ['pre','Pré-treino','dumb','Perto do treino, o que você usa para energia e desempenho age na hora do exercício.'],
- ['noite','Noite','moon','À noite ficam os itens que ajudam a relaxar e a preparar o sono.']];
+ ['noite','Antes de dormir','moon','Antes de dormir ficam os itens que ajudam a relaxar e a preparar o sono.']];
 const ABS_RE={jejum:/jejum|estomago vazio|tirosina/,
  gord:/vitamina d|\bd3\b|\bk2\b|vitamina k|coq ?10|coenzima|ubiquinol|omega|oleo de peixe|krill|vitamina a\b|vitamina e\b|astaxantina|luteina|curcum/,
  pre:/cafeina|beta.?alanina|citrulina|creatina|eletrolit|taurina|beterraba/,
@@ -3541,7 +3567,7 @@ ${fqHTML()}
 ${x.vial?`<button type="button" class="btn b2" id="ivnew" style="flex:none">${ic('flask',16)}Abri um frasco novo</button>`:''}</div>
 <div class="warn" style="font-size:13px">A conta só converte a dose anotada acima, como a calculadora. Confira com o rótulo e com quem prescreveu. Se não bater, não aplique.</div></div></details>
 ${rx?'':`<label class="row" style="gap:10px;align-items:center;min-height:44px"><input type="checkbox" id="ipresc" ${x.presc?'checked':''} style="width:22px;height:22px;accent-color:var(--pri);flex:none"><span style="font-size:14px">Prescrito por um profissional<span class="sub" style="display:block">Aparece com o selo “Prescrito” e assim no resumo da consulta</span></span></label>`}
-<label class="f">Na rotina desde<input class="in" id="isd" type="date" max="${tday()}" value="${esc(id?(x.start_date||''):tday())}"><span class="sub" id="isdT">${esc(sdTxt(id?x:{start_date:tday()}))}</span></label>${!rx&&!pep&&!x.skin?`<div class="f"><span>Bloco em Hoje <span class="sub">(visão por absorção)</span></span><div class="chips" id="iblk">${[['','Automático'],...ABS.map(a=>[a[0],a[1]]),['nenhum','Nenhum']].map(([k,t])=>`<button type="button" class="chip ${(x.bloco||'')===k?'on':''}" data-blk="${k}">${t}</button>`).join('')}</div></div>`:''}
+<label class="f">Na rotina desde<input class="in" id="isd" type="date" max="${tday()}" value="${esc(id?(x.start_date||''):tday())}"><span class="sub" id="isdT">${esc(sdTxt(id?x:{start_date:tday()}))}</span></label>${!rx&&!pep&&!x.skin?`<div class="f"><span>Bloco em Hoje <span class="sub">(visão Como tomar)</span></span><div class="chips" id="iblk">${[['','Automático'],...ABS.map(a=>[a[0],a[1]]),['nenhum','Nenhum']].map(([k,t])=>`<button type="button" class="chip ${(x.bloco||'')===k?'on':''}" data-blk="${k}">${t}</button>`).join('')}</div></div>`:''}
 <label class="f">Observação (opcional)<input class="in" id="inote" maxlength="80" value="${esc(x.note||'')}" placeholder="${rx?'Ex.: em jejum, com água':'Ex.: junto do café da manhã'}"></label>
 <button class="btn b1" id="iok" style="flex:none">${id?'Salvar':'Adicionar à rotina'}</button>${id?`<button class="btn b3" id="idel" style="flex:none;color:var(--red)">Remover do protocolo</button>`:''}`,(el,close)=>{
     const $=q=>el.querySelector(q);
@@ -4310,14 +4336,34 @@ async function pdfText(file){const lib=await loadPdfJs(),doc=await lib.getDocume
   return out.join('\n')}
 const KIND_L={sup:'Suplemento',pep:'Peptídeo',rx:'Prescrito'};
 function impWhen(d){return d.kind==='sup'&&!d.exact?[...new Set(d.times.map(turnoOf))].join(' e '):d.times.join(' e ')}
+/* Foto da receita ou print do WhatsApp na importação (22/12, piloto sem custo de API): a imagem fica em destaque no topo,
+   com toque para ampliar, e a instrução de copiar o texto com o Texto ao Vivo (iPhone) ou o Google Lens (Android) e colar no
+   campo. A leitura continua pelo impParse e a revisão (impReview) é obrigatória. A imagem fica só na memória, nada é salvo. */
+function impShowImg(el,f){const box=el.querySelector('#impImg');if(!box)return;
+  try{if(box.dataset.url)URL.revokeObjectURL(box.dataset.url)}catch(e){}
+  const u=URL.createObjectURL(f);box.dataset.url=u;
+  box.innerHTML=`<button type="button" class="imp-ph" id="impZ" aria-label="Ampliar a imagem"><img src="${u}" alt="Foto ou print do protocolo"><span class="imp-zb">${ic('eye',14)}Toque para ampliar</span></button><div class="imp-tip"><b>Copie o texto da imagem:</b> no iPhone, abra a foto no app Fotos, toque e segure sobre o texto (Texto ao Vivo) e escolha Copiar. No Android, abra a foto com o Google Lens, toque em Texto e depois em Copiar. Cole no campo abaixo e toque em <b>Ler o texto colado</b>.</div>`;
+  box.hidden=false;
+  const img=box.querySelector('img');img.onerror=()=>{const b=box.querySelector('.imp-ph');if(b)b.outerHTML='<div class="imp-tip">Não consegui mostrar esta imagem aqui. Você ainda pode copiar o texto dela pela galeria do celular e colar abaixo.</div>'};
+  box.querySelector('#impZ').onclick=()=>impZoom(u);
+  const m=el.querySelector('#impm');if(m)m.textContent='';
+  try{box.scrollIntoView({block:'start',behavior:'smooth'})}catch(e){}}
+function impZoom(u){const z=document.createElement('div');z.className='imp-zoom';z.setAttribute('role','dialog');z.setAttribute('aria-label','Imagem ampliada. Toque na imagem para aumentar mais; no X, para fechar.');
+  z.innerHTML=`<img src="${u}" alt=""><button type="button" class="imp-zx" aria-label="Fechar">${ic('x',22)}</button>`;
+  try{history.pushState({vz:1},'')}catch(e){}
+  const shut=()=>{if(!z.isConnected)return;z.remove();if(history.state&&history.state.vz){SH_SKIP++;history.back()}};
+  z.addEventListener('click',e=>{if(e.target.closest('.imp-zx')||e.target===z){shut();return}if(e.target.tagName==='IMG')z.classList.toggle('x2')});
+  document.body.appendChild(z)}
 function importSheet(){
-  sheet(`<h2 style="font-size:20px">Importar protocolo</h2><div class="sub">Envie o PDF do protocolo ou cole o texto. O Vyta lê no próprio celular e mostra lado a lado o original e como fica no app, para você conferir antes de criar a rotina.</div>
-<input type="file" id="impf" accept="application/pdf,.pdf,text/plain,.txt" hidden><button class="btn b1" id="impPdf" style="flex:none">${ic('doc',18)}Escolher PDF</button>
+  sheet(`<h2 style="font-size:20px">Importar protocolo</h2><div id="impImg" class="imp-img" hidden></div><div class="sub">Envie o PDF do protocolo, uma foto da receita ou um print do WhatsApp, ou cole o texto. O Vyta lê no próprio celular e mostra lado a lado o original e como fica no app, para você conferir antes de criar a rotina.</div>
+<input type="file" id="impf" accept="application/pdf,.pdf,text/plain,.txt,image/*" hidden><button class="btn b1" id="impPdf" style="flex:none">${ic('doc',18)}Escolher PDF, foto ou print</button>
 <label class="f">Ou cole o texto do protocolo<textarea class="in" id="impt" rows="6" style="min-height:130px;padding-top:12px" placeholder="Ex.: Manhã (em jejum): Vitamina D3 2.000 UI&#10;Noite: Magnésio 300 mg"></textarea></label>
 <div id="impm" class="sub"></div><button class="btn b2" id="impGo" style="flex:none">Ler o texto colado</button><button class="btn b3" data-close style="flex:none">Cancelar</button>`,(el,close)=>{
     const msg=el.querySelector('#impm'),go=txt=>{const r=impParse(txt);if(!r.items.length&&!r.unk.length){msg.innerHTML='<div class="warn">Não encontrei itens nesse texto. Confira se é o protocolo certo ou cole o texto.</div>';return}close();impReview(r,txt)};
     el.querySelector('#impPdf').onclick=()=>el.querySelector('#impf').click();
-    el.querySelector('#impf').onchange=async e=>{const f=e.target.files[0];if(!f)return;msg.textContent='Lendo o arquivo…';
+    el.querySelector('#impf').onchange=async e=>{const f=e.target.files[0];if(!f)return;
+      if(/^image\//i.test(f.type)||/\.(jpe?g|png|heic|heif|webp|gif)$/i.test(f.name)){impShowImg(el,f);e.target.value='';return}
+      msg.textContent='Lendo o arquivo…';
       try{const txt=/pdf$/i.test(f.type)||/\.pdf$/i.test(f.name)?await pdfText(f):await f.text();
         if(!txt.trim()){msg.innerHTML='<div class="warn">Este PDF parece ser uma imagem (escaneado), e o leitor do aparelho só lê texto. Copie o texto e cole aqui, ou use outro arquivo.</div>';return}
         go(txt)}catch(err){msg.innerHTML=`<div class="warn">${esc(err.message||'Não consegui ler este arquivo.')}</div>`}};
@@ -4507,6 +4553,75 @@ function pepEdu(pk,dose){const b=pepBrief(pk),sel=pk.selos||[],lc=x=>/^[A-ZÀ-Ú
   const ev=sel.includes('fda')?'★★ princípio ativo aprovado pela FDA.':sel.includes('estudos')?'★ base robusta de estudos clínicos ou uso documentado há décadas.':'limitado, em geral estudos em animais ou pequenos estudos em pessoas.';
   const at=(pk.atua||[]).length?' Onde atua: '+pk.atua.map(x=>esc(lc(x))).join(', ')+'.':'';
   return `<b>${esc(pk.nome)}</b>${pk.classe?' · '+esc(pk.classe):''}${b[0]?'<br>'+esc(b[0]):''}<br><b>Como age:</b> ${esc(pk.oque||pk.resumo||'')}${at}<br><b>O que os estudos mostram:</b> ${b[1]?esc(b[1])+' ':''}Nível de evidência: ${ev}<br><b>Doses descritas nos estudos:</b> ${esc(pepLit(pk)[0])}${pepLit(pk)[1]?' <i>('+esc(pepLit(pk)[1])+')</i>':''}<br><b>No Brasil:</b> ${esc(pk.br||'sem registro na Anvisa para uso humano.')}${dose?'<br><b>Sobre a sua dose:</b> o que um estudo usou não é uma indicação para você. Quem define a sua dose é quem prescreve e acompanha você. Se você já usa, registre a sua em Meu Protocolo: o app lembra nos horários e leva ao resumo. Guardei a pergunta no seu resumo para a consulta.':''}<span class="src">Ficha ${esc(pk.nome)} na biblioteca Vyta · Referência educativa da literatura. Não substitui avaliação ou prescrição individual.</span>`}
+/* Guia do app na Vyta AI (22/12): dúvida de uso vira 2 ou 3 passos numerados, dizendo onde tocar, e um botão na própria
+   bolha que abre a tela certa (terceiro campo 'p' = botão principal, em lima). Tudo local, sem custo de API. Vem depois dos
+   alertas de crise e urgência e das combinações, e nunca responde pergunta de dose (essa segue a regra de sempre). Não
+   sugere peptídeo nem Azul de Metileno: eles continuam só na Biblioteca e no registro do que a pessoa já usa. Skincare e o
+   guia do rótulo só quando a pessoa pergunta. */
+const AI_GUIA=[['Como adiciono um suplemento ou hábito?','plus'],['Como importo meu protocolo?','doc'],['Como organizo minha rotina por horário ou como tomar?','clock'],['Como faço meu check-in e registro o dia?','check']];
+const aiSteps=(t,xs)=>`<b>${t}</b><ol class="ai-steps">${xs.map(x=>`<li>${x}</li>`).join('')}</ol>`;
+const aiPerfil='Toque na sua foto ou nas suas iniciais, no canto de cima, para abrir o <b>Perfil</b>.';
+function aiHelp(n){
+  const re=r=>r.test(n),usar=re(/\b(como|onde|cade|quero|queria|preciso|consigo|da pra|tem como|nao (sei|consigo|acho)|me (ensina|mostra|ajuda|explica))\b/),words=n.split(/\s+/).filter(Boolean).length;
+  if(re(/\b(posso|devo|deveria|pode) (aumentar|diminuir|reduzir|mudar|trocar|tomar|usar|aplicar|parar|misturar|juntar)\b|\bqual (a |e a )?(dose|dosagem)\b|\bquanto (eu )?(tomo|uso|aplico|devo|preciso)\b|\bquantas? (mg|mcg|ui|capsulas?|gotas)\b/)||re(/metileno/))return null;
+  const R=(h,a)=>({tag:'conversa',h,a});
+  if(re(/(envi|import|sub|lanc|registr|coloc|guard|ler)\w* .*\b(exame|exames|laudo)\b|onde (ficam|vejo|acho) (os |meus )?exames/))
+    return R(aiSteps('Para guardar um exame:',['Toque em <b>Meu Protocolo</b>, na barra de baixo, e depois na aba <b>Exames</b>.','Envie o PDF do laudo ou digite os valores. Confira e salve: o Vyta mostra a faixa impressa no laudo, sem fazer diagnóstico.']),[['Ir para Exames','#exames','p']]);
+  if(!re(/resumo|relatorio/)&&re(/(import|sub|carreg|envi|mand|traz|jog|ler)\w* .*\b(protocolo|receita|prescricao|pdf|print|whatsapp|zap)\b|\bprotocolo\b .*\b(pdf|print|whatsapp|foto)\b|\bimporta(r|cao)\b|\bfoto da receita\b/))
+    return R(aiSteps('Para importar o seu protocolo:',['Toque em <b>Meu Protocolo</b>, na barra de baixo, e depois em <b>Importar protocolo</b>.','Escolha o <b>PDF</b>, uma <b>foto da receita</b> ou um <b>print do WhatsApp</b>, ou cole o texto copiado. Na foto, o Vyta mostra a imagem para você copiar o texto dela e colar.','Confira item por item na revisão, marque <b>Conferi item por item</b> e salve.']),[['Abrir Importar protocolo','import','p']]);
+  if((re(/como tomar|absorc|por horario|visao por|modo de ver/)&&re(/organiz|rotina|\baba\b|\bhoje\b|visao|alternar|mudar|trocar|\bmodo\b|bloco|exib|mostrar|\bve(r|jo)\b/)&&!re(/magnesio|ferro|zinco|calcio|vitamina|omega|creatina|cafeina|remedio|peptid/))||re(/^(o que e |o que significa |e o que )?(a |o |por |modo |visao )?(absorcao|como tomar|por horario)\??$/)){
+    const has=(S.sups||[]).some(x=>!x.skin&&!isPep(x)&&!isRx(x));
+    return R(aiSteps('Para organizar a sua rotina em Hoje:',['Toque em <b>Hoje</b> e desça até <b>Sua rotina</b>.','Toque em <b>Por horário</b> para ver na ordem do dia, ou em <b>Como tomar</b> para ver os suplementos juntos pelo jeito de tomar: em jejum, com refeição gordurosa, pré-treino e antes de dormir.','Na tela de cada suplemento, em <b>Bloco em Hoje</b>, dá para escolher o bloco dele.'])+(has?'':'<div class="sub" style="margin-top:6px">A escolha aparece em Hoje quando há suplementos na sua rotina.</div>'),has?[['Ver em Como tomar','hvabs','p'],['Ver por horário','hvhora']]:[['Adicionar suplementos','pick','p']]);
+  }
+  if(re(/check[- ]?in|\b(registr|marc|fech|anot|preench|faz)\w* (o |meu |do )?dia\b(?! d[ae] aplicac)|como foi (o meu dia|meu dia|hoje)|\bfiz (tudo|parte)\b|\bmarc\w* (que |o que )?(tomei|fiz|usei)\b|\bmarc\w* (um |o |cada |os |meus? )?(item|itens|habitos?)\b/)){
+    if(S.track==='dia')return R(aiSteps('Para registrar o dia:',['Em <b>Hoje</b>, no cartão <b>Seu dia</b>, responda <b>Como foi hoje?</b> com Fiz tudo, Fiz parte ou Não deu.','O check-in de 30 segundos (sono, energia, enjoo e humor) também fica em Hoje, quando você quiser.']),[['Fazer Check-in agora','checkin','p'],['Ir para Hoje','#inicio']]);
+    return R(aiSteps('Para fazer o check-in e registrar o dia:',['Em <b>Hoje</b>, toque em <b>Check-in</b>: são quatro perguntas rápidas, de sim ou não.','Ao longo do dia, toque no <b>círculo</b> de cada item quando fizer, ou em <b>Registrar agora</b>, no cartão do topo.','Para sintoma, peso, água ou uma nota, use o botão <b>Registrar</b>, também em Hoje.']),[['Fazer Check-in agora','checkin','p'],['Ir para Hoje','#inicio']]);
+  }
+  if(usar&&re(/(registr|marc|anot|lanc|fiz|fazer|faco)\w* .*\b(aplicac\w*|injec\w*)\b/))
+    return R(aiSteps('Para registrar uma aplicação:',['No dia da aplicação, o cartão do topo de <b>Hoje</b> mostra a aplicação: toque em <b>Registrar</b>.','Em outro momento, toque em <b>Registrar</b>, também em Hoje, e escolha <b>Aplicação</b>. O Vyta sugere o próximo local do rodízio.']),[['Abrir Registrar','fab','p'],['Ir para Hoje','#inicio']]);
+  if(usar&&re(/(registr|marc|anot|coloc|adicion|lanc|cont)\w* .*\bagua\b|\bagua\b .*(registr|marc|anot|coloc|adicion|lanc)|copos? de agua/)){
+    const on=extraOn('agua');
+    return R(on?aiSteps('Para registrar a água:',['Em <b>Hoje</b>, no cartão <b>Água</b>, toque em <b>+250 mL</b> a cada copo.','Se marcou a mais, toque no botão de menos. A meta do dia aparece no próprio cartão.']):aiSteps('Para registrar a água:',['Em <b>Meu Protocolo</b>, na aba <b>Hábitos</b>, ligue a água em <b>Também acompanhar em Hoje</b>.','Depois, em <b>Hoje</b>, toque em <b>+250 mL</b> a cada copo.']),on?[['Registrar 250 mL agora','agua','p'],['Ir para Hoje','#inicio']]:[['Ir para Hábitos','#habitos','p']]);
+  }
+  if(usar&&re(/(registr|marc|anot|coloc|lanc|adicion|inform)\w* .*\b(sintoma|sintomas|peso|enjoo|nausea|nota|anotacao)\b|\b(sintoma|peso|enjoo)\b .*(registr|marc|anot|lanc)/))
+    return R(aiSteps('Para anotar sintoma, peso ou uma nota:',['Em <b>Hoje</b>, toque em <b>Registrar</b>.','Escolha <b>Sintoma</b>, <b>Peso</b> ou <b>Nota</b> e salve. Tudo vai para a Evolução e, se você escolher, para o resumo da consulta.']),[['Abrir Registrar','fab','p'],['Registrar sintoma','sintoma'],['Registrar peso','peso']]);
+  if((re(/evolucao|constancia|estagio|dias ativos|sequencia de dias|conquista|trofeu|meus pontos/)&&(usar||re(/o que (e|significa|sao)|significa|funciona|aumenta|sobe|cresce|muda|acompanh/)))||(re(/\bvy\b/)&&re(/estagio|nivel|cresce|brilh|apag|orbita|faisca|constancia|pausa/))||(re(/\b(faisca|orbita)\b/)&&re(/o que|significa|como/))){
+    const v=vyStage();
+    return R(aiSteps('Para acompanhar a sua evolução:',['Toque em <b>Evolução</b>, na barra de baixo: lá ficam a constância, os check-ins, os sintomas e os registros.',`Em <b>Hoje</b>, o Vy mostra o estágio pelos dias ativos: Faísca, Pulso (7 dias), Órbita (21) e Constância (60). Hoje o seu está em <b>${v.name}</b>, com ${v.days} ${v.days===1?'dia ativo':'dias ativos'}. Um dia sem marcar não tira o estágio: o Vy só fica em pausa.`,'Os pontos e o nível ficam em <b>Conquistas</b>.']),[['Ver a Evolução','#progresso','p'],['Ver conquistas','#conquistas']]);
+  }
+  if(re(/(mud|troc|alter|ajust|edit|escolh|defin)\w* .*\b(objetivo|foco)\b/))
+    return R(aiSteps('Para trocar o objetivo principal:',[aiPerfil,'Toque em <b>Objetivo principal</b> e escolha o novo. As sugestões de hábitos e da Vyta AI mudam junto.']),[['Trocar objetivo','goal','p']]);
+  if(re(/(mud|troc|alter|ajust|edit|configur|defin|coloc|acert)\w* .*\b(acordar|acordo|dormir|durmo|deitar|deito)\b|horarios? de (acordar|dormir)|hora de (acordar|dormir)|meus horarios/)&&!re(/magnesio|melatonina|remedio|suplement|vitamina|\bitem\b|peptid/))
+    return R(aiSteps('Para ajustar os horários de acordar e dormir:',['Toque em <b>Meu Protocolo</b> e depois na aba <b>Hábitos</b>.','No topo, toque em <b>Seus horários</b> e escolha os novos. Os hábitos que dependem deles acompanham.']),[['Ajustar meus horários','sleep','p']]);
+  if(usar&&re(/(mud|troc|alter|ajust|edit)\w* .*\b(horario|hora|dias?)\b (do|da|de um|de uma|dos|das|de)\b/))
+    return R(aiSteps('Para mudar o horário ou os dias de um item:',['Em <b>Meu Protocolo</b>, na aba <b>Itens</b>, toque no item.','Ajuste o horário e os dias e toque em <b>Salvar</b>.']),[['Ir para Meu Protocolo','#meu','p']]);
+  if(re(/\b(foto|imagem) (de |do |no )?perfil\b|\bminha foto\b|\bavatar\b/))
+    return R(aiSteps('Para trocar a foto de perfil:',['Toque na sua foto ou nas suas iniciais, no canto de cima.','No Perfil, toque na foto para escolher outra ou tirar a atual.']),[['Trocar foto','photo','p']]);
+  if(re(/\b(som|sons|barulho|audio)\b/)&&re(/\b(app|vyta|ligar|ligo|desligar|desligo|tirar|tiro|ativar|silenci\w*|mudo|toca|tocar)\b/))
+    return R(aiSteps('Para ligar ou desligar os sons:',[aiPerfil,'Em <b>Aparência e sons</b>, use a chave <b>Sons do app</b>. Ali também fica <b>Ver abertura</b>.']),[['Abrir o Perfil','#perfil','p']]);
+  if(re(/\b(tema|modo escuro|modo claro|tela escura|tela clara|aparencia)\b/)&&(usar||re(/\b(mud|troc|ativ|lig|desl)\w*/)))
+    return R(aiSteps('Para trocar o tema:',[aiPerfil,'Em <b>Aparência e sons</b>, escolha <b>Automático</b> (igual ao celular), <b>Claro</b> ou <b>Escuro</b>.']),[['Abrir o Perfil','#perfil','p']]);
+  if(re(/\b(lembretes?|notificac\w*|alarmes?)\b/)&&(usar||re(/\b(ativ|lig|desl|receb|aparec|cheg|toc|funcion)\w*/)))
+    return R(aiSteps('Para receber os lembretes:',[aiPerfil,'Em <b>Ajustes</b>, toque em <b>Notificações e calendário</b> e em <b>Ativar</b>. Nesta versão de teste, o aviso aparece com o Vyta aberto ou minimizado.','Para o celular avisar mesmo com o app fechado, coloque os lembretes no calendário, na mesma tela.']),[['Abrir Notificações','notif','p']]);
+  if(re(/\b(sair|saio|deslog\w*|logout|desconect\w*)\b.*\b(conta|app|vyta)\b|\bsair da conta\b|\btrocar (de )?conta\b|\boutra conta\b|\bmudar de conta\b|\bentrar com outr|sincroniz|\bnuvem\b|meus dados .*(salv|segur|perd)|perder (os |meus )?(dados|registros)|celular novo|outro celular|trocar de celular/))
+    return R(aiSteps('Sua conta e a nuvem:',[aiPerfil,'Em <b>Minha conta</b>, o selo mostra se está <b>Sincronizado na nuvem</b>. Ali ficam <b>Sair da conta</b> e <b>Trocar de conta</b>.','Os seus registros ficam na conta e voltam quando você entra em outro celular. As fotos ficam só no aparelho.']),[['Abrir Minha conta','#perfil','p']]);
+  if(re(/tela (inicial|de inicio)|\binstal\w*|baixar o (app|vyta)|icone do (app|vyta)/)&&(usar||re(/\b(ter|por|fica)\b/)))
+    return R(aiSteps('Para colocar o Vyta na tela inicial:',['No iPhone, abra o Vyta no Safari, toque em <b>Compartilhar</b> e em <b>Adicionar à Tela de Início</b>.','No Android, no menu do navegador, toque em <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>. Depois, abra o Vyta pelo ícone novo.']),[['Ver o passo a passo','install','p']]);
+  if(re(/skin ?care|rotina de (skin|pele)|passos de (skin|pele)|cuidad\w* (com a|da) pele/)&&(usar||re(/ativ|mont|adicion|coloc|\bter\b/)))
+    return R(aiSteps('Para montar o skincare de manhã e noite:',['Em <b>Meu Protocolo</b>, na aba <b>Itens</b>, toque em <b>Adicionar</b> e abra a aba <b>Skincare</b>.','Toque em <b>Escolher os essenciais</b> da manhã ou da noite e em <b>Adicionar</b>. Também dá pela trilha <b>Pele</b>, na aba Trilhas.']),[['Abrir Skincare','pickskin','p'],['Ver a trilha Pele','#trilha-pele']]);
+  if(re(/\brotulo\b|verso do (pote|frasco|produto|suplemento)|tabela nutricional|ler (o )?verso/))
+    return R(aiSteps('Para ler o verso do rótulo:',['Toque em <b>Evolução</b>, na barra de baixo, e depois em <b>Aprender</b>.','Abra <b>Rótulos</b>: são quatro pontos rápidos, como o magnésio elementar e o ômega 3 na forma TG com selo IFOS.']),[['Abrir o guia do rótulo','#rotulo','p']]);
+  if((usar&&re(/\b(adicion|inclu|coloc|cadastr|mont|acrescent|registr|ponh)\w* .*\b(suplementos?|habitos?|item|itens|vitaminas?|remedios?|medicamentos?|rotina|protocolo|peptideos?)\b|\b(botar|boto|criar|crio) .*\b(suplementos?|habitos?|item|itens|rotina|protocolo)\b/))||re(/^(adicionar|incluir|colocar|cadastrar|montar|criar|novo|nova) .{0,40}\b(suplementos?|habitos?|item|itens|remedios?|protocolo|rotina)\b/)||(re(/\b(como|onde|quero|queria|consigo|da pra|tem como)\b/)&&re(/\b(adicion|inclu|coloc|cadastr|acrescent|ponh)\w*|\bbot(ar|o)\b/)&&!re(/\b(devo|deveria|preciso|vale a pena|recomend\w*|indic\w*|e bom|faz bem)\b/))){
+    const rx=re(/remedio|receita|medicamento/),pp=re(/peptid/);
+    return R(aiSteps('Para adicionar um suplemento ou hábito:',['Toque em <b>Meu Protocolo</b>, na barra de baixo. Na aba <b>Itens</b>, toque em <b>Adicionar</b> e escolha na lista, ou digite o nome.','Para hábitos, abra a aba <b>Hábitos</b> e toque em <b>Adicionar</b>: eles já vêm nos seus horários de acordar e dormir.','Depois, toque no item para anotar a dose que você usa e o horário. O Vyta não indica doses.'])
+      +(rx?'<div class="sub" style="margin-top:6px">Remédio com receita: em Itens, toque em <b>Remédio com receita</b> e anote a dose como está na receita.</div>':'')
+      +(pp?'<div class="sub" style="margin-top:6px">Peptídeo que você já usa: registre em Adicionar, na aba Peptídeos, com a dose indicada por quem prescreveu. As fichas ficam em Evolução, Aprender, Biblioteca.</div>':''),
+      rx?[['Adicionar remédio com receita','rx','p'],['Ir para Adicionar itens','pick']]:[['Ir para Adicionar itens','pick','p'],['Escolher hábitos','habs']]);
+  }
+  if(re(/como (eu )?(uso|usar|mexo|mexer) (o |no |este |esse )?(app|aplicativo|vyta)\b|como (o )?(app|aplicativo|vyta) funciona|como funciona o (app|aplicativo|vyta)|\b(estou|to|fiquei) perdid|\bme perdi\b|nao sei (usar|mexer)|nao entendi (o app|o vyta|nada)|\btutorial\b|\bme guia\b|guia do app|primeiros passos|por onde (eu )?comec|o que da (pra|para) fazer|(pra|para) que serve o (app|vyta)|o que o (vyta|app) faz/)||/^(ajuda|help|como usar|guia|socorro no app)\??$/.test(n.trim()))
+    return R(`<b>O Vyta em 1 minuto:</b><ul class="ai-map"><li><b>Hoje</b>: o que fazer agora. Toque no círculo de cada item quando fizer.</li><li><b>Meu Protocolo</b>: seus itens, hábitos, trilhas e exames.</li><li><b>Vyta AI</b>: dúvidas e o resumo para a consulta.</li><li><b>Comunidade</b>: conversas com outras pessoas.</li><li><b>Evolução</b>: sua constância, os check-ins e o Aprender.</li></ul>Para começar, monte ou importe o seu protocolo. Depois, registre o seu dia em Hoje.`,[['Montar ou importar protocolo','#meu','p'],['Registrar o dia','#inicio']]);
+  return null
+}
 function aiAnswer(q){
   const n=slangN(norm(q)),has=(...w)=>w.some(x=>n.includes(x)),src=(t)=>`<span class="src">Fonte: ${t}</span>`;
   if(isCrisis(q))return {tag:'alerta',h:CRISE_H,a:[]};
@@ -4517,6 +4632,7 @@ function aiAnswer(q){
     const L=protoAlerts().filter(a=>!ment.length||a.ids.some(i=>ment.includes(i)));if(has('junto','combina','interac'))noteQuestion(q);
     return {tag:has('junto','combina','interac')?'duvida':'conversa',h:L.length?`Na lista de combinações que o Vyta confere, encontrei <b>${L.length} ponto${L.length>1?'s':''} para conferir</b> no seu protocolo:<ul>${L.map(a=>`<li><b>${esc(a.t)}</b>: ${esc(a.w)}</li>`).join('')}</ul>Em Meu Protocolo, cada um tem a opção de ajustar ou levar para a consulta.${has('junto','combina','interac')?' Também anotei a sua pergunta no resumo da consulta.':''} ${AL_NOTE}`:`Não encontrei pontos de atenção no seu protocolo, na lista de combinações que o Vyta confere.${has('junto','combina','interac')?' Anotei a sua pergunta no resumo da consulta, para confirmar com quem acompanha você.':''} ${AL_NOTE}`,a:[['Ver Meu Protocolo','#meu']]};
   }
+  {const g=aiHelp(n);if(g)return g}
   const wb=t=>new RegExp('(^|[^a-z0-9])'+t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'($|[^a-z0-9])').test(n);const pk=KBI.find(p=>p.slug!=='agua-bac'&&(wb(norm(p.nome))||wb(p.slug.replace(/-/g,' '))||wb(p.slug)));
   /* Reconstituir, guardar e rodízio (20/12): resume o guia geral do app, que já existia; nunca diz volume nem dose. */
   if(has('guardar','armazen','conserv','geladeira','temperatura','fora da geladeira')&&(!!pk||has('frasco','peptid','caneta','reconstitu','ampola','seringa','aplicac')))
@@ -4552,7 +4668,7 @@ function aiAnswer(q){
     const out=examOut(e),nr=e.items.filter(i=>i.min==null&&i.max==null);return {tag:'relato',h:`No exame de <b>${fmtD(e.date)}</b>, ${e.items.length} marcadores foram registrados.${out.length?` Fora da faixa impressa no laudo:<ul>${out.map(i=>`<li>${esc(mName(i))}: ${br(i.v)} ${esc(i.u)} (${mStatus(i)} da faixa do laudo, que é ${refTxt(i)})</li>`).join('')}</ul>Estar fora da faixa não é diagnóstico: quem interpreta é o seu médico.`:nr.length<e.items.length?' Os que têm faixa no laudo estão dentro dela.':''}${nr.length?` ${nr.length===1?'Um marcador está':nr.length+' marcadores estão'} <b>sem faixa de referência informada</b> (${nr.map(i=>esc(mName(i))).join(', ')}): sem a faixa, não dá para comparar.`:''}${src('exame de '+fmtD(e.date))}<span class="src">Uso educativo · não é orientação médica</span>`,a:[['Ver exames','#exames'],['Ver resumo','resumo']]}}
   const sintQ=has('nause','enjoo','enjo','constip','intestino','azia','vomit','diarr');
   if(pk&&!sintQ&&has('efeito','colateral','reacao','reacoes'))return {tag:'conversa',h:`Os efeitos observados nos estudos com <b>${esc(pk.nome)}</b> estão na ficha, com a qualidade da evidência. Se você sentir algo, registre o sintoma: ele entra no resumo para a consulta. Se for forte ou não passar, fale com quem prescreveu.${src('biblioteca Vyta · ficha '+esc(pk.nome))}<span class="src">Uso educativo · não é orientação médica</span>`,a:[['Ver ficha','#pep-'+pk.slug],['Registrar sintoma','sintoma'],['Sinais de alerta','#art-alerta']]};
-  if(pk&&!sintQ)return {h:pepEdu(pk,0),a:[['Ver ficha','#pep-'+pk.slug],['Reconstituir com segurança','#art-reconstituicao'],['Sinais de alerta','#art-alerta']]};
+  if(pk&&!sintQ)return {h:pepEdu(pk,0),a:[['Ver ficha','#pep-'+pk.slug],...(pk.cat==='outros'?[]:[['Reconstituir com segurança','#art-reconstituicao']]),['Sinais de alerta','#art-alerta']]};
   if(has('peptid'))return {h:`A <b>biblioteca de peptídeos</b> reúne ${KBI.filter(p=>p.cat!=='outros').length} peptídeos: o que é, como age, a qualidade da evidência, as doses descritas nos estudos e a situação no Brasil. Pergunte por um nome, por exemplo “o que é BPC-157?”.`,a:[['Abrir biblioteca','#peptideos']]};
   if(has('resumo','consulta','relatorio','levar ao medico','nutricionista'))
     return {h:`Montei o resumo com os seus registros. Você revisa e escolhe se quer compartilhar.`,a:[['Abrir resumo','resumo']]};
@@ -4581,7 +4697,7 @@ function aiAnswer(q){
   if(has('agua','hidrat')){const w=S.water[tday()]||0;return {h:`Hoje você registrou <b>${br(w/1000,2)} L</b> de ${br(G().water/1000,1)} L. ${w>=G().water?'Meta batida!':'Faltam cerca de '+Math.ceil((G().water-w)/250)+' copos de 250 mL.'}${src('registro de água · hoje')}`,a:[['+1 copo','agua']]}}
   if(has('protein','comer','refei','dieta','receita','cardapio','fome')){const ms=mealsToday();return {h:`Hoje: <b>${sum(ms,'kcal')}${G().kcal?' de '+G().kcal:''} kcal</b> e <b>${sum(ms,'p')}${G().p?' de '+G().p:''} g</b> de proteína, em ${ms.length} refeição(ões). Sugestão do cardápio para o próximo horário: <b>${slotRec(new Date().getHours()<10?'Café da manhã':new Date().getHours()<15?'Almoço':new Date().getHours()<18?'Lanche':'Jantar').t}</b>.${src('registros de refeição · hoje')}`,a:[['Ver nutrição','#dieta']]}}
   if(has('suplement','vitamin','creatina','omega','magnesio'))
-    return {h:`Eu organizo os suplementos que você já usa, mas não indico novos nem quantidades. Hoje: <b>${(S.supLog[tday()]||[]).length} de ${S.sups.length}</b> registrados.${S.sups.length?'':' Adicione os seus em Rotina.'} Antes de começar algo novo, converse com seu médico ou nutricionista.`,a:[['Ver rotina','#rotina']]};
+    return {h:`Eu organizo os suplementos que você já usa, mas não indico novos nem quantidades. Hoje: <b>${(S.supLog[tday()]||[]).length} de ${S.sups.length}</b> registrados.${S.sups.length?'':' Adicione os seus em Meu Protocolo.'} Antes de começar algo novo, converse com seu médico ou nutricionista.`,a:[['Ver rotina','#rotina']]};
   if(has('ponto','nivel','conquista','recompensa','premio')){const p=points(),lv=levelOf(p),st=streak();return {h:`Você está no nível <b>${lv.name}</b>, com ${p} pontos${lv.next?`. Faltam ${lv.next[1]-p} para ${lv.next[0]}`:''}. Semanas completas seguidas: ${st.weeks}. Pontos vêm de constância (hábitos, refeições, água, treino, exames, aulas); remédio, dose e quilos perdidos não contam.`,a:[['Ver conquistas','#conquistas']]}}
   if(has('organiz','rotina','falta','pendente','hoje','registr')){
     const it=timeline(tday()),pend=it.filter(x=>!x.done);
@@ -4595,13 +4711,14 @@ const aiSug=()=>{const pp=(S.sups||[]).find(x=>isPep(x));if(pp)return ['O que é
 const aiCount=()=>(S.log||[]).filter(m=>m.d===tday()).length;
 R.ia=()=>{
   const it=timeline(tday()),dn=it.filter(x=>x.done).length;
-  const bub=m=>m.me?`<div class="msg me">${esc(m.t)}</div>`:`<div class="msg ai">${m.h}${(m.a||[]).length?`<div class="row" style="flex-wrap:wrap;gap:6px;margin-top:8px">${m.a.map(([l,x])=>`<button class="pill" data-ai="${x}" style="border:0;min-height:36px;padding:0 12px;font-size:13px">${l}</button>`).join('')}</div>`:''}</div>`;
+  const bub=m=>m.me?`<div class="msg me">${esc(m.t)}</div>`:`<div class="msg ai">${m.h}${(m.a||[]).length?`<div class="row" style="flex-wrap:wrap;gap:6px;margin-top:8px">${m.a.map(([l,x,k])=>k==='p'?`<button class="ai-go" data-ai="${x}">${l}${ic('chev',16)}</button>`:`<button class="pill" data-ai="${x}" style="border:0;min-height:36px;padding:0 12px;font-size:13px">${l}</button>`).join('')}</div>`:''}</div>`;
   const left=pro()?null:Math.max(0,5-aiCount());
   return `<div class="brandrow"><span class="wm" style="font-size:24px">vyta.</span>${meBtn()}</div>
 <div class="vy-ai-head">${vySvg('grow',50,true)}<div><h1>Vyta AI</h1><div class="sub">Explica, organiza e resume</div></div></div>${tabHint('ia')}
 <section class="card" style="gap:8px;border:2px solid var(--lime)"><span class="pill" style="align-self:flex-start;background:var(--lime);color:var(--lime-ink)">${ic('spark',14)} Versão de teste</span><b>As respostas são prontas, montadas no aparelho a partir dos seus registros.</b><div class="sub">Ainda não é uma inteligência artificial de conversa livre. Não diagnostica nem indica doses. O que você escreve fica no seu histórico${S.log.length?` (${S.log.length} mensagens)`:''} e só entra no resumo da consulta se você escolher.</div><button class="link" id="sos" style="align-self:flex-start;color:var(--red);font-weight:700">Preciso de ajuda agora</button></section>
 <div class="chat" id="chat" aria-live="polite">
 <div class="msg ai">${dn?`${S.name?esc(S.name.split(' ')[0])+', você':'Você'} já fez ${dn} de ${it.length} itens hoje. Bom ritmo! Posso organizar o resto do dia ou preparar o resumo para a consulta.`:`Oi${S.name?', '+esc(S.name.split(' ')[0]):''}! Tire dúvidas sobre peptídeos, suplementos e a sua rotina. Eu não indico doses: quando a pergunta for de dose, anoto para a sua consulta.`}</div>
+<div class="msg ai ai-guia"><span><b>Dúvida sobre como usar o Vyta?</b> Me diga o que quer fazer que eu te guio passo a passo.</span><div class="gchips">${AI_GUIA.map(([q,i])=>`<button type="button" class="gchip" data-q="${q}">${ic(i,16)}<span>${q}</span></button>`).join('')}</div></div>
 ${S.chat.slice(-20).map(bub).join('')}</div>
 <div style="display:flex;flex-direction:column;gap:6px">${aiSug().map(t=>`<button class="sug" data-q="${t}">${t}</button>`).join('')}</div>
 <form class="ask" id="askf"><input class="in" id="askq" placeholder="Pergunte à Vyta…" autocomplete="off" aria-label="Pergunta para a Vyta AI"><button class="ib" style="background:var(--pri);color:var(--pri-ink);width:50px;height:50px" aria-label="Enviar">${ic('send',20)}</button></form>
@@ -4633,6 +4750,10 @@ M.ia=()=>{
   V.querySelectorAll('[data-q]').forEach(b=>b.addEventListener('click',()=>ask(b.dataset.q)));
   V.querySelectorAll('[data-ai]').forEach(b=>b.addEventListener('click',()=>{const x=b.dataset.ai;
     if(x[0]==='#'){location.hash=x.slice(1);return}
+    if(x==='pick'){pickSheet('manhã');return}if(x==='pickskin'){pickSheet('manhã','skin');return}if(x==='habs'){habLibSheet();return}if(x==='rx'){rxAddSheet();return}
+    if(x==='import'){importSheet();return}if(x==='checkin'){checkinSheet();return}if(x==='fab'){fabSheet();return}
+    if(x==='sleep'){sleepSheet();return}if(x==='notif'){notifSheet();return}if(x==='install'){installSheet();return}if(x==='goal'){goalSheet();return}if(x==='photo'){photoSheet();return}
+    if(x==='hvabs'||x==='hvhora'){S.hojeView=x==='hvabs'?'abs':'hora';save();location.hash='inicio';setTimeout(()=>{const t=document.querySelector('.vtog');if(t)t.scrollIntoView({block:'center',behavior:'smooth'})},350);return}
     if(x==='resumo'){report();return}if(x==='plus'){toPay();return}
     if(x==='peso'){weightSheet();return}if(x==='sintoma'){symptomSheet();return}if(x==='rodizio'){siteSheet();return}
     if(x.startsWith('addrot:')){addItemFlow(x.slice(7));return}
@@ -6429,6 +6550,7 @@ function auDraw(focus){const el=document.getElementById('auth');if(!el)return;co
   else if(t==='criar')el.innerHTML=`<div class="au-ox"><div class="ox-top"><button type="button" class="ox-back" data-aut="inicio" aria-label="Voltar">${ic('back',22)}</button><div class="ox-bar" role="progressbar" aria-label="Etapa 2 de 14" aria-valuemin="1" aria-valuemax="14" aria-valuenow="2"><i style="width:14%"></i></div><span class="ox-sp"></span></div><div class="ox-head"><span class="ox-vy" aria-hidden="true">${vySvg('grow',40)}</span><div><h1 class="ox-q">Crie sua conta</h1><p class="ox-s">Leva menos de um minuto. Seus registros ficam na sua conta, protegidos pela sua senha.</p></div></div><div class="au-card">${body}</div><button type="button" class="ox-lnk" data-aut="entrar">Já tenho uma conta</button><p class="au-foot">O Vyta organiza sua rotina e não prescreve doses.</p></div>`;
   else el.innerHTML=`<div class="au-wrap">${t==='entrar'?`<button type="button" class="au-backb" data-aut="inicio" aria-label="Voltar">${ic('back',22)}</button>`:''}<div class="au-brand">${auLogo()}<div class="au-wm">vyta.</div><div class="au-tag">Sua vida conectada.</div></div><div class="au-card">${tabH}${body}</div><p class="au-foot">Seus registros ficam na sua conta, protegidos pela sua senha.<br>O Vyta organiza sua rotina e não prescreve doses.</p></div>`;
   el.querySelectorAll('[data-aut]').forEach(b=>b.onclick=()=>{if(AU.busy)return;auKeep();const to=b.dataset.aut;
+    if(AU.restart&&(to==='criar'||to==='fechar')){auClose();if(to==='criar')oxRestart();else if(location.hash!=='#inicio')location.hash='inicio';else route();return}
     /* 22/12: da abertura para Criar conta ou Entrar fica uma entrada no histórico, para o voltar do celular trazer a abertura de volta (oxPop). */
     if(to==='inicio'&&history.state&&history.state.au){history.back();return}if(AU.tab==='inicio'&&to!=='inicio')try{history.pushState({au:1},'')}catch(e){}
     AU.tab=to;AU.err='';AU.ok='';auDraw();el.scrollTop=0});
