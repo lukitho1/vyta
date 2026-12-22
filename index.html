@@ -915,10 +915,23 @@ main.ox::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-g
 .rot-vs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.rot-vs div{display:flex;flex-direction:column;gap:2px;padding:10px;border-radius:12px;background:var(--soft);font-size:13px}.rot-vs b{font-size:14px}
 .rot-tip{font-size:13.5px!important;color:var(--mut)}
 .rot-pro{gap:8px;border:1.5px dashed var(--line)}.rot-pro .pill{align-self:flex-start}
+/* 22/12: tela de carregamento com o V e estágios do Vy */
+.vy-boot{position:fixed;inset:0;z-index:58;display:grid;place-items:center;background:#203D35}
+.vy-boot svg{width:min(76vw,72vh,310px);height:auto;display:block}
+.vy-orb,.vy-aura{transform-origin:50% 50%;transform-box:view-box}
+.vy-orb{animation:vySpin 18s linear infinite}
+.vy-aura{animation:vyAura 9.6s ease-in-out infinite}
+@keyframes vySpin{to{transform:rotate(360deg)}}
+@keyframes vyAura{0%,100%{opacity:.55;transform:scale(.96)}50%{opacity:1;transform:scale(1.02)}}
+.vy-calm .vy-st{opacity:.42}
+.vy-calm .vy-orb{animation-duration:36s}
+.dayc-vy{display:flex;flex-direction:column;align-items:center;gap:3px;flex:none}
+.dayc-st{font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);line-height:1}
+@media(prefers-reduced-motion:reduce){.vy-orb,.vy-aura{animation:none}}
 </style>
 </head>
 <body>
-<div id="app"><main id="view"><p>Carregando o Vyta…</p></main></div>
+<div id="app"><main id="view"><div class="vy-boot" role="img" aria-label="Carregando o Vyta"><svg viewBox="40 40 180 180" aria-hidden="true"><path d="M67 83.2C70.5 83.2 77 84.2 83.9 86.9C90.5 90.4 97.9 96.6 101.6 104.5L127 159C128 161.1 132 161.1 133 159L158.2 104.5C162 96.6 169 89.2 176.1 86.9C182 84.9 188.2 83.4 192.8 83.2C194.5 83.2 195.8 84.2 195.6 86L147.9 187C145.2 192.6 137.4 199.6 129.9 199.6C122.4 199.6 114.6 192.6 112 187L64.6 87C63.8 85.2 65 83.2 67 83.2Z" fill="#F7F5EF"/><path d="M72.6 84C70.5 83.4 68.2 83.2 67 83.2C65 83.2 63.8 85.2 64.6 87L113.5 189.5C100.8 154.5 98.2 112 72.6 84Z" fill="#DED8CB"/><path d="M185.5 84.1C188.2 83.5 191 83.2 192.8 83.2C194.5 83.2 195.8 84.2 195.6 86L155.5 170.8C157 157 180.8 97 185.5 84.1Z" fill="#DED8CB"/></svg></div></main></div>
 <nav class="tabs" id="tabs" aria-label="Navegação principal"></nav>
 <script>
 {
@@ -1944,19 +1957,28 @@ const vyOf=tl=>{
   }
   return care.every(x=>x.done)?bright:care.some(x=>x.done)?glow:pause
 };
+/* Estágios do Vy (22/12), pelo total de dias ativos (activeDays), que nunca diminui: um dia sem marcar não tira o
+   estágio, só deixa o Vy em pausa (mais apagado) até a próxima marcação. Tudo dentro da mesma caixa do orbe. */
+const VY_ST=[[0,'Faísca'],[7,'Pulso'],[21,'Órbita'],[60,'Constância']];
+const vyStage=()=>{const n=activeDays().size;let i=0;VY_ST.forEach((x,j)=>{if(n>=x[0])i=j});return {n:i+1,name:VY_ST[i][1],days:n}};
 let vySerial=0;
-function vySvg(k,sz,lt){
+function vySvg(k,sz,lt,stg){
   /* 21/12 (refino): ponto 2D plano, como a logo. Núcleo sólido (lima ativo, âmbar-lima em pausa), só um halo neon suave
      em volta, ondas planas na energia e arco limpo no brilho pleno. Sem gradiente deslocado nem esfera 3D. */
   const calm=k==='rest'||k==='sono',peak=k==='flor'||k==='fim',waves=k==='energia';
   const id='vy'+(++vySerial),tone=calm?'#E5D880':'#C9E879';
   const label=calm?'em pausa':peak?'brilho pleno':waves?'pulso de energia':'ganhando brilho';
-  const r=calm?11:peak?15:13,hr=calm?38:peak?52:46,sw=sz<60?3:1.6;
-  return `<svg class="vy-light${calm?' vy-calm':''}" data-vy="${k}" viewBox="0 0 120 120" width="${sz}" height="${sz}" role="img" aria-label="Vy, ${label}" focusable="false">
-  <defs><radialGradient id="${id}halo"><stop offset="${(r/hr).toFixed(3)}" stop-color="${tone}" stop-opacity="${calm?.4:.52}"/><stop offset=".6" stop-color="${tone}" stop-opacity="${calm?.1:.15}"/><stop offset="1" stop-color="${tone}" stop-opacity="0"/></radialGradient></defs>
+  /* Estágio (stg, só no orbe do "Seu dia"): 1 é o visual base; 2 núcleo +12% e um anel orbital; 3 núcleo +22%, dois anéis e
+     partículas girando; 4 núcleo +30%, aura que respira em harmonia com o núcleo (o dobro do tempo). */
+  const st=Math.max(1,Math.min(4,+stg||1)),SC=[1,1.12,1.22,1.3][st-1];
+  const r=+((calm?11:peak?15:13)*SC).toFixed(2),hr=Math.min(57,+((calm?38:peak?52:46)*(1+(SC-1)*.55)).toFixed(2)),sw=sz<60?3:1.6;
+  return `<svg class="vy-light${calm?' vy-calm':''}" data-vy="${k}" data-st="${st}" viewBox="0 0 120 120" width="${sz}" height="${sz}" role="img" aria-label="Vy${stg?', estágio '+VY_ST[st-1][1]:''}, ${label}" focusable="false">
+  <defs><radialGradient id="${id}halo"><stop offset="${(r/hr).toFixed(3)}" stop-color="${tone}" stop-opacity="${calm?.4:.52}"/><stop offset=".6" stop-color="${tone}" stop-opacity="${calm?.1:.15}"/><stop offset="1" stop-color="${tone}" stop-opacity="0"/></radialGradient>${st>3?`<radialGradient id="${id}aura"><stop offset=".5" stop-color="#C9E879" stop-opacity="0"/><stop offset=".8" stop-color="#C9E879" stop-opacity=".24"/><stop offset="1" stop-color="#C9E879" stop-opacity="0"/></radialGradient>`:''}</defs>
   <circle cx="60" cy="60" r="59.5" fill="#203D35"/>
+  ${st>1?`<g class="vy-st" fill="none" stroke="#C9E879">${st>3?`<circle class="vy-aura" cx="60" cy="60" r="56" fill="url(#${id}aura)" stroke="none"/>`:''}<ellipse cx="60" cy="60" rx="47" ry="16" transform="rotate(-24 60 60)" stroke-opacity="${st>3?.5:.36}" stroke-width="1.8"/>${st>2?`<ellipse cx="60" cy="60" rx="44" ry="12" transform="rotate(32 60 60)" stroke-opacity="${st>3?.4:.26}" stroke-width="1.5"/>`:''}</g>`:''}
   ${waves?`<g fill="none" stroke="${tone}" stroke-width="${sw}"><circle class="vy-wave" cx="60" cy="60" r="48"/><circle class="vy-wave" cx="60" cy="60" r="48"/></g>`:''}
   <g class="vy-breath"><circle cx="60" cy="60" r="${hr}" fill="url(#${id}halo)"/><circle cx="60" cy="60" r="${r}" fill="${tone}"/></g>
+  ${st>2?`<g class="vy-st"><g class="vy-orb" fill="#C9E879"><circle cx="107" cy="77.1" r="2.4"/><circle cx="21.7" cy="92.1" r="1.8"/><circle cx="51.3" cy="10.8" r="2.1"/>${st>3?'<circle cx="94.6" cy="24.9" r="1.6"/>':''}</g></g>`:''}
   ${peak?`<g class="vy-dust" fill="${tone}"><path d="M24 80C8 46 58 16 90 30" fill="none" stroke="${tone}" stroke-width="${sw}" stroke-linecap="round"/><circle cx="90" cy="30" r="4.4"/><circle cx="83" cy="95" r="2"/><circle cx="100" cy="73" r="1.6"/><circle cx="37" cy="92" r="1.5"/></g>`:''}</svg>`
 }
 /* Assinatura local. O contexto só nasce no gesto que autoriza o som. */
@@ -2004,18 +2026,25 @@ function vyAllHabits(){
   const dk=tday(),due=S.habits.filter(h=>vyHabit(h)&&habOn(h,dk));
   return due.length>0&&due.every(h=>(S.habLog[dk]||[]).includes(h.id))
 }
+/* 22/12: a primeira marcação do dia (hábito ou cuidado: suplemento, skincare, água, refeição, movimento) também toca a
+   assinatura, uma vez por dia (localStorage 'vyta.som.dia' com a data de hoje). Aplicação, remédio e peptídeo não contam,
+   como no crescimento do Vy. Um clique toca no máximo uma vez; com "Sons do app" desligado, nada toca. */
+const vyDoneN=()=>routine(tday()).filter(x=>x.done&&vyCare(x)).length;
 const vyEvents=new WeakMap();
 document.addEventListener('click',e=>{
   if(!e.isTrusted||S.soundOff||S.stage!=='app')return;
   const b=e.target.closest('button');if(!b)return;
   const habit=b.dataset.act==='hab'&&vyHabitId(b.dataset.id);
   const day=b.dataset.dka&&b.dataset.dka!=='nao'&&routine(b.dataset.dk).some(vyCare);
-  if(!habit&&!day&&!b.matches('[data-act="agua"],#aguaP,#dP,[data-ai="agua"],[data-fa="agua"],#mok,#rr,[data-ex],[data-done],#exok'))return;
-  vyEvents.set(e,{level:levelOf(points()).i,canFinish:(habit||(day&&b.dataset.dk===tday()))&&!vyAllHabits()})
+  if(!habit&&!day&&!b.dataset.act&&!b.matches('#aguaP,#dP,[data-ai="agua"],[data-fa="agua"],#mok,#rr,[data-ex],[data-done],#exok'))return;
+  let done=-1;try{done=vyDoneN()}catch(x){}
+  vyEvents.set(e,{level:levelOf(points()).i,canFinish:(habit||(day&&b.dataset.dk===tday()))&&!vyAllHabits(),done})
 },true);
 document.addEventListener('click',e=>{
   const before=vyEvents.get(e);if(!before)return;
-  if((before.canFinish&&vyAllHabits())||levelOf(points()).i>before.level)vyTone(e)
+  let first=false;
+  try{if(before.done>=0&&vyDoneN()>before.done){let d='';try{d=localStorage.getItem('vyta.som.dia')||''}catch(x){}if(d!==tday()){first=true;try{localStorage.setItem('vyta.som.dia',tday())}catch(x){}}}}catch(x){}
+  if(first||(before.canFinish&&vyAllHabits())||levelOf(points()).i>before.level)vyTone(e)
 });
 
 /* Marca (21/12, refino): o V curvo em fita, redesenhado a partir da imagem de referência dos donos. Em 2D: off-white #F7F5EF
@@ -2025,23 +2054,28 @@ const vyFL='M72.6 84C70.5 83.4 68.2 83.2 67 83.2C65 83.2 63.8 85.2 64.6 87L113.5
 const vyFR='M185.5 84.1C188.2 83.5 191 83.2 192.8 83.2C194.5 83.2 195.8 84.2 195.6 86L155.5 170.8C157 157 180.8 97 185.5 84.1Z';
 const vyTR='M136.8 121.8C142.5 109.2 151.9 88.2 158 82C164.1 75.8 174.8 71.1 188.9 66.1',VY_DOT=[188.9,66.1];
 const vyMark=()=>`<path d="${vyV}" fill="#F7F5EF"/><path d="${vyFL}" fill="#DED8CB"/><path d="${vyFR}" fill="#DED8CB"/>`;
-/* Abertura: de 0 a 350 ms o V aparece (opacidade e escala de 0,94 a 1); de 250 a 1150 ms o ponto sobe pelo vão do V e deixa
-   um rastro fino que esmaece atrás dele; em 1150 ms pousa acima da ponta direita com um pulso de brilho; até 1550 ms, pausa e
-   some. Só SVG com requestAnimationFrame (sem offset-path nem animação CSS), para andar igual no Safari do iPhone.
-   Automática: uma vez por sessão, sem som e nunca com "reduzir movimento". "Ver abertura" (Perfil): sempre completa, com o
-   som no pouso (respeita "Sons do app"). Toque na tela pula. */
+/* Abertura (22/12, estilo Disney+). Na 1ª vez do dia (localStorage 'vyta.abertura.dia' com a data local de hoje) e em
+   "Ver abertura" (Perfil), a completa, em 2,0 s: de 0 a 450 ms o V entra (opacidade e escala de 0,94 a 1); de 300 a 1450 ms
+   o ponto sobe pelo vão do V e deixa um rastro fino que esmaece; em 1450 ms pousa acima da ponta direita com um pulso de
+   brilho; de 1450 a 2000 ms respira e a tela some (segurança em 2350 ms). Quando a tela de carregamento já mostrava o V
+   (VY_BOOT: a página abriu e a tela de acesso não apareceu), o V fica parado, sem piscar, e só o ponto anima. Nas outras
+   vezes do dia, a rápida, em 0,45 s: o V visível, o ponto brilha na posição final e a tela some. Automática com "reduzir
+   movimento": só um fade de 300 ms. Só SVG com requestAnimationFrame (sem offset-path nem animação CSS), para andar igual
+   no Safari do iPhone. Automática, sem som; "Ver abertura" toca o som no pouso (vyTone com 1,4 s; respeita "Sons do app").
+   Toque na tela pula. */
+let VY_BOOT=1;
 function vyOpening(replay=false){
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let mode='full';
   if(!replay){
-    try{
-      if(sessionStorage.getItem('vyta.abertura'))return;
-      sessionStorage.setItem('vyta.abertura','1')
-    }catch(e){return}
-    if(reduced)return
+    let seen='';try{seen=localStorage.getItem('vyta.abertura.dia')||''}catch(e){}
+    mode=reduced?'fade':seen===tday()?'quick':'full';
+    try{localStorage.setItem('vyta.abertura.dia',tday())}catch(e){}
   }
+  const still=!replay&&VY_BOOT;VY_BOOT=0;
   if(document.getElementById('vyIntro'))return;
   const cover=document.createElement('dialog');
-  cover.id='vyIntro';cover.setAttribute('aria-label','Abertura do Vyta. Toque para pular.');
+  cover.id='vyIntro';cover.dataset.mode=mode;cover.setAttribute('aria-label','Abertura do Vyta. Toque para pular.');
   cover.innerHTML=`<svg viewBox="40 40 180 180" aria-hidden="true">
     <defs>
       <radialGradient id="vyHalo"><stop offset="0" stop-color="#C9E879" stop-opacity=".62"/><stop offset=".42" stop-color="#C9E879" stop-opacity=".18"/><stop offset="1" stop-color="#C9E879" stop-opacity="0"/></radialGradient>
@@ -2066,27 +2100,36 @@ function vyOpening(replay=false){
   document.addEventListener('visibilitychange',hide);
   document.body.append(cover);
   if(cover.showModal)cover.showModal();else cover.setAttribute('open','');
-  timeout=setTimeout(hide,1900);
+  const END=mode==='full'?2000:mode==='quick'?450:300;
+  timeout=setTimeout(hide,mode==='full'?2350:END+350);
   const len=trail.getTotalLength(),clamp=x=>Math.max(0,Math.min(1,x)),out3=x=>1-Math.pow(1-x,3),io3=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
   trail.setAttribute('stroke-dasharray',len+' '+(len+1));trail.setAttribute('stroke-dashoffset',len);
+  if(still||mode!=='full')v.setAttribute('opacity','1');
+  if(mode!=='full'){dot.setAttribute('transform','translate('+VY_DOT[0]+' '+VY_DOT[1]+')');dot.setAttribute('opacity',mode==='fade'?'1':'0')}
   let start=null;
   function frame(now){
     if(start===null)start=now;
     const ms=now-start;
-    if(ms>=1550){hide();return}
-    const a=out3(clamp(ms/350));
-    v.setAttribute('opacity',a.toFixed(3));
-    v.setAttribute('transform','translate(130 141) scale('+(.94+.06*a).toFixed(4)+') translate(-130 -141)');
-    const head=len*io3(clamp((ms-250)/900)),pos=trail.getPointAtLength(head),land=ms>1150?Math.sin(Math.PI*clamp((ms-1150)/320)):0;
-    dot.setAttribute('opacity',clamp((ms-250)/120).toFixed(3));
-    dot.setAttribute('transform','translate('+pos.x.toFixed(2)+' '+pos.y.toFixed(2)+') scale('+(1+.16*land).toFixed(3)+')');
-    halo.setAttribute('r',(17+11*land).toFixed(2));
-    trail.setAttribute('stroke-dashoffset',(len-head).toFixed(2));
-    const tail=Math.min(head,len*.34);
-    glow.setAttribute('stroke-dasharray',tail.toFixed(2)+' '+(len+tail).toFixed(2));
-    glow.setAttribute('stroke-dashoffset',(tail-head).toFixed(2));
-    glow.setAttribute('opacity',(.3*clamp((ms-250)/150)*(1-clamp((ms-1150)/300))).toFixed(3));
-    cover.style.opacity=String(1-clamp((ms-1300)/250));
+    if(ms>=END){hide();return}
+    if(mode==='full'){
+      const a=still?1:out3(clamp(ms/450));
+      v.setAttribute('opacity',a.toFixed(3));
+      v.setAttribute('transform','translate(130 141) scale('+(.94+.06*a).toFixed(4)+') translate(-130 -141)');
+      const head=len*io3(clamp((ms-300)/1150)),pos=trail.getPointAtLength(head),land=ms>1450?Math.sin(Math.PI*clamp((ms-1450)/360)):0;
+      dot.setAttribute('opacity',clamp((ms-300)/120).toFixed(3));
+      dot.setAttribute('transform','translate('+pos.x.toFixed(2)+' '+pos.y.toFixed(2)+') scale('+(1+.16*land).toFixed(3)+')');
+      halo.setAttribute('r',(17+11*land).toFixed(2));
+      trail.setAttribute('stroke-dashoffset',(len-head).toFixed(2));
+      const tail=Math.min(head,len*.34);
+      glow.setAttribute('stroke-dasharray',tail.toFixed(2)+' '+(len+tail).toFixed(2));
+      glow.setAttribute('stroke-dashoffset',(tail-head).toFixed(2));
+      glow.setAttribute('opacity',(.3*clamp((ms-300)/150)*(1-clamp((ms-1450)/300))).toFixed(3));
+      cover.style.opacity=String(1-clamp((ms-1700)/300))
+    }else if(mode==='quick'){
+      dot.setAttribute('opacity',clamp(ms/90).toFixed(3));
+      halo.setAttribute('r',(17+8*Math.sin(Math.PI*clamp(ms/360))).toFixed(2));
+      cover.style.opacity=String(1-clamp((ms-200)/250))
+    }else cover.style.opacity=String(1-clamp(ms/300));
     raf=requestAnimationFrame(frame)
   }
   raf=requestAnimationFrame(frame)
@@ -2278,10 +2321,10 @@ R.inicio=()=>{
   const nxL=!nx?'':nx.snz?'Adiado para '+nx.at:cur?'Agora · '+nx.at:soon?'A seguir · '+nx.at:old?'Ainda dá tempo · era às '+nx.at:'Ainda sem registro · era às '+nx.at;
   const w=S.water[tday()]||0,g=G(),ap=appInfo(),mn=t=>+t.slice(0,2)*60+ +t.slice(3,5),T=h=>+h.slice(0,2);
   const rxFree=!tl.length&&!!S.rx,big=rxFree?'Dia sem aplicação':S.track==='dia'?(S.dayLog[tday()]?dayL(S.dayLog[tday()].a):tl.length+(tl.length===1?' lembrete':' lembretes')):dn+' de '+tl.length;
-  const vy=vyOf(tl),hp=S.track==='dia'?dayPct(tday()):pc,full=S.track!=='dia'&&tl.length>0&&dn===tl.length;
+  const vy=vyOf(tl),vst=vyStage(),hp=S.track==='dia'?dayPct(tday()):pc,full=S.track!=='dia'&&tl.length>0&&dn===tl.length;
   /* bloco 1: cabeçalho e resumo do dia */
   const b1=`<header class="hhd2"><div class="hhd-t"><div class="hdt-r"><span class="lbl hdt">${longDate()}</span>${DEMO?'<button class="pill hdemo" id="demoX" aria-label="Sair da demonstração">Demo · sair</button>':''}</div><h1 class="hgr">${greet()}</h1></div>${meAv()}</header>${backCard()}
-<section class="dayc" aria-label="Seu dia: ${esc(big)}">${vySvg(vy.k,64,1)}<div class="dayc-b"><div class="between" style="gap:6px"><span class="lbl" style="color:var(--mut)">Seu dia</span>${full?'<span class="pill" style="background:var(--lime);color:var(--lime-ink)">Dia completo</span>':det?`<a href="#conquistas" class="pill dayc-p" aria-label="Nível ${lv.name}, ${pts} pontos">${ic('award',13)}${lv.name} · ${pts}</a>`:''}</div><div class="dayc-n">${big}</div>${rxFree?'':`<div class="dbar" aria-hidden="true"><div style="width:${hp}%"></div></div>`}<div class="sub">${vy.line}</div>${S.track==='dia'&&tl.length?(S.dayLog[tday()]?`<button class="link" data-dkc="${tday()}" style="align-self:flex-start;min-height:36px;padding:0">Mudar a resposta de hoje</button>`:dayBtns(tday())):''}</div></section>`;
+<section class="dayc" aria-label="Seu dia: ${esc(big)}"><div class="dayc-vy">${vySvg(vy.k,64,1,vst.n)}<span class="dayc-st" aria-hidden="true">${vst.name}</span></div><div class="dayc-b"><div class="between" style="gap:6px"><span class="lbl" style="color:var(--mut)">Seu dia</span>${full?'<span class="pill" style="background:var(--lime);color:var(--lime-ink)">Dia completo</span>':det?`<a href="#conquistas" class="pill dayc-p" aria-label="Nível ${lv.name}, ${pts} pontos">${ic('award',13)}${lv.name} · ${pts}</a>`:''}</div><div class="dayc-n">${big}</div>${rxFree?'':`<div class="dbar" aria-hidden="true"><div style="width:${hp}%"></div></div>`}<div class="sub">${vy.line}</div>${S.track==='dia'&&tl.length?(S.dayLog[tday()]?`<button class="link" data-dkc="${tday()}" style="align-self:flex-start;min-height:36px;padding:0">Mudar a resposta de hoje</button>`:dayBtns(tday())):''}</div></section>`;
   /* bloco 2: cartão principal */
   const apP=ap.pend[0],same=x=>!!x&&!!apP&&((x.k==='dose'&&apP.rx)||(x.k==='sup'&&x.id===apP.mid)),showAp=!!apP&&(!nx||same(nx)||mn(apP.at)-mn(now)<=180);
   const nTxt=n=>{const k=dayDiff(today(),parse(n.date));return (k===1?'amanhã':WD[parse(n.date).getDay()])+', '+n.at};
@@ -5777,7 +5820,7 @@ function goalSheet(){
 function nameSheet(){sheet(`<h2 style="font-size:20px">Seu nome</h2><label class="f">Como você quer ser chamado(a)<input class="in" id="nmv" value="${esc(S.name)}"></label><button class="btn b1" id="nmok" style="flex:none">Salvar</button>`,(el,close)=>el.querySelector('#nmok').addEventListener('click',()=>{S.name=nmFix(el.querySelector('#nmv').value);save();close();route()}))}
 M.perfil=()=>{
   on('vySound',e=>{S.soundOff=!S.soundOff;e.currentTarget.setAttribute('aria-checked',String(!S.soundOff));save()});
-  on('vyReplay',e=>{vyTone(e,1.1);vyOpening(true)});on('rzRow',resetSheet);on('rzAcc',resetSheet);on('accOut',()=>accOutSheet('sair'));on('accPw',pwSheet);on('accSwap',()=>accOutSheet('trocar'));
+  on('vyReplay',e=>{vyTone(e,1.4);vyOpening(true)});on('rzRow',resetSheet);on('rzAcc',resetSheet);on('accOut',()=>accOutSheet('sair'));on('accPw',pwSheet);on('accSwap',()=>accOutSheet('trocar'));
   on('hlpIdea',()=>COM_ON?comCompose('post',IDEA_TAG):bugSheet('ideia'));on('hlpBug',()=>bugSheet('erro'));on('goalm',goalSheet);on('toolsP',toolsSheet);on('bodyP',()=>bodySheet());
   V.querySelectorAll('[data-tone]').forEach(b=>b.addEventListener('click',()=>{S.tone=b.dataset.tone;save();route();toast(S.tone==='leve'?'Tom leve: mensagens acolhedoras':'Tom firme: direto ao ponto')}));
   V.querySelectorAll('[data-modo]').forEach(b=>b.addEventListener('click',()=>{S.modo=b.dataset.modo;save();route();toast(S.modo==='simples'?'Rotina simples: o essencial à vista':'Acompanhamento detalhado: tudo à vista')}));on('avedit',photoSheet);V.querySelectorAll('[data-club]').forEach(b=>b.addEventListener('click',()=>clubSheet(b.dataset.club)));
@@ -6358,7 +6401,7 @@ const auErrText=e=>{const c=String(e&&(e.code||e.error_code)||''),s=String(e&&(e
   if(c==='session_not_found'||c==='session_expired'||c==='refresh_token_not_found')return 'Sua sessão terminou. Entre de novo.';
   return 'Não foi possível concluir agora. Tente de novo em instantes.'};
 const auLogo=()=>`<svg class="au-logo" viewBox="40 40 180 180" aria-hidden="true"><defs><radialGradient id="auHalo"><stop offset="0" stop-color="#C9E879" stop-opacity=".75"/><stop offset=".45" stop-color="#C9E879" stop-opacity=".22"/><stop offset="1" stop-color="#C9E879" stop-opacity="0"/></radialGradient></defs>${vyMark()}<circle class="au-halo" cx="${VY_DOT[0]}" cy="${VY_DOT[1]}" r="24" fill="url(#auHalo)"/><circle cx="${VY_DOT[0]}" cy="${VY_DOT[1]}" r="6.6" fill="#C9E879"/></svg>`;
-function showAuth(tab,err,focus){if(tab)AU.tab=tab;if(err)AU.err=err;
+function showAuth(tab,err,focus){VY_BOOT=0;if(tab)AU.tab=tab;if(err)AU.err=err;
   let el=document.getElementById('auth');
   if(!el){el=document.createElement('div');el.id='auth';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Acesso ao Vyta');document.body.appendChild(el)}
   document.documentElement.classList.add('au-on');
