@@ -1,11 +1,11 @@
 /* Vyta: funciona sem internet e mostra os lembretes.
    - A página (index.html) vem sempre da rede quando há conexão, para as atualizações chegarem na hora;
      sem conexão, usa a última cópia guardada.
-   - Ícones e fotos vêm da cópia guardada e são atualizados em segundo plano.
+   - Ícones e fotos (inclusive as do cadastro) vêm da cópia guardada e são atualizados em segundo plano; o vídeo da abertura vem da rede.
    - Conta e nuvem (Supabase): os pedidos vão sempre direto pela rede, nunca pelo cache.
    - A biblioteca do Supabase (versão fixa no jsDelivr) fica guardada, para o app abrir sem internet.
    Ao mudar a lista abaixo, troque o número da versão para o celular baixar de novo. */
-const CACHE = 'vyta-v7';
+const CACHE = 'vyta-v9';
 const SB_JS = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png?v=3', './icon-512.png?v=3',
   './icon-maskable-512.png?v=3', './apple-touch-icon.png?v=3', './favicon-32.png?v=3', SB_JS];
@@ -30,6 +30,8 @@ self.addEventListener('fetch', e => {
     return;
   }
   if (url.origin !== location.origin) return;
+  /* Vídeo da abertura (22/12): sempre pela rede. O navegador pede o vídeo em partes, e o cache não guarda isso. */
+  if (url.pathname.endsWith('.mp4')) return;
   const isPage = req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/');
   if (isPage) {
     e.respondWith(fetch(req).then(res => {

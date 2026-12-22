@@ -641,6 +641,246 @@ html.au-on,html.au-on body{overflow:hidden}
 .sync-bar{position:fixed;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(420px,calc(100% - 24px));z-index:25;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:var(--acc-soft);color:var(--acc-ink);font-size:14px;line-height:1.35;box-shadow:0 8px 24px rgba(0,0,0,.18)}
 .sync-bar span{flex:1;min-width:0}.sync-bar .link{min-height:36px;color:inherit;font-weight:800;flex:none}
 @media (prefers-reduced-motion:reduce){.au-halo,.au-spin{animation:none}}
+/* ===== Cadastro em 14 telas (22/12): fundo floresta, ponto de luz lima e fotos reais das trilhas ===== */
+html.ox-on,html.ox-on body{background:#1B2B25}
+main.ox{position:relative;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding:max(6px,env(safe-area-inset-top)) 20px 0;color:#F7F5EF;isolation:isolate;width:100%}
+main.ox::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(120% 60% at 50% -10%,#2E5146 0%,#203D35 46%,#1B2B25 100%)}
+.ox-top{display:flex;align-items:center;gap:10px;min-height:52px}
+.ox-back{width:44px;height:44px;flex:none;margin-left:-10px;border:0;border-radius:14px;background:none;color:#F7F5EF;display:grid;place-items:center}
+.ox-sp{width:34px;height:44px;flex:none}
+.ox-bar{flex:1;height:4px;border-radius:99px;background:rgba(247,245,239,.14);overflow:hidden}
+.ox-bar i{display:block;height:100%;border-radius:99px;background:#C9E879;transition:width .45s cubic-bezier(.2,.7,.2,1)}
+.ox-st{display:flex;flex-direction:column;gap:16px;padding:4px 0 16px}
+.ox-in{animation:oxIn .42s cubic-bezier(.2,.7,.2,1) both}
+@keyframes oxIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.ox-head{display:flex;gap:12px;align-items:flex-start}
+.ox-vy{position:relative;flex:none;width:44px;height:44px;display:grid;place-items:center;margin-top:1px}
+.ox-vy::after{content:"";position:absolute;inset:-3px;border-radius:50%;border:1.5px solid rgba(201,232,121,.55);animation:oxRing 2.6s ease-out infinite}
+@keyframes oxRing{0%{transform:scale(.82);opacity:.9}100%{transform:scale(1.38);opacity:0}}
+.ox-q{font-family:Manrope,sans-serif;font-size:25px;line-height:1.18;font-weight:800;margin:0;color:#F7F5EF;letter-spacing:-.01em}
+.ox-s{margin:6px 0 0;font-size:15px;line-height:1.45;color:#C3D5CA}
+.ox-b{display:flex;flex-direction:column;gap:10px}
+.ox-lbl{font-size:12.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#8FAE9B;margin:8px 0 0}
+.ox-note{margin:0;font-size:13.5px;line-height:1.45;color:#C3D5CA}
+.ox-opt{width:100%;min-height:62px;border-radius:18px;border:1.5px solid rgba(247,245,239,.14);background:rgba(247,245,239,.05);color:#F7F5EF;padding:12px 14px;display:flex;align-items:center;gap:12px;text-align:left;font:inherit;font-size:16px;font-weight:700;transition:border-color .15s,background .15s,transform .12s}
+.ox-opt>span:nth-child(2){flex:1;min-width:0}
+.ox-opt small{display:block;font-size:13px;font-weight:500;color:#C3D5CA;margin-top:2px;line-height:1.35}
+.ox-opt .oi{width:40px;height:40px;border-radius:12px;background:#2E5146;color:#C9E879;display:grid;place-items:center;flex:none}
+.ox-ck{width:24px;height:24px;border-radius:50%;border:2px solid rgba(247,245,239,.32);flex:none;display:grid;place-items:center;color:#1B2B25;transition:background .15s,border-color .15s}
+.ox-opt[aria-pressed=true]{border-color:#C9E879;background:rgba(201,232,121,.1)}
+.ox-opt[aria-pressed=true] .ox-ck,.ox-tile[aria-pressed=true] .ox-ck{background:#C9E879;border-color:#C9E879}
+.ox-opt:active,.ox-tile:active,.ox-chip:active,.ox-go:active{transform:scale(.97)}
+.ox-imp{display:flex;align-items:center;gap:12px;width:100%;min-height:72px;border-radius:20px;border:1.5px solid #C9E879;background:linear-gradient(135deg,rgba(201,232,121,.16),rgba(201,232,121,.04));color:#F7F5EF;padding:12px 14px;text-align:left;font:inherit}
+.ox-imp .oi{width:44px;height:44px;border-radius:13px;background:#C9E879;color:#1B2B25;display:grid;place-items:center;flex:none}
+.ox-imp>span:nth-child(2){flex:1;min-width:0}.ox-imp b{display:block;font-size:16.5px}.ox-imp small{display:block;color:#DCE7D8;font-size:13px;line-height:1.35;margin-top:2px}
+.ox-okbox{display:flex;gap:10px;align-items:flex-start;border-radius:16px;padding:12px 14px;background:rgba(201,232,121,.12);color:#EEF5DA;font-size:14px;line-height:1.4}
+.ox-okbox>svg{color:#C9E879;flex:none;margin-top:1px}.ox-okbox b{display:block}.ox-okbox small{display:block;color:#DCE7D8;font-size:13px}
+.ox-alt{display:flex;flex-wrap:wrap;justify-content:center;gap:0 14px;margin-top:6px}
+.ox-alt .ox-lnk{font-size:13.5px;min-height:40px;color:#8FAE9B}
+.ox-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ox-tile{position:relative;min-height:132px;border-radius:20px;overflow:hidden;border:2px solid rgba(247,245,239,.08);background:#2E5146;color:#fff;padding:0;text-align:left;font:inherit;display:flex;align-items:flex-end;transition:border-color .15s,transform .12s}
+.ox-tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 25%;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.ox-tile::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(27,43,37,.02) 22%,rgba(27,43,37,.9) 100%)}
+.ox-tile .ox-tt{position:relative;z-index:1;padding:12px;display:flex;flex-direction:column;gap:2px}
+.ox-tile b{font-size:16.5px;line-height:1.15}.ox-tile small{font-size:12.5px;color:#DCE7D8;font-weight:500;line-height:1.3}
+.ox-tile .ox-ck{position:absolute;top:10px;right:10px;z-index:1;border-color:rgba(255,255,255,.7);background:rgba(27,43,37,.35)}
+.ox-tile .ox-tag{position:absolute;top:11px;left:10px;z-index:1;font-size:11px;font-weight:800;padding:3px 8px;border-radius:99px;background:#C9E879;color:#1B2B25}
+.ox-tile .ox-tag.sec{background:#F7F5EF}
+.ox-tile[aria-pressed=true]{border-color:#C9E879}
+.ox-tile[aria-pressed=true] img{transform:scale(1.07)}
+.ox-more{align-self:center;min-height:44px;border:1.5px solid rgba(247,245,239,.2);border-radius:99px;background:none;color:#F7F5EF;font:inherit;font-size:14.5px;font-weight:700;padding:0 18px;display:inline-flex;align-items:center;gap:6px}
+.ox-chips{display:flex;flex-wrap:wrap;gap:8px}
+.ox-chip{min-height:46px;padding:0 15px;border-radius:99px;border:1.5px solid rgba(247,245,239,.18);background:rgba(247,245,239,.05);color:#F7F5EF;font:inherit;font-size:15px;font-weight:600;display:inline-flex;align-items:center;gap:8px;transition:background .15s,border-color .15s,transform .12s}
+.ox-chip[aria-pressed=true]{background:#C9E879;border-color:#C9E879;color:#1B2B25}
+.ox-chip.sm{min-height:40px;font-size:14px;padding:0 12px}
+.ox-emo{font-size:21px;line-height:1}
+.ox-card{background:rgba(247,245,239,.06);border:1px solid rgba(247,245,239,.12);border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.ox-card-h{display:flex;align-items:center;justify-content:space-between;gap:8px}.ox-card-h b{font-size:16px}
+.ox-x{width:40px;height:40px;border:0;border-radius:12px;background:rgba(247,245,239,.08);color:#F7F5EF;display:grid;place-items:center;flex:none}
+.ox .in{background:rgba(247,245,239,.08);border:1.5px solid rgba(247,245,239,.18);color:#F7F5EF}
+.ox .in::placeholder{color:rgba(247,245,239,.45)}
+.ox .in:focus{border-color:#C9E879;outline:0;box-shadow:0 0 0 3px rgba(201,232,121,.22)}
+.ox select.in option{color:#1B2B25;background:#F7F5EF}
+.ox label.f{color:#DCE7D8}
+.ox .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ox-res{display:flex;flex-direction:column;gap:6px}
+.ox-sum{display:flex;flex-direction:column;gap:6px;font-size:14px;color:#DCE7D8}
+.ox-sum div{display:flex;justify-content:space-between;gap:10px}.ox-sum b{color:#F7F5EF;font-weight:700}
+.ox-foot{position:sticky;bottom:0;margin-top:auto;padding:18px 0 calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:2px;background:linear-gradient(rgba(27,43,37,0),#1B2B25 34%);z-index:3}
+.ox-go{min-height:56px;border:0;border-radius:16px;background:#C9E879;color:#1B2B25;font:inherit;font-size:17px;font-weight:800;width:100%;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 10px 30px rgba(201,232,121,.18);transition:opacity .2s,transform .12s}
+.ox-go:disabled{opacity:.38;box-shadow:none}
+.ox-lnk{background:none;border:0;min-height:44px;color:#C3D5CA;font:inherit;font-size:15px;font-weight:700;text-decoration:underline;text-underline-offset:3px;padding:0 6px}
+.ox-miss{margin:0 0 6px;text-align:center;font-size:13.5px;line-height:1.4;color:#E5D880;font-weight:600}
+/* Tela 08: o Vy reage ao hábito */
+.ox-demo{display:flex;flex-direction:column;align-items:center;gap:16px;padding-top:6px}
+.ox-orb{position:relative;width:160px;height:160px;display:grid;place-items:center}
+.ox-orb .vy-light{width:160px;height:160px}
+.ox-orb.lit{animation:oxPop .6s cubic-bezier(.2,.9,.3,1.3)}
+.ox-orb.lit::before,.ox-orb.lit::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid #C9E879;animation:oxBurst .9s ease-out forwards}
+.ox-orb.lit::after{animation-delay:.18s}
+@keyframes oxPop{0%{transform:scale(1)}40%{transform:scale(1.12)}100%{transform:scale(1)}}
+@keyframes oxBurst{from{transform:scale(.7);opacity:.95}to{transform:scale(1.55);opacity:0}}
+.ox-conf{position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none}
+.ox-conf i{position:absolute;width:7px;height:7px;border-radius:2px;background:#C9E879;animation:oxConf 1s ease-out forwards}
+@keyframes oxConf{from{transform:translate(0,0) rotate(0);opacity:1}to{transform:translate(var(--x),var(--y)) rotate(200deg);opacity:0}}
+.ox-cap{min-height:44px;text-align:center;font-size:15px;line-height:1.45;color:#DCE7D8;margin:0;max-width:330px}
+.ox-hab{width:100%;display:flex;align-items:center;gap:12px;padding:14px;border-radius:20px;background:#F7F5EF;color:#1B2B25;border:0;text-align:left;font:inherit;box-shadow:0 14px 34px rgba(0,0,0,.25)}
+.ox-hab .t{font-size:13px;font-weight:800;color:#56675F;min-width:46px;font-variant-numeric:tabular-nums}
+.ox-hab .n{flex:1;font-size:16px;font-weight:700;line-height:1.3}
+.ox-hab .ox-ckb{width:38px;height:38px;border-radius:50%;border:2.5px solid #8FAE9B;display:grid;place-items:center;flex:none;color:#1B2B25;transition:background .2s,border-color .2s}
+.ox-hab.done .ox-ckb{background:#C9E879;border-color:#C9E879;animation:ckpop .45s ease}
+.ox-hab.done .n{color:#56675F}
+/* Tela 09: sem e com o Vyta */
+.ox-cmp{display:flex;flex-direction:column;gap:8px}
+.ox-cmph{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.ox-cmph span:first-child{color:#8FAE9B}.ox-cmph span:last-child{color:#C9E879}
+.ox-cmpr{border-radius:18px;padding:12px;background:rgba(247,245,239,.05);border:1.5px solid rgba(247,245,239,.1);display:flex;flex-direction:column;gap:8px}
+.ox-cmpr.hl{border-color:rgba(201,232,121,.7);background:rgba(201,232,121,.07)}
+.ox-cmpr>b{font-size:15px}
+.ox-cmpr .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ox-cmpr .no,.ox-cmpr .yes{border-radius:12px;padding:9px 10px;font-size:13px;line-height:1.35;display:flex;gap:6px;align-items:flex-start}
+.ox-cmpr .no{background:rgba(15,26,22,.45);color:#A6B8AE}
+.ox-cmpr .yes{background:rgba(201,232,121,.14);color:#EEF5DA}
+.ox-cmpr .no svg{color:#8FAE9B;flex:none}.ox-cmpr .yes svg{color:#C9E879;flex:none}
+.ox-wk{border-radius:18px;padding:12px;background:rgba(247,245,239,.05);display:flex;flex-direction:column;gap:8px}
+.ox-wkr{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#C3D5CA}
+.ox-wkr>span{width:74px;flex:none;font-weight:700}
+.ox-wkr i{width:24px;height:24px;border-radius:50%;flex:none;display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:800}
+.ox-wkr i.d{background:#C9E879;color:#1B2B25}.ox-wkr i.m{background:transparent;border:1.5px dashed rgba(247,245,239,.3)}.ox-wkr i.o{background:rgba(247,245,239,.1)}
+/* Tela 10: régua de peso e horários */
+.ox-num{font-family:Manrope,sans-serif;font-size:46px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;line-height:1.1;display:flex;align-items:center;justify-content:center;gap:12px}
+.ox-num small{font-size:18px;color:#C3D5CA;font-weight:700}
+.ox-num.wait{color:rgba(247,245,239,.42)}
+.ox-pm{width:44px;height:44px;border-radius:50%;border:1.5px solid rgba(247,245,239,.22);background:none;color:#F7F5EF;display:grid;place-items:center;flex:none}
+.ox-rw{position:relative}
+.ox-rul{position:relative;height:78px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent);mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent);touch-action:pan-x;cursor:grab;outline:none;border-radius:14px}
+.ox-rul::-webkit-scrollbar{display:none}
+.ox-rul:focus-visible{box-shadow:0 0 0 3px rgba(201,232,121,.4)}
+.ox-rt{position:relative;height:100%;background-repeat:no-repeat}
+.ox-rt span{position:absolute;bottom:4px;transform:translateX(-50%);font-size:12px;font-weight:700;color:#C3D5CA;font-variant-numeric:tabular-nums}
+.ox-rc{position:absolute;left:50%;top:0;height:52px;width:3px;margin-left:-1.5px;border-radius:2px;background:#C9E879;box-shadow:0 0 12px rgba(201,232,121,.7);pointer-events:none}
+.ox-dif{text-align:center;font-size:14px;font-weight:700;color:#C9E879;min-height:20px}
+.ox-time{display:flex;align-items:center;justify-content:space-between;gap:12px;border-radius:20px;padding:14px;background:rgba(247,245,239,.06);border:1px solid rgba(247,245,239,.12)}
+.ox-time .lb{display:flex;align-items:center;gap:10px;font-weight:700}.ox-time .lb svg{color:#C9E879}
+.ox-time .vv{display:flex;align-items:center;gap:10px}
+.ox-time .vv b{font-family:Manrope,sans-serif;font-size:28px;font-variant-numeric:tabular-nums;min-width:86px;text-align:center}
+/* Tela 11: lembretes */
+.ox-ntf{display:flex;gap:10px;align-items:flex-start;border-radius:18px;padding:12px;background:rgba(247,245,239,.94);color:#1B2B25;box-shadow:0 10px 26px rgba(0,0,0,.25)}
+.ox-ntf .ap{width:36px;height:36px;border-radius:10px;background:#203D35;display:grid;place-items:center;flex:none}
+.ox-ntf .ap i{width:12px;height:12px;border-radius:50%;background:#C9E879;box-shadow:0 0 10px #C9E879}
+.ox-ntf .tx{flex:1;min-width:0}
+.ox-ntf .hd{display:flex;justify-content:space-between;font-size:12px;color:#56675F;font-weight:700}
+.ox-ntf .bd{font-size:14.5px;line-height:1.35;margin-top:2px;overflow-wrap:anywhere}
+.ox-tg{display:flex;align-items:center;justify-content:space-between;gap:12px;border-radius:16px;padding:12px 14px;background:rgba(247,245,239,.06);border:0;color:#F7F5EF;font:inherit;text-align:left;width:100%}
+.ox-tg small{display:block;color:#C3D5CA;font-size:12.5px;font-weight:500;margin-top:2px}
+.ox-sw{width:48px;height:28px;border-radius:99px;background:rgba(247,245,239,.22);position:relative;flex:none;transition:background .2s}
+.ox-sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#F7F5EF;transition:transform .2s}
+.ox-tg[aria-checked=true] .ox-sw{background:#C9E879}.ox-tg[aria-checked=true] .ox-sw::after{transform:translateX(20px);background:#1B2B25}
+/* Tela 12: segure para confirmar */
+.ox-pact{display:flex;flex-direction:column;align-items:center;gap:14px;padding-top:8px}
+.ox-hold{position:relative;width:224px;height:224px;border:0;background:none;border-radius:50%;padding:0;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;touch-action:none;display:grid;place-items:center;color:inherit;-webkit-tap-highlight-color:transparent}
+.ox-hold svg.ox-ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);pointer-events:none}
+.ox-ring circle{fill:none;stroke-width:7}
+.ox-ring .bg{stroke:rgba(247,245,239,.14)}
+.ox-ring .fg{stroke:#C9E879;stroke-linecap:round;transition:stroke-dashoffset .4s ease;filter:drop-shadow(0 0 6px rgba(201,232,121,.6))}
+.ox-hold.on .fg{transition:none}
+.ox-hold .vy-light{width:156px;height:156px;pointer-events:none}
+.ox-hold.on .vy-light{transform:scale(.96);transition:transform .3s}
+.ox-hold.ok{animation:oxPop .6s cubic-bezier(.2,.9,.3,1.3)}
+.ox-holdt{text-align:center;font-weight:800;font-size:16px;color:#C9E879;min-height:24px;margin:0}
+.ox-pact .ox-cap{max-width:300px}
+/* Tela 13: montando a rotina */
+.ox-build{display:flex;flex-direction:column;align-items:center;gap:20px;padding-top:18px}
+.ox-rip{position:relative;width:210px;height:210px;display:grid;place-items:center}
+.ox-rip>i{position:absolute;inset:14px;border-radius:50%;border:1.5px solid rgba(201,232,121,.5);animation:oxRip 2.4s ease-out infinite}
+.ox-rip>i:nth-child(2){animation-delay:.8s}.ox-rip>i:nth-child(3){animation-delay:1.6s}
+@keyframes oxRip{from{transform:scale(.5);opacity:.9}to{transform:scale(1.18);opacity:0}}
+.ox-rip svg.ox-ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.ox-rip .vy-light{width:120px;height:120px}
+.ox-pct{font-family:Manrope,sans-serif;font-size:15px;font-weight:800;color:#C9E879;font-variant-numeric:tabular-nums}
+.ox-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;width:100%}
+.ox-steps li{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:600;opacity:.35;transition:opacity .3s}
+.ox-steps li.on{opacity:1}
+.ox-steps li i{width:24px;height:24px;border-radius:50%;border:2px solid rgba(247,245,239,.3);display:grid;place-items:center;flex:none;color:#1B2B25}
+.ox-steps li.on i{background:#C9E879;border-color:#C9E879}
+.ox-quotes{display:flex;flex-direction:column;gap:10px;width:100%;margin-top:6px}
+.ox-quote{display:flex;gap:12px;align-items:flex-start;margin:0;padding:12px 14px;border-radius:18px;background:rgba(247,245,239,.06);border:1px solid rgba(247,245,239,.1);text-align:left}
+.ox-qav{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#C9E879;color:#1B2B25;font:800 13px/1 Manrope,sans-serif;letter-spacing:.02em}
+.ox-quote blockquote{margin:0;font-size:14px;font-weight:500;line-height:1.45;color:#DCE7D8}
+.ox-quote figcaption{font-size:12.5px;font-weight:700;color:#8FAE9B;margin-top:4px}
+.ox-qnote{margin:0;font-size:11.5px;line-height:1.4;color:#8FAE9B;text-align:center}
+/* Com depoimentos, anel menor: os cartões e a legenda cabem na tela antes de ela avançar sozinha */
+.ox-build.q{gap:14px;padding-top:4px}
+.ox-build.q .ox-rip{width:150px;height:150px}
+.ox-build.q .ox-rip>i{inset:10px}
+.ox-build.q .ox-rip .vy-light{width:86px;height:86px}
+.ox-build.q .ox-steps{gap:8px}
+.ox-build.q .ox-steps li{font-size:14.5px}
+/* Tela 14: plano pronto */
+.ox-hero{position:relative;border-radius:24px;overflow:hidden;min-height:214px;display:flex;align-items:flex-end;background:#2E5146}
+.ox-hero img,.ox-hero video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 25%}
+.ox-hero video{opacity:0;transition:opacity .6s ease}
+.ox-hero video.on{opacity:1}
+.ox-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(27,43,37,.05) 30%,rgba(27,43,37,.92) 100%)}
+.ox-hero .tt{position:relative;z-index:1;padding:16px;display:flex;flex-direction:column;gap:8px}
+.ox-hero h1{font-family:Manrope,sans-serif;font-size:24px;line-height:1.18;font-weight:800;margin:0}
+.ox-seal{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;border:1.5px solid #C9E879;color:#C9E879;background:rgba(27,43,37,.55);border-radius:99px;padding:4px 10px;font-size:12px;font-weight:800}
+.ox-tl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.ox-tl li{position:relative;padding:0 0 16px 32px}
+.ox-tl li::before{content:"";position:absolute;left:5px;top:4px;width:12px;height:12px;border-radius:50%;background:#C9E879;box-shadow:0 0 0 4px rgba(201,232,121,.18)}
+.ox-tl li::after{content:"";position:absolute;left:10px;top:22px;bottom:2px;width:2px;background:rgba(201,232,121,.28)}
+.ox-tl li:last-child{padding-bottom:0}.ox-tl li:last-child::after{display:none}
+.ox-tl b{display:block;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:#C9E879}
+.ox-tl span{display:block;font-size:14.5px;line-height:1.4;color:#EEF5DA;margin-top:2px}
+.ox-rlist{display:flex;flex-direction:column}
+.ox-ri{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid rgba(247,245,239,.08);width:100%;background:none;border-left:0;border-right:0;border-bottom:0;color:#F7F5EF;font:inherit;text-align:left}
+.ox-ri:first-child{border-top:0}
+.ox-ri .tm{min-width:48px;font-size:13px;font-weight:800;color:#C9E879;font-variant-numeric:tabular-nums}
+.ox-ri .nm{flex:1;min-width:0;font-size:15px;font-weight:600;line-height:1.3}
+.ox-ri .nm small{display:block;font-size:12.5px;color:#C3D5CA;font-weight:500}
+.ox-ri.off .nm,.ox-ri.off .tm{opacity:.42;text-decoration:line-through}
+/* Tela 01 (abertura, ainda sem conta): celular com o vídeo real do app */
+.ox1{width:100%;max-width:420px;margin:auto 0;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
+.ox1-wm{font-family:Manrope,sans-serif;font-weight:800;font-size:30px;letter-spacing:-.055em;color:#F7F5EF;line-height:1}
+.ox1-wm i{color:#C9E879;font-style:normal}
+.ox1-ph{position:relative;height:min(50vh,440px);height:min(50dvh,440px);aspect-ratio:540/1168;border-radius:34px;padding:7px;background:#0F1A16;box-shadow:0 0 0 1.5px rgba(247,245,239,.16),0 30px 60px rgba(0,0,0,.45),0 0 90px rgba(201,232,121,.14);flex:none}
+.ox1-ph>video,.ox1-ph>img,.ox1-mock{width:100%;height:100%;border-radius:28px;object-fit:cover;display:block;background:#F7F5EF}
+.ox1-notch{position:absolute;top:13px;left:50%;transform:translateX(-50%);width:32%;height:15px;border-radius:99px;background:#0F1A16;z-index:2}
+.ox1-h{font-family:Manrope,sans-serif;font-size:26px;line-height:1.15;font-weight:800;margin:4px 0 0;color:#F7F5EF}
+.ox1-s{margin:0;font-size:15px;line-height:1.45;color:#C3D5CA;max-width:350px}
+.ox1-b{width:100%;display:flex;flex-direction:column;gap:4px;margin-top:2px}
+.ox1-b .ox-lnk{color:#F7F5EF}
+@media (max-height:700px){.ox1-ph{height:min(44vh,360px)}.ox1-h{font-size:23px}}
+/* Mockup animado em CSS: entra se o vídeo não carregar ou com economia de dados */
+.ox1-mock{position:relative;overflow:hidden;padding:26px 12px 12px;display:flex;flex-direction:column;gap:9px;text-align:left}
+.ox1-mock .mk-l{height:7px;border-radius:4px;background:#DCE7D8;width:46%}
+.ox1-mock .mk-g{height:13px;border-radius:5px;background:#203D35;width:68%;margin-bottom:2px}
+.ox1-mock .mk-c{display:flex;align-items:center;gap:9px;border-radius:14px;background:#fff;padding:10px;box-shadow:0 3px 10px rgba(32,61,53,.08)}
+.ox1-mock .mk-vy{width:34px;height:34px;border-radius:50%;background:radial-gradient(circle,#E5D880 0 22%,rgba(229,216,128,.25) 23% 60%,#203D35 61%);flex:none;animation:mkVy 6s infinite}
+.ox1-mock .mk-c div{flex:1;display:flex;flex-direction:column;gap:5px}
+.ox1-mock .mk-c div i{height:7px;border-radius:4px;background:#DCE7D8}
+.ox1-mock .mk-c div i:last-child{background:#C9E879;width:15%;animation:mkBar 6s infinite}
+.ox1-mock .mk-a{border-radius:14px;background:#203D35;padding:10px;display:flex;flex-direction:column;gap:7px}
+.ox1-mock .mk-a i{height:7px;border-radius:4px;background:#C9E879;width:34%}
+.ox1-mock .mk-a b{height:11px;border-radius:4px;background:#F7F5EF;width:78%}
+.ox1-mock .mk-a span{height:22px;border-radius:9px;background:#C9E879;width:52%}
+.ox1-mock .mk-r{display:flex;align-items:center;gap:8px;border-radius:12px;background:#fff;padding:8px 10px}
+.ox1-mock .mk-r i{flex:1;height:7px;border-radius:4px;background:#DCE7D8}
+.ox1-mock .mk-k{width:18px;height:18px;border-radius:50%;border:2px solid #8FAE9B;flex:none;animation:mkCk 6s infinite}
+.ox1-mock .mk-r:nth-of-type(2) .mk-k{animation-delay:.9s}.ox1-mock .mk-r:nth-of-type(3) .mk-k{animation-delay:1.8s}
+@keyframes mkCk{0%,18%{background:transparent;border-color:#8FAE9B}24%,86%{background:#C9E879;border-color:#C9E879}100%{background:transparent;border-color:#8FAE9B}}
+@keyframes mkVy{0%,20%{background:radial-gradient(circle,#E5D880 0 22%,rgba(229,216,128,.25) 23% 60%,#203D35 61%)}28%,86%{background:radial-gradient(circle,#C9E879 0 26%,rgba(201,232,121,.35) 27% 66%,#203D35 67%)}}
+@keyframes mkBar{0%,20%{width:15%}30%,86%{width:72%}100%{width:15%}}
+/* Tela 02 (conta) na tela de acesso: barra de etapas e o Vy junto da pergunta */
+.au-ox{width:100%;max-width:420px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.au-ox .ox-top{min-height:48px}
+.au-ox .ox-q{font-size:24px}
+.au-ox .au-card{gap:12px}
+.au-backb{position:absolute;left:max(8px,env(safe-area-inset-left));top:max(10px,env(safe-area-inset-top));width:44px;height:44px;border:0;border-radius:14px;background:none;color:#F7F5EF;display:grid;place-items:center;z-index:2}
+.au-ox .ox-lnk{align-self:center;color:#F7F5EF}
+.au-card p.au-adult{font-size:12.5px;text-align:center;margin:-4px 0 0}
+.ox-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){.ox-in,.ox-vy::after,.ox-orb.lit,.ox-orb.lit::before,.ox-orb.lit::after,.ox-conf i,.ox-rip>i,.ox-hold.ok,.ox1-mock *,.ox-hab.done .ox-ckb{animation:none!important}.ox-bar i,.ox-tile img,.ox-ring .fg{transition:none}.ox-tile[aria-pressed=true] img{transform:none}}
 </style>
 </head>
 <body>
@@ -716,7 +956,7 @@ let S;try{LAST_JS=KEY?STORE.getItem(KEY)||'':'';S=LAST_JS?JSON.parse(LAST_JS):nu
 if(!S||S.v!==2)S=fresh();
 const DEMO_NEW=DEMO&&S.stage!=='app';
 function normS(){
-S.soundOff=S.soundOff===true;
+S.soundOff=S.soundOff===true;if(S.name)S.name=nmFix(S.name);
 S.measures=S.measures||[];S.photos=S.photos||[];S.plateau=S.plateau||{};
 /* Histórico da Vyta AI: tudo o que a pessoa conta fica guardado para o resumo da consulta (não é apagado com "Limpar conversa"). */
 S.log=S.log||[];S.questions=S.questions||[];
@@ -741,7 +981,7 @@ function toast(t){const d=document.createElement('div');d.className='toast';d.se
 let SH_SKIP=0;
 const shOpen=()=>document.querySelectorAll('.sheet-bg').length;
 const shDrop=()=>setTimeout(()=>{if(!shOpen()){document.documentElement.classList.remove('sh-open');vpFix()}if(!shOpen()&&history.state&&history.state.vs){SH_SKIP++;history.back()}},0);
-addEventListener('popstate',()=>{if(SH_SKIP){SH_SKIP--;return}const bs=[...document.querySelectorAll('.sheet-bg')];if(bs.length){bs[bs.length-1].remove();if(bs.length===1)shDrop()}else shDrop()});
+addEventListener('popstate',()=>{if(SH_SKIP){SH_SKIP--;return}const bs=[...document.querySelectorAll('.sheet-bg')];if(bs.length){bs[bs.length-1].remove();if(bs.length===1)shDrop()}else{if(oxPop())return;shDrop()}});
 new MutationObserver(ms=>{if(ms.some(m=>[...m.removedNodes].some(n=>n.classList&&n.classList.contains('sheet-bg'))))shDrop()}).observe(document.body,{childList:true});
 /* Janela (19/12, teste no iPhone): setinha de voltar sempre à vista; o foco vai para a setinha, para o teclado não abrir
    sozinho; a página de trás não rola enquanto a janela está aberta. */
@@ -767,7 +1007,7 @@ const bmi=(kg,cm)=>kg/Math.pow(cm/100,2);
 const bmiCat=b=>b<18.5?['Abaixo do peso','#8FAE9B']:b<25?['Peso saudável','#0F7A6E']:b<30?['Sobrepeso','#A86A08']:b<35?['Obesidade grau I','#B4561F']:b<40?['Obesidade grau II','#B3261E']:['Obesidade grau III','#B3261E'];
 const bmiPos=b=>Math.max(2,Math.min(98,(b-15)/(42-15)*100));
 const age=()=>{const b=parse(O().birth),t=today();let a=t.getFullYear()-b.getFullYear();if(t<new Date(t.getFullYear(),b.getMonth(),b.getDate()))a--;return a};
-const ACT=[['sed','Sedentário','Pouco ou nenhum exercício',1.2,'bed'],['leve','Levemente ativo','Exercício 1–2 dias/semana',1.375,'walk'],['mod','Moderadamente ativo','Exercício 3–4 dias/semana',1.55,'walk'],['ativo','Ativo','Exercício 5–6 dias/semana',1.725,'dumb'],['muito','Muito ativo','Exercício intenso diário',1.9,'bolt']];
+const ACT=[['sed','Sedentário','Pouco ou nenhum exercício',1.2,'bed'],['leve','Levemente ativo','Exercício 1 a 2 dias por semana',1.375,'walk'],['mod','Moderadamente ativo','Exercício 3 a 4 dias por semana',1.55,'walk'],['ativo','Ativo','Exercício 5 a 6 dias por semana',1.725,'dumb'],['muito','Muito ativo','Exercício intenso diário',1.9,'bolt']];
 /* Metas de nutrição só com os dados digitados pela pessoa (19/12). Sem eles, só a meta de água padrão. */
 const bodyOk=()=>{const o=O();return !!(o.sex&&o.birth&&o.hcm>0&&o.kg>0&&age()>=18)};
 function makePlan(){
@@ -797,7 +1037,7 @@ dados:['Sua saúde em um só lugar','Protocolos, nutrição, sono, atividade e s
 sono:['Uma noite de cada vez','Horário de dormir e de acordar combinados com você, e um registro rápido de como foi a noite.',[['moon','Rotina da noite','Hora de desacelerar e de dormir'],['check','Registro do sono','Quantas horas e como você acordou'],['chart','Evolução','Veja a sua constância semana a semana']]],
 ener:['Entenda o que mexe com a sua energia','Água, refeições, movimento e sono no mesmo lugar, para você enxergar o que ajuda.',[['drop','Água e refeições','Lembretes simples ao longo do dia'],['walk','Movimento','Pequenas metas que cabem na rotina'],['spark','Vyta AI','Organiza o que você registra e conta']]],
 mal:['Atravesse os efeitos com mais tranquilidade','Registre sintomas e saiba o que ajuda e quando procurar ajuda.',[['pulse','Diário de sintomas','Intensidade e frequência'],['book','O que fazer','Aulas sobre náusea, intestino e hidratação'],['bell','Sinais de atenção','Quando procurar atendimento']]]};
-const GOALS=[['peso','Cuidar do peso','chart'],['trat','Acompanhar um tratamento prescrito','syr'],['sono','Dormir melhor','moon'],['ener','Ter mais energia e disposição','bolt'],['ansi','Menos ansiedade e estresse','leaf'],['sup','Organizar vitaminas e suplementos','pill'],['meta','Saúde metabólica e exames','pulse'],['ativ','Ser mais ativo(a)','walk'],['long','Longevidade e bons hábitos','heart']];
+const GOALS=[['peso','Cuidar do peso','chart'],['trat','Acompanhar um tratamento prescrito','syr'],['sono','Dormir melhor','moon'],['ener','Ter mais energia e disposição','bolt'],['ansi','Menos ansiedade e estresse','leaf'],['sup','Organizar vitaminas e suplementos','pill'],['meta','Saúde metabólica e exames','pulse'],['ativ','Ser mais ativo(a)','walk'],['long','Longevidade e bons hábitos','heart'],['foco','Ter mais foco','bulb'],['forca','Ganhar força','dumb'],['pele','Pele, cabelo e unhas','spark'],['art','Cuidar das articulações','walk']];
 const supsList=()=>SUPS.filter(x=>x!=='Whey protein'||((S.ob&&S.ob.goals)||[]).some(g=>g==='peso'||g==='ativ'||g==='sup'));
 /* Sugestão rápida sem ferro (só com exame), ashwagandha (proibida pela Anvisa em suplementos) e rhodiola (fitoterápico no
    Brasil), decisão dos donos de 21/12. Continuam na lista completa e no guia, para quem já usa. */
@@ -807,7 +1047,7 @@ const WHY=[['acordar','Acordar descansado(a)','moon'],['humor','Ter mais bom hum
 
 const WHY_BY={peso:['conf','roupa','evento','exam','ener','ex'],sono:['acordar','ener','humor','foco','fam','ex'],ener:['ener','foco','fam','treino','humor','ex'],ativ:['treino','ener','conf','velho','humor','ex'],meta:['exam','velho','ener','ex','conf'],long:['velho','ex','ener','exam','humor','sono'],sup:['org','ener','velho','exam','ex'],trat:['tratbem','conf','exam','ener','ex']};
 const whyList=()=>{const ids=WHY_BY[O().main]||WHY_BY.peso;return ids.map(i=>WHY.find(w=>w[0]===i)).filter(Boolean)};
-const MAIN_T={pep:'organizar seus peptídeos',peso:'cuidar do peso',trat:'acompanhar seu tratamento',sono:'dormir melhor',ener:'ter mais energia',ansi:'cuidar da ansiedade',sup:'organizar seus suplementos',meta:'cuidar da saúde metabólica',ativ:'se movimentar mais',long:'construir bons hábitos'};
+const MAIN_T={pep:'organizar seus peptídeos',peso:'cuidar do peso',trat:'acompanhar seu tratamento',sono:'dormir melhor',ener:'ter mais energia',ansi:'cuidar da ansiedade',sup:'organizar seus suplementos',meta:'cuidar da saúde metabólica',ativ:'se movimentar mais',long:'construir bons hábitos',foco:'ter mais foco',forca:'ganhar força',pele:'cuidar da pele, do cabelo e das unhas',art:'cuidar das articulações'};
 const SLEEP_ISS=[['pegar','Demoro a pegar no sono'],['acordo','Acordo durante a noite'],['cansado','Acordo cansado(a)'],['hor','Durmo em horários diferentes'],['tela','Fico no celular antes de dormir'],['pouco','Durmo poucas horas']];
 const ENER_WHEN=[['manha','Logo ao acordar','sun'],['almoco','Depois do almoço','food'],['tarde','No fim da tarde','cal'],['dia','O dia todo','bolt'],['varia','Varia muito','chart']];
 const ENER_CAUSE=[['sono','Sono'],['comida','Alimentação'],['agua','Pouca água'],['estresse','Estresse'],['mov','Pouco movimento'],['naosei','Não sei ainda']];
@@ -969,6 +1209,396 @@ function doseSheet(){
   });
 }
 
+/* ===================== Cadastro em 14 telas (22/12) =====================
+   Telas 01 (abertura com o vídeo do app) e 02 (conta, Termos e o consentimento de dados de saúde) ficam na tela de acesso
+   (auDraw, modos 'inicio' e 'criar'), porque ainda não há sessão. Telas 03 a 14 (oxRender) rodam depois do login:
+   03 o que você usa (com "Já tenho um protocolo"), 04 objetivo principal (8 trilhas), 05 uso atual (só com peptídeos ou
+   receita), 06 suplementos em 1 toque, 07 maior dificuldade, 08 gostinho do Vy, 09 sem e com o Vyta, 10 dados do objetivo
+   (só com objetivo), 11 lembretes e código de indicação, 12 compromisso de 7 dias (segure para confirmar), 13 montando a
+   rotina e 14 plano pronto. As respostas ficam em S.ob (os mesmos campos que o setupApp já usa) e a tela atual em S.obs.
+   Nada entra na rotina antes de "Entrar no meu dia" (oxFinish), exceto o que a pessoa importar na Tela 03.
+   "Zerar minha rotina" reabre na Tela 03 (oxRestart). O cadastro de 3 telas do Sprint 1 continua no código (STEPS,
+   renderQuiz, renderWelcome) só para consulta: render() não o usa mais.
+   Regras: o app nunca sugere dose nem peptídeo (a pessoa só registra o que já usa); o Vy reage só a hábitos e cuidados;
+   sugestão rápida sem ferro, ashwagandha e rhodiola; nenhuma marca, preço ou link de compra. */
+
+/* Mídia do cadastro. A designer troca qualquer arquivo aqui, sem mexer no resto do código.
+   Fotos: WebP, 900 x 675 (4:3), até 120 KB; pos = ponto de foco do recorte (CSS object-position).
+   Créditos e passo a passo: assets/onboarding/CREDITOS_E_SUBSTITUICAO.md. */
+const ONBOARDING_MEDIA={
+  /* Tela 01: vídeo real do app no modo demonstração (540 x 1168, 10 s, mudo, em loop) e o quadro parado (poster), que
+     aparece enquanto o vídeo carrega, quando o celular bloqueia a reprodução automática e com "reduzir movimento".
+     Sem vídeo (erro ou economia de dados), entra o mockup animado em CSS (ox1Mock). */
+  hero:{video:'assets/onboarding/hero-demo.mp4',poster:'assets/onboarding/hero-demo-poster.webp'},
+  /* Tela 14: vídeo curto no cartão do topo (5 s, mudo, em loop, 736 x 414). Sem ele, fica a foto da trilha. */
+  plano:{video:'assets/onboarding/plano-pronto.mp4'},
+  /* Telas 04 e 14: uma foto por trilha. 'itens' aparece quando a pessoa só organiza o que já usa, sem objetivo.
+     Recorte com object-position center 25%: o rosto e a parte de cima das pessoas ficam sempre no cartão. */
+  tracks:{
+    peso:{src:'assets/onboarding/track-peso.webp',pos:'center 25%'},
+    sono:{src:'assets/onboarding/track-sono.webp',pos:'center 25%'},
+    ener:{src:'assets/onboarding/track-ener.webp',pos:'center 25%'},
+    ansi:{src:'assets/onboarding/track-ansi.webp',pos:'center 25%'},
+    foco:{src:'assets/onboarding/track-foco.webp',pos:'center 25%'},
+    forca:{src:'assets/onboarding/track-forca.webp',pos:'center 25%'},
+    pele:{src:'assets/onboarding/track-pele.webp',pos:'center 25%'},
+    art:{src:'assets/onboarding/track-art.webp',pos:'center 25%'},
+    itens:{src:'assets/onboarding/track-foco.webp',pos:'center 25%'}}};
+/* Tela 13: depoimentos. Decisão dos donos (22/12): dois exemplos ilustrativos, com nomes fictícios, avatar só com as
+   iniciais (nunca a foto de uma pessoa real num depoimento de exemplo) e a legenda PILOT_NOTE, que aparece sempre que
+   houver um item com exemplo:true. Relatos reais do piloto entram sem exemplo:true, com autorização por escrito.
+   Formato: {texto,autor,ini,trilha,exemplo}. Sem promessa de resultado de saúde. */
+const PILOT_TESTIMONIALS=[
+  {texto:'Antes eu esquecia metade dos horários. Agora abro o Vyta de manhã e já sei o que falta no meu dia.',autor:'Camila R.',ini:'CR',trilha:'',exemplo:true},
+  {texto:'Nunca falhar dois dias seguidos virou meu combinado. Ficou mais fácil manter a constância sem buscar perfeição.',autor:'Rafael M.',ini:'RM',trilha:'',exemplo:true}];
+const PILOT_NOTE='Exemplos ilustrativos da versão piloto. Em breve, relatos reais de quem usa o Vyta.';
+
+/* Nome com a primeira letra maiúscula em todas as mensagens (22/12): "ana" vira "Ana"; "maria da silva" vira
+   "Maria da Silva" (da, de, do e parecidos ficam como foram escritos). Função comum (não const) porque normS usa logo na abertura. */
+function nmFix(s){const low=['da','das','de','do','dos','e','di','du','van','von','del','della'];
+  return String(s||'').trim().replace(/\s+/g,' ').split(' ').map((w,i)=>!w||(i>0&&low.includes(w))?w:w.charAt(0).toLocaleUpperCase('pt-BR')+w.slice(1)).join(' ')}
+const firstNm=()=>nmFix(S.name).split(' ')[0]||'';
+
+const OX_USE=[['pep','Meus peptídeos','A dose que você usa, frasco e rodízio','syr'],['trat','Tratamento com receita','Remédio ou aplicação, com lembrete','doc'],['sup','Suplementos','Vitaminas e outros, por horário','pill']];
+const OX_OBJ=[['peso','Emagrecimento','Comida, movimento e peso'],['sono','Sono','Noite e acordar'],['ener','Energia','Água, luz e pausas'],['ansi','Ansiedade','Pausas e respiração'],
+  ['foco','Foco','Uma tarefa por vez'],['forca','Força','Treino e recuperação'],['pele','Pele','Pele, cabelo e unhas'],['art','Articulações','Movimento com conforto']];
+const oxObjT=k=>(OX_OBJ.find(x=>x[0]===k)||['',''])[1];
+/* Hábitos que entram com cada trilha (3 do objetivo principal e 1 de cada objetivo a mais). Todos são da biblioteca HABS. */
+const OX_HAB={peso:['e_proteina','p_prato','p_pesar'],sono:['s_acordar','s_desacelerar','s_deitar'],ener:['e_agua','e_sol','e_pausa'],ansi:['e_resp','e_arlivre','s_diario'],
+  foco:['f_bloco','e_pausa','e_agua'],forca:['p_forca','a_cargas','e_proteina'],pele:['p_protecao','p_cuidado','p_prato'],art:['a_mobilidade','a_levantar','e_caminhada']};
+/* Tela 06: [emoji, texto, nome na rotina, turno, horário, artigo do aviso, como reconhecer o que já está na rotina].
+   Horário em texto ou relativo ao acordar (['W',min]) ou ao deitar (['B',min]). Ômega 3 e vitamina D3 + K2 no almoço,
+   porque costumam ser tomados com refeição. Sem ferro, ashwagandha e rhodiola na sugestão rápida (decisão de 21/12). */
+const OX_SUPS=[['🐟','Ômega 3','Ômega 3','tarde','12:30','do seu',/^omega3|^oleodepeixe/],['✨','Magnésio','Magnésio','noite',['B',-60],'do seu',/^magnesio/],['💪','Creatina','Creatina','manhã',['W',60],'da sua',/^creatina/],
+  ['☀️','Vitamina D3 + K2','Vitamina D3 + K2','tarde','12:30','da sua',/^vitaminad|^vitd|^d3/],['💧','Eletrólitos','Eletrólitos','manhã',['W',60],'dos seus',/^eletrolito/]];
+const OX_DIF=[['hora','Esquecer horários','Os lembretes avisam na hora de cada item','bell'],['const','Manter a constância','Um dia de cada vez, sem culpa','cal'],['estoque','Controlar estoque e doses','Frasco, reserva e o que você registrou','flask'],['exames','Organizar exames e evolução','Laudos e resumo prontos para a consulta','doc']];
+const OX_DIFL={hora:['bell','Lembretes nos horários de cada item.'],const:['cal','Sequência que não quebra com um dia em branco.'],estoque:['flask','Frasco e reserva acompanhados em Meu Protocolo.'],exames:['doc','Exames e resumo da consulta no mesmo lugar.']};
+const OX_CMP=[['hora','Clareza do dia','Lembrar de cabeça o que tomar e quando','O dia em uma tela, na ordem dos horários'],
+  ['estoque','Doses e estoque','Anotações soltas e frasco que acaba sem aviso','A dose que você registrou e o frasco acompanhados'],
+  ['exames','Exames e consulta','Laudos espalhados pelo celular','Exames e resumo prontos para a consulta'],
+  ['const','Dias difíceis','Um dia ruim vira uma semana parada','Nunca falhe 2 dias: voltar faz parte do plano']];
+/* Tela 14: as primeiras 4 semanas de cada trilha. Só rotina e acompanhamento: nenhuma promessa de resultado. */
+const OX_WEEKS={
+  peso:[['Semana 1','Rotina no lugar: proteína no café da manhã, prato com vegetais e a primeira pesagem.'],['Semana 2','Constância: a meta é cumprir 5 de 7 dias, sem buscar perfeição.'],['Semana 3','Ajustes: o que funcionou fica, o que pesou você troca.'],['Semana 4','Primeira comparação: peso e constância lado a lado, prontos para a consulta.']],
+  sono:[['Semana 1','Horários fixos para acordar e deitar, inclusive no fim de semana.'],['Semana 2','Ritual da noite: desacelerar 30 minutos antes de deitar.'],['Semana 3','O check-in mostra como foram as suas noites.'],['Semana 4','Um mês de registros para conversar com um profissional, se precisar.']],
+  ener:[['Semana 1','Água e luz natural logo cedo.'],['Semana 2','Pausas longe da tela no meio do dia.'],['Semana 3','O check-in mostra em que horários a sua energia cai.'],['Semana 4','Uma rotina ajustada ao seu ritmo, com o que funcionou.']],
+  ansi:[['Semana 1','Pausas curtas de respiração ao longo do dia.'],['Semana 2','Ar livre à tarde e as preocupações anotadas à noite.'],['Semana 3','O check-in de humor mostra o que ajuda você.'],['Semana 4','Um mês de registros para conversar com um profissional, se precisar.']],
+  foco:[['Semana 1','Um bloco de foco por dia, sem avisos.'],['Semana 2','Pausas e água entre os blocos.'],['Semana 3','O check-in mostra a relação entre o sono e o foco.'],['Semana 4','Uma rotina que protege as suas horas de foco.']],
+  forca:[['Semana 1','Treinos de força marcados na semana.'],['Semana 2','Treino anotado e proteína nas refeições.'],['Semana 3','Descanso e sono entram na conta da recuperação.'],['Semana 4','Primeira comparação: peso, medidas e constância dos treinos.']],
+  pele:[['Semana 1','Proteção solar todos os dias.'],['Semana 2','Cuidado com os fios e as unhas à noite.'],['Semana 3','Prato variado e sono em dia, acompanhados no check-in.'],['Semana 4','Um mês de constância registrado no seu ritmo.']],
+  art:[['Semana 1','Mobilidade leve logo ao acordar.'],['Semana 2','Levantar a cada hora e caminhar depois do almoço.'],['Semana 3','Sintomas registrados quando aparecerem.'],['Semana 4','Um resumo pronto para mostrar na consulta.']],
+  itens:[['Semana 1','Cada item no horário certo, com lembrete.'],['Semana 2','Frasco e reserva acompanhados.'],['Semana 3','Como você se sente, anotado nos dias certos.'],['Semana 4','Resumo pronto para a consulta.']]};
+/* Hábito usado no exemplo de aviso da Tela 11 (precisa estar entre os hábitos da trilha). */
+const OX_NTF={peso:'p_prato',sono:'s_desacelerar',ener:'e_sol',ansi:'e_resp',foco:'f_bloco',forca:'p_forca',pele:'p_protecao',art:'a_mobilidade'};
+/* Avisos (22/12): frase própria para alguns hábitos e um emoji por hábito ou por tipo. Remédio, peptídeo, prescrito e injetável
+   nunca ganham emoji, e o nome deles só aparece com "Mostrar o nome dos itens" (S.notifNames). Usado nos avisos de verdade
+   (checkReminders) e na prévia da Tela 11, para a prévia ser igual ao que chega. */
+const NTF_PH={s_desacelerar:'Hora de desacelerar: seu ritual de sono começa agora 🌙',s_deitar:'Hora de deitar. Boa noite 🌙',s_acordar:'Bom dia! Hora de levantar ☀️',e_agua:'Um copo de água para começar o dia 💧'};
+const NTF_EMO_H={p_prato:'🥗',e_proteina:'🍳',p_pesar:'⚖️',e_sol:'☀️',e_pausa:'👀',e_resp:'🌿',e_arlivre:'🌳',s_diario:'📝',f_bloco:'🎯',p_forca:'💪',a_cargas:'📝',p_protecao:'🧴',p_cuidado:'✨',a_mobilidade:'🧘',a_levantar:'🚶',e_caminhada:'🚶'};
+const NTF_EMO={sono:'🌙',ener:'⚡',peso:'🥗',ativ:'💪',geral:'✨',sup:'✨'};
+const ntfHabTxt=(hid,name)=>{if(NTF_PH[hid])return NTF_PH[hid];const em=NTF_EMO_H[hid]||NTF_EMO[habCat(hid)]||'';return 'Hora de: '+name+(em?' '+em:'')};
+const oxSupOf=n=>OX_SUPS.find(q=>normN(q[2])===normN(baseName(n)));
+const ntfSupTxt=n=>{const q=oxSupOf(n);return q?'Hora '+q[5]+' '+n+' '+q[0]:'Hora de: '+n+' ✨'};
+function ntfBody(due){const pub=x=>x.pub||('itens da '+turnoOf(x.at));
+  if(due.length===1){const one=due[0],id=String(one.id);
+    if(id.slice(0,2)==='h:'){const hb=(S.habits||[]).find(k=>k.id===id.slice(2));if(hb&&hb.hid&&one.pub)return ntfHabTxt(hb.hid,one.t)}
+    if(id.slice(0,2)==='s:'){const it=supOf(id.slice(2));if(it&&!isPep(it)&&!isRx(it)&&!injOf(it))return S.notifNames?ntfSupTxt(it.name):'Hora de: '+pub(one)+' ✨'}
+    return 'Hora de: '+(S.notifNames?one.t:pub(one))}
+  const names=S.notifNames?due.map(x=>x.t):[...new Set(due.map(pub))];
+  return S.notifNames?names.slice(0,4).join(', ')+(names.length>4?'…':''):'Hora de: '+names.join(' e ')}
+
+const OX={t:0,raf:0,demo:0,sv:0};
+function oxSetGoals(){const o=O(),u=o.uses||[],ob=o.obj||'',os=(o.objs||[]).filter(g=>g&&g!==ob);
+  o.main=ob||(u.includes('pep')?'pep':u.includes('trat')?'trat':u.includes('sup')?'sup':'');
+  o.goals=[...new Set([ob,...os,...u,...(u.includes('pep')?['trat']:[])].filter(Boolean))]}
+const oxHabDef=()=>{const o=O(),ids=[];(OX_HAB[o.obj]||[]).forEach(h=>ids.push(h));(o.objs||[]).forEach(g=>{const h=(OX_HAB[g]||[]).find(x=>!ids.includes(x));if(h)ids.push(h)});return ids.filter(id=>HABS.some(x=>x.id===id))};
+const oxHabSel=()=>{const off=O().habOff||[];return oxHabDef().filter(id=>!off.includes(id))};
+const oxSupAt=q=>Array.isArray(q[4])?hm((q[4][0]==='W'?(O().wake??7):(O().bed??23))*60+q[4][1]):q[4];
+const oxSupHas=q=>(S.sups||[]).some(x=>!isPep(x)&&!isRx(x)&&(sameItem(x.name,q[2])||q[6].test(normN(baseName(x.name)))));
+const oxSupNames=()=>{const o=O();return o.supNone?[]:[...(o.supQ||[]).filter(n=>{const q=OX_SUPS.find(z=>z[2]===n);return !q||!oxSupHas(q)}),...(o.supX||[])]};
+const oxSupMine=()=>(S.sups||[]).some(x=>!isPep(x)&&!isRx(x));
+const oxTurnoTxt={'manhã':'de manhã','tarde':'à tarde','noite':'à noite'};
+const oxKgMode=()=>['peso','forca'].includes(O().obj);
+const oxOpt=(pr,attr,t,s,i)=>`<button type="button" class="ox-opt" ${attr} aria-pressed="${pr}">${i?`<span class="oi" aria-hidden="true">${ic(i,20)}</span>`:''}<span>${t}${s?`<small>${s}</small>`:''}</span><span class="ox-ck" aria-hidden="true">${pr?ic('check',14):''}</span></button>`;
+/* Tela 05: peptídeos (só o nome que a pessoa já usa e a dose que ela anota, nunca sugestão) e tratamento com receita */
+const oxPepT=()=>pepList().length>0,oxTratT=()=>!!O().med;
+const oxPepMiss=()=>{const f=pepList().find(n=>pepCfg(n).f==='sem'&&pepCfg(n).day==null);return f?'Escolha o dia da semana de '+f+'.':''};
+const oxTratMiss=()=>{const o=O();if(!o.med)return 'Escolha o remédio.';if(o.med==='outro'&&!(o.medNm||'').trim())return 'Escreva o nome que está na receita.';if(!o.form)return 'Diga como ele vem.';if(o.form==='frasco'&&!(+o.conc>0))return 'Informe a concentração do frasco.';if(!o.freq)return 'Escolha a frequência.';if(o.freq==='sem'&&o.day==null)return 'Escolha o dia da semana.';if(o.freq==='dias'&&!(o.days||[]).length)return 'Escolha os dias.';return ''};
+const oxNeedPep=()=>{const o=O();return (o.uses||[]).includes('pep')&&!o.impPep},oxNeedRx=()=>{const o=O();return (o.uses||[]).includes('trat')&&!o.impRx};
+const oxUsoMiss=()=>{const p=oxNeedPep()&&oxPepT(),r=oxNeedRx()&&oxTratT();if(!p&&!r)return oxNeedPep()&&oxNeedRx()?'Marque um peptídeo ou o remédio, ou toque em Configurar depois.':oxNeedPep()?'Marque pelo menos um peptídeo, ou toque em Configurar depois.':'Escolha o remédio, ou toque em Configurar depois.';return (p&&oxPepMiss())||(r&&oxTratMiss())||''};
+const oxPepChip=n=>{const pr=(O().peps||[]).includes(n);return `<button type="button" class="ox-chip sm" data-pp="${esc(n)}" aria-pressed="${pr}">${pr?ic('check',14):''}${esc(n)}</button>`};
+function oxPepRes(){const qy=(O().pepQ||'').trim();if(qy.length<2)return '';const k=normN(qy),ns=pepGroups().flatMap(g=>g[1]).filter(n=>normN(n).includes(k)).slice(0,8);
+  return ns.map(oxPepChip).join('')+(ns.some(n=>normN(n)===k)?'':`<button type="button" class="ox-chip sm" data-ppn="${esc(qy)}">${ic('plus',14)}Usar “${esc(qy)}”</button>`)}
+const oxPepCard=n=>{const c=pepCfg(n);return `<div class="ox-card"><div class="ox-card-h"><b>${esc(n)}</b><button type="button" class="ox-x" data-prm="${esc(n)}" aria-label="Tirar ${esc(n)}">${ic('x',18)}</button></div>
+<div class="ox-chips">${[['todo','Todo dia'],['util','Seg a sex'],['sem','1x por semana']].map(([v,t])=>`<button type="button" class="ox-chip sm" data-pf="${esc(n)}|${v}" aria-pressed="${c.f===v}">${t}</button>`).join('')}</div>
+${c.f==='sem'?`<div class="ox-chips">${WDs.map((d,i)=>`<button type="button" class="ox-chip sm" data-pw="${esc(n)}|${i}" aria-pressed="${c.day===i}">${d}</button>`).join('')}</div>`:''}
+<div class="grid2"><label class="f">Horário<select class="in" data-ph="${esc(n)}">${Array.from({length:24},(_,hh)=>`<option value="${hh}" ${c.hour===hh?'selected':''}>${pad(hh)}:00</option>`).join('')}</select></label><label class="f">Dose (opcional)<input class="in" data-pd="${esc(n)}" value="${esc(c.dose||'')}" placeholder="Como está na receita" autocomplete="off"></label></div></div>`};
+function oxPepHtml(){const o=O(),pl=pepList();
+  return `<div class="ox-lbl">Seus peptídeos</div><label class="f">Buscar pelo nome<input class="in" id="oxPq" value="${esc(o.pepQ||'')}" placeholder="O nome que está no frasco" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></label><div class="ox-chips" id="oxPr">${oxPepRes()}</div>
+<button type="button" class="ox-lnk" id="oxPall" style="align-self:flex-start">${o.pepAll?'Esconder a lista completa':'Ver a lista completa'}</button>
+${o.pepAll?pepGroups().map(([g,ns])=>`<div class="ox-lbl" style="margin-top:0">${esc(g)}</div><div class="ox-chips">${ns.map(oxPepChip).join('')}</div>`).join(''):''}${pl.map(oxPepCard).join('')}`}
+function oxTratHtml(){const o=O(),ds=DOSES[o.med]||[],custom=typeof o.dose==='number'&&!ds.includes(o.dose),chp=(pr,a,t)=>`<button type="button" class="ox-chip sm" ${a} aria-pressed="${pr}">${t}</button>`;
+  return `<div class="ox-lbl">Seu tratamento com receita</div><div class="ox-card"><div class="ox-chips">${MEDS.map(md=>chp(o.med===md[0],`data-med="${md[0]}"`,md[0]==='outro'?'Outro':md[1])).join('')}</div>
+${o.med==='outro'?`<label class="f">Nome na receita<input class="in" id="oxMn" value="${esc(o.medNm||'')}" placeholder="O nome do remédio" autocomplete="off"></label>`:''}
+${o.med?`<div class="ox-lbl" style="margin-top:2px">Como ele vem?</div><div class="ox-chips">${[['caneta','Caneta'],['frasco','Frasco e seringa'],['outro','Comprimido ou outro']].map(([v,t])=>chp(o.form===v,`data-fm="${v}"`,t)).join('')}</div>${o.form==='frasco'?`<label class="f">Concentração (mg/mL), como no rótulo<input class="in" id="oxCc" type="number" inputmode="decimal" step="0.1" min="0.1" value="${esc(o.conc)}" placeholder="Como está no rótulo"></label>`:''}`:''}
+${o.med&&o.form?`<div class="ox-lbl" style="margin-top:2px">Dose da sua receita (opcional)</div><div class="ox-chips">${ds.map(d=>chp(o.dose===d,`data-dz="${d}"`,br(d)+' mg')).join('')}${chp(custom,'data-dz="custom"',custom?'Outra: '+br(o.dose)+' mg':'Digitar a dose')}${chp(o.dose==='nao','data-dz="nao"','Ainda não sei')}</div>
+<div class="ox-lbl" style="margin-top:2px">Com que frequência?</div><div class="ox-chips">${[['sem','1 vez por semana'],['dia','Todo dia'],['dias','Em alguns dias']].map(([v,t])=>chp(o.freq===v,`data-fq="${v}"`,t)).join('')}</div>
+${o.freq==='sem'?`<div class="ox-chips">${WDs.map((d,i)=>chp(o.day===i,`data-day="${i}"`,d)).join('')}</div>`:''}${o.freq==='dias'?`<div class="ox-chips">${WDs.map((d,i)=>chp((o.days||[]).includes(i),`data-dd="${i}"`,d)).join('')}</div>`:''}
+${o.freq?`<label class="f">Horário<select class="in" id="oxHr">${Array.from({length:24},(_,hh)=>`<option value="${hh}" ${o.hour===hh?'selected':''}>${pad(hh)}:00</option>`).join('')}</select></label>`:''}`:''}</div>`}
+function oxDoseSheet(st){sheet(`<h2 style="font-size:20px">Qual é a sua dose?</h2><label class="f">Dose em mg, como está na receita<input class="in" id="dv" type="number" inputmode="decimal" step="0.05" min="0.05" placeholder="Como está na receita" style="font-size:22px;text-align:center"></label><div class="row"><button class="btn b3" data-close>Cancelar</button><button class="btn b1" id="dok">Salvar</button></div>`,(el,close)=>{
+  el.querySelector('#dok').addEventListener('click',()=>{const v=parseFloat(String(el.querySelector('#dv').value).replace(',','.'));if(!(v>0)){toast('Digite a dose');return}O().dose=v;save();close();oxBody(st)})})}
+/* Tela 06: "Outro" abre a lista completa de suplementos (busca com sinônimos); entra só o nome. O que já está na rotina não aparece. */
+function oxSupPick(st){const o=O(),have=new Set([...oxSupNames(),...(S.sups||[]).map(x=>baseName(x.name))].map(n=>normN(n))),sel=new Set(),all=SUP_LIB.map(([g,ns])=>[g,ns.filter(n=>!have.has(normN(n)))]).filter(g=>g[1].length);
+  sheet(`<h2 style="font-size:20px">Outros suplementos</h2><div class="sub">Marque os que você já usa. Entra só o nome; a dose você anota depois, se quiser.</div><label class="f">Buscar<input class="in" id="spq" placeholder="Nome do suplemento" autocomplete="off" autocapitalize="off" spellcheck="false"></label><div id="spl" style="display:flex;flex-direction:column;gap:12px"></div><button class="btn b1" id="spok" style="flex:none" disabled>Adicionar</button>`,(el,close)=>{
+    const box=el.querySelector('#spl'),qi=el.querySelector('#spq'),okb=el.querySelector('#spok');
+    const drawL=()=>{const k=normN(qi.value);box.innerHTML=all.map(([g,ns])=>{const f=ns.filter(n=>!k||normN(n+' '+(SUP_ALIAS[n]||'')).includes(k));return f.length?`<div><div class="lbl" style="color:var(--mut);margin-bottom:6px">${esc(g)}</div><div class="chips">${f.map(n=>`<button class="chip ${sel.has(n)?'on':''}" data-n="${esc(n)}" aria-pressed="${sel.has(n)}">${esc(n)}</button>`).join('')}</div></div>`:''}).join('')||'<div class="sub">Nada com esse nome na lista. Depois você pode digitar o nome em Meu Protocolo.</div>';okb.disabled=!sel.size;okb.textContent=sel.size?'Adicionar '+sel.size:'Adicionar'};
+    qi.addEventListener('input',drawL);box.addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;const n=b.dataset.n;sel.has(n)?sel.delete(n):sel.add(n);drawL()});
+    okb.onclick=()=>{o.supX=[...(o.supX||[]),...sel];o.supNone=false;save();close();oxBody(st)};drawL()})}
+const oxSupTime=n=>{const q=OX_SUPS.find(z=>z[2]===n),at=q?(oxSupAt(q)||SUP_T[q[3]]):SUP_T['manhã'];return [at,turnoOf(at)]};
+const oxSupRows=()=>oxSupNames().map(n=>[n,...oxSupTime(n)]).sort((a,b)=>a[1]<b[1]?-1:1).map(([n,t,tu])=>`<div><span>${esc(n)}</span><b>${t} <span style="font-weight:500;color:#C3D5CA">${oxTurnoTxt[tu]}</span></b></div>`).join('');
+/* Tela 08: o hábito de exemplo é o primeiro da trilha; sem objetivo, um copo de água ao acordar */
+const oxDemoHab=()=>{const id=(OX_HAB[O().obj]||[])[0]||'e_agua';return HABS.find(x=>x.id===id)||HABS.find(x=>x.id==='e_agua')};
+function oxDemoDo(e){OX.demo=1;const orb=document.getElementById('oxOrb'),hb=document.getElementById('oxHab'),cap=document.getElementById('oxCap');
+  if(hb){hb.classList.add('done');hb.setAttribute('aria-pressed','true');const c=hb.querySelector('.ox-ckb');if(c)c.innerHTML=ic('check',20)}
+  if(orb){orb.innerHTML=vySvg('flor',160)+'<span class="ox-conf" aria-hidden="true"></span>';orb.classList.remove('lit');void orb.offsetWidth;orb.classList.add('lit');
+    if(!matchMedia('(prefers-reduced-motion: reduce)').matches){const cf=orb.querySelector('.ox-conf');for(let i=0;i<16;i++){const a=i/16*Math.PI*2+Math.random()*.4,r=78+Math.random()*52;cf.insertAdjacentHTML('beforeend',`<i style="--x:${Math.round(Math.cos(a)*r)}px;--y:${Math.round(Math.sin(a)*r)}px;background:${i%3?'#C9E879':'#F7F5EF'};animation-delay:${(Math.random()*.12).toFixed(2)}s"></i>`)}}}
+  if(cap)cap.textContent='Isso! Cada hábito marcado acende o Vy. Doses, remédios e peso não mexem com ele.';
+  try{navigator.vibrate&&navigator.vibrate(30)}catch(x){}
+  vyTone(e);oxFoot()}
+/* Tela 09: semana ilustrada: d = feito, m = em branco, o = parou */
+const oxWeek=(l,pat)=>`<div class="ox-wkr"><span>${l}</span>${pat.split(' ').map((c,i)=>`<i class="${c}" aria-hidden="true">${['S','T','Q','Q','S','S','D'][i]}</i>`).join('')}</div>`;
+/* Tela 10: régua de peso. Só grava o peso depois que a pessoa mexe na régua ou no + e −: nada fica salvo com valor de exemplo. */
+const RUL={min:35,max:200,step:.1,px:8};
+const oxRulVal=k=>{const o=O();if(k==='kg'){if(o.kgT&&o.kg>0)return o.kg;const lw=(S.weights||[]).filter(w=>w&&w.kg>0).sort((a,b)=>a.date<b.date?-1:1).pop();return lw?lw.kg:o.kg>0?o.kg:70}return o.goalT&&o.goalX>0?o.goalX:oxRulVal('kg')};
+const oxGoalTxt=()=>{const o=O();if(!o.kgT||!o.goalT)return '';const d=Math.round((o.goalX-o.kg)*10)/10;
+  if(o.obj==='peso')return d<0?'Meta: '+br(-d,1)+' kg a menos':d===0?'Sem meta por enquanto':'Para emagrecer, a meta fica abaixo do peso de hoje';
+  return d>0?'Meta: '+br(d,1)+' kg a mais':d<0?'Meta: '+br(-d,1)+' kg a menos':'Manter o peso de hoje'};
+const oxRuler=(k,label)=>{const o=O(),isSet=k==='kg'?o.kgT:o.goalT,v=oxRulVal(k);
+  return `<div class="ox-card" style="gap:6px"><div class="ox-lbl" style="margin:0;text-align:center">${label}</div><div class="ox-num${isSet?'':' wait'}" id="oxN_${k}"><button type="button" class="ox-pm" data-pm="${k}|-1" aria-label="Diminuir 0,1 kg">${ic('minus',18)}</button><span><span id="oxV_${k}">${br(v,1)}</span> <small>kg</small></span><button type="button" class="ox-pm" data-pm="${k}|1" aria-label="Aumentar 0,1 kg">${ic('plus',18)}</button></div>
+<div class="ox-rw"><div class="ox-rul" id="oxR_${k}" tabindex="0" role="slider" aria-label="${label}, em quilos" aria-valuemin="${RUL.min}" aria-valuemax="${RUL.max}" aria-valuenow="${v}" aria-valuetext="${br(v,1)} kg"><div class="ox-rt"></div></div><span class="ox-rc" aria-hidden="true"></span></div>${isSet?'':'<p class="ox-note" style="text-align:center;margin:0">Arraste a régua ou use o + e o −</p>'}</div>`};
+const oxRulFrom=el=>{const v=RUL.min+Math.round(el.scrollLeft/RUL.px)*RUL.step;return Math.round(Math.min(RUL.max,Math.max(RUL.min,v))*10)/10};
+const oxRulX=v=>Math.round((v-RUL.min)/RUL.step)*RUL.px;
+function oxRulShow(k,v,user){const n=document.getElementById('oxV_'+k),el=document.getElementById('oxR_'+k),w=document.getElementById('oxN_'+k);if(n)n.textContent=br(v,1);if(el){el.setAttribute('aria-valuenow',v);el.setAttribute('aria-valuetext',br(v,1)+' kg')}if(user&&w&&w.classList.contains('wait')){w.classList.remove('wait');const hint=w.parentNode.querySelector('.ox-note');if(hint)hint.remove()}}
+function oxRulPut(k,v){const o=O();if(k==='kg'){o.kg=v;o.kgT=1;if(!o.goalT){const mr=document.getElementById('oxR_meta');if(mr){mr._u=0;mr.scrollLeft=oxRulX(v);oxRulShow('meta',v)}}}else{o.goalX=v;o.goalT=1}
+  clearTimeout(OX.sv);OX.sv=setTimeout(save,250);const df=document.getElementById('oxDf');if(df)df.textContent=oxGoalTxt();oxFoot()}
+function oxRulStep(k,d){const el=document.getElementById('oxR_'+k);if(!el)return;el._u=1;const v=Math.round(Math.min(RUL.max,Math.max(RUL.min,oxRulFrom(el)+d*RUL.step))*10)/10;el.scrollLeft=oxRulX(v);oxRulShow(k,v,1);oxRulPut(k,v)}
+function oxRulMount(){['kg','meta'].forEach(k=>{const el=document.getElementById('oxR_'+k);if(!el)return;const half=Math.round((el.clientWidth||320)/2),n=Math.round((RUL.max-RUL.min)/RUL.step),tr=el.querySelector('.ox-rt');
+  tr.style.cssText=`width:${n*RUL.px}px;margin:0 ${half}px;background-image:linear-gradient(90deg,rgba(247,245,239,.6) 0 2px,transparent 2px),linear-gradient(90deg,rgba(247,245,239,.26) 0 1px,transparent 1px);background-size:${RUL.px*10}px 40px,${RUL.px}px 20px;background-repeat:repeat-x;background-position:-1px 0,0 0`;
+  let lb='';for(let v=RUL.min;v<=RUL.max;v+=1)lb+=`<span style="left:${oxRulX(v)}px">${v}</span>`;tr.innerHTML=lb;
+  el._u=0;el.scrollLeft=oxRulX(oxRulVal(k));
+  ['pointerdown','touchstart','wheel'].forEach(ev=>el.addEventListener(ev,()=>{el._u=1},{passive:true}));
+  let tm=0;el.addEventListener('scroll',()=>{const v=oxRulFrom(el);oxRulShow(k,v,el._u);if(el._u)oxRulPut(k,v);clearTimeout(tm);tm=setTimeout(()=>{const x=oxRulX(oxRulFrom(el));if(Math.abs(x-el.scrollLeft)>.5)el.scrollLeft=x},140)},{passive:true});
+  el.addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1,PageUp:10,PageDown:-10}[e.key];if(!d)return;e.preventDefault();oxRulStep(k,d)})})}
+const oxTimesUpd=()=>{const o=O(),hs=((o.wake-o.bed+24)%24)||24,put=(id,t)=>{const e=document.getElementById(id);if(e)e.textContent=t};put('oxTw',pad(o.wake)+':00');put('oxTb',pad(o.bed)+':00');put('oxTh',hs+' horas entre deitar e acordar')};
+/* Tela 11: prévia dos avisos, com o mesmo texto que o app manda (ntfHabTxt, ntfSupTxt) */
+function oxNtfPrev(){const o=O(),rows=[],hs=oxHabSel(),hid=hs.includes(OX_NTF[o.obj])?OX_NTF[o.obj]:hs[0];
+  if(hid){const hb=HABS.find(x=>x.id===hid);if(hb&&habCat(hid)!=='trat')rows.push([habTime(hb),ntfHabTxt(hid,hb.n)])}
+  const sq=oxSupNames()[0];
+  if(sq){const [at]=oxSupTime(sq);rows.push([at,S.notifNames?ntfSupTxt(sq):'Hora de: itens da '+turnoOf(at)+' ✨'])}
+  const pn=(oxNeedPep()&&!o.usoLater&&!oxPepMiss()&&pepList()[0])||'';
+  if(pn){const at=pad(pepCfg(pn).hour)+':00';rows.push([at,'Hora de: '+(S.notifNames?pn:'itens da '+turnoOf(at))])}
+  else if(oxNeedRx()&&!o.usoLater&&o.med&&!oxTratMiss()){const at=pad(o.hour)+':00';rows.push([at,'Hora de: '+(S.notifNames?medName():'itens da '+turnoOf(at))])}
+  if(!rows.length)rows.push([hm((o.wake??7)*60),NTF_PH.e_agua]);
+  return `<div id="oxNp" style="display:flex;flex-direction:column;gap:8px">${rows.slice(0,3).sort((a,b)=>a[0]<b[0]?-1:1).map(([t,b])=>`<div class="ox-ntf"><span class="ap" aria-hidden="true"><i></i></span><span class="tx"><span class="hd"><span>Vyta · ${t}</span><span>agora</span></span><span class="bd">${esc(b)}</span></span></div>`).join('')}</div>`}
+function oxRefSave(){const i=document.getElementById('oxRef');if(!i)return;const v=String(i.value||'').trim().toUpperCase().replace(/[^A-Z0-9-]/g,'').slice(0,24);if(v){S.referral_code=v;S.referral_at=S.referral_at||tday()}else{delete S.referral_code;delete S.referral_at}save()}
+/* Tela 12: segure por 1,5 s (toque, mouse ou as teclas Espaço e Enter) para o anel lima fechar em volta do Vy */
+function oxHoldMount(){const hb=document.getElementById('oxHold'),rg=document.getElementById('oxRg'),tx=document.getElementById('oxHt');if(!hb||!rg||S.commit)return;const CIRC=653.5,HOLD_MS=1500;let t0=0,ev0=null;
+  const prime=()=>{if(S.soundOff)return;try{const AC=window.AudioContext||window.webkitAudioContext;if(AC&&(!vyAudio||vyAudio.state==='closed'))vyAudio=new AC();if(vyAudio&&vyAudio.state!=='running'&&vyAudio.resume)vyAudio.resume().catch(()=>{})}catch(x){}};
+  const finish=()=>{t0=0;hb.classList.remove('on');S.commit={at:new Date().toISOString(),dias:7};save();hb.classList.add('ok');const vy=hb.querySelector('.vy-light');if(vy)vy.outerHTML=vySvg('flor',156);hb.setAttribute('aria-label','Compromisso assumido');tx.textContent='Compromisso assumido';
+    try{navigator.vibrate&&navigator.vibrate([20,40,20])}catch(x){}if(ev0)vyTone(ev0);oxFoot();OX.t=setTimeout(()=>{if(S.obs==='pacto')oxNext()},900)};
+  const step=()=>{const k=Math.min(1,(performance.now()-t0)/HOLD_MS);rg.style.strokeDashoffset=String(CIRC*(1-k));if(k>=1){finish();return}OX.raf=requestAnimationFrame(step)};
+  const down=e=>{if(t0||S.commit)return;if(e.type==='pointerdown'&&e.button>0)return;if(e.cancelable)e.preventDefault();ev0=e;prime();t0=performance.now();hb.classList.add('on');try{if(e.pointerId!=null&&hb.setPointerCapture)hb.setPointerCapture(e.pointerId)}catch(x){}try{navigator.vibrate&&navigator.vibrate(8)}catch(x){}tx.textContent='Continue segurando…';OX.raf=requestAnimationFrame(step)};
+  const up=()=>{if(!t0||S.commit)return;cancelAnimationFrame(OX.raf);t0=0;hb.classList.remove('on');rg.style.strokeDashoffset=String(CIRC);tx.textContent='Segure para confirmar'};
+  hb.addEventListener('pointerdown',down);['pointerup','pointercancel','lostpointercapture'].forEach(n=>hb.addEventListener(n,up));
+  hb.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();down(e)}});hb.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter')up()});
+  hb.addEventListener('contextmenu',e=>e.preventDefault());hb.addEventListener('click',e=>e.preventDefault())}
+/* Tela 13: anel de 3 segundos e os 4 passos; depois vai sozinho para a Tela 14 */
+const oxBuildSteps=()=>{const o=O(),u=o.uses||[];return [u.length||o.imp?'Organizando o que você usa':'Separando os hábitos da sua trilha','Ajustando os horários ao seu dia','Preparando os seus lembretes',o.obj?'Montando a sua trilha de '+oxObjT(o.obj).toLowerCase():'Deixando o resumo da consulta pronto']};
+const oxQuotes=()=>{const o=O(),qs=PILOT_TESTIMONIALS.filter(x=>x&&x.texto);if(!qs.length)return '';const pick=[...qs.filter(x=>x.trilha&&x.trilha===o.obj),...qs.filter(x=>!x.trilha||x.trilha!==o.obj)].slice(0,2);
+  return `<div class="ox-quotes">${pick.some(x=>x.exemplo)?`<p class="ox-qnote">${esc(PILOT_NOTE)}</p>`:''}${pick.map(x=>`<figure class="ox-quote"><span class="ox-qav" aria-hidden="true">${esc(x.ini||(x.autor||'?').charAt(0))}</span><div><blockquote>“${esc(x.texto)}”</blockquote><figcaption>${esc(x.autor||'')}</figcaption></div></figure>`).join('')}</div>`};
+function oxBuildMount(){const rg=document.getElementById('oxBr'),pc=document.getElementById('oxBp'),lis=[...document.querySelectorAll('#oxB [data-bs]')],CIRC=615.8,DUR=matchMedia('(prefers-reduced-motion: reduce)').matches?1200:3000,t0=performance.now(),marks=[.1,.36,.62,.88];
+  const step=()=>{const k=Math.min(1,(performance.now()-t0)/DUR);if(rg)rg.style.strokeDashoffset=String(CIRC*(1-k));if(pc)pc.textContent=Math.round(k*100)+'%';lis.forEach((l,i)=>l.classList.toggle('on',k>=marks[i]));
+    if(k<1){OX.raf=requestAnimationFrame(step);return}OX.t=setTimeout(()=>{if(S.obs==='monta')oxNext({replace:true})},380)};OX.raf=requestAnimationFrame(step)}
+/* Tela 14: a rotina que vai entrar. Hábitos podem ser tirados com um toque; o resto a pessoa escolheu nas telas anteriores. */
+function oxRot(){const o=O(),rows=[];
+  (S.sups||[]).forEach(x=>{const ts=x.times&&x.times.length?x.times:[x.at||SUP_T[x.time]||'08:00'];rows.push({t:ts[0],n:x.name,s:'já na rotina'+(ts.length>1?' · '+ts.length+'x ao dia':''),k:'it'})});
+  if(S.rx)rows.push({t:pad(S.rx.hour)+':00',n:S.rx.med,s:'já na rotina · '+WDT[S.rx.day],k:'it'});
+  if(oxNeedPep()&&!o.usoLater&&!oxPepMiss())pepList().forEach(n=>{if(findItem(n))return;const c=pepCfg(n);rows.push({t:pad(c.hour)+':00',n:n+((c.dose||'').trim()?' · '+c.dose.trim():''),s:'peptídeo · '+(c.f==='sem'?WDT[c.day]:daysTxt(pepDays(c))),k:'it'})});
+  if(oxNeedRx()&&!o.usoLater&&o.med&&!oxTratMiss()){const dz=typeof o.dose==='number'?' · '+br(o.dose)+' mg':'';rows.push({t:pad(o.hour)+':00',n:medName()+dz,s:'com receita · '+(o.freq==='sem'?WDT[o.day]:o.freq==='dia'?'todo dia':daysTxt((o.days||[]).slice().sort())),k:'it'})}
+  oxSupNames().forEach(n=>{if((S.sups||[]).some(x=>nrm(x.name)===nrm(n)))return;rows.push({t:oxSupTime(n)[0],n,s:'suplemento · todo dia',k:'it'})});
+  const off=o.habOff||[];oxHabDef().forEach(id=>{if(hasHab(id))return;const hb=HABS.find(x=>x.id===id);if(hb)rows.push({t:habTime(hb),n:hb.n,s:'hábito · '+daysTxt(daysOf(hb)),k:'hab',id,off:off.includes(id)})});
+  return rows.sort((a,b)=>a.t<b.t?-1:a.t>b.t?1:0)}
+const oxRotHtml=()=>{const rows=oxRot();if(!rows.length)return '<p class="ox-note">Sua rotina começa vazia. Você adiciona itens e hábitos em Meu Protocolo quando quiser.</p>';
+  return rows.map(r=>r.k==='hab'?`<button type="button" class="ox-ri${r.off?' off':''}" data-ho="${r.id}" aria-pressed="${!r.off}" aria-label="${esc(r.n)}, ${r.off?'fora da rotina. Toque para pôr de volta':'na rotina. Toque para tirar'}"><span class="tm">${r.t}</span><span class="nm">${esc(r.n)}<small>${r.off?'fora da rotina · toque para voltar':esc(r.s)}</small></span><span class="ox-ck" aria-hidden="true" style="${r.off?'':'background:#C9E879;border-color:#C9E879'}">${r.off?'':ic('check',14)}</span></button>`
+    :`<div class="ox-ri"><span class="tm">${r.t}</span><span class="nm">${esc(r.n)}<small>${esc(r.s)}</small></span></div>`).join('')};
+const oxRotCount=()=>{const rows=oxRot(),nh=rows.filter(r=>r.k==='hab'&&!r.off).length,ni=rows.filter(r=>r.k==='it').length;return [ni?ni+(ni===1?' item':' itens'):'',nh?nh+(nh===1?' hábito':' hábitos'):''].filter(Boolean).join(' · ')};
+
+const OX_STEPS=[
+{id:'usa',q:'O que você quer organizar?',s:'Marque quantos quiser. Dá para mudar tudo depois.',
+ r:()=>{const o=O(),u=o.uses||[];return (o.imp?`<div class="ox-okbox" role="status">${ic('check',18)}<span><b>${o.imp} ${o.imp===1?'item importado':'itens importados'}</b><small>Já estão na sua rotina. Você confere tudo em Meu Protocolo.</small></span></div>`:'')
+  +`<button type="button" class="ox-imp" id="oxImp"><span class="oi" aria-hidden="true">${ic('doc',22)}</span><span><b>Já tenho um protocolo</b><small>Importar PDF ou texto e conferir antes de salvar</small></span>${ic('chev',18)}</button><div class="ox-lbl">Ou marque o que você já usa</div>`
+  +OX_USE.map(([k,t,s,i])=>oxOpt(u.includes(k),`data-use="${k}"`,t,s,i)).join('')+`<p class="ox-note">Não usa nenhum? Tudo bem: na próxima tela você escolhe o seu objetivo e os hábitos.</p>`
+  +(S.setupDone?'':`<div class="ox-alt"><button type="button" class="ox-lnk" id="oxDemo">Explorar com dados de exemplo</button><button type="button" class="ox-lnk" id="oxRest">Restaurar uma cópia de segurança</button>${ACC&&!DEMO?'<button type="button" class="ox-lnk" id="oxOut">Sair desta conta</button>':''}</div>${isIOS()&&!isStandalone()?'<p class="ox-note" style="text-align:center;font-size:12.5px">No iPhone, dá para colocar o Vyta na tela inicial (Compartilhar › Adicionar à Tela de Início). Lá, é só entrar com o mesmo e-mail.</p>':''}`)},
+ ok:()=>true},
+{id:'obj',q:'Qual é o seu objetivo principal?',s:()=>(O().uses||[]).length?'Opcional. Ele escolhe os hábitos e a trilha que vêm junto com a sua rotina.':'Ele escolhe os hábitos e a trilha que vêm junto com a sua rotina.',
+ r:()=>{const o=O(),more=o.objMore||OX_OBJ.slice(4).some(x=>x[0]===o.obj||(o.objs||[]).includes(x[0]));
+  const tile=([k,t,s],i)=>{const md=ONBOARDING_MEDIA.tracks[k]||{},main=o.obj===k,sec=(o.objs||[]).includes(k),pr=main||sec;return `<button type="button" class="ox-tile" data-obj="${k}" aria-pressed="${pr}" aria-label="${t}${main?', objetivo principal':sec?', objetivo a mais':''}"><img src="${md.src}" alt="" decoding="async" ${i>3?'loading="lazy"':''} style="object-position:${md.pos||'center 25%'}">${main?'<span class="ox-tag">Principal</span>':sec?'<span class="ox-tag sec">Também</span>':''}<span class="ox-ck" aria-hidden="true">${pr?ic('check',14):''}</span><span class="ox-tt"><b>${t}</b><small>${s}</small></span></button>`};
+  return `<div class="ox-grid">${OX_OBJ.slice(0,more?8:4).map(tile).join('')}</div>${more?'':`<button type="button" class="ox-more" id="oxMore">Ver mais 4 objetivos ${ic('chev',16)}</button>`}<p class="ox-note" id="oxObN">${o.obj?'Quer somar outro? Toque em até mais 2. Toque de novo para desmarcar.':'Toque em um para escolher. Depois, se quiser, marque até mais 2.'}</p>`},
+ ok:()=>!!O().obj||(O().uses||[]).length>0,miss:()=>'Escolha um objetivo para continuar.'},
+{id:'uso',show:()=>oxNeedPep()||oxNeedRx(),q:'O que você já usa',s:'Do jeito que está na sua receita. A dose é opcional e fica só no seu registro.',
+ r:()=>(oxNeedPep()?oxPepHtml():'')+(oxNeedRx()?oxTratHtml():''),ok:()=>!oxUsoMiss(),miss:oxUsoMiss,skip:['Configurar depois',()=>{O().usoLater=1}]},
+{id:'sup',q:'Algum destes faz parte do seu dia?',s:'Um toque marca e já cria o lembrete no horário de costume. Você ajusta depois.',
+ r:()=>{const o=O(),qs=o.supQ||[],xs=o.supX||[],ns=oxSupNames();
+  return `<div class="ox-chips">${OX_SUPS.map(q=>oxSupHas(q)?`<button type="button" class="ox-chip" disabled aria-pressed="true" aria-label="${q[1]}, já está na sua rotina"><span class="ox-emo" aria-hidden="true">${q[0]}</span>${q[1]} · na rotina</button>`:`<button type="button" class="ox-chip" data-sq="${esc(q[2])}" aria-pressed="${qs.includes(q[2])}"><span class="ox-emo" aria-hidden="true">${q[0]}</span>${q[1]}</button>`).join('')}${xs.map(n=>`<button type="button" class="ox-chip" data-sx="${esc(n)}" aria-pressed="true" aria-label="${esc(n)}, toque para tirar"><span class="ox-emo" aria-hidden="true">💊</span>${esc(n)}</button>`).join('')}<button type="button" class="ox-chip" id="oxSo"><span class="ox-emo" aria-hidden="true">💊</span>Outro</button><button type="button" class="ox-chip" id="oxSn" aria-pressed="${!!o.supNone}"><span class="ox-emo" aria-hidden="true">🚫</span>Nenhum</button></div>
+${ns.length?`<div class="ox-card"><div class="ox-lbl" style="margin:0">Lembretes que entram</div><div class="ox-sum">${oxSupRows()}</div></div>`:''}${o.supNone?'<p class="ox-note">Sem suplementos novos por enquanto. Se começar algum, é só adicionar em Meu Protocolo.</p>':''}`},
+ ok:()=>oxSupNames().length>0||!!O().supNone||oxSupMine(),miss:()=>'Marque o que você usa ou toque em Nenhum.'},
+{id:'dif',q:'Qual é a sua maior dificuldade hoje?',s:'Escolha a que mais pesa. O Vyta começa por ela.',r:()=>OX_DIF.map(([k,t,s,i])=>oxOpt(O().dif===k,`data-dif="${k}"`,t,s,i)).join(''),ok:()=>!!O().dif,miss:()=>'Escolha uma opção.'},
+{id:'demo',noOrb:1,q:'Um gostinho do Vyta',s:'Toque no círculo para marcar o hábito.',
+ r:()=>{const hb=oxDemoHab(),dn=!!OX.demo;return `<div class="ox-demo"><div class="ox-orb${dn?' lit':''}" id="oxOrb">${vySvg(dn?'flor':'rest',160)}<span class="ox-conf" aria-hidden="true"></span></div><p class="ox-cap" id="oxCap" aria-live="polite">${dn?'Isso! Cada hábito marcado acende o Vy. Doses, remédios e peso não mexem com ele.':'O Vy está em pausa. Ele acende com os seus hábitos e cuidados.'}</p><button type="button" class="ox-hab${dn?' done':''}" id="oxHab" aria-pressed="${dn}" aria-label="Marcar ${esc(hb.n)}, exemplo"><span class="t">${habTime(hb)}</span><span class="n">${esc(hb.n)}<small style="display:block;font-size:12.5px;font-weight:500;color:#56675F">Exemplo: não entra no seu histórico</small></span><span class="ox-ckb" aria-hidden="true">${dn?ic('check',20):''}</span></button></div>`},
+ ok:()=>!!OX.demo,skip:()=>OX.demo?null:['Pular',null]},
+{id:'cmp',q:'Sem o Vyta e com o Vyta',s:'O que muda no dia a dia.',
+ r:()=>{const d=O().dif;return `<div class="ox-cmp"><div class="ox-cmph" aria-hidden="true"><span>Sem o Vyta</span><span>Com o Vyta</span></div>${OX_CMP.map(([k,t,a,b])=>`<div class="ox-cmpr${d===k?' hl':''}"><b>${t}</b><div class="two"><span class="no"><span class="ox-sr">Sem o Vyta: </span>${ic('x',14)}<span>${a}</span></span><span class="yes"><span class="ox-sr">Com o Vyta: </span>${ic('check',14)}<span>${b}</span></span></div></div>`).join('')}</div>
+<div class="ox-wk"><div class="ox-lbl" style="margin:0">Nunca falhe 2 dias</div>${oxWeek('Improvisado','d d m m o o o')}${oxWeek('Com o Vyta','d d m d d d d')}<p class="ox-note">Um dia em branco não quebra a sua sequência. Dois seguidos, sim. Por isso o Vyta lembra você de voltar no dia seguinte.</p></div><p class="ox-note" style="text-align:center;font-size:12.5px">Ilustração de uso, sem números de estudo.</p>`},ok:()=>true},
+{id:'dados',show:()=>!!O().obj,q:()=>oxKgMode()?'Seu peso hoje':'Seus horários',s:()=>oxKgMode()?'Só você vê. Serve para acompanhar a sua evolução.':'Os hábitos seguem a hora em que você acorda e dorme.',
+ r:()=>{const o=O();if(oxKgMode())return `${oxRuler('kg','Seu peso hoje')}${oxRuler('meta','Sua meta (opcional)')}<div class="ox-dif" id="oxDf" aria-live="polite">${oxGoalTxt()}</div><p class="ox-note">${o.obj==='peso'?'A meta é sua: o Vyta não sugere peso nem prazo.':'A meta ajuda a acompanhar a evolução do treino.'}</p>`;
+  const hs=((o.wake-o.bed+24)%24)||24;return `<div class="ox-time"><span class="lb">${ic('sun',20)}Acordo às</span><span class="vv"><button type="button" class="ox-pm" data-tm="wake|-1" aria-label="Acordar uma hora antes">${ic('minus',18)}</button><b id="oxTw">${pad(o.wake)}:00</b><button type="button" class="ox-pm" data-tm="wake|1" aria-label="Acordar uma hora depois">${ic('plus',18)}</button></span></div>
+<div class="ox-time"><span class="lb">${ic('moon',20)}Durmo às</span><span class="vv"><button type="button" class="ox-pm" data-tm="bed|-1" aria-label="Dormir uma hora antes">${ic('minus',18)}</button><b id="oxTb">${pad(o.bed)}:00</b><button type="button" class="ox-pm" data-tm="bed|1" aria-label="Dormir uma hora depois">${ic('plus',18)}</button></span></div><p class="ox-note" id="oxTh" style="text-align:center">${hs} horas entre deitar e acordar</p>`},
+ m:()=>{if(oxKgMode())oxRulMount()},ok:()=>!oxKgMode()||!!O().kgT,miss:()=>'Arraste a régua para marcar o seu peso, ou toque em Pular.',skip:['Pular',()=>{const o=O();if(oxKgMode()){o.kgT=0;o.goalT=0}}]},
+{id:'avisos',q:'Lembretes na hora certa',s:'Veja como eles chegam no seu celular:',
+ r:()=>{const o=O();return `${oxNtfPrev()}<button type="button" class="ox-tg" id="oxNm" role="switch" aria-checked="${!!S.notifNames}"><span><b>Mostrar o nome dos itens</b><small>Desligado, o aviso não mostra o nome do remédio, do peptídeo ou do suplemento na tela bloqueada.</small></span><span class="ox-sw" aria-hidden="true"></span></button>
+<p class="ox-note">${notifSup()?'Nesta versão, o aviso aparece com o Vyta aberto ou minimizado. Para avisar com o app fechado, use o calendário do celular, em Perfil.':'No iPhone, os avisos funcionam depois de colocar o Vyta na tela inicial. Você ativa em Perfil quando quiser.'}</p>
+${o.refOpen||S.referral_code||S.friendCode?`<label class="f">Código de indicação (opcional)<input class="in" id="oxRef" value="${esc(S.referral_code||S.friendCode||'')}" placeholder="Ex.: ANA-GYD" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24"></label>`:'<button type="button" class="ox-lnk" id="oxRefO" style="align-self:flex-start">Tem um código de indicação?</button>'}`},
+ ok:()=>true,go:()=>notifSup()?'Ativar lembretes':'Continuar',skip:()=>notifSup()?['Agora não',()=>{O().notif=false}]:null},
+{id:'pacto',noOrb:1,q:'Um compromisso com você',s:'Os próximos 7 dias, um de cada vez. Se um dia escapar, você volta no seguinte.',
+ r:()=>`<div class="ox-pact"><button type="button" class="ox-hold${S.commit?' ok':''}" id="oxHold" aria-label="${S.commit?'Compromisso assumido':'Segure por 1,5 segundo para assumir o compromisso de 7 dias'}"><svg class="ox-ring" viewBox="0 0 224 224" aria-hidden="true"><circle class="bg" cx="112" cy="112" r="104"/><circle class="fg" id="oxRg" cx="112" cy="112" r="104" stroke-dasharray="653.5" stroke-dashoffset="${S.commit?0:653.5}"/></svg>${vySvg(S.commit?'flor':'grow',156)}</button><p class="ox-holdt" id="oxHt" aria-live="polite">${S.commit?'Compromisso assumido':'Segure para confirmar'}</p><p class="ox-cap">Eu vou cuidar da minha rotina nos próximos 7 dias.</p></div>`,
+ m:oxHoldMount,ok:()=>!!S.commit,hideGo:()=>!S.commit,skip:()=>S.commit?null:['Agora não',null]},
+{id:'monta',noOrb:1,noBack:1,noFoot:1,q:'Montando a sua rotina',s:()=>firstNm()?'Com o que você contou, '+esc(firstNm())+'.':'Com o que você contou.',
+ r:()=>`<div class="ox-build${PILOT_TESTIMONIALS.length?' q':''}"><div class="ox-rip"><i></i><i></i><i></i><svg class="ox-ring" viewBox="0 0 210 210" aria-hidden="true"><circle class="bg" cx="105" cy="105" r="98"/><circle class="fg" id="oxBr" cx="105" cy="105" r="98" stroke-dasharray="615.8" stroke-dashoffset="615.8"/></svg>${vySvg('energia',120)}</div><div class="ox-pct" id="oxBp" aria-live="polite">0%</div><ul class="ox-steps">${oxBuildSteps().map((t,i)=>`<li data-bs="${i}"><i aria-hidden="true">${ic('check',14)}</i>${esc(t)}</li>`).join('')}</ul>${oxQuotes()}</div>`,
+ m:oxBuildMount,ok:()=>true},
+{id:'pronto',noHead:1,
+ r:()=>{const o=O(),tk=o.obj||'itens',md=ONBOARDING_MEDIA.tracks[tk]||ONBOARDING_MEDIA.tracks.itens,wk=OX_WEEKS[tk]||OX_WEEKS.itens,nm=firstNm(),dl=OX_DIFL[o.dif];
+  return `<div class="ox-hero"><img src="${md.src}" alt="" style="object-position:${md.pos||'center 25%'}">${ox14Vid()}<div class="tt"><span class="ox-seal">${ic('spark',14)}Acesso Fundador Gratuito</span><h1 id="oxQ" tabindex="-1">Seu plano Vyta está pronto${nm?', '+esc(nm):''}</h1></div></div>
+${o.obj?`<p class="ox-note">Trilha: <b style="color:#F7F5EF">${esc(oxObjT(o.obj))}</b>${(o.objs||[]).length?' · também '+o.objs.map(g=>esc(oxObjT(g).toLowerCase())).join(' e '):''}</p>`:''}
+<div class="ox-card"><div class="ox-lbl" style="margin:0">Suas primeiras 4 semanas</div><ol class="ox-tl">${wk.map(([t,x])=>`<li><b>${t}</b><span>${x}</span></li>`).join('')}</ol></div>
+<div class="ox-card"><div class="ox-card-h"><div class="ox-lbl" style="margin:0">Sua rotina</div><span class="ox-note" id="oxRc" style="font-size:12.5px">${oxRotCount()}</span></div><div class="ox-rlist" id="oxRl">${oxRotHtml()}</div>${dl?`<p class="ox-note" style="display:flex;gap:8px;align-items:flex-start"><span style="color:#C9E879;flex:none">${ic(dl[0],16)}</span><span>Sua maior dificuldade: ${esc(dl[1].charAt(0).toLowerCase()+dl[1].slice(1))}</span></p>`:''}</div>
+<p class="ox-note" style="text-align:center">Fase de testes: tudo liberado, sem cobrança. Você muda a rotina quando quiser em Meu Protocolo.</p>`},
+ go:()=>'Entrar no meu dia',m:ox14Video,ok:()=>true}];
+
+const oxSteps=()=>OX_STEPS.filter(s=>!s.show||s.show());
+function oxCur(){const vs=oxSteps();let i=vs.findIndex(s=>s.id===S.obs);if(i<0){i=0;S.obs=vs[0].id}return [vs,i]}
+const oxSt=()=>{const [vs,i]=oxCur();return vs[i]};
+function oxFootHtml(st){const okk=st.ok(),ms=!okk&&st.miss?st.miss():'',sk=typeof st.skip==='function'?st.skip():st.skip,gol=typeof st.go==='function'?st.go():(st.go||'Continuar'),hid=st.hideGo&&st.hideGo();
+  return `${ms?`<p class="ox-miss" role="status">${ms}</p>`:''}${hid?'':`<button type="button" class="ox-go" id="oxGo" ${okk?'':'disabled'}>${gol}</button>`}${sk?`<button type="button" class="ox-lnk" id="oxSk">${sk[0]}</button>`:''}`}
+function oxFoot(){const st=oxSt(),f=document.getElementById('oxF');if(!f||!st)return;f.innerHTML=oxFootHtml(st);
+  const g=document.getElementById('oxGo');if(g)g.onclick=()=>oxGoAct(st);
+  const k=document.getElementById('oxSk');if(k)k.onclick=()=>{const sk=typeof st.skip==='function'?st.skip():st.skip;if(st.id==='avisos')oxRefSave();if(sk&&sk[1])sk[1]();save();oxNext()}}
+function oxBody(st){st=st&&st.id?st:oxSt();const b=document.getElementById('oxB');if(!b)return;b.innerHTML=st.r();if(st.m)st.m();oxFoot()}
+async function oxGoAct(st){if(!st.ok())return;const o=O();
+  if(st.id==='uso')o.usoLater=0;
+  if(st.id==='avisos'){oxRefSave();if(notifSup()){const g=document.getElementById('oxGo');if(g)g.disabled=true;o.notif=await askNotif();save()}}
+  if(st.id==='pronto'){oxFinish();return}
+  oxNext()}
+function oxRender(anim){clearTimeout(OX.t);cancelAnimationFrame(OX.raf);
+  if(S.stage!=='quiz'){S.stage='quiz';save()}if(!S.obs)S.obs='usa';
+  const [vs,i]=oxCur(),st=vs[i],N=vs.length+2,pos=i+3,canBack=!st.noBack&&(i>0||!!S.setupDone);
+  const q=typeof st.q==='function'?st.q():st.q,sub=typeof st.s==='function'?st.s():st.s;
+  document.documentElement.classList.add('ox-on');renderTabs('');V.className='ox';
+  V.innerHTML=`<div class="ox-top">${canBack?`<button type="button" class="ox-back" id="oxBk" aria-label="${i>0?'Voltar':'Voltar para o app'}">${ic('back',22)}</button>`:'<span class="ox-sp"></span>'}<div class="ox-bar" role="progressbar" aria-label="Etapa ${pos} de ${N}" aria-valuemin="1" aria-valuemax="${N}" aria-valuenow="${pos}"><i style="width:${Math.round(pos/N*100)}%"></i></div><span class="ox-sp"></span></div>
+<section class="ox-st${anim?' ox-in':''}" data-ox="${st.id}">${st.noHead?'':`<div class="ox-head">${st.noOrb?'':`<span class="ox-vy" aria-hidden="true">${vySvg('grow',40)}</span>`}<div><h1 class="ox-q" id="oxQ" tabindex="-1">${q}</h1>${sub?`<p class="ox-s">${sub}</p>`:''}</div></div>`}<div class="ox-b" id="oxB">${st.r()}</div></section>${st.noFoot?'':'<div class="ox-foot" id="oxF"></div>'}`;
+  const B=document.getElementById('oxB');B.addEventListener('click',e=>oxClick(st,e));B.addEventListener('input',e=>oxInput(st,e));B.addEventListener('change',e=>oxChange(st,e));
+  on('oxBk',()=>{if(history.state&&history.state.ox)history.back();else oxPrev()});
+  if(st.m)st.m();oxFoot();
+  if(anim){window.scrollTo(0,0);const hq=document.getElementById('oxQ');if(hq)try{hq.focus({preventScroll:true})}catch(e){}}}
+function oxNext(opt){const [vs,i]=oxCur();if(i>=vs.length-1){oxFinish();return}S.obs=vs[i+1].id;save();try{history[opt&&opt.replace?'replaceState':'pushState']({ox:S.obs},'')}catch(e){}oxRender(true)}
+function oxPrev(){const [vs,i]=oxCur();let j=i-1;while(j>0&&vs[j].id==='monta')j--;if(j<0){if(S.setupDone)oxExit();return}S.obs=vs[j].id;save();oxRender(true)}
+/* Voltar do Android ou do navegador: na tela de acesso, volta para a abertura; no cadastro, volta uma tela. */
+function oxPop(){if(AU.show){if(['criar','entrar','reset'].includes(AU.tab)&&!AU.busy){auKeep();AU.tab='inicio';AU.err='';AU.ok='';auDraw();return true}return false}
+  if(S.stage==='quiz'&&V.classList.contains('ox')){oxPrev();return true}return false}
+function oxExit(){S.stage='app';S.obs='';save();document.documentElement.classList.remove('ox-on');location.hash='inicio';render()}
+/* Zerar minha rotina: reabre o cadastro na Tela 03 (a pessoa já está logada). As respostas antigas não voltam. */
+function oxRestart(){const o=O();Object.assign(o,{uses:[],obj:'',objs:[],objMore:0,imp:0,impPep:0,impRx:0,usoLater:0,supQ:[],supX:[],supNone:false,dif:'',habOff:[],kgT:0,goalT:0,goalX:null,pepQ:'',pepAll:0,refOpen:0});
+  S.commit=null;OX.demo=0;S.stage='quiz';S.obs='usa';save();render()}
+function oxClick(st,e){const o=O(),g=s=>e.target.closest(s);let b;
+  if(b=g('[data-use]')){const k=b.dataset.use,a=o.uses=o.uses||[],ix=a.indexOf(k);ix<0?a.push(k):a.splice(ix,1);if(k==='pep'&&ix>=0)o.peps=[];oxSetGoals();save();oxBody(st);return}
+  if(g('#oxImp')){IMP_OB=true;importSheet();return}
+  if(g('#oxDemo')){startDemo();return}
+  if(g('#oxRest')){restorePick();return}
+  if(g('#oxOut')){accOutSheet('sair');return}
+  if(b=g('[data-obj]')){const k=b.dataset.obj,os=o.objs=o.objs||[];
+    if(o.obj===k)o.obj=os.shift()||'';else if(os.includes(k))o.objs=os.filter(x=>x!==k);else if(!o.obj)o.obj=k;else if(os.length<2)os.push(k);else{toast('Você já marcou 3 objetivos. Toque em um para desmarcar.');return}
+    o.habOff=[];oxSetGoals();save();
+    document.querySelectorAll('#oxB [data-obj]').forEach(tl=>{const q=tl.dataset.obj,main=o.obj===q,sec=(o.objs||[]).includes(q),pr=main||sec,tg=tl.querySelector('.ox-tag');tl.setAttribute('aria-pressed',pr);tl.querySelector('.ox-ck').innerHTML=pr?ic('check',14):'';if(tg)tg.remove();if(pr)tl.querySelector('img').insertAdjacentHTML('afterend',`<span class="ox-tag${main?'':' sec'}">${main?'Principal':'Também'}</span>`);tl.setAttribute('aria-label',oxObjT(q)+(main?', objetivo principal':sec?', objetivo a mais':''))});
+    const nt=document.getElementById('oxObN');if(nt)nt.textContent=o.obj?'Quer somar outro? Toque em até mais 2. Toque de novo para desmarcar.':'Toque em um para escolher. Depois, se quiser, marque até mais 2.';oxFoot();return}
+  if(g('#oxMore')){o.objMore=1;save();oxBody(st);return}
+  if(b=g('[data-pp]')){const n=b.dataset.pp,a=o.peps=o.peps||[],ix=a.indexOf(n);ix<0?a.push(n):a.splice(ix,1);save();oxBody(st);return}
+  if(b=g('[data-ppn]')){const n=b.dataset.ppn.trim().slice(0,40);if(n&&!(o.peps||[]).some(x=>normN(x)===normN(n)))(o.peps=o.peps||[]).push(n);o.pepQ='';save();oxBody(st);return}
+  if(b=g('[data-prm]')){o.peps=(o.peps||[]).filter(x=>x!==b.dataset.prm);save();oxBody(st);return}
+  if(g('#oxPall')){o.pepAll=!o.pepAll;save();oxBody(st);return}
+  if(b=g('[data-pf]')){const [n,v]=b.dataset.pf.split('|');pepCfg(n).f=v;save();oxBody(st);return}
+  if(b=g('[data-pw]')){const [n,v]=b.dataset.pw.split('|');pepCfg(n).day=+v;save();oxBody(st);return}
+  if(b=g('[data-med]')){const v=b.dataset.med;if(o.med===v){o.med='';o.dose=null}else{o.med=v;o.dose=null;o.freq=v==='lira'?'dia':v==='outro'?'':'sem'}save();oxBody(st);return}
+  if(b=g('[data-fm]')){o.form=b.dataset.fm;save();oxBody(st);return}
+  if(b=g('[data-dz]')){const v=b.dataset.dz;if(v==='custom'){oxDoseSheet(st);return}o.dose=v==='nao'?'nao':+v;save();oxBody(st);return}
+  if(b=g('[data-fq]')){o.freq=b.dataset.fq;if(o.freq==='dias'&&!(o.days||[]).length)o.days=[1,3,5];save();oxBody(st);return}
+  if(b=g('[data-day]')){o.day=+b.dataset.day;save();oxBody(st);return}
+  if(b=g('[data-dd]')){const a=o.days=o.days||[],v=+b.dataset.dd,ix=a.indexOf(v);ix<0?a.push(v):a.splice(ix,1);save();oxBody(st);return}
+  if(b=g('[data-sq]')){const n=b.dataset.sq,a=o.supQ=o.supQ||[],ix=a.indexOf(n);ix<0?a.push(n):a.splice(ix,1);if(ix<0)o.supNone=false;save();oxBody(st);return}
+  if(b=g('[data-sx]')){o.supX=(o.supX||[]).filter(x=>x!==b.dataset.sx);save();oxBody(st);return}
+  if(g('#oxSo')){oxSupPick(st);return}
+  if(g('#oxSn')){o.supNone=!o.supNone;if(o.supNone){o.supQ=[];o.supX=[]}save();oxBody(st);return}
+  if(b=g('[data-dif]')){o.dif=b.dataset.dif;save();oxBody(st);return}
+  if(g('#oxHab')){if(!OX.demo)oxDemoDo(e);return}
+  if(b=g('[data-pm]')){const [k,d]=b.dataset.pm.split('|');oxRulStep(k,+d);return}
+  if(b=g('[data-tm]')){const [k,d]=b.dataset.tm.split('|');o[k]=((o[k]??(k==='wake'?7:23))+(+d)+24)%24;save();oxTimesUpd();return}
+  if(b=g('#oxNm')){S.notifNames=!S.notifNames;save();b.setAttribute('aria-checked',String(!!S.notifNames));const pv=document.getElementById('oxNp');if(pv)pv.outerHTML=oxNtfPrev();return}
+  if(g('#oxRefO')){o.refOpen=1;save();oxBody(st);setTimeout(()=>{const i=document.getElementById('oxRef');if(i)i.focus()},60);return}
+  if(b=g('[data-ho]')){const id=b.dataset.ho,a=o.habOff=o.habOff||[],ix=a.indexOf(id);ix<0?a.push(id):a.splice(ix,1);save();const rl=document.getElementById('oxRl'),rc=document.getElementById('oxRc');if(rl)rl.innerHTML=oxRotHtml();if(rc)rc.textContent=oxRotCount();return}}
+function oxInput(st,e){const t=e.target,o=O();
+  if(t.id==='oxPq'){o.pepQ=t.value;save();const r=document.getElementById('oxPr');if(r)r.innerHTML=oxPepRes();return}
+  if(t.dataset&&t.dataset.pd!=null){pepCfg(t.dataset.pd).dose=t.value;save();return}
+  if(t.id==='oxMn'){o.medNm=t.value;save();oxFoot();return}
+  if(t.id==='oxCc'){o.conc=t.value;save();oxFoot();return}}
+function oxChange(st,e){const t=e.target,o=O();
+  if(t.dataset&&t.dataset.ph!=null){pepCfg(t.dataset.ph).hour=+t.value;save();return}
+  if(t.id==='oxHr'){o.hour=+t.value;save()}}
+/* Protocolo importado na Tela 03: os itens já entram na rotina; o cadastro segue e marca o que veio (peptídeo, receita, suplemento). */
+function oxImported(made){const o=O(),it=S.sups||[],u=new Set(o.uses||[]);o.imp=(o.imp||0)+(+made||0);o.impPep=it.some(x=>isPep(x))?1:0;o.impRx=it.some(x=>x.kind==='rx')||!!S.rx?1:0;
+  if(o.impPep)u.add('pep');if(o.impRx)u.add('trat');if(it.some(x=>!isPep(x)&&x.kind!=='rx'))u.add('sup');o.uses=[...u];oxSetGoals();save();
+  if(S.stage==='quiz'&&V.classList.contains('ox'))oxRender();toast((+made||0)+((+made||0)===1?' item importado':' itens importados')+'. Agora, o seu objetivo.')}
+/* Fim do cadastro: monta a rotina com o setupApp (que só acrescenta e não repete item), registra o peso de hoje e vai para Hoje. */
+function oxFinish(){const o=O(),first=!S.setupDone;oxSetGoals();
+  const pepOn=oxNeedPep()&&!o.usoLater&&oxPepT()&&!oxPepMiss();if(!pepOn)o.peps=[];o.pepOther='';
+  const rxOn=oxNeedRx()&&!o.usoLater&&oxTratT()&&!oxTratMiss();if(rxOn){o.phase='ja';if(!S.rx)o.start=tday()}else{o.med='';o.phase='sem'}
+  const sq=o.supNone?[]:(o.supQ||[]).filter(n=>{const q=OX_SUPS.find(z=>z[2]===n);return !q||!oxSupHas(q)}),sx=o.supNone?[]:(o.supX||[]);
+  o.sups=[...sq,...sx];o.supT={};o.supAt={};
+  sq.forEach(n=>{const q=OX_SUPS.find(z=>z[2]===n);if(!q)return;const at=oxSupAt(q);if(at){o.supAt[n]=at;o.supT[n]=turnoOf(at)}else o.supT[n]=q[3]});sx.forEach(n=>{o.supT[n]='manhã'});
+  o.habSel=oxHabSel();
+  if(o.kgT&&o.kg>0){S.weights=S.weights||[];const w=S.weights.find(x=>x.date===tday());if(w)w.kg=o.kg;else S.weights.push({date:tday(),kg:o.kg})}
+  if(o.obj==='peso'&&o.kgT&&o.goalT&&o.goalX>0&&o.goalX<o.kg){o.goal=o.goalX;o.goalOn=true;o.pace=PACES.includes(o.pace)?o.pace:0.5;delete o.goalF}
+  if(o.obj==='forca'&&o.kgT&&o.goalT&&o.goalX>0&&o.goalX!==o.kg){o.goalF=o.goalX;o.goalOn=false}
+  if(!S.plan||!S.plan.est)S.plan=makePlan();o.d2done=1;
+  setupApp();persistAsk();S.setupDone=1;S.firstSeen=1;S.first=Object.assign(S.first||{},{proto:1});
+  if(!S.meu.titulo)S.meu.titulo=GOAL_NAME[o.main]||'Minha rotina';
+  S.stage='app';S.obs='';S.obDone=tday();save();OX.demo=0;
+  document.documentElement.classList.remove('ox-on');location.hash='inicio';render();
+  if(first&&!S.tourSeen)setTimeout(firstTour,700)}
+/* Tela 01: abertura com o vídeo real do app num celular. Economia de dados ou erro no vídeo: mockup animado em CSS. */
+const ox1Mock=()=>'<div class="ox1-mock" aria-hidden="true"><i class="mk-l"></i><i class="mk-g"></i><div class="mk-c"><span class="mk-vy"></span><div><i></i><i></i></div></div><div class="mk-a"><i></i><b></b><span></span></div><div class="mk-r"><span class="mk-k"></span><i></i></div><div class="mk-r"><span class="mk-k"></span><i></i></div><div class="mk-r"><span class="mk-k"></span><i></i></div></div>';
+function ox1Html(){const HM=ONBOARDING_MEDIA.hero,sd=!!(navigator.connection&&navigator.connection.saveData),rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const media=sd?ox1Mock():rm?`<img src="${HM.poster}" alt="">`:`<video id="ox1v" muted loop playsinline autoplay preload="auto" poster="${HM.poster}" disablepictureinpicture disableremoteplayback aria-hidden="true"><source src="${HM.video}" type="video/mp4"></video>`;
+  return `<div class="ox1"><div class="ox1-wm" aria-label="Vyta">vyta<i>.</i></div><div class="ox1-ph" role="img" aria-label="O Vyta em uso: o dia de hoje, um hábito marcado, o rodízio de locais e os exames"><span class="ox1-notch" aria-hidden="true"></span>${media}</div>
+<h1 class="ox1-h">Tudo o que você faz pela sua saúde, em um só lugar</h1><p class="ox1-s">Organize peptídeos, suplementos, remédios e hábitos no seu ritmo e chegue à consulta com tudo em mãos.</p>
+<div id="auMsg" style="width:100%">${auMsgHtml()}</div><div class="ox1-b"><button type="button" class="ox-go" data-aut="criar">Começar</button><button type="button" class="ox-lnk" data-aut="entrar">Já tenho uma conta</button></div><p class="au-foot">O Vyta organiza sua rotina e não prescreve doses.</p></div>`}
+/* Tela 14: vídeo do cartão do topo. Fica a foto da trilha com economia de dados, com "reduzir movimento", se o vídeo
+   falhar ou se o celular bloquear a reprodução automática (modo de pouca energia do iPhone). Aparece suave ao começar. */
+function ox14Vid(){const PV=ONBOARDING_MEDIA.plano,sd=!!(navigator.connection&&navigator.connection.saveData),rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  return PV&&PV.video&&!sd&&!rm?`<video id="ox14v" muted autoplay loop playsinline preload="auto" disablepictureinpicture aria-hidden="true" tabindex="-1"><source src="${PV.video}" type="video/mp4"></video>`:''}
+function ox14Video(){const v=document.getElementById('ox14v');if(!v)return;const off=()=>{if(v.isConnected)v.remove()};v.muted=true;v.defaultMuted=true;
+  const src=v.querySelector('source');if(src)src.addEventListener('error',off);v.addEventListener('error',off);v.addEventListener('playing',()=>v.classList.add('on'),{once:true});
+  if(v.error)return off();try{const pr=v.play();if(pr&&pr.catch)pr.catch(off)}catch(e){off()}}
+function ox1Video(el){const v=el.querySelector('#ox1v');if(!v)return;const mock=()=>{if(v.isConnected)v.outerHTML=ox1Mock()};const src=v.querySelector('source');if(src)src.addEventListener('error',mock);v.addEventListener('error',mock);
+  if(v.error)return mock();try{const p=v.play();if(p&&p.catch)p.catch(()=>{/* economia de energia do iPhone: fica o quadro parado do app (poster) */})}catch(e){}}
+
 function renderLoading(){
   V.className='ob';
   const o=O(),items=[['Criando sua conta',`${esc(S.name)}, ${age()} anos`],['Organizando seus objetivos',GOALS.filter(g=>o.goals.includes(g[0])).sort((a,b)=>(b[0]===o.main)-(a[0]===o.main)).map(g=>g[1].toLowerCase()).slice(0,2).join(' e ')],o.phase==='sem'?['Montando sua rotina',`${(o.habSel||[]).length} hábitos, refeições, água e movimento`]:['Configurando seu protocolo',`${medName()} · ${WD[o.day]}, ${pad(o.hour)}h`],['Calculando metas de nutrição','Calorias, proteína e água'],['Preparando lembretes',o.notif?'Notificações ativadas':'Você pode ativar depois'],['Tudo pronto!','Seu plano está montado']];
@@ -1050,8 +1680,8 @@ function setupApp(){
       const ex=S.sups.find(x=>x.kind==='rx'&&nrm(x.name)===nrm(nm));if(ex)Object.assign(ex,it);else S.sups.push(Object.assign({id:'s'+Date.now().toString(36)+'rx'},it));
     }
   }
-  (o.sups||[]).forEach((n,i)=>{if(S.sups.some(x=>nrm(x.name)===nrm(n)))return;S.sups.push({id:'s'+i+Date.now().toString(36),name:n,amount:'',time:(o.supT&&o.supT[n])||(n==='Magnésio'?'noite':'manhã'),days:[0,1,2,3,4,5,6],freq:'todo dia'})});
-  if(o.main==='pep')pepList().forEach((n,i)=>{if(findItem(n))return;const c=pepCfg(n),tm=pad(c.hour)+':00',ds=pepDays(c);S.sups.push({id:'s'+i+Date.now().toString(36)+'p',name:n,amount:c.dose.trim(),kind:'pep',times:[tm],time:turnoOf(tm),days:ds,freq:daysTxt(ds),note:''})});
+  (o.sups||[]).forEach((n,i)=>{if(S.sups.some(x=>nrm(x.name)===nrm(n)))return;const it={id:'s'+i+Date.now().toString(36),name:n,amount:'',time:(o.supT&&o.supT[n])||(n==='Magnésio'?'noite':'manhã'),days:[0,1,2,3,4,5,6],freq:'todo dia'};if(o.supAt&&o.supAt[n])it.at=o.supAt[n];S.sups.push(it)});
+  if(o.main==='pep'||(o.uses||[]).includes('pep'))pepList().forEach((n,i)=>{if(findItem(n))return;const c=pepCfg(n),tm=pad(c.hour)+':00',ds=pepDays(c);S.sups.push({id:'s'+i+Date.now().toString(36)+'p',name:n,amount:c.dose.trim(),kind:'pep',times:[tm],time:turnoOf(tm),days:ds,freq:daysTxt(ds),note:''})});
   S.meu.desde=S.meu.desde||(S.rx&&S.rx.start)||ymd(t);
   (o.habSel||[]).forEach(id=>addHabit(id,1));
   if(!redo&&S.ref){const c=CREATORS.find(k=>k.id===S.ref);if(c&&c.ch)joinCh(c.ch,1)}
@@ -1166,7 +1796,7 @@ function sanitizeState(s){if(!s||!Array.isArray(s.sups))return 0;let ch=0;
 function resetSheet(){
   sheet(`<h2 style="font-size:20px">Zerar minha rotina?</h2><div class="sub"><b>Saem da rotina:</b> seus itens (suplementos, peptídeos e remédios), seus hábitos, o tratamento semanal e as marcações de hoje.</div><div class="sub"><b>Continuam:</b> seu nome, seu histórico (peso, exames, sintomas e os dias anteriores) e seus ajustes.</div>${DEMO?'':'<button class="link" id="rzBk" style="align-self:flex-start;padding:0">Fazer uma cópia de segurança antes</button>'}<button class="btn b1" id="rzGo" style="flex:none;background:var(--red);color:#fff">Zerar minha rotina</button><button class="btn b3" data-close style="flex:none">Cancelar</button>`,(el,close)=>{
     const bk=el.querySelector('#rzBk');if(bk)bk.onclick=()=>backupMake();
-    el.querySelector('#rzGo').onclick=()=>{resetRoutine();close();route();setTimeout(restartSheet,200)}})}
+    el.querySelector('#rzGo').onclick=()=>{resetRoutine();close();setTimeout(oxRestart,250)}})}
 function resetRoutine(){const dk=tday(),o=O();
   S.sups=[];S.habits=[];S.rx=null;S.pendRot=null;S.snooze={};S.notified=null;
   [S.supLog,S.habLog,S.dayLog,S.siteLog,S.checkin].forEach(L=>{if(L&&typeof L==='object')delete L[dk]});
@@ -3480,7 +4110,7 @@ ${r.unk.length?`<div class="lbl" style="color:var(--mut)">Linhas que o app não 
       box.querySelector('#ichk').onchange=e=>{checked=e.target.checked;draw()};
       box.querySelector('#iok').onclick=()=>{const prev=alKeys(),on=ds.filter(d=>d.on);if(mode==='rep')S.sups=[];let k=0,made=0,skip=0;const nid=()=>'s'+Date.now().toString(36)+(k++);
         on.forEach(d=>impMake(d).forEach(it=>{cafFix(it);if(dupOf(it)){skip++;return}S.sups.push(Object.assign({id:nid()},it));made++}));
-        if(!S.meu.desde)S.meu.desde=tday();save();close();if(IMP_OB&&S.stage==='quiz'){IMP_OB=false;obImported();return}IMP_OB=false;location.hash='meu';route();toast(made+(made===1?' item criado':' itens criados')+(skip?' ('+skip+' já estava'+(skip===1?'':'m')+' na rotina)':'')+'. Os lembretes seguem os horários.');alAfter(prev)};
+        if(!S.meu.desde)S.meu.desde=tday();save();close();if(IMP_OB&&S.stage==='quiz'){IMP_OB=false;oxImported(made);return}IMP_OB=false;location.hash='meu';route();toast(made+(made===1?' item criado':' itens criados')+(skip?' ('+skip+' já estava'+(skip===1?'':'m')+' na rotina)':'')+'. Os lembretes seguem os horários.');alAfter(prev)};
     };draw()});
 }
 function impEdit(d,done){
@@ -3822,7 +4452,7 @@ function dicaDoDia(){const g=habGoal(),xs=visiblePosts().filter(p=>p.cr!=='eu'&&
 
 /* ---------- Primeiro protocolo guiado (3 passos, ~1 minuto) ---------- */
 const QUICK_SUPS=['Vitamina D','Magnésio','Ômega 3','Creatina','Whey protein','Multivitamínico','Vitamina B12','Colágeno'];
-const GOAL_NAME={pep:'Meus peptídeos',peso:'Minha rotina de peso',sono:'Minha rotina de sono',ener:'Mais energia',ansi:'Minha rotina de calma',ativ:'Minha rotina de movimento',meta:'Saúde em dia',long:'Bons hábitos',sup:'Meus suplementos',trat:'Meu tratamento'};
+const GOAL_NAME={pep:'Meus peptídeos',peso:'Minha rotina de peso',sono:'Minha rotina de sono',ener:'Mais energia',ansi:'Minha rotina de calma',ativ:'Minha rotina de movimento',meta:'Saúde em dia',long:'Bons hábitos',sup:'Meus suplementos',trat:'Meu tratamento',foco:'Minha rotina de foco',forca:'Minha rotina de força',pele:'Pele, cabelo e unhas',art:'Articulações em dia'};
 const firstDone=()=>({proto:!!(S.first&&S.first.proto),mark:Object.values(S.habLog||{}).some(l=>l.length)||Object.values(S.supLog||{}).some(l=>l.length)||Object.values(S.dayLog||{}).some(d=>d&&(d.a==='tudo'||d.a==='parte')),tour:!!S.tourSeen});
 function firstWelcome(){
   sheet(`<div style="text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center"><span class="ib" style="width:64px;height:64px;border-radius:20px;background:var(--lime);color:var(--lime-ink)">${ic('spark',28)}</span>
@@ -3969,7 +4599,7 @@ const RELATOS=[
    text:'Comecei a anotar uma coisa boa do dia enquanto espero o café passar. A de hoje foi ouvir o passarinho que voltou à janela.'}
 ];
 async function sharePost(post){
-  const text=post.created?post.text:(post.t?post.t+'\n\n':'')+(post.body||post.text)+' — '+(post.author||'Vyta')+' (exemplo do Vyta)';
+  const text=post.created?post.text:(post.t?post.t+'\n\n':'')+(post.body||post.text)+'\n\n'+(post.author||'Vyta')+' (exemplo do Vyta)';
   if(navigator.share){
     try{
       const data={text};
@@ -4947,7 +5577,7 @@ function goalSheet(){
       route();}));
   });
 }
-function nameSheet(){sheet(`<h2 style="font-size:20px">Seu nome</h2><label class="f">Como você quer ser chamado(a)<input class="in" id="nmv" value="${esc(S.name)}"></label><button class="btn b1" id="nmok" style="flex:none">Salvar</button>`,(el,close)=>el.querySelector('#nmok').addEventListener('click',()=>{S.name=el.querySelector('#nmv').value.trim();save();close();route()}))}
+function nameSheet(){sheet(`<h2 style="font-size:20px">Seu nome</h2><label class="f">Como você quer ser chamado(a)<input class="in" id="nmv" value="${esc(S.name)}"></label><button class="btn b1" id="nmok" style="flex:none">Salvar</button>`,(el,close)=>el.querySelector('#nmok').addEventListener('click',()=>{S.name=nmFix(el.querySelector('#nmv').value);save();close();route()}))}
 M.perfil=()=>{
   on('vySound',e=>{S.soundOff=!S.soundOff;e.currentTarget.setAttribute('aria-checked',String(!S.soundOff));save()});
   on('vyReplay',e=>{vyTone(e,1.1);vyOpening(true)});on('rzRow',resetSheet);on('rzAcc',resetSheet);on('accOut',()=>accOutSheet('sair'));on('accPw',pwSheet);on('accSwap',()=>accOutSheet('trocar'));
@@ -4978,7 +5608,7 @@ function marks7(){let due=0,done=0;for(let i=0;i<7;i++){const dk=ymd(addDays(tod
 function reportText(sel){
   const L=[],ws=S.weights.slice().sort((a,b)=>a.date<b.date?-1:1),apps=S.apps.slice().sort((a,b)=>a.date<b.date?-1:1),D=!!sel.dose;
   const itemTxt=x=>(isRx(x)?'[prescrito] ':'')+x.name+(D&&amtOf(x)?' ('+amtOf(x)+')':'')+' · '+(soloItem(x)&&x.times&&x.times.length?x.times.join(' e '):(x.at||x.time))+(!dailyOf(x)?' · '+freqOf(x):'');
-  L.push(`Resumo Vyta — ${S.name||''} — ${fmtD(tday())}`,'Feito com os registros da própria pessoa. Uso educativo, não é orientação médica.');
+  L.push(`Resumo Vyta${S.name?' de '+S.name:''} (${fmtD(tday())})`,'Feito com os registros da própria pessoa. Uso educativo, não é orientação médica.');
   if(sel.rot){L.push('','MINHA ROTINA ATUAL',`Protocolo: ${protoTitle()}${S.meu.objetivo?' · objetivo: '+S.meu.objetivo:''}`);
     if(S.rx)L.push(`Tratamento prescrito: ${S.rx.med}${D&&S.rx.dose?' '+br(S.rx.dose)+' mg':''} · 1× por semana (${WD[S.rx.day]}, ${pad(S.rx.hour)}h) · semana ${week()}`);
     L.push('Itens: '+(S.sups.length?S.sups.map(itemTxt).join('; '):'nenhum'));
@@ -5110,7 +5740,7 @@ R.progresso=()=>{
 <div class="sub">Disciplina é voltar, não ser perfeito. ${r>=2?'Siga no seu ritmo.':'Um item hoje já conta.'}</div></section>`})();
   const bodyCard=bodyOn?`<button class="link" id="bodyOff" style="align-self:center;font-size:13px;color:var(--mut)">Ocultar peso, medidas e fotos</button>`
     :`<button class="card bodyon" id="bodyOn"><span class="tic">${ic('chart',18)}</span><span style="flex:1;min-width:0"><b style="font-size:15px">Acompanhar peso, medidas e fotos</b><span class="sub" style="display:block">Opcional. Só você vê; as fotos ficam só neste aparelho.</span></span><span class="pill" style="background:var(--lime);color:var(--lime-ink)">Ativar</span></button>`;
-  const bodyH=bodyOn?`<div class="lbl blk-h">Corpo</div>${wOn||S.bodyTrack===true?`<section class="card"><div class="between"><div><span class="sub">Peso atual</span><div class="big" style="font-size:30px;font-weight:800">${lw?br(lw.kg,1)+' kg':'—'}</div></div>${pesoOn()&&o.goal>0?`<div style="text-align:right"><span class="sub">Meta</span><div class="big" style="font-size:20px;font-weight:800;color:var(--acc)">${br(o.goal,1)} kg</div></div>`:''}</div>
+  const bodyH=bodyOn?`<div class="lbl blk-h">Corpo</div>${wOn||S.bodyTrack===true?`<section class="card"><div class="between"><div><span class="sub">Peso atual</span><div class="big" style="font-size:30px;font-weight:800">${lw?br(lw.kg,1)+' kg':'—'}</div></div>${pesoOn()&&o.goal>0?`<div style="text-align:right"><span class="sub">Meta</span><div class="big" style="font-size:20px;font-weight:800;color:var(--acc)">${br(o.goal,1)} kg</div></div>`:!pesoOn()&&o.goalF>0?`<div style="text-align:right"><span class="sub">Meta</span><div class="big" style="font-size:20px;font-weight:800;color:var(--acc)">${br(o.goalF,1)} kg</div></div>`:''}</div>
 ${ws.length>1?lineChart(ws.map(w=>w.kg),{label:'Gráfico de peso',goal:pesoOn()&&o.goal>0?o.goal:null,min:Math.min(pesoOn()&&o.goal>0?o.goal:99999,...ws.map(w=>w.kg))-1,max:Math.max(...ws.map(w=>w.kg))+1}):'<div class="sub">Registre o peso toda semana para ver o gráfico.</div>'}
 <div class="between sub"><span>${fw?fmtD(fw.date):''}</span><span>${lw&&ws.length>1?(lw.kg<=fw.kg?'−':'+')+br(Math.abs(fw.kg-lw.kg),1)+' kg no total':''}</span><span>${lw&&ws.length>1?fmtD(lw.date):''}</span></div>
 ${bm?`<div class="between" style="font-size:14px"><span>IMC ${br(bm,1)}</span><b style="color:${bmiCat(bm)[1]}">${bmiCat(bm)[0]}</b></div>`:''}
@@ -5322,8 +5952,7 @@ function checkReminders(){
   if(!due.length)return;
   due.forEach(x=>S.notified.ids.push(x.id));save();
   /* Sem o nome de remédio ou suplemento, a menos que a pessoa ligue em Perfil (19/12). */
-  const names=S.notifNames?due.map(x=>x.t):[...new Set(due.map(x=>x.pub||('itens da '+turnoOf(x.at))))];
-  const body=S.notifNames?(due.length===1?names[0]:names.slice(0,4).join(', ')+(names.length>4?'…':'')):'Hora de: '+names.join(' e ');
+  const body=ntfBody(due);
   showNotif(due.length===1?'Vyta · '+due[0].at:'Vyta · '+due.length+' lembretes agora',body,'vyta-'+dk+'-'+due[0].at);
 }
 setInterval(checkReminders,30000);document.addEventListener('visibilitychange',checkReminders);
@@ -5341,8 +5970,9 @@ function route(){
 }
 function render(){
   renderTabs('');
-  if(S.stage==='welcome')renderWelcome();
-  else if(S.stage==='quiz')renderQuiz();
+  if(S.stage!=='welcome'&&S.stage!=='quiz')document.documentElement.classList.remove('ox-on');
+  /* 22/12: cadastro em 14 telas (oxRender); renderWelcome e renderQuiz ficaram só para consulta. */
+  if(S.stage==='welcome'||S.stage==='quiz')oxRender();
   else if(S.stage==='loading')renderLoading();
   else if(S.stage==='plan')renderPlan();
   else if(S.stage==='paywall')renderPaywall();
@@ -5485,7 +6115,7 @@ function pwSheet(){if(!ACC||DEMO)return;
       catch(err){console.warn('Vyta · senha',err);busy=0;go.disabled=false;go.textContent='Salvar nova senha';msg(auErrText(err))}})})}
 function accCard(){if(!ACC||DEMO)return '';
   return `<section class="card" aria-label="Minha conta" style="gap:12px"><div class="between" style="gap:8px;flex-wrap:wrap"><h2 style="font-size:17px">Minha conta</h2>${syncPill()}</div>
-<div class="row" style="gap:12px;align-items:center"><span class="tic">${ic('user',18)}</span><div style="flex:1;min-width:0"><b style="display:block;overflow-wrap:anywhere">${esc(ACC.name||S.name||'Sua conta')}</b><div class="sub" style="overflow-wrap:anywhere">${esc(ACC.email||'')}</div></div></div>
+<div class="row" style="gap:12px;align-items:center"><span class="tic">${ic('user',18)}</span><div style="flex:1;min-width:0"><b style="display:block;overflow-wrap:anywhere">${esc(nmFix(ACC.name||S.name)||'Sua conta')}</b><div class="sub" style="overflow-wrap:anywhere">${esc(ACC.email||'')}</div></div></div>
 <button class="btn b3" id="accPw" style="min-height:46px;font-size:15px;width:100%;flex:none">${ic('lock',18)}Alterar senha</button>
 <div class="row" style="gap:8px"><button class="btn b3" id="accOut" style="min-height:46px;font-size:15px">Sair da conta</button><button class="btn b3" id="accSwap" style="min-height:46px;font-size:15px">Trocar de conta</button></div>
 <div class="row" style="gap:6px 16px;flex-wrap:wrap;justify-content:space-between;align-items:center"><button class="link" id="rzAcc" style="color:var(--red);padding:0;min-height:40px;font-size:14px">Zerar minha rotina</button>${legalOn()?'<button type="button" class="acc-lnk" data-legal="termos">Termos de Uso e Privacidade</button>':''}</div></section>`}
@@ -5511,7 +6141,7 @@ async function accSignOut(swap){const id=ACC&&ACC.id,legacy=!!(SYNC_META&&SYNC_M
 
 /* Tela de acesso: Criar conta, Entrar, Esqueci minha senha e Nova senha (link do e-mail). Fica por cima do app enquanto não
    há sessão. Erros em português; o botão mostra que está enviando e os campos não se perdem. */
-const AU={tab:'criar',email:'',name:'',wa:'',terms:false,health:false,err:'',ok:'',busy:'',leaving:0,show:0};
+const AU={tab:'inicio',email:'',name:'',wa:'',terms:false,health:false,err:'',ok:'',busy:'',leaving:0,show:0};
 const waMask=v=>{let d=String(v||'').replace(/\D/g,'');if(d.length>11&&d.slice(0,2)==='55')d=d.slice(2);d=d.slice(0,11);if(!d)return '';if(d.length<3)return '('+d;const a=d.slice(0,2),b=d.slice(2);if(b.length<=4)return `(${a}) ${b}`;return d.length<=10?`(${a}) ${b.slice(0,4)}-${b.slice(4)}`:`(${a}) ${b.slice(0,5)}-${b.slice(5)}`};
 const waDigits=v=>{let d=String(v||'').replace(/\D/g,'');if(d.length>11&&d.slice(0,2)==='55')d=d.slice(2);return d.slice(0,11)};
 const auErrText=e=>{const c=String(e&&(e.code||e.error_code)||''),s=String(e&&(e.message||e.msg||e.error_description)||'').toLowerCase();
@@ -5548,16 +6178,23 @@ function auDraw(focus){const el=document.getElementById('auth');if(!el)return;co
     pw=(ac,l)=>`<label class="f">${l}<span class="au-pw"><input class="in" id="auPw" type="password" autocomplete="${ac}" placeholder="${ac==='new-password'?'Mínimo de 6 caracteres':'Sua senha'}"><button type="button" class="au-eye" id="auEye" aria-label="Mostrar senha" aria-pressed="false">${ic('eye',20)}</button></span></label>`,
     go=l=>`<div id="auMsg">${auMsgHtml()}</div><button class="au-go" type="submit">${l}</button>`;
   let body;
-  if(t==='criar')body=`<form class="au-form" id="auF" novalidate><label class="f">Nome completo<input class="in" id="auNome" autocomplete="name" autocapitalize="words" value="${esc(AU.name)}" placeholder="Seu nome e sobrenome"></label>${em('email')}<label class="f"><span>WhatsApp <small>(opcional)</small></span><input class="in" id="auWa" type="tel" inputmode="tel" autocomplete="tel-national" value="${esc(AU.wa)}" placeholder="(11) 98765-4321"></label>${pw('new-password','Senha')}<label class="au-chk"><input type="checkbox" id="auOk" ${AU.terms?'checked':''}><span>Li e aceito os ${legalA('termos','Termos de Uso')} e a ${legalA('priv','Política de Privacidade')}.</span></label><label class="au-chk"><input type="checkbox" id="auHealth" ${AU.health?'checked':''}><span>Autorizo o uso dos meus dados de saúde (rotina, protocolos, exames e check-ins) para organizar minha rotina no Vyta, como explica a ${legalA('priv','Política de Privacidade')}.</span></label>${legacyState()?'<div class="au-note">Você já usa o Vyta neste aparelho: ao criar a conta, sua rotina e seus registros vão junto.</div>':''}${go('Criar conta')}</form>`;
+  if(t==='criar')body=`<form class="au-form" id="auF" novalidate><label class="f">Nome completo<input class="in" id="auNome" autocomplete="name" autocapitalize="words" value="${esc(AU.name)}" placeholder="Seu nome e sobrenome"></label>${em('email')}<div id="auWaBox"${AU.wa||AU.waOpen?'':' hidden'}><label class="f"><span>WhatsApp <small>(opcional)</small></span><input class="in" id="auWa" type="tel" inputmode="tel" autocomplete="tel-national" value="${esc(AU.wa)}" placeholder="(11) 98765-4321"></label></div>${AU.wa||AU.waOpen?'':'<button type="button" class="au-lnk" id="auWaO" style="align-self:flex-start;padding:0">Adicionar WhatsApp (opcional)</button>'}${pw('new-password','Senha')}<label class="au-chk"><input type="checkbox" id="auOk" ${AU.terms?'checked':''}><span>Li e aceito os ${legalA('termos','Termos de Uso')} e a ${legalA('priv','Política de Privacidade')}.</span></label><label class="au-chk"><input type="checkbox" id="auHealth" ${AU.health?'checked':''}><span>Autorizo o uso dos meus dados de saúde (rotina, protocolos, exames e check-ins) para organizar minha rotina no Vyta, como explica a ${legalA('priv','Política de Privacidade')}.</span></label>${legacyState()?'<div class="au-note">Você já usa o Vyta neste aparelho: ao criar a conta, sua rotina e seus registros vão junto.</div>':''}${go('Criar conta')}<p class="au-adult">Ao criar a conta, você declara ter 18 anos ou mais.</p></form>`;
   else if(t==='entrar')body=`<form class="au-form" id="auF" novalidate>${em('username')}${pw('current-password','Senha')}${(legacyState()||{}).stage==='app'?'<div class="au-note">Você já usa o Vyta neste aparelho: se a sua conta ainda estiver vazia, sua rotina vai junto.</div>':''}${go('Entrar')}<button type="button" class="au-lnk" id="auForgot">Esqueci minha senha</button></form>`;
   else if(t==='reset')body=`<div><h2>Recuperar a senha</h2><p>Digite o e-mail da sua conta. Vamos enviar um link para você criar uma senha nova.</p></div><form class="au-form" id="auF" novalidate>${em('username')}${go('Enviar link')}<button type="button" class="au-lnk" data-aut="entrar">Voltar para Entrar</button></form>`;
   else if(t==='nova')body=`<div><h2>Crie uma senha nova</h2><p>${AU.email?'Conta '+esc(AU.email)+'. ':''}Depois de salvar, você já entra no app.</p></div><form class="au-form" id="auF" novalidate>${pw('new-password','Senha nova')}${go('Salvar e entrar')}</form>`;
   else body=`<div><h2>Confirme seu e-mail</h2><p>Enviamos um link para <b>${esc(AU.email)}</b>. Abra o link neste aparelho para entrar.</p></div><div class="au-form"><div id="auMsg">${auMsgHtml()}</div><button class="au-go" type="button" id="auResend">Reenviar o link</button><button type="button" class="au-lnk" data-aut="entrar">Voltar para Entrar</button></div>`;
-  const tabH=t==='criar'||t==='entrar'?`<div class="au-tabs" role="tablist" aria-label="Acesso">${[['criar','Criar conta'],['entrar','Entrar']].map(([k,l])=>`<button type="button" role="tab" aria-selected="${t===k}" data-aut="${k}">${l}</button>`).join('')}</div>`:'';
-  el.innerHTML=`<div class="au-wrap"><div class="au-brand">${auLogo()}<div class="au-wm">vyta.</div><div class="au-tag">Sua vida conectada.</div></div><div class="au-card">${tabH}${body}</div><p class="au-foot">Seus registros ficam na sua conta, protegidos pela sua senha.<br>O Vyta organiza sua rotina e não prescreve doses.</p></div>`;
-  el.querySelectorAll('[data-aut]').forEach(b=>b.onclick=()=>{if(AU.busy)return;auKeep();AU.tab=b.dataset.aut;AU.err='';AU.ok='';auDraw()});
+  const tabH=t==='entrar'?`<div class="au-tabs" role="tablist" aria-label="Acesso">${[['criar','Criar conta'],['entrar','Entrar']].map(([k,l])=>`<button type="button" role="tab" aria-selected="${t===k}" data-aut="${k}">${l}</button>`).join('')}</div>`:'';
+  if(t==='inicio')el.innerHTML=ox1Html();
+  else if(t==='criar')el.innerHTML=`<div class="au-ox"><div class="ox-top"><button type="button" class="ox-back" data-aut="inicio" aria-label="Voltar">${ic('back',22)}</button><div class="ox-bar" role="progressbar" aria-label="Etapa 2 de 14" aria-valuemin="1" aria-valuemax="14" aria-valuenow="2"><i style="width:14%"></i></div><span class="ox-sp"></span></div><div class="ox-head"><span class="ox-vy" aria-hidden="true">${vySvg('grow',40)}</span><div><h1 class="ox-q">Crie sua conta</h1><p class="ox-s">Leva menos de um minuto. Seus registros ficam na sua conta, protegidos pela sua senha.</p></div></div><div class="au-card">${body}</div><button type="button" class="ox-lnk" data-aut="entrar">Já tenho uma conta</button><p class="au-foot">O Vyta organiza sua rotina e não prescreve doses.</p></div>`;
+  else el.innerHTML=`<div class="au-wrap">${t==='entrar'?`<button type="button" class="au-backb" data-aut="inicio" aria-label="Voltar">${ic('back',22)}</button>`:''}<div class="au-brand">${auLogo()}<div class="au-wm">vyta.</div><div class="au-tag">Sua vida conectada.</div></div><div class="au-card">${tabH}${body}</div><p class="au-foot">Seus registros ficam na sua conta, protegidos pela sua senha.<br>O Vyta organiza sua rotina e não prescreve doses.</p></div>`;
+  el.querySelectorAll('[data-aut]').forEach(b=>b.onclick=()=>{if(AU.busy)return;auKeep();const to=b.dataset.aut;
+    /* 22/12: da abertura para Criar conta ou Entrar fica uma entrada no histórico, para o voltar do celular trazer a abertura de volta (oxPop). */
+    if(to==='inicio'&&history.state&&history.state.au){history.back();return}if(AU.tab==='inicio'&&to!=='inicio')try{history.pushState({au:1},'')}catch(e){}
+    AU.tab=to;AU.err='';AU.ok='';auDraw();el.scrollTop=0});
   const eye=el.querySelector('#auEye');if(eye)eye.onclick=()=>{const i=el.querySelector('#auPw'),sh=i.type==='password';i.type=sh?'text':'password';eye.setAttribute('aria-pressed',String(sh));eye.setAttribute('aria-label',sh?'Esconder senha':'Mostrar senha');eye.innerHTML=ic(sh?'eyeoff':'eye',20)};
   const wa=el.querySelector('#auWa');if(wa)wa.addEventListener('input',()=>{wa.value=waMask(wa.value)});
+  const wo=el.querySelector('#auWaO');if(wo)wo.onclick=()=>{AU.waOpen=1;const bx=el.querySelector('#auWaBox');if(bx)bx.hidden=false;wo.remove();const wi=el.querySelector('#auWa');if(wi)wi.focus()};
+  if(t==='inicio')ox1Video(el);
   const f=el.querySelector('#auF');if(f)f.addEventListener('submit',e=>{e.preventDefault();auSubmit()});
   const fg=el.querySelector('#auForgot');if(fg)fg.onclick=()=>{if(AU.busy)return;auKeep();AU.tab='reset';AU.err='';AU.ok='';auDraw()};
   const rs=el.querySelector('#auResend');if(rs)rs.onclick=auResend;
@@ -5566,7 +6203,7 @@ function auDraw(focus){const el=document.getElementById('auth');if(!el)return;co
 async function auSubmit(){if(AU.busy)return;auKeep();AU.err='';AU.ok='';
   const t=AU.tab,email=AU.email.toLowerCase(),pwv=(document.getElementById('auPw')||{}).value||'',bad=m=>{AU.err=m;auMsg()};
   if(t!=='nova'&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email))return bad(email?'Confira o e-mail digitado.':'Digite seu e-mail.');
-  if(t==='criar'){const nm=AU.name.trim().replace(/\s+/g,' '),wd=waDigits(AU.wa);
+  if(t==='criar'){const nm=nmFix(AU.name),wd=waDigits(AU.wa);
     if(nm.length<3)return bad('Digite seu nome completo.');
     if(wd&&wd.length!==10&&wd.length!==11)return bad('Confira o WhatsApp: DDD e número, com 10 ou 11 dígitos.');
     if(pwv.length<6)return bad('A senha precisa ter pelo menos 6 caracteres.');
@@ -5576,7 +6213,7 @@ async function auSubmit(){if(AU.busy)return;auKeep();AU.err='';AU.ok='';
   if(!sb)return bad('Sem conexão com a internet. Confira a conexão e tente de novo.');
   auBusy({criar:'Criando conta…',entrar:'Entrando…',reset:'Enviando…',nova:'Salvando…'}[t]||'Enviando…');
   try{const back=location.origin+location.pathname;
-    if(t==='criar'){const nm=AU.name.trim().replace(/\s+/g,' '),wd=waDigits(AU.wa),wa=wd?'+55'+wd:null;
+    if(t==='criar'){const nm=nmFix(AU.name),wd=waDigits(AU.wa),wa=wd?'+55'+wd:null;
       const {data,error}=await sb.auth.signUp({email,password:pwv,options:{data:{name:nm,whatsapp:wa,terms_at:new Date().toISOString(),health_at:new Date().toISOString()},emailRedirectTo:back}});
       if(error)throw error;
       if(data.user&&Array.isArray(data.user.identities)&&!data.user.identities.length)throw {code:'user_already_exists'};
@@ -5593,7 +6230,7 @@ async function auResend(){if(AU.busy||!sb)return;AU.err='';AU.ok='';auBusy('Envi
    recarrega a página, para o app abrir só com os dados dessa conta. Conta nova sem nada na nuvem leva a rotina de antes do
    login (vyta.v1), com o nome do cadastro; a cópia antiga só sai do aparelho depois de chegar à nuvem. */
 async function enterAccount(user,o){o=o||{};
-  const id=user.id,md=user.user_metadata||{},name=String(o.name||md.name||'').trim(),email=user.email||'',key='vyta_state_'+id,mk='vyta_sync_'+id;
+  const id=user.id,md=user.user_metadata||{},name=nmFix(String(o.name||md.name||'')),email=user.email||'',key='vyta_state_'+id,mk='vyta_sync_'+id;
   let m={},local=null,row=null,ok=false;
   try{m=JSON.parse(localStorage.getItem(mk))||{}}catch(e){}
   try{local=JSON.parse(localStorage.getItem(key))}catch(e){}if(!local||local.v!==2)local=null;
@@ -5607,7 +6244,7 @@ async function enterAccount(user,o){o=o||{};
   const lg=legacyState();
   if(lg&&(!st||lg.stage==='app'&&st.stage!=='app')){if(st)keepPrev(id,st);st=lg;m.legacy=1;if(name)st.name=name;m.dirty=1;m.mod=ok||o.signup?Date.now():0;m.h=''}
   if(!st){st=fresh();if(name)st.name=name;m.dirty=1;m.mod=ok||o.signup?Date.now():0;m.h=''}
-  if(o.signup)st.consent=Object.assign({},st.consent,{terms:true,health:true,date:tday(),via:'cadastro'});
+  if(o.signup)st.consent=Object.assign({},st.consent,{terms:true,health:true,adult:true,date:tday(),via:'cadastro'});
   const js=JSON.stringify(st);
   try{localStorage.setItem(key,js)}catch(e){if(!m.legacy)throw e;const raw=localStorage.getItem(LEGACY);localStorage.removeItem(LEGACY);delete m.legacy;
     try{localStorage.setItem(key,js)}catch(e2){try{localStorage.setItem(LEGACY,raw)}catch(e3){}throw e2}}
@@ -5627,7 +6264,7 @@ function authWatch(){try{sb.auth.onAuthStateChange((ev,ses)=>{
 async function authBoot(){
   const P=new URLSearchParams(AUTH_URL.replace(/^#/,'')+'&'+AUTH_Q.replace(/^\?/,'')),tok=P.has('access_token'),recov=P.get('type')==='recovery',bad=P.get('error_code')||P.get('error_description');
   if(bad){AU.err=auErrText({code:P.get('error_code')||'',message:P.get('error_description')||''});try{history.replaceState(null,'',location.pathname)}catch(e){}}
-  AU.tab=localStorage.getItem('vyta.hadAcc')?'entrar':'criar';
+  AU.tab=localStorage.getItem('vyta.hadAcc')?'entrar':'inicio';
   if(!sb){if(ACC){startApp();return}showAuth(null,'Sem conexão com a internet. Conecte-se para criar sua conta ou entrar.');return}
   authWatch();
   const wait=ACC&&!tok?setTimeout(()=>{if(!AU.show)startApp()},2500):0;
