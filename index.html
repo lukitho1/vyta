@@ -175,11 +175,21 @@ nav.tabs a.on .ti{background:var(--soft);color:var(--soft-ink)}nav.tabs a[href="
    exames), janelas que sobem, fade curto entre telas, resposta ao toque e o card de água com nível que sobe. */
 .tic.c-pep{background:light-dark(#DCEBEE,#17323A);color:light-dark(#1F5662,#9FD0DA)}
 .tic.c-sup{background:light-dark(#E2EDE4,#1E3329);color:light-dark(#2F5B45,#B5D7BF)}
+.c-skin{background:light-dark(#F6E4DD,#3A2621);color:light-dark(#8A4A37,#F2C5B4)}
+.skp{display:flex;flex-direction:column}.skp-h{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:14px 0 2px}.skp-h b{font-family:Manrope,sans-serif;font-size:15.5px}.skp-h .trl-add,.skp-h .trl-in{margin-left:auto}
+.skn{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:light-dark(#F6E4DD,#3A2621);color:light-dark(#8A4A37,#F2C5B4);font-weight:800;font-size:13px}
+.trl-foot{margin:12px 0 0;font-size:13px;line-height:1.45;color:var(--mut)}
 .tic.c-hab{background:light-dark(#F6EBD3,#3A2E17);color:light-dark(#7A5312,#F0D08F)}
 .tic.c-ex{background:light-dark(#E4E6F5,#22264A);color:light-dark(#3A4290,#B9BEF0)}
 .tic.tic-w{background:var(--warn-bg);color:var(--warn-ink)}
 .tic.tic-plus{background:light-dark(#203D35,#2E5146);color:#fff}
-.hhd2{display:flex;flex-direction:column;gap:2px}.hdt{color:var(--mut);font-size:11.5px}
+.hhd2{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.hhd-t{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.hdt-r{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px}
+.hhd2 a.me{width:52px;height:52px;box-sizing:border-box;border:1.5px solid var(--line);box-shadow:none}
+.hhd2 a.me img{object-fit:cover;object-position:center 20%}
+.hhd2 .me-i{font-size:18px}
+.hdemo{border:0;background:var(--lime);color:var(--lime-ink);min-height:26px;padding:3px 10px;font-size:11.5px;cursor:pointer}.hdt{color:var(--mut);font-size:11.5px}
 .hfr{margin:6px 0 0;font-family:Manrope,Inter,sans-serif;font-size:15px;font-weight:600;line-height:1.4;color:color-mix(in srgb,var(--ink) 72%,transparent)}
 .retoma{border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;border:1px solid color-mix(in srgb,var(--line) 75%,transparent)}
 .retoma p{margin:0;font-size:14.5px;line-height:1.45}.retoma.fm{background:var(--acc-soft);color:var(--acc-ink);border-left:4px solid var(--acc)}.retoma.lv{background:var(--soft);color:var(--soft-ink)}
@@ -1858,7 +1868,7 @@ function routine(dk){
 const rPct=it=>it.length?Math.round(it.filter(x=>x.done).length/it.length*100):0;
 function doRoutine(b){
   const a=b.dataset.act;
-  if(a==='supg'){const [tu,at]=String(b.dataset.id).split('|'),ids=S.sups.filter(x=>x.time===tu&&(!at||(x.at||SUP_T[x.time])===at)&&grpItem(x)).map(x=>x.id),L=S.supLog[tday()]=S.supLog[tday()]||[],all=ids.every(i=>L.includes(i));S.supLog[tday()]=all?L.filter(i=>!ids.includes(i)):[...new Set(L.concat(ids))];save();route();if(!all)toast(ids.length+' itens marcados');return}
+  if(a==='supg'){const [tu,at,gk]=String(b.dataset.id).split('|'),ids=S.sups.filter(x=>x.time===tu&&(!at||(x.at||SUP_T[x.time])===at)&&grpItem(x)&&!!x.skin===(gk==='k')).map(x=>x.id),L=S.supLog[tday()]=S.supLog[tday()]||[],all=ids.every(i=>L.includes(i));S.supLog[tday()]=all?L.filter(i=>!ids.includes(i)):[...new Set(L.concat(ids))];save();route();if(!all)toast(ids.length+' itens marcados');return}
   if(a==='sup'){const L=S.supLog[tday()]=S.supLog[tday()]||[],i=L.indexOf(b.dataset.id),q=supOf(b.dataset.id);if(i<0&&q&&injOf(q)){pepAppSheet(b.dataset.id);return}
     i<0?L.push(b.dataset.id):L.splice(i,1);if(i>=0&&S.siteLog&&S.siteLog[tday()])delete S.siteLog[tday()][b.dataset.id];save();route();return}
   if(a==='hab'){const L=S.habLog[tday()]=S.habLog[tday()]||[],i=L.indexOf(b.dataset.id);i<0?L.push(b.dataset.id):L.splice(i,1);save();route();return}
@@ -2122,7 +2132,7 @@ function timeline(dk,skip,raw){
   const mp=routine(dk).map(x=>{let at=null,icn='check';
     if(x.k==='dose'){at=pad(S.rx.hour)+':00';icn='syr'}
     else if(x.k==='hab'){const h=S.habits.find(k=>k.id===x.id);at=h?h.time:null;icn=HAB_IC[h&&h.hid]||'spark'}
-    else if(x.k==='sup'){const q=supOf(x.id);at=String(x.id).includes('@')?String(x.id).split('@')[1]:((q&&q.at)||SUP_T[q&&q.time]||'08:00');icn=isPep(q)?'syr':q&&q.kind==='rx'?'doc':'pill'}
+    else if(x.k==='sup'){const q=supOf(x.id);at=String(x.id).includes('@')?String(x.id).split('@')[1]:((q&&q.at)||SUP_T[q&&q.time]||'08:00');icn=q&&q.skin?'spark':isPep(q)?'syr':q&&q.kind==='rx'?'doc':'pill'}
     else if(x.k==='meal'){at=MEAL_T[x.slot]||'12:00';icn='food'}
     else if(x.k==='sono'){at=pad((S.ob&&S.ob.wake!=null)?S.ob.wake:7)+':00';icn='bed'}
     else if(x.k==='agua')icn='drop';else if(x.k==='mov')icn='walk';
@@ -2130,14 +2140,14 @@ function timeline(dk,skip,raw){
     if(x.k==='hab'){const h=S.habits.find(k=>k.id===x.id);sub=h&&h.note?esc(h.note):''}
     else if(x.k==='sup'){const q=supOf(x.id),tt=String(x.id).split('@')[1],n=q&&q.times?q.times.length:0;sub=[q&&amtOf(q)?esc(amtOf(q)):'',tt&&n>1?(q.times.indexOf(tt)+1)+'ª de '+n+' no dia':''].filter(Boolean).join(' · ')}
     else if(x.k==='meal'){const m=(S.meals[dk]||[]).filter(k=>k.slot===x.slot);sub=m.length?m.map(k=>k.kcal+' kcal · '+k.p+' g proteína').join(' + '):'Toque para registrar, pode ser por foto'}
-    return Object.assign({},x,{at,icn,s:sub,turno:x.k==='sup'?((supOf(x.id)||{}).time||'manhã'):null,pep:x.k==='sup'&&soloItem(supOf(x.id))})});if(raw)return mp;
+    return Object.assign({},x,{at,icn,s:sub,turno:x.k==='sup'?((supOf(x.id)||{}).time||'manhã'):null,pep:x.k==='sup'&&soloItem(supOf(x.id)),skin:x.k==='sup'&&!!(supOf(x.id)||{}).skin})});if(raw)return mp;
   return mp.filter(x=>!(skip&&x.k==='sup'&&skip.has(x.id))).reduce((acc,x)=>{
     if(x.k!=='sup'||x.pep)return acc.concat(x);
-    const same=acc.find(y=>(y.k==='sup'||y.k==='supg')&&!y.pep&&y.at===x.at);
+    const same=acc.find(y=>(y.k==='sup'||y.k==='supg')&&!y.pep&&y.at===x.at&&!!y.skin===!!x.skin);
     if(!same)return acc.concat(x);
-    const g=same.k==='supg'?same:Object.assign({},same,{k:'supg',act:'supg',id:same.turno+'|'+same.at,icn:'pill',ids:[same.id],names:[same.t]});
-    g.ids.push(x.id);g.names.push(x.t);const n=g.ids.length,d=g.ids.filter(i=>(S.supLog[dk]||[]).includes(i)).length;
-    g.t='Suplementos da '+g.turno;g.s=(d&&d<n?d+' de '+n+' · ':'')+[...new Map(g.names.map(t=>[normN(t),t])).values()].join(', ');g.done=d===n;
+    const g=same.k==='supg'?same:Object.assign({},same,{k:'supg',act:'supg',id:same.turno+'|'+same.at+(same.skin?'|k':''),icn:same.skin?'spark':'pill',ids:[same.id],names:[same.t]});
+    g.ids.push(x.id);g.names.push(x.t);if(g.skin){const pr=g.ids.map((id,i)=>[id,g.names[i],(supOf(id)||{}).skord||9]).sort((a,b)=>a[2]-b[2]);g.ids=pr.map(p=>p[0]);g.names=pr.map(p=>p[1])}const n=g.ids.length,d=g.ids.filter(i=>(S.supLog[dk]||[]).includes(i)).length;
+    g.t=(g.skin?'Skincare da ':'Suplementos da ')+g.turno;g.s=(d&&d<n?d+' de '+n+' · ':'')+[...new Map(g.names.map(t=>[normN(t),t])).values()].join(', ');g.done=d===n;
     return acc.filter(y=>y!==same).concat(g)},[]);
 }
 const greet=()=>{const h=new Date().getHours();return (h<5?'Boa noite':h<12?'Bom dia':h<18?'Boa tarde':'Boa noite')+(S.name?', '+esc(S.name.trim().split(' ')[0]):'')};
@@ -2167,7 +2177,7 @@ const invCard=()=>{if(S.modo!=='simples')return '';const seen=S.invSeen||{},n=ac
    mostra o item do momento e uma linha com a aplicação. */
 const hKey=x=>x.k==='sup'?x.id:x.k==='supg'?'g:'+x.id:x.k==='hab'?'h:'+x.id:x.k==='dose'?'rx':x.k+':'+(x.id||x.slot||'x');
 const hAlso=x=>x.k==='supg'?(x.ids||[]):[];
-const ticC=x=>{if(x.k==='dose')return 'c-pep';if(x.k==='sup'){const q=supOf(String(x.id).split('@')[0]);return q&&(isPep(q)||isRx(q)||injOf(q))?'c-pep':'c-sup'}if(x.k==='supg')return 'c-sup';if(x.k==='hab')return 'c-hab';return ''};
+const ticC=x=>{if(x.k==='dose')return 'c-pep';if(x.k==='sup'){const q=supOf(String(x.id).split('@')[0]);return q&&q.skin?'c-skin':q&&(isPep(q)||isRx(q)||injOf(q))?'c-pep':'c-sup'}if(x.k==='supg')return x.skin?'c-skin':'c-sup';if(x.k==='hab')return 'c-hab';return ''};
 const WAVE='<svg viewBox="0 0 240 12" preserveAspectRatio="none" aria-hidden="true"><path d="M0 6 Q15 0 30 6 T60 6 T90 6 T120 6 T150 6 T180 6 T210 6 T240 6 V12 H0 Z"/></svg>';
 let WTM=null;
 /* Hoje por turnos (21/12, refino). HOLD segura por um instante o item recém-marcado, para a animação do check aparecer
@@ -2270,7 +2280,7 @@ R.inicio=()=>{
   const rxFree=!tl.length&&!!S.rx,big=rxFree?'Dia sem aplicação':S.track==='dia'?(S.dayLog[tday()]?dayL(S.dayLog[tday()].a):tl.length+(tl.length===1?' lembrete':' lembretes')):dn+' de '+tl.length;
   const vy=vyOf(tl),hp=S.track==='dia'?dayPct(tday()):pc,full=S.track!=='dia'&&tl.length>0&&dn===tl.length;
   /* bloco 1: cabeçalho e resumo do dia */
-  const b1=`<header class="hhd2"><div class="between" style="gap:8px;min-height:40px"><span class="lbl hdt">${longDate()}</span><div class="row" style="gap:8px;flex:none">${meBtn()}</div></div><h1 class="hgr">${greet()}</h1></header>${backCard()}
+  const b1=`<header class="hhd2"><div class="hhd-t"><div class="hdt-r"><span class="lbl hdt">${longDate()}</span>${DEMO?'<button class="pill hdemo" id="demoX" aria-label="Sair da demonstração">Demo · sair</button>':''}</div><h1 class="hgr">${greet()}</h1></div>${meAv()}</header>${backCard()}
 <section class="dayc" aria-label="Seu dia: ${esc(big)}">${vySvg(vy.k,64,1)}<div class="dayc-b"><div class="between" style="gap:6px"><span class="lbl" style="color:var(--mut)">Seu dia</span>${full?'<span class="pill" style="background:var(--lime);color:var(--lime-ink)">Dia completo</span>':det?`<a href="#conquistas" class="pill dayc-p" aria-label="Nível ${lv.name}, ${pts} pontos">${ic('award',13)}${lv.name} · ${pts}</a>`:''}</div><div class="dayc-n">${big}</div>${rxFree?'':`<div class="dbar" aria-hidden="true"><div style="width:${hp}%"></div></div>`}<div class="sub">${vy.line}</div>${S.track==='dia'&&tl.length?(S.dayLog[tday()]?`<button class="link" data-dkc="${tday()}" style="align-self:flex-start;min-height:36px;padding:0">Mudar a resposta de hoje</button>`:dayBtns(tday())):''}</div></section>`;
   /* bloco 2: cartão principal */
   const apP=ap.pend[0],same=x=>!!x&&!!apP&&((x.k==='dose'&&apP.rx)||(x.k==='sup'&&x.id===apP.mid)),showAp=!!apP&&(!nx||same(nx)||mn(apP.at)-mn(now)<=180);
@@ -2297,7 +2307,7 @@ R.inicio=()=>{
   const mk=S.track!=='dia',held=x=>x.done&&(HOLD[tlKey(x)]||0)>Date.now(),open=x=>!mk||!x.done||held(x);
   const tlR=x=>held(x)?tlRow(x).replace('<div class="tl ','<div class="tl held '):tlRow(x);
   const wk=x=>x.k==='dose'||(x.k==='sup'&&weeklyIt(supOf(String(x.id).split('@')[0])));
-  const hasSup=(S.sups||[]).some(x=>!isPep(x)&&!isRx(x)),AV=hasSup&&S.hojeView==='abs',abI=AV?absItems(tday()):[],T2=abI.length?timeline(tday(),new Set(abI.map(x=>x.id))):tl,timed2=T2===tl?timed:T2.filter(x=>x.at).sort((a,b)=>tK(a.at)<tK(b.at)?-1:1);
+  const hasSup=(S.sups||[]).some(x=>!x.skin&&!isPep(x)&&!isRx(x)),AV=hasSup&&S.hojeView==='abs',abI=AV?absItems(tday()):[],T2=abI.length?timeline(tday(),new Set(abI.map(x=>x.id))):tl,timed2=T2===tl?timed:T2.filter(x=>x.at).sort((a,b)=>tK(a.at)<tK(b.at)?-1:1);
   const inT=(a,b)=>x=>{const h=T(x.at);return a<=b?h>=a&&h<b:h>=a||h<b},tmd=timed2.filter(x=>!wk(x));
   const band=(k,xs,ex)=>{const n=xs.length+(ex?ex.n:0);return n?tband(k,n)+xs.map(tlR).join('')+(ex?ex.h:''):''};
   const nxH=[S.rx&&!tl.some(x=>x.k==='dose')&&!(ap.next&&ap.next.rx)?rxNextRow():'',itemNextRows(ap.next&&ap.next.id)].join(''),nxN=(nxH.match(/class="tl[ "]/g)||[]).length;
@@ -2340,8 +2350,8 @@ function d2Sheet(){
   });
 }
 function supgSheet(turno){
-  const [tu,at]=String(turno).split('|'),xs=S.sups.filter(x=>x.time===tu&&(!at||(x.at||SUP_T[x.time])===at)&&grpItem(x));
-  const draw=el=>{const L=S.supLog[tday()]||[];el.innerHTML=`<h2 style="font-size:20px">Suplementos da ${tu}</h2><div class="sub">Um toque no círculo de Hoje marca todos. Aqui você marca um por um, se tomou só alguns.</div><div class="list">${xs.map(x=>`<div class="between" style="padding:8px 0;gap:12px"><div><b style="font-size:15px">${esc(x.name)}</b>${amtOf(x)?`<div class="sub">${esc(amtOf(x))}</div>`:''}</div><button class="ck ${L.includes(x.id)?'on':''}" data-one="${x.id}" aria-pressed="${L.includes(x.id)}" aria-label="${esc(x.name)}">${L.includes(x.id)?ic('check',16):''}</button></div>`).join('')}</div><button class="btn b3" data-close style="flex:none">Pronto</button>`;
+  const [tu,at,gk]=String(turno).split('|'),sk=gk==='k',xs=S.sups.filter(x=>x.time===tu&&(!at||(x.at||SUP_T[x.time])===at)&&grpItem(x)&&!!x.skin===sk).sort((a,b)=>sk?(a.skord||9)-(b.skord||9):0);
+  const draw=el=>{const L=S.supLog[tday()]||[];el.innerHTML=`<h2 style="font-size:20px">${sk?'Skincare':'Suplementos'} da ${tu}</h2><div class="sub">${sk?'Na ordem de aplicar. Um toque no círculo de Hoje marca todos; aqui você marca um por um.':'Um toque no círculo de Hoje marca todos. Aqui você marca um por um, se tomou só alguns.'}</div><div class="list">${xs.map(x=>`<div class="between" style="padding:8px 0;gap:12px"><div><b style="font-size:15px">${esc(x.name)}</b>${amtOf(x)?`<div class="sub">${esc(amtOf(x))}</div>`:''}</div><button class="ck ${L.includes(x.id)?'on':''}" data-one="${x.id}" aria-pressed="${L.includes(x.id)}" aria-label="${esc(x.name)}">${L.includes(x.id)?ic('check',16):''}</button></div>`).join('')}</div><button class="btn b3" data-close style="flex:none">Pronto</button>`;
     el.querySelectorAll('[data-one]').forEach(b=>b.addEventListener('click',()=>{const M=S.supLog[tday()]=S.supLog[tday()]||[],i=M.indexOf(b.dataset.one);i<0?M.push(b.dataset.one):M.splice(i,1);save();draw(el)}))};
   sheet('<div id="sgb" style="display:flex;flex-direction:column;gap:12px"></div>',(el,close)=>{const b=el.querySelector('#sgb');draw(b);el.parentNode.addEventListener('click',e=>{if(e.target===el.parentNode||e.target.closest('[data-close]'))route()})});
 }
@@ -3032,8 +3042,9 @@ function habLibSheet(g){
   const body=()=>`<h2 style="font-size:20px">Escolher hábitos</h2><div class="sub">Separados por tipo. Os horários seguem o que você contou; dá para mudar cada um.</div>
 ${catOrder().map(c=>{const cat=HAB_CATS.find(x=>x[0]===c),hs=HABS.filter(h=>habCat(h.id)===c).sort((a,b)=>habTime(a)<habTime(b)?-1:1);if(!hs.length)return '';const n=hs.filter(h=>hasHab(h.id)).length;
   return `<details class="card" data-cat="${c}" ${open.has(c)?'open':''} style="gap:4px;padding-top:12px;padding-bottom:8px"><summary style="cursor:pointer;display:flex;align-items:center;gap:10px;min-height:40px"><span class="tic">${ic(cat[2],18)}</span><span style="flex:1"><b>${cat[1]}</b><span class="sub" style="display:block">${c==='geral'?'Servem para qualquer objetivo · ':''}${hs.length} hábitos${n?` · ${n} na sua rotina`:''}</span></span>${ic('chev',16)}</summary><div class="list">${hs.map(row).join('')}</div></details>`}).join('')}
+<section class="card" style="gap:10px"><div class="row" style="gap:10px;align-items:center"><span class="tic c-skin" aria-hidden="true">${ic('spark',18)}</span><span style="flex:1"><b>Skincare de manhã e noite</b><span class="sub" style="display:block">Passos de cuidado com a pele, prontos para entrar na rotina com um toque.</span></span></div><button class="btn b2" data-skc style="flex:none">Escolher passos de skincare</button></section>
 <p class="demo">Hábitos de bem-estar não substituem orientação médica.</p><button class="btn b3" data-close style="flex:none">Fechar</button>`;
-  sheet(body(),(el)=>{const bind=()=>{el.querySelectorAll('details[data-cat]').forEach(d=>d.addEventListener('toggle',()=>{d.open?open.add(d.dataset.cat):open.delete(d.dataset.cat)}));
+  sheet(body(),(el,close)=>{const bind=()=>{el.querySelectorAll('[data-skc]').forEach(b=>b.addEventListener('click',()=>{close();pickSheet('manhã','skin')}));el.querySelectorAll('details[data-cat]').forEach(d=>d.addEventListener('toggle',()=>{d.open?open.add(d.dataset.cat):open.delete(d.dataset.cat)}));
     el.querySelectorAll('[data-addh]').forEach(b=>b.addEventListener('click',()=>{const st=el.scrollTop;addHabit(b.dataset.addh);(el.querySelector('.sheet-c')||el).innerHTML=body();el.scrollTop=st;bind();habWarn();if(location.hash.match(/meu|habitos|rotina|inicio/)||!location.hash)route()}))};bind()});
 }
 function habitSheet(id){
@@ -3081,8 +3092,8 @@ R.meu=()=>{
   const nI=S.sups.length+(S.rx?1:0),nH=S.habits.length,desde=S.meu.desde||(S.rx&&S.rx.start)||'',rxT=S.rx?(S.rx.hour<12?'manhã':S.rx.hour<18?'tarde':'noite'):null;
   /* 21/12 (refino): resumo recolhido com a contagem por turno; "Abrir / Editar" mostra as faixas de turno com linhas compactas.
      A aplicação semanal e os itens de 1 vez por semana ficam em Semanal. */
-  const row=x=>{const s=x.vial&&pepVial(x),sub=[amtOf(x),soloItem(x)&&x.times&&x.times.length?x.times.join(' e '):(x.at||''),freqOf(x),s&&!s.need?'frasco '+s.pct+'%':'',x.note].filter(Boolean).map(esc).join(' · ');
-    return `<button class="rrow mrow" data-item="${x.id}"><span class="tic ${isPep(x)||isRx(x)||injOf(x)?'c-pep':'c-sup'}">${ic(isPep(x)?'syr':x.kind==='rx'?'doc':'pill',16)}</span><div class="mrow-t"><b>${esc(x.name)}</b>${isRx(x)?prescB():''}${sub?`<div class="sub">${sub}</div>`:''}${sdTxt(x)?`<div class="sub sdl">${sdTxt(x)}</div>`:''}</div>${ic('chev',16)}</button>`};
+  const row=x=>{const s=x.vial&&pepVial(x),sub=[x.skin?'Skincare':'',amtOf(x),soloItem(x)&&x.times&&x.times.length?x.times.join(' e '):(x.at||''),freqOf(x),s&&!s.need?'frasco '+s.pct+'%':'',x.note].filter(Boolean).map(esc).join(' · ');
+    return `<button class="rrow mrow" data-item="${x.id}"><span class="tic ${x.skin?'c-skin':isPep(x)||isRx(x)||injOf(x)?'c-pep':'c-sup'}">${ic(x.skin?'spark':isPep(x)?'syr':x.kind==='rx'?'doc':'pill',16)}</span><div class="mrow-t"><b>${esc(x.name)}</b>${isRx(x)?prescB():''}${sub?`<div class="sub">${sub}</div>`:''}${sdTxt(x)?`<div class="sub sdl">${sdTxt(x)}</div>`:''}</div>${ic('chev',16)}</button>`};
   const rxRow=()=>`<a href="#protocolo" class="rrow mrow"><span class="tic c-pep">${ic('syr',16)}</span><div class="mrow-t"><b>${esc(rxLine(true))}</b>${prescB()}<div class="sub">Aplicações, locais e histórico</div></div>${ic('chev',16)}</a>`;
   const TBK={'manhã':'man',tarde:'tar',noite:'noi'},grp={man:[],tar:[],noi:[],sem:[]};S.sups.forEach(x=>grp[weeklyIt(x)?'sem':TBK[itTurno(x)]||'man'].push(x));
   const nG=k=>grp[k].length+(k==='sem'&&S.rx?1:0),cnt=['man','tar','noi','sem'].filter(k=>nG(k)).map(k=>TBI[k][0]+': '+nG(k)).join(' · ');
@@ -3182,7 +3193,55 @@ ${refs?`<details class="lesson art"><summary><span style="flex:1">Referências</
 }
 const trlSupAt=s=>(s.at||((typeof SUPG!=='undefined'&&SUPG.find(x=>x[0]===(s.g||s.n)))||[])[4]||'');
 function trlSupAdd(s){if(trlSupHas(s))return null;const at=trlT(s.t),it={id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name:s.n,amount:'',time:trlTurno(at),at,freq:'',note:'',kind:'sup'};S.sups.push(it);if(!S.meu.desde)S.meu.desde=(S.rx&&S.rx.start)||tday();return it}
-const trlProg=g=>{const hs=g.hab.filter(id=>HABS.some(h=>h.id===id)),n=hs.filter(hasHab).length+g.sup.filter(trlSupHas).length;return [n,hs.length+g.sup.length]};
+/* Skincare (22/12): passos prontos de cuidado com a pele, de manhã e à noite, com 1 toque. Entram como itens da rotina
+   (S.sups: kind 'sup', via 'pele', skin:1, skid = passo da lista, skord = ordem de aplicar), no horário de acordar + 20 min
+   e de dormir - 40 min. Em Hoje, os passos do mesmo horário viram uma linha ("Skincare da manhã"), separada dos suplementos.
+   opt = opcional (fica fora de "Adicionar essenciais"); o ativo noturno começa em noites alternadas (every 2). Uso cosmético,
+   sem prescrição; nunca concentração ou dose. Aparecem só na trilha Pele, na aba Skincare de "Adicionar itens" e no atalho
+   da escolha de hábitos. Textos para revisão de dermatologista antes do lançamento. */
+const SKIN=[
+ {id:'k_limpm',p:'m',n:'Limpeza facial suave',al:'sabonete facial limpador gel de limpeza',
+  how:'Lave o rosto com um limpador suave e água fria ou morna, sem esfregar. Seque com toques leves.',
+  why:'Tira a oleosidade da noite e prepara a pele para os próximos passos.'},
+ {id:'k_vitc',p:'m',n:'Sérum antioxidante (vitamina C)',al:'vitamina c antioxidante serum',
+  how:'Algumas gotas na pele limpa e seca, antes do hidratante. Guarde longe da luz e do calor.',
+  why:'Antioxidantes ajudam a proteger a pele dos danos do sol e da poluição e complementam o protetor solar.',
+  at:'Pode arder um pouco no começo. Se a pele ficar vermelha ou irritada, pare e converse com um dermatologista.'},
+ {id:'k_hidm',p:'m',n:'Hidratante facial',al:'creme hidratante gel',
+  how:'Uma camada fina no rosto e no pescoço. Pele oleosa costuma preferir textura em gel.',
+  why:'Ajuda a manter a barreira da pele e a água dentro dela.'},
+ {id:'k_fps',p:'m',n:'Protetor solar diário',al:'fps filtro solar protetor',
+  how:'Por último, todas as manhãs, mesmo em dia nublado ou dentro de casa perto da janela. Use FPS 30 ou mais e, no sol, reaplique a cada 2 horas e depois de suar ou entrar na água.',
+  why:'É o passo que mais protege a pele: o sol é a principal causa de manchas e de envelhecimento precoce.'},
+ {id:'k_limpn',p:'n',n:'Limpeza facial ou demaquilante',al:'demaquilante agua micelar oleo de limpeza sabonete',
+  how:'Se usou maquiagem ou protetor, remova primeiro com demaquilante ou óleo de limpeza; depois, o limpador suave.',
+  why:'Tira protetor, maquiagem e poluição do dia para a pele se recuperar durante a noite.'},
+ {id:'k_ativo',p:'n',n:'Ativo noturno (retinoide ou ácido)',opt:1,every:2,al:'retinol retinoide acido glicolico mandelico salicilico',
+  how:'Comece em noites alternadas, com pouca quantidade, na pele seca. No início, não use o retinoide e o ácido na mesma noite.',
+  why:'Ajudam a renovar a pele aos poucos, com efeito em textura, manchas e linhas finas.',
+  at:'Na gravidez ou na amamentação, não use retinoides e converse com o médico antes de usar ácidos. Tretinoína e outros retinoides de receita, só com orientação de quem prescreveu. Ardência forte ou descamação: pare e espace mais as noites. De dia, protetor solar sempre.'},
+ {id:'k_barr',p:'n',n:'Sérum calmante ou de barreira',opt:1,al:'niacinamida ceramidas pantenol calmante barreira',
+  how:'Na pele limpa, antes do hidratante, principalmente nas noites sem ativo ou quando a pele estiver sensível.',
+  why:'Ingredientes como ceramidas, niacinamida e pantenol ajudam a acalmar a pele e a reforçar a barreira.'},
+ {id:'k_hidn',p:'n',n:'Hidratante reparador',al:'creme noturno hidratante',
+  how:'Por último, uma camada um pouco mais generosa que a da manhã.',
+  why:'À noite a pele se recupera; o hidratante ajuda a reduzir o ressecamento, principalmente com ativos.'}];
+const SKIN_P={m:['manhã','Manhã','sun',['W',20]],n:['noite','Noite','moon',['B',-40]]};
+const skinOf=k=>(S.sups||[]).find(x=>x.skin&&(x.skid===k.id||normN(x.name)===normN(k.n)));
+const skinHas=k=>!!skinOf(k);
+const skinLib=()=>[['Manhã',SKIN.filter(k=>k.p==='m').map(k=>k.n)],['Noite',SKIN.filter(k=>k.p==='n').map(k=>k.n)]];
+const skinAl=n=>(SKIN.find(k=>k.n===n)||{}).al||'';
+const skinItem=k=>{const at=trlT(SKIN_P[k.p][3]),r={id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name:k.n,amount:'',time:trlTurno(at),at,freq:'',note:'',kind:'sup',via:'pele',skin:1,skid:k.id,skord:SKIN.filter(z=>z.p===k.p).indexOf(k)+1};
+  if(k.every){r.every=k.every;r.since=tday();r.days=[0,1,2,3,4,5,6];r.freq='a cada '+k.every+' dias'}return r};
+const skinAdd=ks=>{let first=null;ks.forEach(k=>{if(skinHas(k))return;const it=skinItem(k);S.sups.push(it);first=first||it.id});if(first&&!S.meu.desde)S.meu.desde=(S.rx&&S.rx.start)||tday();return first};
+/* Seção da trilha Pele (só nela) */
+const trlSkin=(g,inB)=>{if(g.id!=='pele')return '';
+  const row=(k,i)=>{const it=skinOf(k),tg=[k.opt?'Opcional':'',k.every?'Noites alternadas':''].filter(Boolean).join(' · ');
+    return `<div class="trl-row"><div class="trl-top"><span class="skn" aria-hidden="true">${i+1}</span><div class="trl-b"><b>${esc(k.n)}</b>${tg?`<span class="sub">${tg}</span>`:''}</div>${it?inB('s',it.id,k.n):`<button class="trl-add" data-trlk="${k.id}" aria-label="Adicionar ${esc(k.n)} à rotina">${ic('plus',15)}Adicionar</button>`}</div><p class="trl-why">${esc(k.how)} ${esc(k.why)}</p>${k.at?`<details class="trl-at"><summary>Antes de usar</summary><p>${esc(k.at)}</p></details>`:''}</div>`};
+  const per=p=>{const ks=SKIN.filter(k=>k.p===p),P=SKIN_P[p],ess=ks.filter(k=>!k.opt),miss=ess.filter(k=>!skinHas(k)),at=(ks.map(skinOf).find(Boolean)||{}).at||trlT(P[3]);
+    return `<div class="skp"><div class="skp-h"><span class="tic c-skin" aria-hidden="true">${ic(P[2],16)}</span><b>${P[1]}</b><span class="sub">${esc(at)}</span>${miss.length?`<button class="trl-add" data-trlkp="${p}">${ic('plus',15)}${miss.length<ess.length?'Adicionar o que falta':ess.length===ks.length?'Adicionar todos':'Adicionar essenciais'}</button>`:`<span class="trl-in">${ic('check',15)}Na rotina</span>`}</div>${ks.map(row).join('')}</div>`};
+  return `<section class="card" style="gap:0"><h2 style="font-size:17px">Skincare: manhã e noite</h2><div class="sub" style="margin-bottom:4px">Passos de cuidado com a pele, na ordem de aplicar. Cada um entra na sua rotina com um toque.</div>${per('m')}${per('n')}<p class="trl-foot">Cuidados de uso cosmético, sem prescrição. Acne forte, manchas ou irritação que não melhoram: procure um dermatologista.</p></section>`};
+const trlProg=g=>{const hs=g.hab.filter(id=>HABS.some(h=>h.id===id)),ks=g.id==='pele'?SKIN.filter(k=>!k.opt):[],n=hs.filter(hasHab).length+g.sup.filter(trlSupHas).length+ks.filter(skinHas).length;return [n,hs.length+g.sup.length+ks.length]};
 /* ---------- Camada 1 do piloto (22/12) ---------- */
 /* Biohacking e utensílios: hábitos e objetos simples por trilha. Camada ativa só com hábitos seguros (h = hábito da
    biblioteca, com "Adicionar"); utensílios são só informação. Nunca peptídeo, remédio, Azul de Metileno, ashwagandha,
@@ -3226,7 +3285,7 @@ const ABS_RE={jejum:/jejum|estomago vazio|tirosina/,
  gord:/vitamina d|\bd3\b|\bk2\b|vitamina k|coq ?10|coenzima|ubiquinol|omega|oleo de peixe|krill|vitamina a\b|vitamina e\b|astaxantina|luteina|curcum/,
  pre:/cafeina|beta.?alanina|citrulina|creatina|eletrolit|taurina|beterraba/,
  noite:/magnesio|glicina|melatonina|teanina|\bgaba\b|triptofano|inositol|camomila|passiflora|valeriana/};
-const absOf=x=>{if(!x||isPep(x)||isRx(x))return '';if(x.bloco)return x.bloco==='nenhum'?'':x.bloco;const t=norm((x.name||'')+' '+(x.note||''));for(const k of ['jejum','gord','pre','noite'])if(ABS_RE[k].test(t))return k;return ''};
+const absOf=x=>{if(!x||x.skin||isPep(x)||isRx(x))return '';if(x.bloco)return x.bloco==='nenhum'?'':x.bloco;const t=norm((x.name||'')+' '+(x.note||''));for(const k of ['jejum','gord','pre','noite'])if(ABS_RE[k].test(t))return k;return ''};
 const absItems=dk=>timeline(dk,null,1).filter(x=>x.k==='sup').map(x=>Object.assign(x,{blk:absOf(supOf(x.id))})).filter(x=>x.blk);
 /* Data de início: start_date (AAAA-MM-DD) em todo item novo, editável na tela do item; aparece de leve na lista. */
 const sdTxt=x=>{const d=x&&x.start_date;if(!d||!/^\d{4}-\d\d-\d\d$/.test(d))return '';const n=Math.round((parse(tday())-parse(d))/864e5)+1,dm=d.slice(8)+'/'+d.slice(5,7);return n<1?'Começa em '+dm:'Iniciado em '+dm+' · Dia '+n};
@@ -3271,6 +3330,7 @@ R.trilha=arg=>{const g=TRL.find(x=>x.id===arg)||TRL.find(x=>x.id===trlDef()),[n,
 <div class="chips trl-ch" role="group" aria-label="Escolha o objetivo">${TRL.map(x=>`<a href="#trilha-${x.id}" class="chip ${x.id===g.id?'on':''}" ${x.id===g.id?'aria-current="page"':''}>${ic(x.ic,15)}${x.t}</a>`).join('')}</div>
 <section class="hero" style="gap:8px"><div class="between"><span class="lbl">Trilha · ${g.t}</span>${mine?'<span class="pill" style="background:var(--lime);color:var(--lime-ink)">Seu foco</span>':''}</div><b style="font-size:22px;font-family:Manrope,sans-serif;line-height:1.2">${g.h}</b><div style="color:var(--hero-mut);font-size:14.5px;line-height:1.45">${g.d}</div><div class="sub" style="color:var(--hero-mut)">${n} de ${tot} já na sua rotina</div><div class="bar" style="background:var(--hero2)"><i style="width:${tot?Math.round(n/tot*100):0}%;background:var(--lime)"></i></div></section>
 <section class="card" style="gap:0"><h2 style="font-size:17px">Hábitos diários</h2><div class="sub" style="margin-bottom:4px">Já nos seus horários de acordar e dormir. Escolha os que fazem sentido.</div>${hs.map(hrow).join('')}</section>
+${trlSkin(g,inB)}
 <section class="card" style="gap:0"><h2 style="font-size:17px">Vitaminas e suplementos</h2><div class="sub" style="margin-bottom:4px">Com estudos para este objetivo. O app não indica dose: se usar, anote a sua no item.</div>${g.sup.map(srow).join('')}</section>
 ${trlBio(g,inB)}
 ${ps.length?`<details class="card trl-pep"><summary><span class="tic c-pep" aria-hidden="true">${ic('book',17)}</span><span style="flex:1"><b>Peptídeos na biblioteca</b><span class="sub">${ps.length} fichas · somente leitura</span></span>${ic('chev',18)}</summary><div class="sub" style="margin:6px 0 2px">A presença na lista não comprova eficácia. O Vyta não recomenda o uso de peptídeos.</div>${ps.map(prow).join('')}</details>`:''}
@@ -3279,6 +3339,8 @@ R.trilhas=()=>R.trilha();
 M.trilha=()=>{
   V.querySelectorAll('[data-trlh]').forEach(b=>b.addEventListener('click',()=>{const h=HABS.find(x=>x.id===b.dataset.trlh);if(!h||hasHab(h.id))return;addHabit(h.id,1);save();route();toast(h.n+': na sua rotina, às '+habTime(h)+'.');habWarn()}));
   V.querySelectorAll('[data-trls]').forEach(b=>b.addEventListener('click',()=>{const [gid,i]=b.dataset.trls.split('|'),g=TRL.find(x=>x.id===gid),s=g&&g.sup[+i];if(!s)return;const prev=alKeys(),it=trlSupAdd(s);if(!it){route();return}save();route();toast(s.n+': na sua rotina, '+it.time+' ('+it.at+'). A dose, se quiser, você anota no item.');alAfter(prev)}));
+  V.querySelectorAll('[data-trlk]').forEach(b=>b.addEventListener('click',()=>{const k=SKIN.find(z=>z.id===b.dataset.trlk);if(!k||skinHas(k))return;skinAdd([k]);save();route();toast(k.n+': na sua rotina'+(k.every?', em noites alternadas':'')+'.')}));
+  V.querySelectorAll('[data-trlkp]').forEach(b=>b.addEventListener('click',()=>{const ks=SKIN.filter(z=>z.p===b.dataset.trlkp&&!z.opt&&!skinHas(z));if(!ks.length)return;skinAdd(ks);save();route();toast(ks.length+(ks.length===1?' passo entrou':' passos entraram')+' na sua rotina. Em Hoje, eles ficam juntos, na ordem de aplicar.')}));
   V.querySelectorAll('[data-trlo]').forEach(b=>b.addEventListener('click',()=>{const [k,id]=b.dataset.trlo.split(':');k==='h'?habitSheet(id):itemSheet(id)}));
 };
 M.trilhas=()=>M.trilha();
@@ -3339,28 +3401,28 @@ const SUP_LIB=[['Vitaminas',['Vitamina D','Vitamina K2','Vitamina A','Vitamina C
  ['Longevidade',['NMN','Resveratrol','Urolitina A']],
  ['Plantas e outros',['Gengibre','Pimenta-do-reino (piperina)','Ginkgo biloba','Raiz de alcaçuz','Bardana','Cipó-cabeludo','Fígado bovino desidratado']]];
 const SUP_ALIAS={'Vitamina D':'d3 colecalciferol','Vitamina K2':'mk7 mk-7','Vitamina A':'retinol betacaroteno','Vitamina C':'acido ascorbico','Vitamina E':'tocoferol','Vitamina B12':'metilcobalamina cobalamina','Ácido fólico':'folato b9','Metilfolato (5-MTHF)':'folato b9','Vitamina B6 (P5P)':'b6 piridoxal piridoxina','Vitamina B2 (riboflavina)':'b2','Biotina':'b7 cabelo unha','Magnésio bisglicinato':'glicinato quelato','Magnésio malato':'dimalato','Ômega 3':'epa dha oleo de peixe','Coenzima Q10':'coq10 ubiquinol ubiquinona','Cúrcuma':'curcumina acafrao da terra','Silimarina':'cardo mariano','Açafrão (saffron)':'saffron','Pimenta-do-reino (piperina)':'piperina','Polypodium leucotomos':'heliocare','NAC':'acetilcisteina','Acetil-L-carnitina':'alcar carnitina','TMG (betaína)':'trimetilglicina','Psyllium (fibra)':'fibra','Whey protein':'proteina','Probiótico':'lactobacilos','Eletrólitos':'sodio potassio sais','Colágeno tipo II (UC-II)':'uc2','Raiz de alcaçuz':'alcacuz','Óleo de semente preta':'nigella cominho preto'};
-function pickSheet(turno){
-  turno=turno||'manhã';let tab='sup',q='',vx=1,grp='';const sel=new Map();const has=n=>!!findItem(n);
+function pickSheet(turno,tab0){
+  turno=turno||'manhã';let tab=tab0||'sup',q='',vx=1,grp='';const sel=new Map();const has=n=>!!findItem(n);
   const peps=()=>KB.cats.filter(c=>c.id!=='insumos'&&c.id!=='outros').map(c=>[c.nome,KBI.filter(p=>p.cat===c.id&&p.slug!=='tirzepatida').map(p=>p.nome)]).filter(g=>g[1].length);
-  sheet(`<h2 style="font-size:20px">Adicionar itens</h2><div class="lbl" style="color:var(--mut)">Quando você toma</div><div class="chips">${TURNOS.map(([k,l])=>`<button class="chip ${k===turno?'on':''}" data-tu="${k}" aria-pressed="${k===turno}">${l}</button>`).join('')}</div><div class="lbl" style="color:var(--mut)">Quantas vezes ao dia?</div><div class="chips">${[1,2].map(n=>`<button class="chip ${n===1?'on':''}" data-vx="${n}" aria-pressed="${n===1}">${n}x ao dia</button>`).join('')}</div><div class="seg" role="group" aria-label="Tipo de item" style="display:flex"><button class="on" data-tb="sup" style="flex:1">Suplementos</button><button data-tb="pep" style="flex:1">Peptídeos</button></div>
+  sheet(`<h2 style="font-size:20px">Adicionar itens</h2><div id="pkw" style="display:${tab==='skin'?'none':'contents'}"><div class="lbl" style="color:var(--mut)">Quando você toma</div><div class="chips">${TURNOS.map(([k,l])=>`<button class="chip ${k===turno?'on':''}" data-tu="${k}" aria-pressed="${k===turno}">${l}</button>`).join('')}</div><div class="lbl" style="color:var(--mut)">Quantas vezes ao dia?</div><div class="chips">${[1,2].map(n=>`<button class="chip ${n===1?'on':''}" data-vx="${n}" aria-pressed="${n===1}">${n}x ao dia</button>`).join('')}</div></div><div class="seg" role="group" aria-label="Tipo de item" style="display:flex">${[['sup','Suplementos'],['pep','Peptídeos'],['skin','Skincare']].map(([k,l])=>`<button class="${tab===k?'on':''}" data-tb="${k}" style="flex:1">${l}</button>`).join('')}</div>
 <input class="in" id="pq" placeholder="Buscar pelo nome" autocomplete="off"><div class="chips" id="pgrp" style="flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px"></div><div id="pl" style="display:flex;flex-direction:column;gap:12px;max-height:44vh;overflow:auto"></div>
-<div class="sub">Só o nome entra. Depois, toque no item para anotar a dose que você usa. O Vyta não indica doses.</div>
+<div class="sub" id="pnote"></div>
 <button class="btn b1" id="pok" style="flex:none" disabled>Escolha os itens</button><button class="link" id="pman" style="align-self:center">Não achou? Digitar o nome</button>`,(el,close)=>{
-    const draw=()=>{const all=tab==='sup'?SUP_LIB:peps();if(grp&&!all.some(g=>g[0]===grp))grp='';
+    const draw=()=>{const all=tab==='sup'?SUP_LIB:tab==='skin'?skinLib():peps();el.querySelector('#pnote').textContent=tab==='skin'?'Cada passo entra no horário de acordar ou antes de dormir, na ordem de aplicar. Depois, toque no item para anotar o produto que você usa.':'Só o nome entra. Depois, toque no item para anotar a dose que você usa. O Vyta não indica doses.';if(grp&&!all.some(g=>g[0]===grp))grp='';
       el.querySelector('#pgrp').innerHTML=[['','Todos'],...all.map(g=>[g[0],g[0]])].map(([k,l])=>`<button class="chip ${grp===k?'on':''}" data-pg="${esc(k)}" style="flex:none">${esc(l)}</button>`).join('');
-      const groups=all.filter(g=>!grp||g[0]===grp).map(([g,xs])=>[g,xs.filter(n=>!q||nrm(n+' '+(SUP_ALIAS[n]||'')).includes(nrm(q)))]).filter(g=>g[1].length);
-      el.querySelector('#pl').innerHTML=(groups.length?groups.map(([g,xs])=>`<div><div class="lbl" style="color:var(--mut);margin-bottom:6px">${esc(g)}</div><div class="chips">${xs.map(n=>{const on=sel.has(n),ja=has(n),pp=tab==='pep'&&KBI.find(k=>k.nome===n),st=pp?(pp.br?'registrado, com prescrição':'sem registro no Brasil'):'';return `<button class="chip ${on||ja?'on':''}" data-pk="${esc(n)}" ${ja?'disabled':''} aria-pressed="${on||ja}" ${st?'style="text-align:left;line-height:1.2;padding:6px 14px"':''}>${esc(n)}${ja?' · já está':''}${st?`<small style="display:block;font-size:11px;font-weight:500;color:var(--mut)">${st}</small>`:''}</button>`}).join('')}</div></div>`).join(''):'<div class="sub">Nada encontrado. Use "Digitar o nome".</div>');
+      const groups=all.filter(g=>!grp||g[0]===grp).map(([g,xs])=>[g,xs.filter(n=>!q||nrm(n+' '+(SUP_ALIAS[n]||skinAl(n))).includes(nrm(q)))]).filter(g=>g[1].length);
+      el.querySelector('#pl').innerHTML=(groups.length?groups.map(([g,xs])=>`<div>${tab==='skin'?`<div class="between" style="margin-bottom:6px;gap:8px"><div class="lbl" style="color:var(--mut)">${esc(g)}</div><button class="link" data-pess="${g==='Manhã'?'m':'n'}" style="min-height:32px;font-size:14px">Escolher os essenciais</button></div>`:`<div class="lbl" style="color:var(--mut);margin-bottom:6px">${esc(g)}</div>`}<div class="chips">${xs.map(n=>{const on=sel.has(n),ja=has(n),pp=tab==='pep'&&KBI.find(k=>k.nome===n),kz=tab==='skin'&&SKIN.find(k=>k.n===n),st=pp?(pp.br?'registrado, com prescrição':'sem registro no Brasil'):kz&&kz.opt?'opcional'+(kz.every?' · noites alternadas':''):'';return `<button class="chip ${on||ja?'on':''}" data-pk="${esc(n)}" ${ja?'disabled':''} aria-pressed="${on||ja}" ${st?'style="text-align:left;line-height:1.2;padding:6px 14px"':''}>${esc(n)}${ja?' · já está':''}${st?`<small style="display:block;font-size:11px;font-weight:500;color:var(--mut)">${st}</small>`:''}</button>`}).join('')}</div></div>`).join(''):'<div class="sub">Nada encontrado. Use "Digitar o nome".</div>');
       const b=el.querySelector('#pok');b.disabled=!sel.size;b.textContent=sel.size?`Adicionar ${sel.size} ${sel.size===1?'item':'itens'}`:'Escolha os itens'};
     el.querySelector('#pgrp').addEventListener('click',e=>{const c=e.target.closest('[data-pg]');if(!c)return;const row=el.querySelector('#pgrp'),x=row.scrollLeft;grp=c.dataset.pg;draw();row.scrollLeft=x;const on=row.querySelector('.chip.on');if(on){const l=on.offsetLeft-row.offsetLeft;if(l<row.scrollLeft||l+on.offsetWidth>row.scrollLeft+row.clientWidth)row.scrollLeft=Math.max(0,l-12)}});
-    el.querySelectorAll('[data-tb]').forEach(b=>b.addEventListener('click',()=>{tab=b.dataset.tb;grp='';el.querySelectorAll('[data-tb]').forEach(x=>x.classList.toggle('on',x===b));draw()}));
+    el.querySelectorAll('[data-tb]').forEach(b=>b.addEventListener('click',()=>{tab=b.dataset.tb;grp='';el.querySelector('#pkw').style.display=tab==='skin'?'none':'contents';el.querySelectorAll('[data-tb]').forEach(x=>x.classList.toggle('on',x===b));draw()}));
     el.querySelectorAll('[data-tu]').forEach(b=>b.addEventListener('click',()=>{turno=b.dataset.tu;el.querySelectorAll('[data-tu]').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)})}));
     el.querySelectorAll('[data-vx]').forEach(b=>b.addEventListener('click',()=>{vx=+b.dataset.vx;el.querySelectorAll('[data-vx]').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)})}));
     el.querySelector('#pq').addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();draw()});
-    el.querySelector('#pl').addEventListener('click',e=>{const c=e.target.closest('[data-pk]');if(!c||c.disabled)return;const n=c.dataset.pk;sel.has(n)?sel.delete(n):sel.set(n,tab);draw()});
+    el.querySelector('#pl').addEventListener('click',e=>{const pe=e.target.closest('[data-pess]');if(pe){SKIN.filter(z=>z.p===pe.dataset.pess&&!z.opt&&!skinHas(z)).forEach(z=>sel.set(z.n,'skin'));draw();return}const c=e.target.closest('[data-pk]');if(!c||c.disabled)return;const n=c.dataset.pk;sel.has(n)?sel.delete(n):sel.set(n,tab);draw()});
     el.querySelector('#pok').addEventListener('click',()=>{const _ak=alKeys();let k=0,first=null;const t0=SUP_T[turno]||'08:00',tms=vx===2?[t0,pad((+t0.slice(0,2)+12)%24)+t0.slice(2)].sort():null;
-      let cafMv=0;sel.forEach((t,n)=>{if(findItem(n))return;const it={id:'s'+Date.now().toString(36)+(k++),name:n,amount:'',time:turno,freq:'',note:'',kind:t};if(tms||t==='pep')it.times=tms||[t0];if(cafFix(it))cafMv=1;S.sups.push(it);first=first||it.id});
-      if(!S.meu.desde)S.meu.desde=(S.rx&&S.rx.start)||tday();save();close();if(first)goFlash(first);else route();toast(cafMv?'A cafeína ficou de manhã: à tarde e à noite ela pode atrapalhar o sono.':sel.size===1?'Item adicionado. Toque nele para anotar a dose, se quiser.':sel.size+' itens adicionados. Toque em cada um para anotar a dose, se quiser.');alAfter(_ak)});
-    el.querySelector('#pman').addEventListener('click',()=>{close();itemSheet(null,turno)});
+      let cafMv=0;const allSk=[...sel.values()].every(t=>t==='skin');sel.forEach((t,n)=>{if(findItem(n))return;if(t==='skin'){const z=SKIN.find(y=>y.n===n);if(z&&!skinHas(z)){const it=skinItem(z);S.sups.push(it);first=first||it.id}return}const it={id:'s'+Date.now().toString(36)+(k++),name:n,amount:'',time:turno,freq:'',note:'',kind:t};if(tms||t==='pep')it.times=tms||[t0];if(cafFix(it))cafMv=1;S.sups.push(it);first=first||it.id});
+      if(!S.meu.desde)S.meu.desde=(S.rx&&S.rx.start)||tday();save();close();if(first)goFlash(first);else route();toast(cafMv?'A cafeína ficou de manhã: à tarde e à noite ela pode atrapalhar o sono.':allSk?(sel.size===1?'Passo adicionado. Ele aparece em Hoje no horário da sua rotina.':sel.size+' passos adicionados. Em Hoje, eles ficam juntos, na ordem de aplicar.'):sel.size===1?'Item adicionado. Toque nele para anotar a dose, se quiser.':sel.size+' itens adicionados. Toque em cada um para anotar a dose, se quiser.');alAfter(_ak)});
+    el.querySelector('#pman').addEventListener('click',()=>{close();tab==='skin'?itemSheet(null,'manhã','sup',{skin:1}):itemSheet(null,turno)});
     draw()});
 }
 function rxAddSheet(){
@@ -3402,7 +3464,7 @@ const goFlash=id=>{FLASH=id;if((location.hash.slice(1)||'inicio')==='meu')route(
 /* Adicionar pela ficha, pelo guia de suplementos ou pela Vyta AI: se já está na rotina, abre a edição em vez de repetir. */
 function addItemFlow(name,kind){const ex=findItem(name);if(ex){toast(ex.name+' já está na sua rotina');itemSheet(ex.id,null,null,{from:'add',dup:1});return}itemSheet(null,'manhã',kind||'',{name,from:'add'})}
 function itemSheet(id,turno,kind,o){o=o||{};
-  const x=id?S.sups.find(i=>i.id===id):{name:o.name||'',amount:'',time:turno||'manhã',freq:'',note:'',kind:kind||''};if(!x)return;
+  const x=id?S.sups.find(i=>i.id===id):{name:o.name||'',amount:'',time:turno||'manhã',freq:'',note:'',kind:kind||'',...(o.skin?{skin:1,via:'pele'}:{})};if(!x)return;
   const rx=x.kind==='rx';let pep=!rx&&isPep(x);
   const pp=pep&&KBI.find(k=>normN(k.nome)===normN(x.name)||normN(k.nome)===normN(firstTok(x.name))),pb=pp&&pepBrief(pp);
   const ALL=[0,1,2,3,4,5,6],UTIL=[1,2,3,4,5],same=(a,b)=>a.length===b.length&&a.every(v=>b.includes(v));
@@ -3419,8 +3481,8 @@ function itemSheet(id,turno,kind,o){o=o||{};
   sheet(`<h2 style="font-size:20px">${rx?(id?'Tratamento prescrito':'Novo tratamento prescrito'):(id?'Editar item':'Adicionar à rotina')}</h2><div class="sub">${rx?'Como está na sua receita. O Vyta lembra e organiza; não indica nem ajusta doses.':'Anote como você usa, para lembrar e para compartilhar se quiser. O Vyta não indica doses.'}</div>
 ${o.dup?`<section class="card" style="gap:4px;background:var(--soft);color:var(--soft-ink)"><b style="font-size:15px">Já está na sua rotina</b><span style="font-size:14px">Aqui você muda a dose, os horários e os dias. Para não repetir, o Vyta não cria outro igual.</span></section>`:''}
 ${pb&&pb[0]?`<section class="card" style="gap:4px;background:var(--soft)"><b style="font-size:14px">${esc(pb[0])}</b>${pb[1]?`<div class="sub">${esc(pb[1])}</div>`:''}<a href="#pep-${pp.slug}" class="link" data-close style="align-self:flex-start;text-decoration:none">Ver a ficha completa</a></section>`:''}
-<label class="f">${rx?'Nome do remédio ou tratamento':'Nome'}<input class="in" id="iname" value="${esc(x.name)}" placeholder="${rx?'Ex.: o nome que está na receita':'Ex.: Vitamina D, BPC-157, Creatina'}"></label>
-<label class="f">${rx?'Dose da receita (opcional)':'A dose que você usa (opcional)'}<input class="in" id="iamt" value="${esc(x.amount)}" placeholder="${rx?'Ex.: como está escrito na receita':pep?'Ex.: 250 mcg':'Ex.: 1 cápsula, 250 mcg, 5 g'}"></label>
+<label class="f">${rx?'Nome do remédio ou tratamento':'Nome'}<input class="in" id="iname" value="${esc(x.name)}" placeholder="${rx?'Ex.: o nome que está na receita':x.skin?'Ex.: Protetor solar diário':'Ex.: Vitamina D, BPC-157, Creatina'}"></label>
+<label class="f">${rx?'Dose da receita (opcional)':x.skin?'Produto que você usa (opcional)':'A dose que você usa (opcional)'}<input class="in" id="iamt" value="${esc(x.amount)}" placeholder="${rx?'Ex.: como está escrito na receita':pep?'Ex.: 250 mcg':x.skin?'Ex.: o nome do seu produto':'Ex.: 1 cápsula, 250 mcg, 5 g'}"></label>
 <div id="ipep" style="display:${pep?'flex':'none'};flex-direction:column;gap:6px"><label class="f">Na seringa, em UI (opcional)<input class="in" id="iui" type="number" inputmode="decimal" step="any" min="0" value="${x.ui>0?x.ui:''}" placeholder="Ex.: 10"></label><div class="sub">Quanto você puxa na seringa de insulina (U-100). Aparece em Hoje ao lado da dose. Para conferir, use o frasco mais abaixo.</div></div>
 <div id="ivia" style="display:${pep||rx?'flex':'none'};flex-direction:column;gap:6px"><div class="lbl" style="color:var(--mut)">Como você usa</div><div class="chips">${VIAS.map(([k,l])=>`<button class="chip ${via===k?'on':''}" data-via="${k}" aria-pressed="${via===k}">${l}</button>`).join('')}</div><div class="sub">Nas injeções, o Vyta sugere o local de cada aplicação (rodízio).</div></div>
 <div class="lbl" style="color:var(--mut)">Quantas vezes ao dia?</div><div class="chips" id="inx">${[1,2,3].map(n=>`<button class="chip ${nx===n?'on':''}" data-nx="${n}" aria-pressed="${nx===n}">${n}x ao dia</button>`).join('')}</div>
@@ -3436,7 +3498,7 @@ ${fqHTML()}
 ${x.vial?`<button type="button" class="btn b2" id="ivnew" style="flex:none">${ic('flask',16)}Abri um frasco novo</button>`:''}</div>
 <div class="warn" style="font-size:13px">A conta só converte a dose anotada acima, como a calculadora. Confira com o rótulo e com quem prescreveu. Se não bater, não aplique.</div></div></details>
 ${rx?'':`<label class="row" style="gap:10px;align-items:center;min-height:44px"><input type="checkbox" id="ipresc" ${x.presc?'checked':''} style="width:22px;height:22px;accent-color:var(--pri);flex:none"><span style="font-size:14px">Prescrito por um profissional<span class="sub" style="display:block">Aparece com o selo “Prescrito” e assim no resumo da consulta</span></span></label>`}
-<label class="f">Na rotina desde<input class="in" id="isd" type="date" max="${tday()}" value="${esc(id?(x.start_date||''):tday())}"><span class="sub" id="isdT">${esc(sdTxt(id?x:{start_date:tday()}))}</span></label>${!rx&&!pep?`<div class="f"><span>Bloco em Hoje <span class="sub">(visão por absorção)</span></span><div class="chips" id="iblk">${[['','Automático'],...ABS.map(a=>[a[0],a[1]]),['nenhum','Nenhum']].map(([k,t])=>`<button type="button" class="chip ${(x.bloco||'')===k?'on':''}" data-blk="${k}">${t}</button>`).join('')}</div></div>`:''}
+<label class="f">Na rotina desde<input class="in" id="isd" type="date" max="${tday()}" value="${esc(id?(x.start_date||''):tday())}"><span class="sub" id="isdT">${esc(sdTxt(id?x:{start_date:tday()}))}</span></label>${!rx&&!pep&&!x.skin?`<div class="f"><span>Bloco em Hoje <span class="sub">(visão por absorção)</span></span><div class="chips" id="iblk">${[['','Automático'],...ABS.map(a=>[a[0],a[1]]),['nenhum','Nenhum']].map(([k,t])=>`<button type="button" class="chip ${(x.bloco||'')===k?'on':''}" data-blk="${k}">${t}</button>`).join('')}</div></div>`:''}
 <label class="f">Observação (opcional)<input class="in" id="inote" maxlength="80" value="${esc(x.note||'')}" placeholder="${rx?'Ex.: em jejum, com água':'Ex.: junto do café da manhã'}"></label>
 <button class="btn b1" id="iok" style="flex:none">${id?'Salvar':'Adicionar à rotina'}</button>${id?`<button class="btn b3" id="idel" style="flex:none;color:var(--red)">Remover do protocolo</button>`:''}`,(el,close)=>{
     const $=q=>el.querySelector(q);
@@ -3479,7 +3541,7 @@ ${rx?'':`<label class="row" style="gap:10px;align-items:center;min-height:44px">
       if(pep){const ui=num('#iui');d.ui=ui>0?Math.round(ui*10)/10:undefined;const mg=num('#ivmg'),ml=num('#ivml');if(mg>0&&ml>0)d.vspec={mg,ml};
         if($('#ivtr').checked){if(!(mg>0&&ml>0)){toast('Para acompanhar o frasco, informe os mg e o diluente');return}d.vial=x.vial&&x.vial.mg===mg&&x.vial.ml===ml?x.vial:{id:newVialId(),mg,ml,since:tday(),alert:3,base:id?marksToday(x):0}}else d.vial=undefined;
         if(!x.kind&&!isPep({name:d.name}))d.kind='pep';d.stock=stock>0?stock:undefined}
-      d.via=(pep||rx)&&via?via:undefined;
+      d.via=(pep||rx)&&via?via:x.skin?'pele':undefined;if(x.skin){d.skin=1;if(x.skid)d.skid=x.skid;if(x.skord)d.skord=x.skord}
       if(x.kind)d.kind=x.kind;
       if(!rx){const pc=$('#ipresc');d.presc=pc&&pc.checked?true:undefined}
       const cafMv=cafFix(d),twin=dupOf(Object.assign({},x,d),id);if(twin){toast(twin.name+' já está na sua rotina nesse horário');return}
@@ -4278,7 +4340,7 @@ const otherTurn=(avoid,pref)=>[pref,'manhã','tarde','noite'].find(t=>t&&!avoid.
 function moveItem(x,t){x.time=t;delete x.times;delete x.at;save()}
 function addNote(x,txt){if(!nrm(x.note).includes(nrm(txt)))x.note=[x.note,txt].filter(Boolean).join(' · ');save()}
 function protoAlerts(){
-  const its=(S.sups||[]).map(x=>({x,id:x.id,nm:x.name,n:nrm(x.name),nt:nrm(x.note),tu:itTurns(x),fixed:!!(soloItem(x)&&x.times&&x.times.length),dy:x.days&&x.days.length?x.days:[0,1,2,3,4,5,6]}));
+  const its=(S.sups||[]).filter(x=>!x.skin).map(x=>({x,id:x.id,nm:x.name,n:nrm(x.name),nt:nrm(x.note),tu:itTurns(x),fixed:!!(soloItem(x)&&x.times&&x.times.length),dy:x.days&&x.days.length?x.days:[0,1,2,3,4,5,6]}));
   const dov=(a,b)=>a.dy.some(d=>b.dy.includes(d)),f=re=>its.filter(i=>re.test(i.n)),same=(a,b)=>dov(a,b)&&a.tu.some(t=>b.tu.includes(t)),out=[],names=l=>l.map(i=>i.nm).join(', ');
   const add=(id,l,o)=>{const ids=l.map(i=>i.id).sort();if(!out.some(a=>a.key===id+':'+ids.join(',')))out.push(Object.assign({id,key:id+':'+ids.join(','),ids},o))};
   const FE=/\bferro\b|ferroso|ferrico|ferro quelato/,CA=/calcio/,ZN=/zinco/,MIN=/calcio|magnesio|\bferro\b|ferroso|zinco|multivitaminico|polivitaminico|antiacido/;
@@ -4675,7 +4737,8 @@ document.addEventListener('click',e=>{if(e.target.closest('#demoX'))sheet(`<h2 s
 /* Foto de perfil: a pessoa pode escolher a dela; sem foto, o protótipo mostra uma de exemplo (Unsplash). */
 const avatarSrc=()=>S.avatar||(DEMO&&!S.avatarOff?(O().sex==='F'?'imagens/lia.jpg':'imagens/leo.jpg'):'');
 const meIni=()=>String(S.name||'').trim().split(/\s+/).slice(0,2).map(w=>w.charAt(0)).join('').toUpperCase();
-const meBtn=()=>`${DEMO?'<button class="pill" id="demoX" style="margin-left:auto;margin-right:8px;border:0;background:var(--lime);color:var(--lime-ink);min-height:32px">Demonstração · sair</button>':''}<a href="#perfil" class="me" aria-label="Meu perfil">${avatarSrc()?`<img alt="" src="${esc(avatarSrc())}">`:(meIni()?`<span class="me-i">${esc(meIni())}</span>`:ic('user',20))}</a>`;
+const meAv=()=>`<a href="#perfil" class="me" aria-label="Meu perfil">${avatarSrc()?`<img alt="" src="${esc(avatarSrc())}">`:(meIni()?`<span class="me-i">${esc(meIni())}</span>`:ic('user',20))}</a>`;
+const meBtn=()=>`${DEMO?'<button class="pill" id="demoX" style="margin-left:auto;margin-right:8px;border:0;background:var(--lime);color:var(--lime-ink);min-height:32px">Demonstração · sair</button>':''}${meAv()}`;
 function photoSheet(){
   sheet(`<h2 style="font-size:20px">Foto de perfil</h2><div class="row" style="justify-content:center">${portrait(S.name||'Você',avatarSrc(),96)}</div>
 <div class="sub" style="text-align:center">A foto fica só neste aparelho.${S.avatar||!avatarSrc()?'':' A atual é uma foto de exemplo do protótipo.'}</div>
