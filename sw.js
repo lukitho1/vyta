@@ -5,10 +5,12 @@
    - Conta e nuvem (Supabase): os pedidos vão sempre direto pela rede, nunca pelo cache.
    - A biblioteca do Supabase (versão fixa no jsDelivr) fica guardada, para o app abrir sem internet.
    Ao mudar a lista abaixo, troque o número da versão para o celular baixar de novo. */
-const CACHE = 'vyta-v14';
+const CACHE = 'vyta-v18';
 const SB_JS = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png?v=3', './icon-512.png?v=3',
-  './icon-maskable-512.png?v=3', './apple-touch-icon.png?v=3', './favicon-32.png?v=3', SB_JS];
+  './icon-maskable-512.png?v=3', './apple-touch-icon.png?v=3', './favicon-32.png?v=3',
+  './assets/share-bg.jpg', './assets/share-v.png',
+  './assets/bg-topo-amanhecer.jpg', './assets/bg-topo-tarde.jpg', './assets/bg-topo-noite.jpg', SB_JS];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => Promise.all(CORE.map(u => c.add(u).catch(() => null)))).then(() => self.skipWaiting()));
