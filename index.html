@@ -106,7 +106,7 @@ main.ob{padding:calc(16px + env(safe-area-inset-top)) 20px 20px}
 .cigrid{display:grid;grid-template-columns:64px repeat(7,minmax(0,1fr));gap:6px 4px;align-items:center;font-size:12px}.cigrid .d{text-align:center;color:var(--mut);font-weight:600}
 .cidot{width:22px;height:22px;border-radius:11px;margin:0 auto;display:flex;align-items:center;justify-content:center;border:1.5px solid var(--line)}.cidot.ok{background:var(--lime);color:var(--lime-ink);border-color:var(--lime)}.cidot.no{background:var(--soft);color:var(--soft-ink);border-color:var(--soft)}
 .crow{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:66px;border-top:1px solid var(--line);padding:8px 0}.crow>span:first-child{display:flex;flex-direction:column;gap:2px;min-width:0}.crow b{font-size:15px}
-.cin{display:flex;align-items:center;gap:6px;flex:none}.cin input.in{width:124px;min-width:116px;min-height:48px;text-align:right;font-size:16px;font-weight:700;font-variant-numeric:tabular-nums;padding:0 10px}.cin>span:not(.seg){font-size:14px;color:var(--mut);min-width:36px}
+.cin{display:flex;align-items:center;gap:6px;flex:none}.cin input.in{width:118px;min-width:112px;min-height:48px;text-align:right;font-size:15.5px;font-weight:700;font-variant-numeric:tabular-nums;padding:0 10px;-moz-appearance:textfield;appearance:textfield}.cin input[type=number]::-webkit-outer-spin-button,.cin input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;appearance:none;margin:0;display:none}.cin>span:not(.seg){font-size:14px;color:var(--mut);min-width:36px}.cin.cin-dose{width:100%;justify-content:flex-end;gap:8px;margin-top:4px}.cin.cin-dose input.in{flex:1;width:auto;min-width:150px;padding:0 12px;font-size:16px}.cin.cin-dose .seg{flex:none;padding:2px}.cin.cin-dose .seg button{padding:0 12px;min-width:48px}
 .apd{font-family:Inter,sans-serif;font-variant-numeric:tabular-nums;font-size:40px;font-weight:700;line-height:1.05;letter-spacing:-.01em}
 .fab{position:fixed;right:max(16px,calc(50vw - 204px));bottom:calc(86px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:28px;border:1px solid light-dark(transparent,rgba(255,255,255,.14));background:light-dark(#203D35,#2E5146);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 22px rgba(15,36,30,.30);z-index:6;transition:transform .12s ease}.fab:active{transform:scale(.94)}
 @media(min-width:600px){.fab{bottom:116px}}html.kb .fab,html.sh-open .fab{display:none}
@@ -4543,7 +4543,7 @@ function examEvoCounts(){
   const out={};Object.keys(map).forEach(k=>{out[k]=map[k].size});return out;
 }
 function examChartSvg(pts,label){
-  const W=320,H=136,pl=36,pr=18,pt=22,pb=28,vals=pts.map(p=>p.v);
+  const W=320,H=136,pl=36,pr=20,pt=22,pb=28,vals=pts.map(p=>p.v);
   let mn=Math.min(...vals),mx=Math.max(...vals);
   if(mn===mx){const d=Math.abs(mn)*0.15||1;mn-=d;mx+=d}else{const padV=(mx-mn)*0.18;mn-=padV;mx+=padV}
   const ts=pts.map(p=>p.date&&/^\d{4}-\d\d-\d\d$/.test(p.date)?parse(p.date).getTime():NaN);
@@ -4551,12 +4551,15 @@ function examChartSvg(pts,label){
   const tMin=validTs?Math.min(...ts):0,tMax=validTs?Math.max(...ts):0,span=tMax-tMin;
   const x=i=>pts.length===1?(pl+W-pr)/2:(validTs&&span>0?pl+((ts[i]-tMin)/span)*(W-pl-pr):pl+(i/(pts.length-1))*(W-pl-pr));
   const y=v=>pt+((mx-v)/(mx-mn))*(H-pt-pb);
-  const poly=pts.map((p,i)=>x(i).toFixed(1)+','+y(p.v).toFixed(1)).join(' ');
-  const grid=[0,0.5,1].map(f=>{const gy=pt+f*(H-pt-pb),gv=mx-f*(mx-mn);return `<line x1="${pl}" x2="${W-pr}" y1="${gy.toFixed(1)}" y2="${gy.toFixed(1)}" stroke="rgba(205,232,218,.12)" stroke-width="1"/><text x="${pl-6}" y="${(gy+3).toFixed(1)}" text-anchor="end" fill="#8FAE9B" font-size="9.5" font-family="Inter,sans-serif">${br(gv,gv<10?1:0)}</text>`}).join('');
+  const xs=pts.map((_,i)=>x(i)),lastX=xs[pts.length-1],minDx=40;
   let lastLblX=-999;
-  const dots=pts.map((p,i)=>{const px=x(i),cx=px.toFixed(1),cy=y(p.v).toFixed(1),dt=p.date?p.date.slice(8,10)+'/'+p.date.slice(5,7):'';
-    const showDt=i===0||i===pts.length-1||(px-lastLblX)>=32;if(showDt)lastLblX=px;
-    return `<circle cx="${cx}" cy="${cy}" r="5" fill="#C9E879" stroke="#0B1F1B" stroke-width="2"/><text x="${cx}" y="${(y(p.v)-9).toFixed(1)}" text-anchor="middle" fill="#F2F5F1" font-size="10.5" font-weight="700" font-family="Inter,sans-serif">${br(p.v,p.v<10?2:1)}</text>${showDt?`<text x="${cx}" y="${H-6}" text-anchor="middle" fill="#95B0A4" font-size="9.5" font-family="Inter,sans-serif">${dt}</text>`:''}`}).join('');
+  const showDt=pts.map((_,i)=>{const px=xs[i];if(i===0){lastLblX=px;return true}if(i===pts.length-1)return (px-lastLblX)>=26||pts.length===2;if((px-lastLblX)>=minDx&&(lastX-px)>=minDx){lastLblX=px;return true}return false});
+  const poly=pts.map((p,i)=>xs[i].toFixed(1)+','+y(p.v).toFixed(1)).join(' ');
+  const grid=[0,0.5,1].map(f=>{const gy=pt+f*(H-pt-pb),gv=mx-f*(mx-mn);return `<line x1="${pl}" x2="${W-pr}" y1="${gy.toFixed(1)}" y2="${gy.toFixed(1)}" stroke="rgba(205,232,218,.12)" stroke-width="1"/><text x="${pl-6}" y="${(gy+3).toFixed(1)}" text-anchor="end" fill="#8FAE9B" font-size="9.5" font-family="Inter,sans-serif">${br(gv,gv<10?1:0)}</text>`}).join('');
+  let lastValX=-999,lastValY=-999;
+  const dots=pts.map((p,i)=>{const px=xs[i],py=y(p.v),cx=px.toFixed(1),cy=py.toFixed(1),dt=p.date?p.date.slice(8,10)+'/'+p.date.slice(5,7):'';
+    let vy=py-9;if(Math.abs(px-lastValX)<30&&Math.abs(vy-lastValY)<14){vy=py+15<=H-pb+6?py+15:Math.max(12,py-20)}lastValX=px;lastValY=vy;
+    return `<circle cx="${cx}" cy="${cy}" r="5" fill="#C9E879" stroke="#0B1F1B" stroke-width="2"/><text x="${cx}" y="${vy.toFixed(1)}" text-anchor="middle" fill="#F2F5F1" font-size="10" font-weight="700" font-family="Inter,sans-serif">${br(p.v,p.v<10?2:1)}</text>${showDt[i]?`<text x="${cx}" y="${H-6}" text-anchor="middle" fill="#95B0A4" font-size="9" font-family="Inter,sans-serif">${dt}</text>`:''}`}).join('');
   return `<div class="ex-chart"><svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" role="img" aria-label="Evolução de ${esc(label)} ao longo do tempo">${grid}<polyline points="${poly}" fill="none" stroke="#C9E879" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>${dots}</svg></div>`;
 }
 function examTermSheet(mk,label){
@@ -5046,7 +5049,7 @@ R.calculadora=()=>{
 <section class="card" style="gap:0;padding-top:6px;padding-bottom:14px">
 ${fills.length||rx?`<div class="sub" style="padding:8px 0 6px">Preencher com o que você anotou:</div><div class="chips" style="padding-bottom:8px">${rx?`<button class="chip" data-cfill="rx">${esc(rx.med)}</button>`:''}${fills.map(x=>`<button class="chip" data-cfill="${x.id}">${esc(x.name)}</button>`).join('')}</div>`:''}
 ${rec?crow('vmg','Quantidade no frasco','conforme o rótulo',calc.vmg,'Ex.: 5','mg')+crow('vml','Diluente','quanto você colocou',calc.vml,'Ex.: 2','mL'):crow('cconc','Concentração','está no rótulo ou na receita',calc.conc,'Ex.: 10','mg/mL')}
-<div class="crow" style="flex-wrap:wrap"><span><b>Dose prescrita para você</b><span class="sub">como está na prescrição</span></span><span class="cin" style="margin-left:auto"><input class="in" id="dd" type="number" inputmode="decimal" step="any" min="0" value="${calc.dose||''}" placeholder="${calc.unit==='mcg'?'Ex.: 250':'Ex.: 2,5'}" aria-label="Dose prescrita, em ${calc.unit}"><span class="seg" role="group" aria-label="Unidade da dose" style="padding:2px"><button class="${calc.unit==='mcg'?'on':''}" data-unit="mcg">mcg</button><button class="${calc.unit==='mg'?'on':''}" data-unit="mg">mg</button></span></span></div>
+<div class="crow" style="flex-wrap:wrap"><span><b>Dose prescrita para você</b><span class="sub">como está na prescrição</span></span><span class="cin cin-dose"><input class="in" id="dd" type="number" inputmode="decimal" step="any" min="0" value="${calc.dose||''}" placeholder="${calc.unit==='mcg'?'Ex.: 250':'Ex.: 2,5'}" aria-label="Dose prescrita, em ${calc.unit}"><span class="seg" role="group" aria-label="Unidade da dose"><button class="${calc.unit==='mcg'?'on':''}" data-unit="mcg">mcg</button><button class="${calc.unit==='mg'?'on':''}" data-unit="mg">mg</button></span></span></div>
 ${calc.convMsg?`<div class="warn" role="status" style="font-size:13px;margin:6px 0">${esc(calc.convMsg)}</div>`:''}
 <div class="crow" style="flex-wrap:wrap"><span><b>Seringa de insulina</b><span class="sub">U-100</span></span><span class="chips" style="gap:6px">${[[30,'30 UI'],[50,'50 UI'],[100,'100 UI']].map(([c,l])=>`<button class="chip ${c===calc.cap?'on':''}" data-c="${c}" aria-pressed="${c===calc.cap}" style="min-height:38px;padding:0 10px">${l}</button>`).join('')}</span></div>
 <button class="btn b1" id="ccalc" style="flex:none;margin-top:12px">${ic('calc',18)}Calcular</button>
