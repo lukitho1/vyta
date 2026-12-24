@@ -145,7 +145,7 @@ nav.tabs a.on .ti{background:var(--soft);color:var(--soft-ink)}nav.tabs a[href="
 .tile .lbl{font-size:11px;color:var(--mut)}.tile b{font-family:Manrope,sans-serif;font-size:26px;font-weight:800;line-height:1.15}
 .tile.m{background:var(--soft)}
 .segnav{display:flex;background:var(--line);border-radius:14px;padding:3px;gap:2px}
-.segnav a{flex:1;text-align:center;min-height:40px;display:flex;align-items:center;justify-content:center;border-radius:11px;font-size:14px;font-weight:600;color:var(--mut);text-decoration:none}
+.segnav a{flex:1;text-align:center;min-height:44px;display:flex;align-items:center;justify-content:center;border-radius:11px;font-size:14px;font-weight:600;color:var(--mut);text-decoration:none}
 .segnav a.on{background:var(--card);color:var(--ink)}
 .ck{width:30px;height:30px;border-radius:15px;border:2px solid var(--line);background:transparent;display:inline-flex;align-items:center;justify-content:center;flex:none;color:var(--pri-ink);padding:0}
 .ck.on{background:var(--pri);border-color:var(--pri)}
@@ -248,7 +248,7 @@ main.enter{animation:vIn .18s ease-out}
 .dayc{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:20px;padding:12px 16px 12px 8px;border:1px solid color-mix(in srgb,var(--line) 75%,transparent);box-shadow:0 2px 12px rgba(20,36,30,.05);position:relative;overflow:hidden}
 .dayc-b{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
 .dayc-n{font-family:Inter,sans-serif;font-variant-numeric:tabular-nums;font-size:24px;font-weight:800;line-height:1.05}
-.dayc-p{display:inline-flex;align-items:center;gap:4px;text-decoration:none}
+.dayc-p{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:6px 0;margin:-9px 0;text-decoration:none}.dayc-pi{display:inline-flex;align-items:center;gap:4px}
 .dbar{height:8px;border-radius:99px;background:var(--soft);overflow:hidden}.dbar>div{height:100%;border-radius:99px;background:var(--pri);transition:width .45s cubic-bezier(.22,1,.36,1)}
 .aph .tic{width:46px;height:46px;border-radius:14px}.aph .tic:not([class*="c-"]){background:var(--hero2);color:var(--lime)}
 .htb{flex:1;min-width:0;min-height:44px;display:flex;flex-direction:column;justify-content:center;gap:2px;background:none;border:0;padding:0;text-align:left;color:#fff;font:inherit}
@@ -417,7 +417,7 @@ body:has(#tour[open]) .tour-target{outline:3px solid var(--acc);outline-offset:2
 .compose-form textarea{min-height:126px;resize:vertical}
 .compose-form img{width:100%;max-height:210px;object-fit:contain;border-radius:12px}
 .post .pm{color:var(--mut)}
-a.me{width:40px;height:40px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:var(--soft);color:var(--ink);flex:none;box-shadow:0 0 0 2px var(--line)}
+a.me{width:44px;height:44px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:var(--soft);color:var(--ink);flex:none;box-shadow:0 0 0 2px var(--line)}
 a.me img{width:100%;height:100%;object-fit:cover}
 a.me{text-decoration:none}
 .me-i{font:800 15px/1 Manrope,Inter,sans-serif;color:var(--soft-ink);letter-spacing:.02em}
@@ -974,7 +974,7 @@ main.ox::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-g
 .vhero.vh-ai::after{background:linear-gradient(180deg,transparent 55%,#0B1F1B 100%)}
 .vhero-top{display:flex;align-items:center;justify-content:space-between;gap:10px;position:relative;z-index:2}
 .vhero-top-r{display:flex;align-items:center;gap:8px;margin-left:auto}
-.vhero a.me,.vstick a.me{width:40px;height:40px;border-radius:50%;background:rgba(13,34,28,.74);border:1.5px solid rgba(242,245,241,.38);box-shadow:0 4px 14px rgba(0,0,0,.28);color:#F2F5F1}
+.vhero a.me,.vstick a.me{width:44px;height:44px;border-radius:50%;background:rgba(13,34,28,.74);border:1.5px solid rgba(242,245,241,.38);box-shadow:0 4px 14px rgba(0,0,0,.28);color:#F2F5F1}
 .vhero a.me .me-i,.vstick a.me .me-i{color:#F2F5F1;font-size:14px;font-weight:700}
 .vhero-body{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;margin-top:16px;position:relative;z-index:2}
 .vhero-tx{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1;padding-bottom:2px}
@@ -987,14 +987,14 @@ main.ox::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-g
 .vhero.vh-hoje .vhero-v{width:116px;margin:-18px -6px -10px 0}
 .vhero-orb{width:144px;height:112px;flex:none;margin:-18px -10px -8px 0;pointer-events:none;overflow:visible}
 /* Cabeçalho compacto fixo ao rolar */
-.vstick{position:fixed;top:0;left:0;right:0;margin:0 auto;width:100%;max-width:440px;z-index:12;padding:calc(10px + env(safe-area-inset-top)) 18px 11px;display:flex;align-items:center;justify-content:space-between;gap:10px;background-color:rgba(9,26,22,.92);background-repeat:no-repeat;background-size:100% auto;background-position:62% top;border-bottom:1px solid rgba(205,232,218,.12);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);opacity:0;transform:translateY(-100%);pointer-events:none;transition:opacity .2s ease,transform .22s ease;overflow:hidden}
+.vstick{position:fixed;top:0;left:0;right:0;margin:0 auto;width:100%;max-width:440px;z-index:12;padding:calc(8px + env(safe-area-inset-top)) 18px 8px;display:flex;align-items:center;justify-content:space-between;gap:10px;background-color:rgba(9,26,22,.92);background-repeat:no-repeat;background-size:100% auto;background-position:62% top;border-bottom:1px solid rgba(205,232,218,.12);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);opacity:0;transform:translateY(-100%);pointer-events:none;transition:opacity .2s ease,transform .22s ease;overflow:hidden}
 .vstick::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,22,18,.52) 0%,rgba(11,31,27,.84) 100%);z-index:0;pointer-events:none}
 .vstick.st-ai::before{background:radial-gradient(60% 160% at 72% 45%,rgba(145,212,96,.24) 0%,rgba(11,31,27,.94) 72%)}
 .vstick>*{position:relative;z-index:1}
 .vstick.on{opacity:1;transform:translateY(0);pointer-events:auto}
 .vstick-t{font-family:Manrope,Inter,sans-serif;font-size:21px;font-weight:800;line-height:1.1;color:#F7F5EF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .vstick-t .ed-i{font-size:1.12em}
-.vstick a.me{width:36px;height:36px;flex:none}
+.vstick a.me{width:44px;height:44px;flex:none}
 .vstick-orb{position:absolute;right:54px;top:50%;transform:translateY(-50%);width:74px;height:52px;opacity:.92;pointer-events:none;z-index:0}
 html.au-on .vstick,html.sh-open .vstick,html.ox-on .vstick{display:none}
 @media(min-width:600px){.vstick{top:24px;border-radius:32px 32px 0 0}}
@@ -1048,7 +1048,7 @@ details.lesson{background:var(--card);border:1px solid var(--line)}
 .badge{background:var(--card);border:1px solid var(--line)}
 /* Subabas underline (Itens | Hábitos | Trilhas | Exames e Evolução | Aprender) */
 .segnav{background:transparent;border-radius:0;padding:0;gap:4px;border-bottom:1px solid var(--line);margin:-2px 0 2px}
-.segnav a{position:relative;min-height:42px;border-radius:0;font-size:14.5px;font-weight:600;color:var(--mut);padding:0 4px}
+.segnav a{position:relative;min-height:44px;border-radius:0;font-size:14.5px;font-weight:600;color:var(--mut);padding:0 4px}
 .segnav a.on{background:transparent;color:#C9E879;font-weight:700}
 .segnav a.on::after{content:"";position:absolute;left:8%;right:8%;bottom:-1px;height:2.5px;border-radius:3px;background:#C9E879}
 /* Controles segmentados (Preferências, Tema, Ordenação, Como tomar) */
@@ -1070,7 +1070,7 @@ nav.tabs a[href="#ia"].on .ti{border:2px solid #C9E879;background:radial-gradien
 /* Hoje: cartões escuros, barra de água e faixas de turno refinadas */
 .dayc,.wbar,.qchip{background:var(--card);border:1px solid var(--line);box-shadow:0 8px 24px rgba(2,10,8,.25)}
 .dbar{background:rgba(205,232,218,.14)}.dbar>div{background:#C9E879}
-.dayc-p{background:rgba(201,232,121,.13);color:#C9E879;border:1px solid rgba(201,232,121,.24)}
+.dayc-pi{background:rgba(201,232,121,.13);color:#C9E879;border:1px solid rgba(201,232,121,.24)}
 .wbtn-m{background:rgba(16,44,36,.85);color:#F2F5F1;border:1px solid var(--line)}
 .wbtn-p{background:#C9E879;color:#0B1F1B}
 .frase{background:linear-gradient(155deg,rgba(20,54,44,.9),rgba(13,34,29,.95));border:1px solid rgba(201,232,121,.2)}
@@ -2722,14 +2722,14 @@ const tband=(k,n)=>`<div class="tband tb-${k}"><span class="tbi">${ic(TBI[k][1],
    31 por tom, para um mês sem repetir. Escritas para o Vyta, sem citações. */
 const FRASES={firme:['Disciplina é lembrar do que você quer quando a vontade some.','Constância vence intensidade. Faça o próximo item, não o dia perfeito.','Disciplina não é rigidez. É escolher de novo o que importa, todo dia.','O resultado que você quer mora em dias comuns bem feitos.','Fazer o básico todo dia é raro. Seja a exceção.','Hoje não precisa ser incrível. Precisa ser feito.','Seu corpo responde ao que você repete, não ao que você promete.','Cada item marcado prova que você cumpre o que combinou com você.','Motivação vem e vai. A disciplina fica quando você volta todo dia.','Ninguém espera motivação para escovar os dentes. Trate a sua rotina igual.','Pequeno, mas todo dia. É assim que o grande acontece.','Quem cuida da rotina não depende de sorte.','Comece pelo item mais fácil. O embalo faz o resto.','Seu eu de amanhã agradece o que você fizer nos próximos 10 minutos.','Foco no processo. O resultado é consequência.','Feito é melhor que perfeito. Marque e siga.','Sequência não se constrói no domingo. Se constrói hoje.','Você já sabe o que fazer. Agora é só fazer.','A constância de hoje é a confiança de daqui a 90 dias.','Ritmo se protege. Não deixe um dia virar dois.','Quem registra, enxerga. Quem enxerga, ajusta.','Disciplina é uma promessa pequena cumprida muitas vezes.','Cumpra o combinado com você antes de cobrar o resultado.','Seu plano só funciona nos dias em que você aparece.','Disciplina de verdade não é nunca falhar. É voltar no dia seguinte.','Quem espera o dia perfeito perde os dias comuns.','Hoje conta. Mesmo quando parece pouco.','Você não precisa de força infinita. Precisa do próximo passo.','Dia corrido? Faça a versão curta. Disciplina também é adaptar.','Sua disciplina não precisa de plateia. Precisa de repetição.','Não negocie com o cansaço o que é importante para você.'],leve:['Disciplina também pode ser gentil: um passo de cada vez, no seu ritmo.','Hoje, faça o possível. O possível, todo dia, vira disciplina.','Seu progresso não precisa ser rápido. Precisa ser constante.','Comece leve: um copo de água já é um começo.','Constância é gentileza com o seu futuro.','Dias imperfeitos também contam.','Respire fundo. Escolha um item e siga com calma.','O que você faz por você hoje ecoa nas próximas semanas.','Pequenos cuidados, repetidos, viram disciplina.','Você está construindo algo que dura. Vá no seu tempo.','Cada marca no app é um gesto de cuidado e de compromisso com você.','Recomeçar faz parte. Disciplina é voltar, não ser perfeito.','Hoje pode ser simples. Simples, todo dia, é disciplina.','O importante não é a perfeição, é voltar sempre.','Celebre o que você já fez hoje, por menor que seja.','Um dia de cada vez, e este é o de hoje.','Você não está atrás de ninguém. Está construindo o seu ritmo.','Quando ficar difícil, faça só o primeiro item.','Disciplina no seu ritmo ainda é disciplina.','Se o dia apertou, faça a versão pequena. Ela conta.','Compromisso com você também é aparecer nos dias cansados, com calma.','A rotina que cabe na sua vida é a que dura.','Uma escolha gentil agora já muda o resto do dia.','Não precisa dar conta de tudo. Só do próximo item.','Constância não grita. Ela aparece um pouco todo dia.','Seu corpo agradece cada cuidado repetido.','Ir devagar também é ir. O importante é continuar.','Disciplina é se tratar como alguém que vale o cuidado.','Cada dia que você volta fortalece quem você está se tornando.','Ontem não define hoje. Hoje é uma nova chance de cuidar de você.','Seu ritmo, suas regras, seu compromisso.']};
 const toneOf=()=>S.tone==='leve'?'leve':'firme';
-const fraseDia=()=>{const L=FRASES[toneOf()],d=Math.floor(parse(tday()).getTime()/864e5);return L[((d%L.length)+L.length)%L.length]};
+const frDay=()=>{const [y,m,d]=tday().split('-').map(Number);return Math.floor(Date.UTC(y,m-1,d)/864e5)};
+const fraseDia=()=>{const L=FRASES[toneOf()],d=frDay();return L[((d%L.length)+L.length)%L.length]};
 /* Frase do dia (21/12, refino; inspirada no versículo do dia dos apps de leitura). Uma por dia, no tom escolhido, com a
    disciplina construída no seu ritmo como fio condutor. Curtir e comentar ficam só no aparelho. Fora da demonstração não há
    número inventado de curtidas: o botão mostra só a sua; os comentários de exemplo levam a marca "exemplo", como na prévia
    da comunidade. Comentários passam pelo mesmo filtro da comunidade (venda, preço, link e telefone; crise mostra o CVV).
    Compartilhar gera uma imagem 1080x1920 com a assinatura do Vyta (o V com o ponto de luz). */
 const FR_COM=[['ju','Precisava ler isso hoje. Fiz o primeiro item antes do café.'],['re','Vou deixar anotada na geladeira.'],['ti','Ontem pulei, hoje voltei. É isso.'],['be','Simples e verdadeira. Fechei a manhã inteira.'],['so','Essa me pegou. Comecei pelo item mais fácil.'],['ca','Mandei para a minha irmã. A gente vai fazer junto.'],['ma','Semana pesada, mas a rotina segurou.'],['ra','Disciplina é isso: aparecer de novo.'],['di','Li no ônibus e já marquei a água.'],['pa','Treino feito. Agora é o descanso.'],['ju','O básico bem feito já é vitória.'],['re','Guardei para reler à noite.']];
-const frDay=()=>Math.floor(parse(tday()).getTime()/864e5);
 const frComEx=()=>{const d=frDay(),L=[];for(let i=0;i<3;i++){const c=FR_COM[((d*3+i*5)%FR_COM.length+FR_COM.length)%FR_COM.length];if(!L.includes(c))L.push(c)}return L};
 const FR=()=>{if(!S.frase||typeof S.frase!=='object')S.frase={};S.frase.likes=S.frase.likes||{};S.frase.com=S.frase.com||{};return S.frase};
 const frLikeBase=()=>DEMO?140+((frDay()*37)%260):0;
@@ -2794,12 +2794,13 @@ const backCard=()=>{const b=backInfo();if(!b)return '';const L=toneOf()==='leve'
       :(x>=2?`Ontem ficou em branco. Disciplina real não é perfeição: é voltar no dia seguinte. Um dia fora não apaga os ${x} dias que você construiu; voltar hoje protege essa sequência.`:'Ontem ficou em branco. Disciplina real não é perfeição: é voltar no dia seguinte. Um item já recoloca você no ritmo.'));
   return `<section class="retoma ${L?'lv':'fm'}" role="status" aria-label="Retomar a rotina"><p>${t}</p><div class="row" style="gap:6px"><button class="btn b1" id="backGo" style="flex:none;min-height:44px;font-size:15px;padding:0 16px">${L?'Começar por 1 item':'Retomar agora'}</button><button class="link" id="backX" style="font-size:14px">Agora não</button></div></section>`};
 /* Caso 2: nas últimas 3 horas da vigília atual (ancorado no horário de dormir), com cuidados ainda pendentes. */
+const isCoreTl=x=>x.k==='hab'||x.k==='sup'||x.k==='supg'||x.k==='dose';
 const lateNote=tl=>{const now=nowHM(),{B}=sleepWin();if(cycMin(now)<cycMin(hm(B-180)))return '';const L=toneOf()==='leve',on=activeDays().has(tday()),r=runDays(on?tday():ymd(addDays(today(),-1)));
-  if(S.track==='dia'){if(S.dayLog[tday()]||!tl.length)return '';return `<div class="rnote">${ic('clock',14)}<span>${L?'Ainda dá tempo de registrar como foi o seu dia, com calma.':r>=2?`Ainda dá tempo de registrar seu dia e proteger seus ${r} dias de disciplina.`:'Ainda dá tempo de registrar o seu dia.'}</span></div>`}
-  const p=tl.filter(i=>!i.done&&i.k!=='dose'&&!(i.k==='sup'&&(q=>q&&(isPep(q)||isRx(q)))(supOf(i.id)))).length;if(!p)return '';
+  const core0=tl.filter(isCoreTl),base=core0.length?core0:tl;
+  if(S.track==='dia'){if(S.dayLog[tday()]||!base.length)return '';return `<div class="rnote">${ic('clock',14)}<span>${L?'Ainda dá tempo de registrar como foi o seu dia, com calma.':r>=2?`Ainda dá tempo de registrar seu dia e proteger seus ${r} dias de disciplina.`:'Ainda dá tempo de registrar o seu dia.'}</span></div>`}
+  const p=base.filter(i=>!i.done&&i.k!=='dose'&&!(i.k==='sup'&&(q=>q&&(isPep(q)||isRx(q)))(supOf(i.id)))).length;if(!p)return '';
   const n=p===1?'falta 1 item':'faltam '+p+' itens';
   return `<div class="rnote">${ic('clock',14)}<span>${!on&&r>=2?(L?`Ainda dá tempo de cuidar de você hoje e manter o seu ritmo de ${r} dias, com calma.`:`Ainda dá tempo de fechar seu dia e proteger seus ${r} dias de disciplina.`):(L?`Ainda dá tempo de fechar o dia com calma: ${n}.`:`Ainda dá tempo de fechar seu dia: ${n}.`)}</span></div>`};
-const isCoreTl=x=>x.k==='hab'||x.k==='sup'||x.k==='supg'||x.k==='dose';
 R.inicio=()=>{
   const tl=timeline(tday()),coreTl=tl.filter(isCoreTl),cntTl=coreTl.length?coreTl:tl,dn=cntTl.filter(x=>x.done).length,pc=rPct(cntTl),pts=points(),lv=levelOf(pts),now=nowHM(),nowC=cycMin(now),det=S.modo!=='simples';
   const nE=(()=>{const rm=dayRollMin();if(rm>0)return Math.round(rm/60);const b=(S.ob&&S.ob.bed!=null)?S.ob.bed:23;return b>=4&&b<12?b+1:4})(),tK=a=>{const h=+a.slice(0,2);return pad(h<nE?24+h:h)+a.slice(2)};
@@ -2816,7 +2817,7 @@ R.inicio=()=>{
   const hTitle=fn?`${ht.sal},<span class="ed-i">${fn}</span>`:`${ht.sal}`;
   const hStick=fn?`${ht.sal}, <span class="ed-i">${fn}</span>`:ht.sal;
   const b1=`${heroHeader(hTitle,longDate(),{bg:ht.bg,tk:ht.k,cls:'vh-hoje',stickTitle:hStick})}${backCard()}
-<section class="dayc" aria-label="Seu dia: ${esc(big)}"><div class="dayc-vy">${vySvg(vy.k,64,1,vst.n,vst.name)}<span class="dayc-st" aria-hidden="true">${vst.name}</span></div><div class="dayc-b"><div class="between" style="gap:6px"><span class="lbl" style="color:var(--mut)">Seu dia</span>${full?`<span class="pill" style="background:var(--lime);color:var(--lime-ink)">${doneBadge}</span>`:det?`<a href="#conquistas" class="pill dayc-p" aria-label="Nível ${lv.name}, ${pts} pontos">${ic('award',13)}${pts} pontos</a>`:''}</div><div class="dayc-n">${big}</div>${rxFree?'':`<div class="dbar" aria-hidden="true"><div style="width:${hp}%"></div></div>`}<div class="sub">${vy.line}</div>${S.track==='dia'&&cntTl.length?(S.dayLog[tday()]?`<button class="link" data-dkc="${tday()}" style="align-self:flex-start;min-height:36px;padding:0">Mudar a resposta de hoje</button>`:dayBtns(tday())):''}</div></section>`;
+<section class="dayc" aria-label="Seu dia: ${esc(big)}"><div class="dayc-vy">${vySvg(vy.k,64,1,vst.n,vst.name)}<span class="dayc-st" aria-hidden="true">${vst.name}</span></div><div class="dayc-b"><div class="between" style="gap:6px"><span class="lbl" style="color:var(--mut)">Seu dia</span>${full?`<span class="pill" style="background:var(--lime);color:var(--lime-ink)">${doneBadge}</span>`:det?`<a href="#conquistas" class="dayc-p" aria-label="Nível ${lv.name}, ${pts} pontos"><span class="pill dayc-pi">${ic('award',13)}${pts} pontos</span></a>`:''}</div><div class="dayc-n">${big}</div>${rxFree?'':`<div class="dbar" aria-hidden="true"><div style="width:${hp}%"></div></div>`}<div class="sub">${vy.line}</div>${S.track==='dia'&&cntTl.length?(S.dayLog[tday()]?`<button class="link" data-dkc="${tday()}" style="align-self:flex-start;min-height:36px;padding:0">Mudar a resposta de hoje</button>`:dayBtns(tday())):''}</div></section>`;
   /* bloco 2: cartão principal */
   const apP=ap.pend[0],same=x=>!!x&&!!apP&&((x.k==='dose'&&apP.rx)||(x.k==='sup'&&x.id===apP.mid)),showAp=!!apP&&(!nx||same(nx)||cycMin(apP.at)-nowC<=180);
   const nTxt=n=>{const k=dayDiff(today(),parse(n.date));return (k===1?'amanhã':WD[parse(n.date).getDay()])+', '+n.at};
@@ -2852,7 +2853,7 @@ R.inicio=()=>{
   const dL=mk?(abI.length?T2.concat(abI):tl).filter(x=>x.done&&!held(x)).sort((a,b)=>tK(a.at||'99:99')<tK(b.at||'99:99')?-1:1):[];
   const dB=dL.length?`<details class="rdone" id="rdone"${DONE_OPEN?' open':''}><summary><span class="tbi">${ic('check',16)}</span><b>Concluídos (${dL.length})</b><span class="rdone-c" aria-hidden="true">${ic('chev',16)}</span></summary>${dL.map(tlRow).join('')}</details>`:'';
   const allD=mk&&tl.length>0&&!tl.some(open);
-  const b4=lst||dB?`<section class="card rlist" aria-label="Sua rotina de hoje"><div class="between"><h2 style="font-size:17px">Sua rotina</h2><a href="#meu" class="link" style="min-height:36px;font-size:14px;text-decoration:none;display:flex;align-items:center">Editar</a></div>${hasSup?`<div class="vtog" role="group" aria-label="Organizar a rotina"><button type="button" data-hv="hora" aria-pressed="${!AV}">Por horário</button><button type="button" data-hv="abs" aria-pressed="${AV}">Como tomar</button></div>`:''}${lateNote(tl)}${lst||(allD?`<div class="rall">${ic('check',16)}<span>Tudo feito por hoje. Disciplina no seu ritmo.</span></div>`:'')}${dB}</section>`:'';
+  const b4=lst||dB?`<section class="card rlist" aria-label="Sua rotina de hoje"><div class="between"><h2 style="font-size:17px">Sua rotina</h2><a href="#meu" class="link" style="min-height:44px;min-width:44px;padding:0 6px;margin:-4px -6px;font-size:14px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center">Editar</a></div>${hasSup?`<div class="vtog" role="group" aria-label="Organizar a rotina"><button type="button" data-hv="hora" aria-pressed="${!AV}">Por horário</button><button type="button" data-hv="abs" aria-pressed="${AV}">Como tomar</button></div>`:''}${lateNote(tl)}${lst||(allD?`<div class="rall">${ic('check',16)}<span>Tudo feito por hoje. Disciplina no seu ritmo.</span></div>`:'')}${dB}</section>`:'';
   return `${b1}${b2v}${b3}${fraseCard()}${b4}${doseNote()}`;
 };
 /* 2º dia: motivação, atividade física e suplementos saem do cadastro e são perguntados aqui. */
@@ -5029,7 +5030,11 @@ M.suplementos=()=>{const box=document.getElementById('sglist');
 /* ---------- Calculadora (reconstituição + unidades) ---------- */
 /* Calculadora no formato do Pepvida (20/12, aprovado pelos donos): três campos, botão Calcular e o resultado em UI na seringa U-100.
    Só converte a dose prescrita que a pessoa informa; não indica, não sugere e não ajusta dose. Funciona sem internet. */
-let calc={dose:null,cap:100,conc:null,mode:null,vmg:0,vml:0,unit:'mg',done:false};
+let calc={dose:null,cap:100,conc:null,mode:null,vmg:0,vml:0,unit:'mg',done:false,raw:{}};
+const calcSanitize=s=>{let out='',sep=false;for(const ch of String(s||'')){if(ch>='0'&&ch<='9')out+=ch;else if((ch===','||ch==='.')&&!sep){out+=ch;sep=true}}return out};
+const calcNum=s=>{const c=calcSanitize(s).replace(',','.');if(!c||c==='.')return 0;const n=parseFloat(c);return isFinite(n)&&n>0?n:0};
+const calcFmt=n=>{if(!(n>0))return '';const s=Math.abs(n)<1e-4?n.toFixed(8).replace(/0+$/,'').replace(/\.$/,''):String(Number(n.toPrecision(12)));return s.replace('.',',')};
+const calcVal=k=>calc.raw&&calc.raw[k]!=null?calc.raw[k]:(calc[k]>0?calcFmt(calc[k]):'');
 const CRES_EMPTY=`<div class="lbl">Resultado na seringa U-100</div><div class="apd" style="opacity:.55">— UI</div><div style="font-size:14px;color:var(--hero-mut)">Preencha os campos e toque em Calcular.</div>`;
 R.calculadora=()=>{
   const rx=S.rx&&S.rx.form==='frasco'?S.rx:null;
@@ -5038,31 +5043,32 @@ R.calculadora=()=>{
   if(calc.conc===null)calc.conc=rx?rx.conc:0;
   const rec=calc.mode==='rec',conc=rec?(calc.vmg>0&&calc.vml>0?calc.vmg/calc.vml:0):calc.conc;
   const doseMg=calc.unit==='mcg'?calc.dose/1000:calc.dose;
-  const ok=calc.done&&conc>0&&doseMg>0,ml=ok?doseMg/conc:0,u=Math.round(ml*1000)/10,over=u>calc.cap;
+  const ok=calc.done&&conc>0&&doseMg>0,ml=ok?doseMg/conc:0,u=Math.round(ml*1000)/10,over=u>calc.cap,tooLow=ok&&!over&&u===0;
+  const mlTxt=ml>0&&ml<0.001?calcFmt(ml):br(ml,3),dmTxt=doseMg>0&&doseMg<0.001?calcFmt(doseMg):br(doseMg,3);
   const per=rec&&ok?Math.floor(calc.vmg/doseMg+1e-9):null;
   const diff=rx&&rx.dose&&ok&&!rec&&Math.abs(doseMg-rx.dose)>1e-9;
   const ticks=Array.from({length:21},(_,i)=>`<i style="height:${i%10===0?'100%':i%2===0?'45%':'25%'}"></i>`).join('');
   const fills=(S.sups||[]).filter(x=>isPep(x)&&(x.vial||x.vspec)&&doseMgOf(x.amount)>0),inj=!!S.rx||(S.sups||[]).some(x=>injOf(x));
-  const crow=(id,lbl,sub,v,ph,unit)=>`<label class="crow"><span><b>${lbl}</b><span class="sub">${sub}</span></span><span class="cin"><input class="in" id="${id}" type="number" inputmode="decimal" step="any" min="0" value="${v||''}" placeholder="${ph}"><span>${unit}</span></span></label>`;
+  const crow=(id,lbl,sub,v,ph,unit)=>`<label class="crow"><span><b>${lbl}</b><span class="sub">${sub}</span></span><span class="cin"><input class="in" id="${id}" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="${esc(v)}" placeholder="${ph}"><span>${unit}</span></span></label>`;
   return `${header('Calculadora de reconstituição','Converte a dose prescrita em unidades da seringa','inicio')}
 <div class="chips" style="gap:8px"><span class="pill" style="display:inline-flex;align-items:center;gap:6px">${ic('wifioff',14)}Funciona sem internet</span></div>
 <section class="card" style="gap:0;padding-top:6px;padding-bottom:14px">
 ${fills.length||rx?`<div class="sub" style="padding:8px 0 6px">Preencher com o que você anotou:</div><div class="chips" style="padding-bottom:8px">${rx?`<button class="chip" data-cfill="rx">${esc(rx.med)}</button>`:''}${fills.map(x=>`<button class="chip" data-cfill="${x.id}">${esc(x.name)}</button>`).join('')}</div>`:''}
-${rec?crow('vmg','Quantidade no frasco','conforme o rótulo',calc.vmg,'Ex.: 5','mg')+crow('vml','Diluente','quanto você colocou',calc.vml,'Ex.: 2','mL'):crow('cconc','Concentração','está no rótulo ou na receita',calc.conc,'Ex.: 10','mg/mL')}
-<div class="crow" style="flex-wrap:wrap"><span><b>Dose prescrita para você</b><span class="sub">como está na prescrição</span></span><span class="cin cin-dose"><input class="in" id="dd" type="number" inputmode="decimal" step="any" min="0" value="${calc.dose||''}" placeholder="${calc.unit==='mcg'?'Ex.: 250':'Ex.: 2,5'}" aria-label="Dose prescrita, em ${calc.unit}"><span class="seg" role="group" aria-label="Unidade da dose"><button class="${calc.unit==='mcg'?'on':''}" data-unit="mcg">mcg</button><button class="${calc.unit==='mg'?'on':''}" data-unit="mg">mg</button></span></span></div>
+${rec?crow('vmg','Quantidade no frasco','conforme o rótulo',calcVal('vmg'),'Ex.: 5','mg')+crow('vml','Diluente','quanto você colocou',calcVal('vml'),'Ex.: 2','mL'):crow('cconc','Concentração','está no rótulo ou na receita',calcVal('conc'),'Ex.: 10','mg/mL')}
+<div class="crow" style="flex-wrap:wrap"><span><b>Dose prescrita para você</b><span class="sub">como está na prescrição</span></span><span class="cin cin-dose"><input class="in" id="dd" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="${esc(calcVal('dose'))}" placeholder="${calc.unit==='mcg'?'Ex.: 250':'Ex.: 2,5'}" aria-label="Dose prescrita, em ${calc.unit}"><span class="seg" role="group" aria-label="Unidade da dose"><button class="${calc.unit==='mcg'?'on':''}" data-unit="mcg">mcg</button><button class="${calc.unit==='mg'?'on':''}" data-unit="mg">mg</button></span></span></div>
 ${calc.convMsg?`<div class="warn" role="status" style="font-size:13px;margin:6px 0">${esc(calc.convMsg)}</div>`:''}
 <div class="crow" style="flex-wrap:wrap"><span><b>Seringa de insulina</b><span class="sub">U-100</span></span><span class="chips" style="gap:6px">${[[30,'30 UI'],[50,'50 UI'],[100,'100 UI']].map(([c,l])=>`<button class="chip ${c===calc.cap?'on':''}" data-c="${c}" aria-pressed="${c===calc.cap}" style="min-height:38px;padding:0 10px">${l}</button>`).join('')}</span></div>
 <button class="btn b1" id="ccalc" style="flex:none;margin-top:12px">${ic('calc',18)}Calcular</button>
 <button class="link" id="cmode" style="align-self:center;margin-top:6px">${rec?'Já sei a concentração (mg/mL)':'Tenho o pó e o diluente'}</button></section>
-<section class="hero" id="cres" aria-live="polite">${!ok?CRES_EMPTY:over?`<div class="lbl">Não cabe nesta seringa</div><p style="margin:0">${rec&&calc.unit==='mg'&&doseMg>calc.vmg?`A dose digitada (${br(calc.dose)} mg) é maior que o frasco inteiro (${br(calc.vmg)} mg). Ela está em mcg? Toque em mcg acima.`:`A conta dá ${br(u,1)} UI e esta seringa vai até ${calc.cap}. ${calc.cap<100?'Escolha uma seringa maior acima ou confira os valores.':'Confira os valores digitados.'}`}</p>`:`<div class="lbl">Resultado na seringa U-100</div>
-<div class="between" style="align-items:flex-end"><div class="apd">${br(u,1)} UI</div><span style="color:var(--hero-mut)">= ${br(ml,3)} mL</span></div>
+<section class="hero" id="cres" aria-live="polite">${!ok?CRES_EMPTY:over?`<div class="lbl">Não cabe nesta seringa</div><p style="margin:0">${rec&&calc.unit==='mg'&&doseMg>calc.vmg?`A dose digitada (${calcFmt(calc.dose)} mg) é maior que o frasco inteiro (${calcFmt(calc.vmg)} mg). Ela está em mcg? Toque em mcg acima.`:`A conta dá ${br(u,1)} UI e esta seringa vai até ${calc.cap}. ${calc.cap<100?'Escolha uma seringa maior acima ou confira os valores.':'Confira os valores digitados.'}`}</p>`:`<div class="lbl">Resultado na seringa U-100</div>
+<div class="between" style="align-items:flex-end"><div class="apd">${br(u,1)} UI</div><span style="color:var(--hero-mut)">= ${mlTxt} mL</span></div>
 <div class="syr" role="img" aria-label="Seringa de ${calc.cap} unidades preenchida até ${br(u,1)}"><span style="width:10px;height:14px;background:#DCE7D8;border-radius:2px"></span><div class="body"><div class="fill" style="width:${u/calc.cap*100}%"></div><div class="ticks">${ticks}</div></div><span style="width:26px;height:22px;background:#DCE7D8;border-radius:3px"></span></div>
 <div class="between" style="font-size:12px;color:var(--hero-mut);padding:0 30px 0 10px"><span>0</span><span>${calc.cap/2}</span><span>${calc.cap}</span></div>
-${per!=null?`<div style="font-size:14px;color:var(--hero-mut)">O frasco rende cerca de <b style="color:#fff">${per} dose${per===1?'':'s'}</b> dessa quantidade.</div>`:''}${u<1&&calc.unit==='mcg'?'<div style="font-size:14px;color:var(--hero-mut)">Resultado muito pequeno. A dose está em mg? Toque em mg acima.</div>':''}`}</section>
+${tooLow?`<div class="warn" role="status" style="font-size:13px;line-height:1.45;margin-top:4px">O volume calculado (${mlTxt} mL) é baixo demais para medir com precisão na seringa de ${calc.cap} UI escolhida. Confira os valores e a unidade (${calc.unit==='mcg'?'mcg ou mg':'mg ou mcg'}) informados.</div>`:''}${per!=null?`<div style="font-size:14px;color:var(--hero-mut)">O frasco rende cerca de <b style="color:#fff">${per} dose${per===1?'':'s'}</b> dessa quantidade.</div>`:''}${!tooLow&&u<1&&calc.unit==='mcg'?'<div style="font-size:14px;color:var(--hero-mut)">Resultado muito pequeno. A dose está em mg? Toque em mg acima.</div>':''}`}</section>
 ${ok?`<section class="card" id="chow"><h2 style="font-size:17px">Como chegamos nesse número</h2>
-${rec?`<div class="row" style="align-items:flex-start"><span class="num">1</span><span>${br(calc.vmg)} mg ÷ ${br(calc.vml)} mL = <b>${br(conc,2)} mg/mL</b></span></div>`:''}
-${calc.unit==='mcg'?`<div class="row" style="align-items:flex-start"><span class="num">${rec?2:1}</span><span>${br(calc.dose)} mcg = <b>${br(doseMg,3)} mg</b></span></div>`:''}
-<div class="row" style="align-items:flex-start"><span class="num">•</span><span>${br(doseMg,3)} mg ÷ ${br(conc,2)} mg/mL = <b>${br(ml,3)} mL</b></span></div>
+${rec?`<div class="row" style="align-items:flex-start"><span class="num">1</span><span>${calcFmt(calc.vmg)} mg ÷ ${calcFmt(calc.vml)} mL = <b>${br(conc,2)} mg/mL</b></span></div>`:''}
+${calc.unit==='mcg'?`<div class="row" style="align-items:flex-start"><span class="num">${rec?2:1}</span><span>${calcFmt(calc.dose)} mcg = <b>${dmTxt} mg</b></span></div>`:''}
+<div class="row" style="align-items:flex-start"><span class="num">•</span><span>${dmTxt} mg ÷ ${br(conc,2)} mg/mL = <b>${mlTxt} mL</b></span></div>
 <div class="row" style="align-items:flex-start"><span class="num">•</span><span>Na seringa U‑100, 1 mL = 100 unidades: <b>${br(u,1)} unidades</b></span></div></section>`:''}
 ${diff?`<p class="sub" style="margin:0;text-align:center">Diferente da dose anotada no seu protocolo (${br(S.rx.dose)} mg).</p>`:''}
 <a href="#art-reconstituicao" class="link" style="text-align:center;text-decoration:none">Passo a passo da reconstituição segura</a>
@@ -5070,17 +5076,17 @@ ${inj?'<button class="btn b3" id="creg" style="flex:none">Registrar aplicação<
 <p class="demo">Registro pessoal. O Vyta organiza sua rotina e não prescreve doses.</p>`;
 };
 M.calculadora=()=>{
-  const nv=id=>{const e=document.getElementById(id);return e?parseFloat(String(e.value).replace(',','.'))||0:0};
   const stale=()=>{if(!calc.done)return;calc.done=false;const r=document.getElementById('cres');if(r)r.innerHTML=CRES_EMPTY;const h=document.getElementById('chow');if(h)h.remove()};
-  [['vmg','vmg'],['vml','vml'],['cconc','conc'],['dd','dose']].forEach(([id,k])=>{const e=document.getElementById(id);if(e)e.addEventListener('input',()=>{calc[k]=Math.max(0,nv(id));if(k==='dose')calc.convMsg='';stale()})});
-  V.querySelectorAll('[data-unit]').forEach(b=>b.addEventListener('click',()=>{const u=b.dataset.unit;if(u!==calc.unit){const prevD=calc.dose,prevU=calc.unit;calc.dose=u==='mcg'?Math.round(calc.dose*1e6)/1000:calc.dose/1000;calc.unit=u;calc.convMsg=prevD>0?`Valor convertido de ${br(prevD,prevD<1?3:2)} ${prevU} para ${br(calc.dose,calc.dose<1?3:2)} ${u}. Se queria manter o número e trocar só a unidade, ajuste acima.`:'';calc.done=false}route()}));
-  V.querySelectorAll('[data-c]').forEach(b=>b.addEventListener('click',()=>{calc.cap=+b.dataset.c;route()}));
-  on('cmode',()=>{calc.mode=calc.mode==='rec'?'conc':'rec';calc.done=false;route()});
-  V.querySelectorAll('[data-cfill]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.cfill;
+  const syncCalc=()=>{[['vmg','vmg'],['vml','vml'],['cconc','conc'],['dd','dose']].forEach(([id,k])=>{const e=document.getElementById(id);if(e){const clean=calcSanitize(e.value);if(clean!==e.value)e.value=clean;if(!calc.raw)calc.raw={};calc.raw[k]=clean;calc[k]=calcNum(clean)}})};
+  [['vmg','vmg'],['vml','vml'],['cconc','conc'],['dd','dose']].forEach(([id,k])=>{const e=document.getElementById(id);if(e)e.addEventListener('input',()=>{const clean=calcSanitize(e.value);if(clean!==e.value){const pos=e.selectionStart,diffL=e.value.length-clean.length;e.value=clean;if(pos!=null)try{e.setSelectionRange(Math.max(0,pos-diffL),Math.max(0,pos-diffL))}catch{}}if(!calc.raw)calc.raw={};calc.raw[k]=clean;calc[k]=calcNum(clean);if(k==='dose')calc.convMsg='';stale()})});
+  V.querySelectorAll('[data-unit]').forEach(b=>b.addEventListener('click',()=>{syncCalc();const u=b.dataset.unit;if(u!==calc.unit){const prevD=calc.dose,prevU=calc.unit;calc.dose=u==='mcg'?Math.round(calc.dose*1e6)/1000:calc.dose/1000;calc.unit=u;if(!calc.raw)calc.raw={};calc.raw.dose=calc.dose>0?calcFmt(calc.dose):'';calc.convMsg=prevD>0?`Valor convertido de ${calcFmt(prevD)} ${prevU} para ${calcFmt(calc.dose)} ${u}. Se queria manter o número e trocar só a unidade, ajuste acima.`:'';calc.done=false}route()}));
+  V.querySelectorAll('[data-c]').forEach(b=>b.addEventListener('click',()=>{syncCalc();calc.cap=+b.dataset.c;route()}));
+  on('cmode',()=>{syncCalc();calc.mode=calc.mode==='rec'?'conc':'rec';calc.done=false;route()});
+  V.querySelectorAll('[data-cfill]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.cfill;calc.raw={};
     if(k==='rx'){calc.mode='conc';calc.conc=S.rx.conc;calc.dose=S.rx.dose||0;calc.unit='mg'}
     else{const x=supOf(k);if(!x)return;const v=x.vial||x.vspec,dm=doseMgOf(x.amount);calc.mode='rec';calc.vmg=v.mg;calc.vml=v.ml;if(dm<1){calc.unit='mcg';calc.dose=Math.round(dm*1e6)/1000}else{calc.unit='mg';calc.dose=dm}}
     calc.done=false;route();toast('Preenchido com o que você anotou. Confira e toque em Calcular.')}));
-  on('ccalc',()=>{const rec=calc.mode==='rec',c=rec?(calc.vmg>0&&calc.vml>0?calc.vmg/calc.vml:0):calc.conc;
+  on('ccalc',()=>{syncCalc();const rec=calc.mode==='rec',c=rec?(calc.vmg>0&&calc.vml>0?calc.vmg/calc.vml:0):calc.conc;
     if(!(c>0)){toast(rec?'Informe os mg do frasco e os mL de diluente':'Informe a concentração');return}if(!(calc.dose>0)){toast('Informe a dose prescrita');return}
     calc.convMsg='';calc.done=true;route();setTimeout(()=>{const r=document.getElementById('cres');if(r)r.scrollIntoView({block:'center',behavior:'smooth'})},60)});
   on('creg',appPick);
@@ -5426,7 +5432,7 @@ ${ds.map((d,i)=>`<div class="imp-r ${d.on?'':'off'}"><div class="imp-o">${d.ctx?
 <span class="sub" style="font-size:12px">${KIND_L[d.kind]}${d.edited?' · editado por você':''}</span>
 <div style="font-size:13px">Dose: <b>${d.amount?esc(d.amount):'A definir'}</b></div>${d.decWarn?`<div class="imp-dec" role="status">${ic('bell',14)}<span><b>Confira o número:</b> “${esc(d.amount)}” tem decimal .0 (comum em erro de leitura de foto). Confirme se não era outro valor antes de salvar.</span></div>`:''}<div style="font-size:13px">Frequência: ${esc(daysTxt(d.days))} · ${esc(impWhen(d))}</div>${d.note?`<div class="sub" style="font-size:12px">${esc(d.note)}</div>`:''}
 ${d.famHit&&d.on&&!(d.famHit.exId&&mode==='rep')?`<div class="imp-fam" role="status"><span><b>Mesma família (${esc(d.famHit.fam.l)}):</b> ${d.famHit.exId?'você já tem':'este protocolo já tem'} <b>${esc(d.famHit.exName)}</b> (${esc(d.famHit.exAt)}).</span><div class="imp-fam-acts"><button type="button" class="${d.famAct==='keep'?'on':''}" data-ifam="${i}|keep">Manter os dois</button><button type="button" class="${d.famAct==='rep'?'on':''}" data-ifam="${i}|rep">Substituir ${esc(d.famHit.exName)}</button></div></div>`:''}
-${(d.dup&&mode==='add'?['Já está na sua rotina nesse horário: não será duplicado']:[]).concat(d.flags).map(f=>`<div class="imp-f">${ic('bell',12)} ${esc(f)}</div>`).join('')}<button class="link" data-ied="${i}" style="font-size:13px;align-self:flex-start">Editar</button></div></div>`).join('')}
+${(d.dup&&mode==='add'?['Já está na sua rotina nesse horário: não será duplicado']:[]).concat(d.flags).map(f=>`<div class="imp-f">${ic('bell',12)} ${esc(f)}</div>`).join('')}<button class="link" data-ied="${i}" style="font-size:13px;align-self:flex-start;min-width:44px;padding:0 4px">Editar</button></div></div>`).join('')}
 ${r.unk.length?`<div class="lbl" style="color:var(--mut)">Linhas que o app não reconheceu</div>${r.unk.map((u,j)=>`<div class="imp-r"><div class="imp-o">${esc(u)}</div><div class="imp-a"><button class="btn b3" data-iun="${j}" style="flex:none;min-height:36px;font-size:13px">Adicionar como item</button></div></div>`).join('')}`:''}
 <details><summary class="sub" style="cursor:pointer">Ver o texto completo lido</summary><pre style="white-space:pre-wrap;font-size:12px;max-height:240px;overflow:auto;background:var(--soft);padding:10px;border-radius:12px">${esc(txt)}</pre></details>
 <label class="row" style="gap:10px;align-items:flex-start;min-height:44px"><input type="checkbox" id="ichk" ${checked?'checked':''} style="width:24px;height:24px;accent-color:var(--pri);flex:none"><span style="font-size:14px"><b>Conferi item por item</b> com o protocolo original (doses, unidades, horários e dias).</span></label>
@@ -5695,103 +5701,137 @@ function aiHelp(n){
   return null
 }
 function aiAnswer(q){
-  const n=slangN(norm(q)),has=(...w)=>w.some(x=>n.includes(x)),src=(t)=>`<span class="src">Fonte: ${t}</span>`;
-  if(isCrisis(q))return {tag:'alerta',h:CRISE_H,a:[]};
-  if(isUrgent(q))
-    return {tag:'alerta',h:`<b>Isso pode precisar de atendimento agora.</b> Ligue para o SAMU (192) ou vá a um pronto-socorro. Se possível, avise o profissional que acompanha você.`,a:[]};
-  if(has('combina','junto','mesmo horario','conflit','interac','problema no meu protocolo','meu protocolo esta','meu protocolo tem','horario certo','ponto para conferir','pontos para conferir')){
-    const ment=(S.sups||[]).filter(x=>{const k=nrm(x.name);return n.includes(k)||(k.split(' ')[0].length>=4&&n.includes(k.split(' ')[0])&&!/^vitamina$/.test(k.split(' ')[0]))}).map(x=>x.id);
-    const L=protoAlerts().filter(a=>!ment.length||a.ids.some(i=>ment.includes(i)));const isInt=has('junto','combina','interac');
-    return {tag:isInt?'duvida':'conversa',h:L.length?`Na lista de combinações que o Vyta confere, encontrei <b>${L.length} ponto${L.length>1?'s':''} para conferir</b> no seu protocolo:<ul>${L.map(a=>`<li><b>${esc(a.t)}</b>: ${esc(a.w)}</li>`).join('')}</ul>Em Meu Protocolo, cada um tem a opção de ajustar ou levar para a consulta.${isInt?' Se quiser, toque abaixo para anotar esta dúvida no resumo da consulta.':''} ${AL_NOTE}`:`Não encontrei pontos de atenção no seu protocolo, na lista de combinações que o Vyta confere.${isInt?' Se quiser confirmar com quem acompanha você, toque abaixo para anotar esta dúvida no resumo da consulta.':''} ${AL_NOTE}`,a:[...(isInt?[['Anotar esta dúvida para a consulta','anotar','p']]:[]),['Ver Meu Protocolo','#meu']]};
-  }
-  {const g=aiHelp(n);if(g)return g}
-  const wb=t=>new RegExp('(^|[^a-z0-9])'+t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'($|[^a-z0-9])').test(n);const pk=KBI.find(p=>p.slug!=='agua-bac'&&(wb(norm(p.nome))||wb(p.slug.replace(/-/g,' '))||wb(p.slug)));
-  /* Reconstituir, guardar e rodízio (20/12): resume o guia geral do app, que já existia; nunca diz volume nem dose. */
-  if(has('guardar','armazen','conserv','geladeira','temperatura','fora da geladeira')&&(!!pk||has('frasco','peptid','caneta','reconstitu','ampola','seringa','aplicac')))
-    return {tag:'conversa',h:`Depois de reconstituído, o guia do Vyta orienta guardar na geladeira (2 a 8 °C), longe da porta e do congelador, salvo outra orientação do rótulo ou de quem prescreveu. Anote no rótulo a data em que preparou. Frascos fechados e canetas: siga o rótulo e a bula.${src('guia “Reconstituição com segurança”')}<span class="src">Uso educativo · não é orientação médica</span>`,a:[['Ler o guia','#art-reconstituicao'],['Sinais de alerta','#art-alerta']]};
-  if(has('reconstitu','diluir','diluente','diluicao','agua bac','bacteriostatica','preparar o frasco','misturar o po')){
-    if(has('quanto','quantos','qual volume','qual a quantidade','quantidade de'))return {tag:'duvida',h:`O volume de diluente é o indicado na receita ou por quem prescreveu, porque ele define a concentração do frasco. Se quiser, toque abaixo para anotar esta dúvida no resumo da consulta. Depois de preparar, a calculadora mostra a concentração e as unidades da seringa a partir do volume que você usou.<span class="src">Uso educativo · não é orientação médica</span>`,a:[['Anotar esta dúvida para a consulta','anotar','p'],['Calculadora','#calculadora'],['Ler o passo a passo','#art-reconstituicao']]};
-    return {tag:'conversa',h:`Reconstituir é dissolver o pó do frasco no diluente. O guia do Vyta reúne os cuidados gerais:<ul><li>Mãos lavadas, superfície limpa e tampas limpas com álcool 70%.</li><li>O diluente e o volume indicados por quem prescreveu, com seringa nova.</li><li>Injetar devagar, escorrendo pela parede do frasco, e não agitar: girar com cuidado.</li><li>Usar só se a solução ficar límpida. Anotar no rótulo a data e a concentração.</li></ul>A calculadora converte a dose que você informou em unidades da seringa. Ela não indica dose.${src('guia “Reconstituição com segurança”')}<span class="src">Uso educativo · não é orientação médica</span>`,a:[['Ler o passo a passo','#art-reconstituicao'],['Calculadora','#calculadora']]};
-  }
-  if(has('rodizio','local da aplic','locais de aplic','onde aplic','lugar da aplic','onde injet','local de aplic'))
-    return {tag:'conversa',h:`Trocar o local a cada aplicação ajuda a evitar nódulos e irritação na pele. O Vyta alterna abdômen, coxas e braços, dos dois lados, e guarda o local de cada aplicação que você registra.${S.rx||(S.sups||[]).some(x=>injOf(x))?` Próximo local sugerido: <b>${esc(nextSite())}</b>.`:''} Se o local ficar vermelho, quente ou dolorido por mais de alguns dias, fale com quem prescreveu.<span class="src">Uso educativo · não é orientação médica</span>`,a:[['Ver rodízio','rodizio'],['Sinais de alerta','#art-alerta']]};
-  /* Regras: a IA nunca indica, ajusta nem autoriza parar tratamento. Nenhuma dúvida entra automaticamente no resumo:
-     oferecemos sempre o botão explícito "Anotar esta dúvida para a consulta". */
-  const med=BULA.find(b=>b.k.some(w=>wb(w)));
+  const n0=slangN(norm(q)),has0=(...w)=>w.some(x=>n0.includes(x)),src=(t)=>`<span class="src">Fonte: ${t}</span>`;
+  const wb=(t,txt)=>new RegExp('(^|[^a-z0-9])'+t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'($|[^a-z0-9])').test(txt);
   const minhas=()=>{const xs=[];if(S.rx)xs.push(`${esc(S.rx.med)}: ${S.rx.dose?br(S.rx.dose)+' mg':'dose não informada'}`);S.sups.filter(x=>amtOf(x)).forEach(x=>xs.push(`${esc(x.name)}: ${esc(amtOf(x))}`));return xs.length?`<br>As doses que você registrou:<ul>${xs.map(x=>`<li>${x}</li>`).join('')}</ul>`:''};
-  const esqueciOntem=has('esqueci','esquecer','nao tomei','pulei','deixei de tomar','esquecido')&&(has('ontem','outro dia','anterior','atrasad','marcar ontem','registrar ontem','esqueci de tomar')||(!med&&!pk));
-  if(esqueciOntem){
-    return {tag:'conversa',h:`No Vyta, os itens individuais da rotina são marcados no dia atual — não há edição retroativa item por item de dias anteriores (no modo <b>Só lembretes</b>, dá para responder como foi ontem em um toque).<br><br><b>Como retomar:</b> um dia em branco não apaga a sua constância; siga normalmente os horários de hoje. Se a dúvida for sobre compensar ou dobrar uma dose esquecida, não dobre por conta própria — siga a bula ou confirme com quem prescreveu.<span class="src">Uso educativo · não é orientação médica</span>`,a:[['Ver minha rotina de hoje','#inicio','p'],['Anotar esta dúvida para a consulta','anotar']]};
+  const mergeActs=(lists,lim=4)=>{const out=[],seen=new Set();lists.forEach(a=>(a||[]).forEach(item=>{if(!item||seen.has(item[1])||out.length>=lim)return;seen.add(item[1]);out.push(out.length&&item[2]==='p'?[item[0],item[1]]:item)}));return out};
+  /* 1) Avalia e acumula TODOS os alertas críticos presentes na mesma mensagem (nunca para no primeiro e nunca anota nada sozinha). */
+  const med0=BULA.find(b=>b.k.some(w=>wb(w,n0)));
+  const pk0=KBI.find(p=>p.slug!=='agua-bac'&&(wb(norm(p.nome),n0)||wb(p.slug.replace(/-/g,' '),n0)||wb(p.slug,n0)));
+  const crit=[];
+  const crisisHit=isCrisis(q);
+  const urgHit=!crisisHit&&URG.some(w=>n0.includes(w));
+  if(crisisHit)crit.push({k:'crise',tag:'alerta',h:CRISE_H,a:[]});
+  if(urgHit)crit.push({k:'urg',tag:'alerta',h:`<b>Isso pode precisar de atendimento agora.</b> Ligue para o SAMU (192) ou vá a um pronto-socorro. Se possível, avise o profissional que acompanha você.`,a:[]});
+  const pararMed=has0('parar','interromp','suspender','deixar de tomar','largar')&&(!!(med0||pk0)||has0('remedio','medicamento','tratamento','caneta','aplicac','receita','comprimid','prescri','pressao','insulina','antidepress','ansiolit','de tomar','de usar'));
+  if(pararMed)crit.push({k:'parar',tag:'duvida',h:`<b>Não interrompa um tratamento ou medicamento receitado sem falar primeiro com quem prescreveu.</b> Parar por conta própria pode trazer efeitos indesejados ou comprometer o acompanhamento.`,a:[['Anotar esta dúvida para a consulta','anotar','p'],['Ver resumo','resumo'],['Registrar sintoma','sintoma']]});
+  const hasOralKw=has0('vitamina','suplement','capsula','gota','oral','magnesio','zinco','ferro','calcio','omega','b12','vit d','d3','colecalciferol')||/\b\d[\d.\s]*\s*(ui|iu)\b/.test(n0);
+  const megaDose=/\b(\d{2,}[.\s]?\d{3}|\d{4,})\s*(ui|iu|mcg|mg)\b/.test(n0)||has0('megadose','mega dose','dose alta','alta dose','superdose');
+  const oralMega=hasOralKw&&(megaDose||(has0('por dia','todo dia','diaria','diario')&&/\b\d[\d.,\s]*\s*(ui|iu|mcg|mg)\b/.test(n0)));
+  if(oralMega)crit.push({k:'mega',tag:'duvida',h:`<b>Atenção com doses altas ou uso diário de vitaminas e suplementos por conta própria:</b> quantidades elevadas (como megadoses diárias de vitaminas A, D, E, K ou minerais) podem acumular no organismo e causar efeitos indesejados. O Vyta não indica nem valida doses — confirme sempre a quantidade e a frequência seguras com seu médico ou nutricionista.`,a:[['Anotar esta dúvida para a consulta','anotar','p'],['Preparar resumo','resumo']]});
+  const sobreDose0=!!(med0||pk0)||has0('dose','dosagem','remedio','medicamento','aplicac','caneta','unidades','mcg')||/\d\s*mg\b/.test(n0);
+  const ajuste0=sobreDose0&&has0('aumentar','aumento','diminuir','reduzir','dobrar','pular','subir','baixar','mudar','ajustar','trocar')&&!(has0('horario','hora','turno','periodo')&&!has0('dose','dosagem','mg','mcg','unidades','dobrar','aumentar','diminuir','reduzir','subir','baixar'));
+  if(ajuste0)crit.push({k:'ajuste',tag:'duvida',h:`Mudar a dose é uma decisão de quem prescreveu, então não posso orientar isso. Se aparecer algum sintoma, registre: ele também entra no resumo.`,a:[['Anotar esta dúvida para a consulta','anotar','p'],['Ver resumo','resumo'],['Registrar sintoma','sintoma']]});
+  if(crit.length===1){
+    const c=crit[0];
+    if(c.tag==='alerta')return {tag:'alerta',h:c.h,a:[]};
+    return {tag:'duvida',h:`${c.h}${minhas()||' '}Se quiser levar esta dúvida à consulta, toque no botão abaixo.<span class="src">Uso educativo · não é orientação médica</span>`,a:c.a};
   }
-  const pararMed=has('parar','interromp','suspender','deixar de tomar','largar')&&(!!(med||pk)||has('remedio','medicamento','tratamento','caneta','aplicac','receita','comprimid','prescri','de tomar','de usar'));
-  if(pararMed){
-    return {tag:'duvida',h:`<b>Não interrompa um tratamento ou medicamento receitado sem falar primeiro com quem prescreveu.</b> Parar por conta própria pode trazer efeitos indesejados ou comprometer o acompanhamento.${minhas()||' '}Se quiser levar esta dúvida à consulta, toque no botão abaixo.<span class="src">Uso educativo · não é orientação médica</span>`,a:[['Anotar esta dúvida para a consulta','anotar','p'],['Ver resumo','resumo'],['Registrar sintoma','sintoma']]};
+  if(crit.length>1){
+    const anyAl=crit.some(c=>c.tag==='alerta'),onlyAl=crit.every(c=>c.tag==='alerta');
+    return {tag:anyAl?'alerta':'duvida',h:`Identifiquei <b>${crit.length} pontos importantes de segurança</b> na sua mensagem:<ul style="margin:8px 0 6px;padding-left:18px;display:flex;flex-direction:column;gap:8px">${crit.map(c=>`<li>${c.h}</li>`).join('')}</ul>${onlyAl?'':`${minhas()||' '}Se quiser levar estas dúvidas à consulta, toque no botão abaixo.`}<span class="src">Uso educativo · não é orientação médica</span>`,a:onlyAl?[]:mergeActs(crit.map(c=>c.a),3)};
   }
-  const oralVit=(has('vitamina','suplement','capsula','gota','comprimid','oral','magnesio','zinco','ferro','calcio','omega','b12','vit d','d3','colecalciferol')||/\b\d[\d.\s]*\s*(ui|iu)\b/.test(n))&&!med&&!pk&&!has('seringa','injet','subcutan','aplicac','frasco','diluente');
-  const megaDose=/\b(\d{2,}[.\s]?\d{3}|\d{4,})\s*(ui|iu|mcg|mg)\b/.test(n)||has('megadose','mega dose','dose alta','alta dose','superdose','por dia');
-  if(oralVit&&(megaDose||has('posso tomar','posso usar','quanto tomar','dose','dosagem'))){
-    return {tag:'duvida',h:`<b>Atenção com doses altas ou uso diário de vitaminas e suplementos por conta própria:</b> quantidades elevadas (como megadoses diárias de vitaminas A, D, E, K ou minerais) podem acumular no organismo e causar efeitos indesejados. O Vyta não indica nem valida doses — confirme sempre a quantidade e a frequência seguras com seu médico ou nutricionista.${minhas()}<span class="src">Uso educativo · não é orientação médica</span>`,a:[['Anotar esta dúvida para a consulta','anotar','p'],['Preparar resumo','resumo']]};
+  /* 2) Fluxo para perguntas comuns (suporta responder múltiplas perguntas na mesma mensagem). */
+  const aiSingle=q1=>{
+    const n=slangN(norm(q1)),has=(...w)=>w.some(x=>n.includes(x));
+    if(has('combina','junto','mesmo horario','conflit','interac','problema no meu protocolo','meu protocolo esta','meu protocolo tem','horario certo','ponto para conferir','pontos para conferir')){
+      const ment=(S.sups||[]).filter(x=>{const k=nrm(x.name);return n.includes(k)||(k.split(' ')[0].length>=4&&n.includes(k.split(' ')[0])&&!/^vitamina$/.test(k.split(' ')[0]))}).map(x=>x.id);
+      const L=protoAlerts().filter(a=>!ment.length||a.ids.some(i=>ment.includes(i)));const isInt=has('junto','combina','interac');
+      return {k:'combina',tag:isInt?'duvida':'conversa',h:L.length?`Na lista de combinações que o Vyta confere, encontrei <b>${L.length} ponto${L.length>1?'s':''} para conferir</b> no seu protocolo:<ul>${L.map(a=>`<li><b>${esc(a.t)}</b>: ${esc(a.w)}</li>`).join('')}</ul>Em Meu Protocolo, cada um tem a opção de ajustar ou levar para a consulta.${isInt?' Se quiser, toque abaixo para anotar esta dúvida no resumo da consulta.':''} ${AL_NOTE}`:`Não encontrei pontos de atenção no seu protocolo, na lista de combinações que o Vyta confere.${isInt?' Se quiser confirmar com quem acompanha você, toque abaixo para anotar esta dúvida no resumo da consulta.':''} ${AL_NOTE}`,a:[...(isInt?[['Anotar esta dúvida para a consulta','anotar','p']]:[]),['Ver Meu Protocolo','#meu']]};
+    }
+    {const g=aiHelp(n);if(g)return Object.assign({k:'help:'+(g.a&&g.a[0]?g.a[0][1]:'g')},g)}
+    const pk=KBI.find(p=>p.slug!=='agua-bac'&&(wb(norm(p.nome),n)||wb(p.slug.replace(/-/g,' '),n)||wb(p.slug,n)));
+    if(has('guardar','armazen','conserv','geladeira','temperatura','fora da geladeira')&&(!!pk||has('frasco','peptid','caneta','reconstitu','ampola','seringa','aplicac')))
+      return {k:'guardar',tag:'conversa',h:`Depois de reconstituído, o guia do Vyta orienta guardar na geladeira (2 a 8 °C), longe da porta e do congelador, salvo outra orientação do rótulo ou de quem prescreveu. Anote no rótulo a data em que preparou. Frascos fechados e canetas: siga o rótulo e a bula.${src('guia “Reconstituição com segurança”')}<span class="src">Uso educativo · não é orientação médica</span>`,a:[['Ler o guia','#art-reconstituicao'],['Sinais de alerta','#art-alerta']]};
+    if(has('reconstitu','diluir','diluente','diluicao','agua bac','bacteriostatica','preparar o frasco','misturar o po')){
+      if(has('quanto','quantos','qual volume','qual a quantidade','quantidade de'))return {k:'reconst-v',tag:'duvida',h:`O volume de diluente é o indicado na receita ou por quem prescreveu, porque ele define a concentração do frasco. Se quiser, toque abaixo para anotar esta dúvida no resumo da consulta. Depois de preparar, a calculadora mostra a concentração e as unidades da seringa a partir do volume que você usou.<span class="src">Uso educativo · não é orientação médica</span>`,a:[['Anotar esta dúvida para a consulta','anotar','p'],['Calculadora','#calculadora'],['Ler o passo a passo','#art-reconstituicao']]};
+      return {k:'reconst',tag:'conversa',h:`Reconstituir é dissolver o pó do frasco no diluente. O guia do Vyta reúne os cuidados gerais:<ul><li>Mãos lavadas, superfície limpa e tampas limpas com álcool 70%.</li><li>O diluente e o volume indicados por quem prescreveu, com seringa nova.</li><li>Injetar devagar, escorrendo pela parede do frasco, e não agitar: girar com cuidado.</li><li>Usar só se a solução ficar límpida. Anotar no rótulo a data e a concentração.</li></ul>A calculadora converte a dose que você informou em unidades da seringa. Ela não indica dose.${src('guia “Reconstituição com segurança”')}<span class="src">Uso educativo · não é orientação médica</span>`,a:[['Ler o passo a passo','#art-reconstituicao'],['Calculadora','#calculadora']]};
+    }
+    if(has('rodizio','local da aplic','locais de aplic','onde aplic','lugar da aplic','onde injet','local de aplic'))
+      return {k:'rodizio',tag:'conversa',h:`Trocar o local a cada aplicação ajuda a evitar nódulos e irritação na pele. O Vyta alterna abdômen, coxas e braços, dos dois lados, e guarda o local de cada aplicação que você registra.${S.rx||(S.sups||[]).some(x=>injOf(x))?` Próximo local sugerido: <b>${esc(nextSite())}</b>.`:''} Se o local ficar vermelho, quente ou dolorido por mais de alguns dias, fale com quem prescreveu.<span class="src">Uso educativo · não é orientação médica</span>`,a:[['Ver rodízio','rodizio'],['Sinais de alerta','#art-alerta']]};
+    const med=BULA.find(b=>b.k.some(w=>wb(w,n)));
+    const esqueciOntem=has('esqueci','esquecer','nao tomei','pulei','deixei de tomar','esquecido')&&(has('ontem','outro dia','anterior','atrasad','marcar ontem','registrar ontem','esqueci de tomar')||(!med&&!pk));
+    if(esqueciOntem)
+      return {k:'esqueci',tag:'conversa',h:`No Vyta, os itens individuais da rotina são marcados no dia atual — não há edição retroativa item por item de dias anteriores (no modo <b>Só lembretes</b>, dá para responder como foi ontem em um toque).<br><br><b>Como retomar:</b> um dia em branco não apaga a sua constância; siga normalmente os horários de hoje. Se a dúvida for sobre compensar ou dobrar uma dose esquecida, não dobre por conta própria — siga a bula ou confirme com quem prescreveu.<span class="src">Uso educativo · não é orientação médica</span>`,a:[['Ver minha rotina de hoje','#inicio','p'],['Anotar esta dúvida para a consulta','anotar']]};
+    const oralVit=(has('vitamina','suplement','capsula','gota','comprimid','oral','magnesio','zinco','ferro','calcio','omega','b12','vit d','d3','colecalciferol')||/\b\d[\d.\s]*\s*(ui|iu)\b/.test(n))&&!med&&!pk&&!has('seringa','injet','subcutan','aplicac','frasco','diluente');
+    if(oralVit&&has('posso tomar','posso usar','quanto tomar','dose','dosagem'))
+      return {k:'oralvit',tag:'duvida',h:`<b>Atenção com doses ou uso diário de vitaminas e suplementos por conta própria:</b> quantidades elevadas podem acumular no organismo e causar efeitos indesejados. O Vyta não indica nem valida doses — confirme sempre a quantidade e a frequência seguras com seu médico ou nutricionista.${minhas()}<span class="src">Uso educativo · não é orientação médica</span>`,a:[['Anotar esta dúvida para a consulta','anotar','p'],['Preparar resumo','resumo']]};
+    const horQ=has('que horas','horario','quando tomo','quando aplico','quando e a','proxima aplic','proxima dose','dia da aplic')&&has('remedio','medicamento','aplica','dose','tomar','tomo','caneta','suplement','vitamin','itens','prescri','tratamento');
+    if(horQ){const xs=[];if(S.rx){const nx=nextApp();xs.push(`${esc(S.rx.med)}: 1× por semana, ${WD[S.rx.day]} às ${pad(S.rx.hour)}h. Próxima: ${nx.days===0?'hoje':nx.days===1?'amanhã':fmtD(ymd(nx.date))}`)}
+      S.sups.forEach(x=>xs.push(`${esc(x.name)}: ${soloItem(x)&&x.times&&x.times.length?x.times.join(' e '):supAt(x)}${x.days&&x.days.length<7?' · '+daysTxt(x.days):''}`));
+      return {k:'horQ',tag:'conversa',h:xs.length?`Pelos horários que você registrou:<ul>${xs.map(x=>`<li>${x}</li>`).join('')}</ul>Se a receita disser outro horário, ajuste em Meu Protocolo. Dúvida sobre o melhor horário: fale com quem prescreveu.${src('Meu Protocolo')}`:`Você ainda não registrou itens com horário. Em Meu Protocolo, adicione o que você usa e o horário de cada um.`,a:[['Abrir Meu Protocolo','#meu']]}}
+    const doseQ=has('dose','dosagem','quanto aplic','quanto tomar','quanto usar','quantos mg','quantas unidades','posso tomar','posso usar','mcg')||/\d\s*mg\b/.test(n);
+    if(doseQ&&med)
+      return {k:'bula:'+med.nome,tag:'duvida',h:`<b>${med.nome}</b>, segundo a bula (${med.marca}):<br>${med.bula}<br>A dose para você é definida por quem prescreveu. Dúvidas sobre a dose: fale com o seu médico.${minhas()}${src('bula '+med.marca+', registrada na Anvisa · resumo')}<span class="src">Uso educativo · não é orientação médica</span>`,a:[['Anotar esta dúvida para a consulta','anotar','p'],['Calculadora','#calculadora']]};
+    if(pk&&(doseQ||(has('quanto','quantos','quantas','quantidade')&&!has('quanto tempo','quantos dias','quantas semanas','quantos meses','quanto custa'))))
+      return {k:'pepd:'+pk.slug,tag:'duvida',h:pepEdu(pk,1),a:[['Anotar esta dúvida para a consulta','anotar','p'],['Adicionar à rotina','addrot:'+pk.nome],['Ver ficha','#pep-'+pk.slug],['Calculadora','#calculadora']]};
+    if(doseQ||has('diagnost','tenho alguma doenca','estou doente')){
+      const showCalc=has('seringa','injet','peptid','frasco','diluente','aplicac','ui na seringa')||hasPepOrRx();
+      return {k:'doseQ',tag:'duvida',h:`Não posso indicar, ajustar ou interpretar doses, nem dar diagnóstico. Quem decide isso é o profissional que acompanha você.${minhas()||' '}O que eu posso fazer:<ul>${showCalc?'<li>Converter a dose <b>que você informa</b> em volume e unidades da seringa, na calculadora.</li>':''}<li>Ajudar você a anotar a sua dúvida e montar o resumo para a consulta.</li></ul><span class="src">Uso educativo · não é orientação médica</span>`,a:[['Anotar esta dúvida para a consulta','anotar','p'],...(showCalc?[['Calculadora','#calculadora']]:[]),['Preparar resumo','resumo']]};
+    }
+    if(has('exame','laudo','hemograma')&&!has('sangr')){const e=S.exams.slice().sort((a,b)=>a.date<b.date?1:-1)[0];
+      if(!e)return {k:'exame',tag:'conversa',h:`Você ainda não registrou exames. Envie o PDF do laudo ou digite os valores em Meu Protocolo › Exames: eu mostro o que cada marcador mede e se o valor está dentro da faixa impressa no laudo.`,a:[['Abrir exames','#exames']]};
+      const out=examOut(e),nr=e.items.filter(i=>i.min==null&&i.max==null);return {k:'exame',tag:'relato',h:`No exame de <b>${fmtD(e.date)}</b>, ${e.items.length} marcadores foram registrados.${out.length?` Fora da faixa impressa no laudo:<ul>${out.map(i=>`<li>${esc(mName(i))}: ${br(i.v)} ${esc(i.u)} (${mStatus(i)} da faixa do laudo, que é ${refTxt(i)})</li>`).join('')}</ul>Estar fora da faixa não é diagnóstico: quem interpreta é o seu médico.`:nr.length<e.items.length?' Os que têm faixa no laudo estão dentro dela.':''}${nr.length?` ${nr.length===1?'Um marcador está':nr.length+' marcadores estão'} <b>sem faixa de referência informada</b> (${nr.map(i=>esc(mName(i))).join(', ')}): sem a faixa, não dá para comparar.`:''}${src('exame de '+fmtD(e.date))}<span class="src">Uso educativo · não é orientação médica</span>`,a:[['Ver exames','#exames'],['Ver resumo','resumo']]}}
+    const sintQ=has('nause','enjoo','enjo','constip','intestino','azia','vomit','diarr');
+    if(pk&&!sintQ&&has('efeito','colateral','reacao','reacoes'))return {k:'pepef:'+pk.slug,tag:'conversa',h:`Os efeitos observados nos estudos com <b>${esc(pk.nome)}</b> estão na ficha, com a qualidade da evidência. Se você sentir algo, registre o sintoma: ele entra no resumo para a consulta. Se for forte ou não passar, fale com quem prescreveu.${src('biblioteca Vyta · ficha '+esc(pk.nome))}<span class="src">Uso educativo · não é orientação médica</span>`,a:[['Ver ficha','#pep-'+pk.slug],['Registrar sintoma','sintoma'],['Sinais de alerta','#art-alerta']]};
+    if(pk&&!sintQ)return {k:'pep:'+pk.slug,h:pepEdu(pk,0),a:[['Ver ficha','#pep-'+pk.slug],...(pk.cat==='outros'?[]:[['Reconstituir com segurança','#art-reconstituicao']]),['Sinais de alerta','#art-alerta']]};
+    if(has('peptid'))return {k:'peptid',h:`A <b>biblioteca de peptídeos</b> reúne ${KBI.filter(p=>p.cat!=='outros').length} peptídeos: o que é, como age, a qualidade da evidência, as doses descritas nos estudos e a situação no Brasil. Pergunte por um nome, por exemplo “o que é BPC-157?”.`,a:[['Abrir biblioteca','#peptideos']]};
+    if(has('resumo','consulta','relatorio','levar ao medico','nutricionista'))
+      return {k:'resumo',h:`Montei o resumo com os seus registros. Você revisa e escolhe se quer compartilhar.`,a:[['Abrir resumo','resumo']]};
+    const topic=has('dormir','sono','insonia','acordo cansad','acordar','deitar')?'sono':has('energia','cansad','disposic','sonolen','fadiga','sem pique')?'ener':has('ansiedade','ansios','estresse','estressad','nervosis','acalmar','mais calma','menos tens')?'ansi':has('emagrec','perder peso','perder gordura')?'peso':has('glicose','glicemia','metabol','insulina')?'meta':has('exercic','treino','movimento','sedentar','me mexer')?'ativ':has('longevidade','envelhecer','bons habitos','saudavel')?'long':'';
+    if(topic&&has('como','dica','melhor','o que fazer','ajud','habito','rotina','ter mais','sugest','quero')){
+      const hs=habsFor(topic).sort((a,b)=>(b.c||0)-(a.c||0)||({forte:0,moderada:1,inicial:2}[a.ev]-{forte:0,moderada:1,inicial:2}[b.ev])).slice(0,5).sort((a,b)=>habTime(a)<habTime(b)?-1:1),novos=hs.filter(h=>!hasHab(h.id));
+      return {k:'hab:'+topic,tag:'conversa',h:`Para <b>${MAIN_T[topic]}</b>, estes hábitos têm mais base, já nos seus horários:<ul>${hs.map(h=>`<li><b>${habTime(h)} · ${h.n}</b>${hasHab(h.id)?' (já na sua rotina)':''}: ${h.why} <i>${HAB_EV[h.ev].toLowerCase()}</i>.</li>`).join('')}</ul>${topic==='sono'||topic==='ener'?'Se o problema durar mais de 3 semanas ou atrapalhar o seu dia, vale conversar com um médico. ':topic==='ansi'?'Se a ansiedade atrapalha o seu dia, vale conversar com um psicólogo ou médico. ':''}<span class="src">Hábitos gerais de bem-estar · não é orientação médica</span>`,a:[...(novos.length?[[`Adicionar ${novos.length} à rotina`,'addhab:'+novos.map(h=>h.id).join(',')]]:[]),...(TRL.some(x=>x.id===topic)?[['Ver a trilha','#trilha-'+topic]]:[]),['Ver todos','habs:'+topic]]};
+    }
+    if(has('meus habitos','habitos','constancia')&&S.habits.length){
+      const rows=S.habits.slice().sort((a,b)=>a.time<b.time?-1:1).map(x=>{const [d,u]=habAdh(x,7);return `<li>${esc(x.time)} · ${esc(x.name)}: <b>${d} de ${u}</b> dias</li>`}).join('');
+      return {k:'meushab',tag:'conversa',h:`Seus hábitos nos últimos 7 dias:<ul>${rows}</ul>Constância importa mais que perfeição: escolha um para firmar nesta semana.${src('registros da rotina · 7 dias')}`,a:[['Abrir Meu Protocolo','#meu']]};
+    }
+    if(has('indicador','sono','dormi','fc','frequencia','batimento','hrv','variabilidade','passo')){
+      if(!FEAT.sensores)return {k:'sens',tag:'relato',h:`Sono, passos e dados do relógio entram numa próxima versão do Vyta. Por enquanto, eu acompanho a sua rotina, o peso, os sintomas e o que você me conta. Anotei o que você disse no seu histórico.`,a:[['Ver evolução','#progresso']]};
+      const sl=lastN('sono',7),fc=lastN('fc',7),hv=lastN('hrv',7),ps=lastN('passos',7);
+      const li=[[sl,'Sono médio',v=>fmtSleep(v)],[fc,'FC em repouso média',v=>Math.round(v)+' bpm'],[hv,'HRV média',v=>Math.round(v)+' ms'],[ps,'Passos por dia',v=>Math.round(v).toLocaleString('pt-BR')]].map(([a,l,f])=>`<li>${l}: ${a.length?`<b>${f(avg(a))}</b> (${a.length} de 7 dias com registro)`:'sem registro'}</li>`).join('');
+      return {k:'sens',h:`Seus indicadores nos últimos 7 dias:<ul>${li}</ul>${sl.length&&avg(sl)<7?'Seu sono ficou abaixo de 7 horas em média. Horário regular para deitar e menos tela à noite costumam ajudar. ':''}Dias sem registro não contam como zero. Tendências não são diagnóstico: se algo mudar muito, comente com seu médico.${src('registro manual · últimos 7 dias')}`,a:[['Ver indicadores','#saude']]};
+    }
+    if(has('peso','emagrec','plato','evolu','medida')){
+      const ws=S.weights.slice().sort((a,b)=>a.date<b.date?-1:1),f=ws[0],l=ws[ws.length-1];
+      if(ws.length<2)return {k:'peso',h:`Ainda tenho só ${ws.length} registro de peso. Registre uma vez por semana, no mesmo horário, para eu mostrar a tendência.`,a:[['Registrar peso','peso']]};
+      return {k:'peso',h:`Seu peso foi de <b>${br(f.kg,1)} kg</b> (${fmtD(f.date)}) para <b>${br(l.kg,1)} kg</b> (${fmtD(l.date)}): ${l.kg<=f.kg?'−':'+'}${br(Math.abs(f.kg-l.kg),1)} kg em ${ws.length} registros.${stalled()?' Nas últimas 3 semanas ele ficou estável: veja o plano de platô.':''}${src('registros de peso · desde '+fmtD(f.date))}`,a:[['Ver evolução','#progresso']]};
+    }
+    if(has('nause','enjoo','enjo','constip','intestino','azia','efeito'))
+      return {k:'sint',tag:'relato',h:`Algumas medidas simples costumam ajudar:<ul><li>Comer devagar e em porções menores, parando ao sentir saciedade.</li><li>Evitar fritura e comida muito gordurosa.</li><li>Beber água ao longo do dia e incluir fibras (frutas, verduras, grãos).</li></ul>Registre o sintoma para levar à consulta. Se for forte ou não passar, fale com seu médico.${src('aula “Efeitos colaterais: o que fazer”')}`,a:[['Registrar sintoma','sintoma'],['Ver aula','#aprender']]};
+    if(has('agua','hidrat')){const w=S.water[tday()]||0;return {k:'agua',h:`Hoje você registrou <b>${br(w/1000,2)} L</b> de ${br(G().water/1000,1)} L. ${w>=G().water?'Meta batida!':'Faltam cerca de '+Math.ceil((G().water-w)/250)+' copos de 250 mL.'}${src('registro de água · hoje')}`,a:[['+1 copo','agua']]}}
+    if(has('protein','comer','refei','dieta','receita','cardapio','fome')){const ms=mealsToday();return {k:'dieta',h:`Hoje: <b>${sum(ms,'kcal')}${G().kcal?' de '+G().kcal:''} kcal</b> e <b>${sum(ms,'p')}${G().p?' de '+G().p:''} g</b> de proteína, em ${ms.length} refeição(ões). Sugestão do cardápio para o próximo horário: <b>${slotRec(new Date().getHours()<10?'Café da manhã':new Date().getHours()<15?'Almoço':new Date().getHours()<18?'Lanche':'Jantar').t}</b>.${src('registros de refeição · hoje')}`,a:[['Ver nutrição','#dieta']]}}
+    if(has('suplement','vitamin','creatina','omega','magnesio'))
+      return {k:'sup',h:`Eu organizo os suplementos que você já usa, mas não indico novos nem quantidades. Hoje: <b>${(S.supLog[tday()]||[]).length} de ${S.sups.length}</b> registrados.${S.sups.length?'':' Adicione os seus em Meu Protocolo.'} Antes de começar algo novo, converse com seu médico ou nutricionista.`,a:[['Ver rotina','#rotina']]};
+    if(has('ponto','nivel','conquista','recompensa','premio')){const p=points(),lv=levelOf(p),st=streak();return {k:'pontos',h:`Você está no nível <b>${lv.name}</b>, com ${p} pontos${lv.next?`. Faltam ${lv.next[1]-p} para ${lv.next[0]}`:''}. Semanas completas seguidas: ${st.weeks}. Pontos vêm de constância (hábitos, refeições, água, treino, exames, aulas); remédio, dose e quilos perdidos não contam.`,a:[['Ver conquistas','#conquistas']]}}
+    if(has('organiz','rotina','falta','pendente','hoje','registr')){
+      const tl0=timeline(tday()),core0=tl0.filter(isCoreTl),it=core0.length?core0:tl0,pend=it.filter(x=>!x.done);
+      return {k:'rotina',h:pend.length?`Você concluiu <b>${it.length-pend.length} de ${it.length}</b> itens do seu plano hoje. Ainda faltam:<ul>${pend.map(x=>`<li>${x.t}</li>`).join('')}</ul>`:`Rotina de hoje completa: ${it.length} de ${it.length}. Bom trabalho!`,a:[['Abrir rotina','#rotina']]};
+    }
+    if(/^(oi+|ola|oie|opa|hey|e ai|eai|bom dia|boa tarde|boa noite|tudo bem|tudo bom)[\s!?.,]*(vyta)?[\s!?.,]*$/.test(n))return {k:'oi',h:`Oi${S.name?', '+esc(S.name.split(' ')[0]):''}! Posso mostrar o que falta hoje, anotar uma dúvida para a consulta ou preparar o resumo. É só perguntar.`,a:[['O que falta hoje','#inicio'],['Preparar o resumo','resumo']]};
+    return {k:'fb',fb:1,h:`Essa eu ainda não sei responder. Posso ajudar a <b>organizar seus registros</b>, <b>anotar uma dúvida para a consulta</b> e <b>preparar o resumo</b>. Não faço diagnóstico nem indico doses. <b>Se for urgente, ligue 192 (SAMU).</b>`,a:[['Preparar o resumo','resumo'],['Ver minha rotina','#inicio']]};
+  };
+  let parts=String(q||'').split(/(?<=[?!;])\s+|\n+/).map(s=>s.trim()).filter(s=>s.length>=3);
+  if(parts.length===1&&parts[0].length>24){
+    const subP=parts[0].split(/\s*(?:,\s*)?\be\s+(?=(?:tambem\s+)?(?:como|qual|quais|quanto|quantos|quantas|onde|quando|o que|quero|queria|me mostra|ver|abrir|fazer|adicionar|importar|mudar|trocar)\b)/i).map(s=>s.trim()).filter(s=>s.length>=3);
+    if(subP.length>=2)parts=subP;
   }
-  const sobreDose=!!(med||pk)||has('dose','dosagem','remedio','medicamento','aplicac','caneta','unidades','mcg')||/\d\s*mg\b/.test(n);
-  const ajuste=sobreDose&&has('aumentar','aumento','diminuir','reduzir','dobrar','pular','subir','baixar','mudar','ajustar','trocar');
-  const doseQ=ajuste||has('dose','dosagem','quanto aplic','quanto tomar','quanto usar','quantos mg','quantas unidades','posso tomar','posso usar','mcg')||/\d\s*mg\b/.test(n);
-  if(ajuste){
-    return {tag:'duvida',h:`Mudar a dose é uma decisão de quem prescreveu, então não posso orientar isso. Se quiser, toque abaixo para anotar esta dúvida no resumo da consulta.${minhas()||' '}Se aparecer algum sintoma, registre: ele também entra no resumo.<span class="src">Uso educativo · não é orientação médica</span>`,a:[['Anotar esta dúvida para a consulta','anotar','p'],['Ver resumo','resumo'],['Registrar sintoma','sintoma']]};
+  if(parts.length>=2){
+    const hits=[],seenK=new Set();let missed=0;
+    parts.forEach(pt=>{const res=aiSingle(pt);if(res.fb)missed++;else if(!seenK.has(res.k)){seenK.add(res.k);hits.push(res)}});
+    if(hits.length>=2){
+      const note=missed?`<div class="sub" style="margin-top:8px">Se alguma outra parte ficou sem resposta, pode enviar uma pergunta por vez.</div>`:'';
+      return {tag:hits.some(r=>r.tag==='duvida')?'duvida':'conversa',h:hits.map((r,idx)=>idx?`<div style="border-top:1px solid rgba(205,232,218,.14);margin:10px 0;padding-top:10px">${r.h}</div>`:r.h).join('')+note,a:mergeActs(hits.map(r=>r.a),4)};
+    }
+    if(hits.length===1){
+      const one=hits[0];
+      return {tag:one.tag,h:one.h+(missed?`<div class="sub" style="margin-top:8px">Notei mais de uma pergunta na mesma mensagem. Respondi o que consegui aqui — pode enviar a outra separadamente que eu te ajudo.</div>`:''),a:one.a};
+    }
+    const fullR=aiSingle(q);
+    return fullR.fb?{tag:fullR.tag,h:fullR.h+`<div class="sub" style="margin-top:8px">Se você juntou mais de uma pergunta na mesma mensagem, tente enviar uma por vez.</div>`,a:fullR.a}:fullR;
   }
-  const horQ=has('que horas','horario','quando tomo','quando aplico','quando e a','proxima aplic','proxima dose','dia da aplic')&&has('remedio','medicamento','aplica','dose','tomar','tomo','caneta','suplement','vitamin','itens','prescri','tratamento');
-  if(horQ){const xs=[];if(S.rx){const nx=nextApp();xs.push(`${esc(S.rx.med)}: 1× por semana, ${WD[S.rx.day]} às ${pad(S.rx.hour)}h. Próxima: ${nx.days===0?'hoje':nx.days===1?'amanhã':fmtD(ymd(nx.date))}`)}
-    S.sups.forEach(x=>xs.push(`${esc(x.name)}: ${soloItem(x)&&x.times&&x.times.length?x.times.join(' e '):supAt(x)}${x.days&&x.days.length<7?' · '+daysTxt(x.days):''}`));
-    return {tag:'conversa',h:xs.length?`Pelos horários que você registrou:<ul>${xs.map(x=>`<li>${x}</li>`).join('')}</ul>Se a receita disser outro horário, ajuste em Meu Protocolo. Dúvida sobre o melhor horário: fale com quem prescreveu.${src('Meu Protocolo')}`:`Você ainda não registrou itens com horário. Em Meu Protocolo, adicione o que você usa e o horário de cada um.`,a:[['Abrir Meu Protocolo','#meu']]}}
-  if(doseQ&&med)
-    return {tag:'duvida',h:`<b>${med.nome}</b>, segundo a bula (${med.marca}):<br>${med.bula}<br>A dose para você é definida por quem prescreveu. Dúvidas sobre a dose: fale com o seu médico.${minhas()}${src('bula '+med.marca+', registrada na Anvisa · resumo')}<span class="src">Uso educativo · não é orientação médica</span>`,a:[['Anotar esta dúvida para a consulta','anotar','p'],['Calculadora','#calculadora']]};
-  if(pk&&(doseQ||(has('quanto','quantos','quantas','quantidade')&&!has('quanto tempo','quantos dias','quantas semanas','quantos meses','quanto custa'))))
-    return {tag:'duvida',h:pepEdu(pk,1),a:[['Anotar esta dúvida para a consulta','anotar','p'],['Adicionar à rotina','addrot:'+pk.nome],['Ver ficha','#pep-'+pk.slug],['Calculadora','#calculadora']]};
-  if(doseQ||has('diagnost','tenho alguma doenca','estou doente')){
-    const showCalc=has('seringa','injet','peptid','frasco','diluente','aplicac','ui na seringa')||hasPepOrRx();
-    return {tag:'duvida',h:`Não posso indicar, ajustar ou interpretar doses, nem dar diagnóstico. Quem decide isso é o profissional que acompanha você.${minhas()||' '}O que eu posso fazer:<ul>${showCalc?'<li>Converter a dose <b>que você informa</b> em volume e unidades da seringa, na calculadora.</li>':''}<li>Ajudar você a anotar a sua dúvida e montar o resumo para a consulta.</li></ul><span class="src">Uso educativo · não é orientação médica</span>`,a:[['Anotar esta dúvida para a consulta','anotar','p'],...(showCalc?[['Calculadora','#calculadora']]:[]),['Preparar resumo','resumo']]};
-  }
-  if(has('exame','laudo','hemograma')&&!has('sangr')){const e=S.exams.slice().sort((a,b)=>a.date<b.date?1:-1)[0];
-    if(!e)return {tag:'conversa',h:`Você ainda não registrou exames. Envie o PDF do laudo ou digite os valores em Meu Protocolo › Exames: eu mostro o que cada marcador mede e se o valor está dentro da faixa impressa no laudo.`,a:[['Abrir exames','#exames']]};
-    const out=examOut(e),nr=e.items.filter(i=>i.min==null&&i.max==null);return {tag:'relato',h:`No exame de <b>${fmtD(e.date)}</b>, ${e.items.length} marcadores foram registrados.${out.length?` Fora da faixa impressa no laudo:<ul>${out.map(i=>`<li>${esc(mName(i))}: ${br(i.v)} ${esc(i.u)} (${mStatus(i)} da faixa do laudo, que é ${refTxt(i)})</li>`).join('')}</ul>Estar fora da faixa não é diagnóstico: quem interpreta é o seu médico.`:nr.length<e.items.length?' Os que têm faixa no laudo estão dentro dela.':''}${nr.length?` ${nr.length===1?'Um marcador está':nr.length+' marcadores estão'} <b>sem faixa de referência informada</b> (${nr.map(i=>esc(mName(i))).join(', ')}): sem a faixa, não dá para comparar.`:''}${src('exame de '+fmtD(e.date))}<span class="src">Uso educativo · não é orientação médica</span>`,a:[['Ver exames','#exames'],['Ver resumo','resumo']]}}
-  const sintQ=has('nause','enjoo','enjo','constip','intestino','azia','vomit','diarr');
-  if(pk&&!sintQ&&has('efeito','colateral','reacao','reacoes'))return {tag:'conversa',h:`Os efeitos observados nos estudos com <b>${esc(pk.nome)}</b> estão na ficha, com a qualidade da evidência. Se você sentir algo, registre o sintoma: ele entra no resumo para a consulta. Se for forte ou não passar, fale com quem prescreveu.${src('biblioteca Vyta · ficha '+esc(pk.nome))}<span class="src">Uso educativo · não é orientação médica</span>`,a:[['Ver ficha','#pep-'+pk.slug],['Registrar sintoma','sintoma'],['Sinais de alerta','#art-alerta']]};
-  if(pk&&!sintQ)return {h:pepEdu(pk,0),a:[['Ver ficha','#pep-'+pk.slug],...(pk.cat==='outros'?[]:[['Reconstituir com segurança','#art-reconstituicao']]),['Sinais de alerta','#art-alerta']]};
-  if(has('peptid'))return {h:`A <b>biblioteca de peptídeos</b> reúne ${KBI.filter(p=>p.cat!=='outros').length} peptídeos: o que é, como age, a qualidade da evidência, as doses descritas nos estudos e a situação no Brasil. Pergunte por um nome, por exemplo “o que é BPC-157?”.`,a:[['Abrir biblioteca','#peptideos']]};
-  if(has('resumo','consulta','relatorio','levar ao medico','nutricionista'))
-    return {h:`Montei o resumo com os seus registros. Você revisa e escolhe se quer compartilhar.`,a:[['Abrir resumo','resumo']]};
-  const topic=has('dormir','sono','insonia','acordo cansad','acordar','deitar')?'sono':has('energia','cansad','disposic','sonolen','fadiga','sem pique')?'ener':has('ansiedade','ansios','estresse','estressad','nervosis','acalmar','mais calma','menos tens')?'ansi':has('emagrec','perder peso','perder gordura')?'peso':has('glicose','glicemia','metabol','insulina')?'meta':has('exercic','treino','movimento','sedentar','me mexer')?'ativ':has('longevidade','envelhecer','bons habitos','saudavel')?'long':'';
-  if(topic&&has('como','dica','melhor','o que fazer','ajud','habito','rotina','ter mais','sugest','quero')){
-    const hs=habsFor(topic).sort((a,b)=>(b.c||0)-(a.c||0)||({forte:0,moderada:1,inicial:2}[a.ev]-{forte:0,moderada:1,inicial:2}[b.ev])).slice(0,5).sort((a,b)=>habTime(a)<habTime(b)?-1:1),novos=hs.filter(h=>!hasHab(h.id));
-    return {tag:'conversa',h:`Para <b>${MAIN_T[topic]}</b>, estes hábitos têm mais base, já nos seus horários:<ul>${hs.map(h=>`<li><b>${habTime(h)} · ${h.n}</b>${hasHab(h.id)?' (já na sua rotina)':''}: ${h.why} <i>${HAB_EV[h.ev].toLowerCase()}</i>.</li>`).join('')}</ul>${topic==='sono'||topic==='ener'?'Se o problema durar mais de 3 semanas ou atrapalhar o seu dia, vale conversar com um médico. ':topic==='ansi'?'Se a ansiedade atrapalha o seu dia, vale conversar com um psicólogo ou médico. ':''}<span class="src">Hábitos gerais de bem-estar · não é orientação médica</span>`,a:[...(novos.length?[[`Adicionar ${novos.length} à rotina`,'addhab:'+novos.map(h=>h.id).join(',')]]:[]),...(TRL.some(x=>x.id===topic)?[['Ver a trilha','#trilha-'+topic]]:[]),['Ver todos','habs:'+topic]]};
-  }
-  if(has('meus habitos','habitos','constancia')&&S.habits.length){
-    const rows=S.habits.slice().sort((a,b)=>a.time<b.time?-1:1).map(x=>{const [d,u]=habAdh(x,7);return `<li>${esc(x.time)} · ${esc(x.name)}: <b>${d} de ${u}</b> dias</li>`}).join('');
-    return {tag:'conversa',h:`Seus hábitos nos últimos 7 dias:<ul>${rows}</ul>Constância importa mais que perfeição: escolha um para firmar nesta semana.${src('registros da rotina · 7 dias')}`,a:[['Abrir Meu Protocolo','#meu']]};
-  }
-  if(has('indicador','sono','dormi','fc','frequencia','batimento','hrv','variabilidade','passo')){
-    if(!FEAT.sensores)return {tag:'relato',h:`Sono, passos e dados do relógio entram numa próxima versão do Vyta. Por enquanto, eu acompanho a sua rotina, o peso, os sintomas e o que você me conta. Anotei o que você disse no seu histórico.`,a:[['Ver evolução','#progresso']]};
-    const sl=lastN('sono',7),fc=lastN('fc',7),hv=lastN('hrv',7),ps=lastN('passos',7);
-    const li=[[sl,'Sono médio',v=>fmtSleep(v)],[fc,'FC em repouso média',v=>Math.round(v)+' bpm'],[hv,'HRV média',v=>Math.round(v)+' ms'],[ps,'Passos por dia',v=>Math.round(v).toLocaleString('pt-BR')]].map(([a,l,f])=>`<li>${l}: ${a.length?`<b>${f(avg(a))}</b> (${a.length} de 7 dias com registro)`:'sem registro'}</li>`).join('');
-    return {h:`Seus indicadores nos últimos 7 dias:<ul>${li}</ul>${sl.length&&avg(sl)<7?'Seu sono ficou abaixo de 7 horas em média. Horário regular para deitar e menos tela à noite costumam ajudar. ':''}Dias sem registro não contam como zero. Tendências não são diagnóstico: se algo mudar muito, comente com seu médico.${src('registro manual · últimos 7 dias')}`,a:[['Ver indicadores','#saude']]};
-  }
-  if(has('peso','emagrec','plato','evolu','medida')){
-    const ws=S.weights.slice().sort((a,b)=>a.date<b.date?-1:1),f=ws[0],l=ws[ws.length-1];
-    if(ws.length<2)return {h:`Ainda tenho só ${ws.length} registro de peso. Registre uma vez por semana, no mesmo horário, para eu mostrar a tendência.`,a:[['Registrar peso','peso']]};
-    return {h:`Seu peso foi de <b>${br(f.kg,1)} kg</b> (${fmtD(f.date)}) para <b>${br(l.kg,1)} kg</b> (${fmtD(l.date)}): ${l.kg<=f.kg?'−':'+'}${br(Math.abs(f.kg-l.kg),1)} kg em ${ws.length} registros.${stalled()?' Nas últimas 3 semanas ele ficou estável: veja o plano de platô.':''}${src('registros de peso · desde '+fmtD(f.date))}`,a:[['Ver evolução','#progresso']]};
-  }
-  if(has('nause','enjoo','enjo','constip','intestino','azia','efeito'))
-    return {tag:'relato',h:`Algumas medidas simples costumam ajudar:<ul><li>Comer devagar e em porções menores, parando ao sentir saciedade.</li><li>Evitar fritura e comida muito gordurosa.</li><li>Beber água ao longo do dia e incluir fibras (frutas, verduras, grãos).</li></ul>Registre o sintoma para levar à consulta. Se for forte ou não passar, fale com seu médico.${src('aula “Efeitos colaterais: o que fazer”')}`,a:[['Registrar sintoma','sintoma'],['Ver aula','#aprender']]};
-  if(has('agua','hidrat')){const w=S.water[tday()]||0;return {h:`Hoje você registrou <b>${br(w/1000,2)} L</b> de ${br(G().water/1000,1)} L. ${w>=G().water?'Meta batida!':'Faltam cerca de '+Math.ceil((G().water-w)/250)+' copos de 250 mL.'}${src('registro de água · hoje')}`,a:[['+1 copo','agua']]}}
-  if(has('protein','comer','refei','dieta','receita','cardapio','fome')){const ms=mealsToday();return {h:`Hoje: <b>${sum(ms,'kcal')}${G().kcal?' de '+G().kcal:''} kcal</b> e <b>${sum(ms,'p')}${G().p?' de '+G().p:''} g</b> de proteína, em ${ms.length} refeição(ões). Sugestão do cardápio para o próximo horário: <b>${slotRec(new Date().getHours()<10?'Café da manhã':new Date().getHours()<15?'Almoço':new Date().getHours()<18?'Lanche':'Jantar').t}</b>.${src('registros de refeição · hoje')}`,a:[['Ver nutrição','#dieta']]}}
-  if(has('suplement','vitamin','creatina','omega','magnesio'))
-    return {h:`Eu organizo os suplementos que você já usa, mas não indico novos nem quantidades. Hoje: <b>${(S.supLog[tday()]||[]).length} de ${S.sups.length}</b> registrados.${S.sups.length?'':' Adicione os seus em Meu Protocolo.'} Antes de começar algo novo, converse com seu médico ou nutricionista.`,a:[['Ver rotina','#rotina']]};
-  if(has('ponto','nivel','conquista','recompensa','premio')){const p=points(),lv=levelOf(p),st=streak();return {h:`Você está no nível <b>${lv.name}</b>, com ${p} pontos${lv.next?`. Faltam ${lv.next[1]-p} para ${lv.next[0]}`:''}. Semanas completas seguidas: ${st.weeks}. Pontos vêm de constância (hábitos, refeições, água, treino, exames, aulas); remédio, dose e quilos perdidos não contam.`,a:[['Ver conquistas','#conquistas']]}}
-  if(has('organiz','rotina','falta','pendente','hoje','registr')){
-    const tl0=timeline(tday()),core0=tl0.filter(isCoreTl),it=core0.length?core0:tl0,pend=it.filter(x=>!x.done);
-    return {h:pend.length?`Você concluiu <b>${it.length-pend.length} de ${it.length}</b> itens do seu plano hoje. Ainda faltam:<ul>${pend.map(x=>`<li>${x.t}</li>`).join('')}</ul>`:`Rotina de hoje completa: ${it.length} de ${it.length}. Bom trabalho!`,a:[['Abrir rotina','#rotina']]};
-  }
-  if(/^(oi+|ola|oie|opa|hey|e ai|eai|bom dia|boa tarde|boa noite|tudo bem|tudo bom)[\s!?.,]*(vyta)?[\s!?.,]*$/.test(n))return {h:`Oi${S.name?', '+esc(S.name.split(' ')[0]):''}! Posso mostrar o que falta hoje, anotar uma dúvida para a consulta ou preparar o resumo. É só perguntar.`,a:[['O que falta hoje','#inicio'],['Preparar o resumo','resumo']]};
-  return {h:`Essa eu ainda não sei responder. Posso ajudar a <b>organizar seus registros</b>, <b>anotar uma dúvida para a consulta</b> e <b>preparar o resumo</b>. Não faço diagnóstico nem indico doses. <b>Se for urgente, ligue 192 (SAMU).</b>`,a:[['Preparar o resumo','resumo'],['Ver minha rotina','#inicio']]};
+  return aiSingle(q);
 }
 const aiSug=()=>{const pp=(S.sups||[]).find(x=>isPep(x));if(pp)return ['O que é o '+baseName(pp.name)+'?','Como reconstituir com segurança?','Como fazer o rodízio dos locais?','Preparar resumo da consulta','O que ajuda com enjoo?','Posso aumentar minha dose?'];
   if(!hasSlimOrPep())return ['Hábitos para '+(MAIN_T[habGoal()]||'dormir melhor'),'Organizar meus registros','Como está minha constância?','Preparar resumo da consulta','Como importo meu protocolo?'];
@@ -6919,7 +6959,7 @@ function bugSheet(kind){const idea=kind==='ideia',now=new Date(),hr=pad(now.getH
 R.perfil=()=>{
   const o=O(),devs=o.devs||[];
   return `${header('Meu perfil',FEAT.sensores?'Conta, fontes, profissionais e privacidade':'Conta, profissionais e privacidade')}
-<section class="card pcard">${svgMountLines(false)}<div class="row" style="align-items:flex-start"><button id="avedit" aria-label="Trocar foto de perfil" style="border:0;background:none;padding:0;position:relative">${portrait(S.name||'Você',avatarSrc(),56,true)}</button><div style="flex:1;min-width:0"><div class="row" style="gap:8px;align-items:center;flex-wrap:wrap"><b style="font-size:19px">${esc(S.name||'Você')}</b><span class="pill" style="padding:3px 9px;font-size:11.5px">${FEAT.piloto?'Piloto':pro()?'Plus':'Gratuito'}</span><button class="link" id="nmed" style="margin-left:auto;min-height:28px;font-size:13.5px;padding:0">Editar</button></div><div class="sub" style="margin-top:3px">${bodyOk()?age()+' anos · '+o.hcm+' cm'+(o.goals.includes('peso')&&o.goal>0?' · meta '+br(o.goal,1)+' kg':'')+' · ':''}<button class="link" id="bodyP" style="min-height:28px;font-size:13.5px;padding:0;color:var(--ink);font-weight:500">${bodyOk()?'Editar dados ›':'Sobre você (para metas de nutrição) ›'}</button></div></div></div>
+<section class="card pcard">${svgMountLines(false)}<div class="row" style="align-items:flex-start"><button id="avedit" aria-label="Trocar foto de perfil" style="border:0;background:none;padding:0;position:relative">${portrait(S.name||'Você',avatarSrc(),56,true)}</button><div style="flex:1;min-width:0"><div class="row" style="gap:8px;align-items:center;flex-wrap:wrap"><b style="font-size:19px">${esc(S.name||'Você')}</b><span class="pill" style="padding:3px 9px;font-size:11.5px">${FEAT.piloto?'Piloto':pro()?'Plus':'Gratuito'}</span><button class="link" id="nmed" style="margin:-8px 0 -8px auto;min-height:44px;min-width:44px;font-size:13.5px;padding:0 6px;display:inline-flex;align-items:center;justify-content:center">Editar</button></div><div class="sub" style="margin-top:3px">${bodyOk()?age()+' anos · '+o.hcm+' cm'+(o.goals.includes('peso')&&o.goal>0?' · meta '+br(o.goal,1)+' kg':'')+' · ':''}<button class="link" id="bodyP" style="min-height:28px;font-size:13.5px;padding:0;color:var(--ink);font-weight:500">${bodyOk()?'Editar dados ›':'Sobre você (para metas de nutrição) ›'}</button></div></div></div>
 ${FEAT.piloto?'<div class="sub">Versão de teste: todas as funções estão liberadas, sem cobrança.</div>':pro()?'':'<button class="btn bl" id="upg2" style="flex:none">Conhecer o Vyta Plus</button>'}</section>
 ${accCard()}
 ${FEAT.piloto?'':`<a href="#convite" class="card" style="flex-direction:row;align-items:center;gap:12px;text-decoration:none;color:var(--ink)"><span class="tic" style="background:var(--lime);color:var(--lime-ink)">${ic('user',18)}</span><div style="flex:1"><b>Convide amigos</b><div class="sub">${S.inv.founder?'Membro fundador · ':''}${invMonths()?`${invMonths()} ${invMonths()===1?'mês':'meses'} de Plus guardados`:'1 mês de Plus por amigo ativo'}</div></div>${ic('chev',16)}</a>`}
