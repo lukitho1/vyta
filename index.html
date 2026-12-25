@@ -1183,7 +1183,42 @@ nav.tabs a[href="#ia"].on .ti{border:2px solid #C9E879;background:radial-gradien
 .cst-p{background:#112B24;color:#C9E879;border-color:#0B1F1B}
 .cst-plus{border-color:#0B1F1B}
 .cst-fw{background:#112B24;border-color:#0B1F1B}
-/* Evolução: dica com folha, métricas limão sobre montanhas, check-in aberto, blocos abertos e resumo destaque */
+/* Evolução: carrossel visual de metas (CSS puro, 100% offline), dica com folha, métricas limão sobre montanhas */
+.gcar-wrap{width:100%;max-width:100%;overflow:hidden;display:flex;flex-direction:column;gap:4px}
+.gcar-track{display:flex;align-items:stretch;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:11%;padding:6px 11% 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.gcar-track::-webkit-scrollbar{display:none}
+.gcar-card{position:relative;overflow:hidden;flex:0 0 78%;scroll-snap-align:center;scroll-snap-stop:always;border-radius:20px;padding:18px 18px 16px;min-height:166px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;border:1px solid rgba(205,232,218,.12);box-shadow:0 6px 18px rgba(0,0,0,.22);transform:scale(.94);opacity:.72;transition:transform .24s ease,opacity .24s ease,border-color .24s ease,box-shadow .24s ease;color:#F2F5F1}
+.gcar-card.on{transform:scale(1);opacity:1;border-color:rgba(201,232,121,.34);box-shadow:0 12px 26px rgba(0,0,0,.32)}
+.gcar-card>*{position:relative;z-index:1}
+.gcar-card::before,.gcar-card::after{content:"";position:absolute;pointer-events:none;z-index:0}
+.gcar-c-weight{background:radial-gradient(110% 90% at 92% 8%,rgba(34,76,62,.58),rgba(17,28,25,.96) 62%,#0E1715 100%)}
+.gcar-c-weight::before{width:150px;height:150px;right:-42px;top:-48px;border-radius:50%;border:1px solid rgba(205,232,218,.11);box-shadow:0 0 0 22px rgba(205,232,218,.03)}
+.gcar-c-weight::after{width:92px;height:92px;right:-12px;top:-18px;border-radius:50%;border:1px solid rgba(201,232,121,.12)}
+.gcar-c-week{background:linear-gradient(148deg,#152420 0%,#0E1917 55%,#122821 100%)}
+.gcar-c-week::before{inset:0;background:repeating-linear-gradient(-38deg,transparent 0 18px,rgba(205,232,218,.035) 18px 19px)}
+.gcar-c-week::after{width:120px;height:120px;right:-36px;bottom:-44px;border-radius:28px;transform:rotate(24deg);border:1px solid rgba(201,232,121,.1);background:rgba(201,232,121,.03)}
+.gcar-c-streak{background:radial-gradient(100% 90% at 88% 18%,rgba(28,68,54,.62),#111C1A 68%,#0C1412 100%)}
+.gcar-c-streak::before{width:136px;height:136px;right:-28px;top:-22px;border-radius:50%;border:1.5px dashed rgba(205,232,218,.12)}
+.gcar-c-streak::after{width:68px;height:68px;right:6px;top:12px;border-radius:50%;background:radial-gradient(circle,rgba(201,232,121,.12),transparent 70%)}
+.gcar-c-level{background:linear-gradient(152deg,#122922 0%,#0F1B18 56%,#172420 100%)}
+.gcar-c-level::before{width:116px;height:116px;right:-22px;top:-26px;border-radius:20px;transform:rotate(45deg);border:1px solid rgba(201,232,121,.13);background:rgba(201,232,121,.03)}
+.gcar-c-level::after{width:76px;height:76px;right:2px;top:-4px;border-radius:14px;transform:rotate(45deg);border:1px solid rgba(205,232,218,.08)}
+.gcar-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.gcar-k{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#A7C1B5}
+.gcar-k svg{color:#C9E879;flex:none}
+.gcar-pill{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:rgba(205,232,218,.09);border:1px solid rgba(205,232,218,.14);color:#DCE7D8;white-space:nowrap}
+.gcar-val{font-family:Manrope,Inter,sans-serif;font-size:28px;font-weight:800;line-height:1.1;letter-spacing:-.02em;color:#F7F5EF;font-variant-numeric:tabular-nums}
+.gcar-sub{font-size:13px;color:#A7C1B5;line-height:1.35}
+.gcar-act{align-self:flex-start;min-height:44px;padding:0 12px;margin:-4px 0 -6px -12px;border:0;background:none;color:#C9E879;font-size:13.5px;font-weight:700;display:inline-flex;align-items:center;gap:5px}
+.gcar-bar{display:flex;flex-direction:column;gap:6px;margin-top:auto}
+.gcar-tr{height:4px;border-radius:99px;background:rgba(247,245,239,.12);overflow:hidden}
+.gcar-tr i{display:block;height:100%;border-radius:99px;background:#C9E879;transition:width .35s ease}
+.gcar-dots{display:flex;justify-content:center;align-items:center;gap:0;margin-top:-2px}
+.gcar-dot{min-width:44px;min-height:44px;border:0;background:none;padding:0;display:inline-flex;align-items:center;justify-content:center}
+.gcar-dot i{display:block;width:7px;height:7px;border-radius:99px;background:rgba(205,232,218,.28);transition:width .2s ease,background .2s ease}
+.gcar-dot.on i{width:20px;background:#C9E879}
+@media(min-width:600px){.gcar-track{scroll-padding-inline:18%;padding:6px 18% 8px;gap:12px}.gcar-card{flex:0 0 64%}}
+@media(prefers-reduced-motion:reduce){.gcar-card,.gcar-tr i,.gcar-dot i{transition:none}}
 .subn{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:16px;background:var(--card);border:1px solid var(--line);font-size:13.5px;line-height:1.45;color:#D6E4DD}
 .subn svg{color:#C9E879;flex:none;margin-top:2px}.subn b{color:#C9E879}
 .dsum{position:relative;overflow:hidden}
@@ -7070,7 +7105,7 @@ ${ACC&&!DEMO?'':`<button class="setr" id="rzRow"><span class="tic" style="color:
 ${DEMO?'':`<button class="setr" id="demoP"><span class="tic">${ic('play',18)}</span><span class="setr-t"><b>Ver o app com dados de exemplo</b><span class="sub">Não mexe nos seus registros</span></span>${ic('chev',16)}</button>`}
 <button class="setr" id="replan"><span class="tic">${ic('list',18)}</span><span class="setr-t"><b>Refazer o cadastro inicial</b><span class="sub">Atualiza objetivos e preferências; seu histórico não é apagado</span></span>${ic('chev',16)}</button>
 </section>
-<p class="demo">O Vyta apoia o acompanhamento e não substitui a orientação de profissionais de saúde.<br><span style="opacity:.72;font-size:12px">Versão vyta-v32</span></p>`;
+<p class="demo">O Vyta apoia o acompanhamento e não substitui a orientação de profissionais de saúde.<br><span style="opacity:.72;font-size:12px">Versão vyta-v33</span></p>`;
 };
 /* Perfil enxuto (21/12, refino): notificações e privacidade abrem em janelas, no estilo de Ajustes do iPhone. */
 function notifSheet(){
@@ -7408,6 +7443,42 @@ R.progresso=()=>{
   const gl=(o.goals||[]).concat(o.main?[o.main]:[]),slim=gl.some(k=>['peso','meta','metab'].includes(k))||S.habits.some(h=>h.hid==='p_pesar');
   const massa=S.habits.some(h=>['a_agenda','a_cargas'].includes(h.hid)),plat=gl.includes('peso');
   const bodyAuto=slim||massa||!!S.rx||S.weights.length>0||(S.photos||[]).length>0||pesoOn(),bodyOn=S.bodyTrack===true||(S.bodyTrack!==false&&bodyAuto);
+  const goalsCar=(()=>{
+    const A=activeDays(),r=rdN(),wkDays=Array.from({length:7},(_,i)=>ymd(addDays(today(),-i))).filter(d=>A.has(d)).length;
+    const wkPct=Math.round(wkDays/7*100);
+    const nextM=[7,14,21,30,60,90,180,365].find(m=>m>r)||(r+30),stPct=Math.min(100,Math.round(r/nextM*100));
+    const pts=points(),lvObj=levelOf(pts),curMin=LEVELS[lvObj.i][1],nxtMin=lvObj.next?lvObj.next[1]:curMin;
+    const lvPct=lvObj.next?Math.max(0,Math.min(100,Math.round((pts-curMin)/(nxtMin-curMin)*100))):100;
+    const tgt=pesoOn()&&o.goal>0?o.goal:(!pesoOn()&&o.goalF>0?o.goalF:0);
+    let wPct=0,wMain='',wPill='',wSub='',wAct='';
+    if(!bodyOn){
+      wMain='Oculto';wPill='Privado';wSub='Valores ocultos pela sua preferência de privacidade.';
+      wAct=`<button type="button" class="gcar-act" data-gcact="bodyOn">Mostrar peso e medidas${ic('chev',14)}</button>`;
+    }else if(lw&&tgt>0){
+      const base=fw?fw.kg:lw.kg;
+      if(base>tgt)wPct=Math.max(0,Math.min(100,Math.round((base-lw.kg)/(base-tgt)*100)));
+      else if(base<tgt)wPct=Math.max(0,Math.min(100,Math.round((lw.kg-base)/(tgt-base)*100)));
+      else wPct=Math.abs(lw.kg-tgt)<0.05?100:0;
+      const rem=Math.round(Math.abs(lw.kg-tgt)*10)/10;
+      wMain=br(lw.kg,1)+' kg';wPill='Meta '+br(tgt,1)+' kg';
+      wSub=rem<0.1?'Meta atingida':`${wPct}% · faltam ${br(rem,1)} kg`;
+    }else if(lw){
+      wMain=br(lw.kg,1)+' kg';wPill='Sem meta';wSub='Defina uma meta para acompanhar o avanço.';
+      wAct=`<button type="button" class="gcar-act" data-gcact="meta">Definir meta de peso${ic('chev',14)}</button>`;
+    }else{
+      wMain='Sem registro';wPill=tgt>0?'Meta '+br(tgt,1)+' kg':'Opcional';wSub='Registre seu peso para ver a barra de progresso.';
+      wAct=`<button type="button" class="gcar-act" data-gcact="weight">Registrar peso${ic('chev',14)}</button>`;
+    }
+    const cards=[
+      {id:'goal-card-weight',cls:'gcar-c-weight',lbl:'Peso',ic:'chart',pill:wPill,val:wMain,sub:wSub,act:wAct,pct:bodyOn?wPct:0},
+      {id:'goal-card-week',cls:'gcar-c-week',lbl:'Constância na semana',ic:'cal',pill:wkPct+'%',val:`${wkDays} de 7 dias`,sub:wkDays>=5?'Ritmo firme nos últimos 7 dias':wkDays>0?'Cada dia marcado fortalece a rotina':'Marque o primeiro item em Hoje',pct:wkPct},
+      {id:'goal-card-streak',cls:'gcar-c-streak',lbl:'Sequência atual',ic:'bolt',pill:`Marco ${nextM}d`,val:`${r} ${r===1?'dia':'dias'}`,sub:r>0?`Próximo marco: ${nextM} dias seguidos`:'Um item hoje inicia sua sequência',pct:stPct},
+      {id:'goal-card-level',cls:'gcar-c-level',lbl:'Nível e pontos',ic:'award',pill:`${pts} pts`,val:lvObj.name,sub:lvObj.next?`Faltam ${nxtMin-pts} pts para ${lvObj.next[0]}`:'Nível máximo alcançado',pct:lvPct}
+    ];
+    return `<section class="gcar-wrap" aria-label="Metas em destaque" data-testid="goals-carousel">
+<div class="gcar-track" id="gcarTrack">${cards.map((c,i)=>`<article class="gcar-card ${c.cls}${i===0?' on':''}" data-testid="${c.id}" data-gi="${i}"><div class="gcar-top"><span class="gcar-k">${ic(c.ic,14)}${c.lbl}</span><span class="gcar-pill">${esc(c.pill)}</span></div><div><div class="gcar-val">${esc(c.val)}</div><div class="gcar-sub">${esc(c.sub)}</div>${c.act||''}</div><div class="gcar-bar"><div class="gcar-tr" aria-hidden="true"><i style="width:${c.pct}%"></i></div></div></article>`).join('')}</div>
+<div class="gcar-dots" id="gcarDots" role="tablist" aria-label="Escolher cartão de meta">${cards.map((c,i)=>`<button type="button" class="gcar-dot${i===0?' on':''}" data-gdot="${i}" aria-label="Ver ${esc(c.lbl)}" aria-current="${i===0?'true':'false'}"><i aria-hidden="true"></i></button>`).join('')}</div></section>`;
+  })();
   const discSum=(()=>{const r=rdN(),A=activeDays(),n=Array.from({length:14},(_,i)=>ymd(addDays(today(),i-13))).filter(d=>A.has(d)).length,a7=Math.round(avg(Array.from({length:7},(_,i)=>dayPct(ymd(addDays(today(),i-6))))));
     if(!n)return `<section class="card dsum" aria-label="Disciplina e constância">${svgMountLines(false)}<h2 style="font-size:18px">Disciplina e constância</h2><div class="sub">Sua sequência aparece aqui a partir do primeiro item marcado em Hoje. Disciplina é voltar, não ser perfeito.</div></section>`;
     return `<section class="card dsum" aria-label="Disciplina e constância">${svgMountLines(false)}<div class="between"><h2 style="font-size:18px">Disciplina e constância</h2>${simple?'':`<a href="#conquistas" class="link" style="text-decoration:none;font-size:14px;display:inline-flex;align-items:center;gap:5px;min-height:36px">${ic('award',15)}Conquistas</a>`}</div>
@@ -7425,6 +7496,7 @@ ${(()=>{if(!lw)return '';const m=pesoOn()&&o.goal>0?metaPrev(lw.kg,o.goal,Math.m
 ${m1?`<div class="grid3" style="text-align:center">${[['Cintura','cint'],['Quadril','quad'],['Braço','braco']].map(([l,k])=>`<div style="background:var(--bg);border-radius:12px;padding:10px"><b style="font-size:18px">${m1[k]?br(m1[k],1):'—'}</b><div class="sub">${l}${delta(m0,m1,k)}</div></div>`).join('')}</div><div class="list" style="margin-top:2px">${ms.map((m,i)=>Object.assign({},m,{_i:i})).sort((a,b)=>a.date<b.date?1:-1).slice(0,6).map(m=>{const parts=[m.cint?'Cint. '+br(m.cint,1):'',m.quad?'Quad. '+br(m.quad,1):'',m.braco?'Braço '+br(m.braco,1):''].filter(Boolean).join(' · ');return `<button class="between" data-mi="${m._i}" style="font-size:14px;width:100%;border:0;background:none;padding:6px 0;min-height:44px;color:var(--ink);text-align:left;gap:8px"><span>${fmtD(m.date)}</span><span style="font-weight:700;display:inline-flex;align-items:center;gap:6px;color:var(--pri);text-align:right">${esc(parts)} cm${ic('pen',14)}</span></button>`}).join('')}</div><div class="sub">Registrou errado? Toque em uma medida para editar ou apagar.</div>`:'<div class="sub">Cintura, quadril e braço em centímetros.</div>'}</section>`}${simple&&S.bodyTrack!==true?'':`<section class="card"><div class="between"><h2 style="font-size:17px">Fotos de evolução</h2><label class="btn b2" data-testid="btn-adicionar-foto" style="flex:none;min-height:44px;font-size:14px">${ic('cam',18)}Adicionar<input type="file" accept="image/*" id="ph" data-testid="input-foto" hidden></label></div>
 ${ph.length?`<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">${ph.map((x,i)=>`<button type="button" data-phdel="${i}" aria-label="${x.pinned?'Foto inicial fixada, ':''}Ver, fixar ou apagar foto de ${fmtD(x.date)}" style="position:relative;border:0;background:none;padding:0;margin:0;color:inherit;text-align:center;cursor:pointer;display:flex;flex-direction:column;gap:4px">${x.pinned?`<span aria-hidden="true" title="Foto inicial fixada" style="position:absolute;top:6px;left:6px;width:24px;height:24px;border-radius:12px;background:rgba(11,31,27,.84);border:1px solid rgba(201,232,121,.55);color:#C9E879;display:grid;place-items:center">${ic('pin',13)}</span>`:''}<img src="${x.src}" alt="Foto de ${fmtD(x.date)}" style="width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:12px"><span class="sub" style="font-size:12px">${x.pinned?'Inicial · ':''}${fmtD(x.date)}</span></button>`).join('')}</div>${ph.length>=2?`<button type="button" class="btn b3" id="phCmp" data-testid="btn-antes-depois" style="flex:none;min-height:44px;font-size:14px">Ver antes e depois</button>`:''}<div class="sub">Toque em uma foto para fixar como inicial ou apagar. Limite de 8 fotos neste aparelho.</div>`:'<div class="sub">Tire fotos de frente e de lado, com a mesma luz, a cada 4 semanas. Elas ficam só neste aparelho.</div>'}</section>`}`:'';
   return `${header('Minha evolução','Período: últimos 14 dias')}${segnav('progresso')}
+${goalsCar}
 <div class="subn" role="note">${ic('leaf',16)}<span><b>Efeitos subtrativos.</b> Muitas melhoras vêm primeiro de ajustar o sono e os horários e de tirar excessos, antes de somar itens novos.</span></div>${tabHint('progresso')}
 ${discSum}
 ${ciEvo()}
@@ -7440,6 +7512,16 @@ ${bodyCard}
 ${simple?`<section class="card" style="gap:10px"><b>Quer acompanhar mais coisas?</b><div class="sub">No acompanhamento detalhado, esta tela mostra também sintomas, medidas, fotos${S.rx?' e o nível estimado do medicamento':''}. Os exames ficam em Meu Protocolo.</div><button class="btn bl" id="goDet" style="flex:none">Ativar acompanhamento detalhado</button><button class="btn b3" id="toolsE" style="flex:none">${ic('list',16)}Ver todas as ferramentas</button></section>`:`<button class="btn b3" id="toolsE" style="flex:none;min-height:48px">${ic('list',16)}Ver todas as ferramentas</button>`}`;
 };
 M.progresso=()=>{on('rep',report);on('bodyOn',()=>{S.bodyTrack=true;save();route();toast('Peso, medidas e fotos ativados')});on('bodyOff',()=>{S.bodyTrack=false;save();route();toast('Ocultos. Dá para ativar de novo no fim da Evolução.')});on('ciEvo',checkinSheet);on('meta',metaSheet);on('pw',weightSheet);on('sint',symptomSheet);on('plat',plateauSheet);on('mm',measureSheet);on('phCmp',photoCompareSheet);V.querySelectorAll('[data-wi]').forEach(b=>b.addEventListener('click',()=>weightEditSheet(+b.dataset.wi)));V.querySelectorAll('[data-si]').forEach(b=>b.addEventListener('click',()=>symptomEditSheet(+b.dataset.si)));V.querySelectorAll('[data-mi]').forEach(b=>b.addEventListener('click',()=>measureEditSheet(+b.dataset.mi)));V.querySelectorAll('[data-phdel]').forEach(b=>b.addEventListener('click',()=>photoDelSheet(+b.dataset.phdel)));const p=document.getElementById('ph');if(p)p.addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)addPhoto(f)});
+  const trk=document.getElementById('gcarTrack'),dts=document.getElementById('gcarDots');
+  if(trk&&dts){const cds=[...trk.querySelectorAll('[data-gi]')],dbs=[...dts.querySelectorAll('[data-gdot]')];let raf=0;
+    const setActive=idx=>{cds.forEach((c,k)=>c.classList.toggle('on',k===idx));dbs.forEach((b,k)=>{b.classList.toggle('on',k===idx);b.setAttribute('aria-current',String(k===idx))})};
+    const centerIdx=()=>{const mid=trk.scrollLeft+trk.clientWidth/2;let best=0,bd=1e9;cds.forEach((c,k)=>{const d=Math.abs((c.offsetLeft+c.offsetWidth/2)-mid);if(d<bd){bd=d;best=k}});return best};
+    const goTo=idx=>{const c=cds[idx];if(!c)return;trk.scrollTo({left:c.offsetLeft-(trk.clientWidth-c.offsetWidth)/2,behavior:'smooth'});setActive(idx)};
+    trk.addEventListener('scroll',()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;setActive(centerIdx())})},{passive:true});
+    dbs.forEach(b=>b.addEventListener('click',()=>goTo(+b.dataset.gdot)));
+    cds.forEach(c=>c.addEventListener('click',e=>{if(e.target.closest('button'))return;const idx=+c.dataset.gi;if(idx!==centerIdx())goTo(idx)}));
+    trk.querySelectorAll('[data-gcact]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.gcact;if(k==='weight')weightSheet();else if(k==='meta')metaSheet();else if(k==='bodyOn'){S.bodyTrack=true;save();route();toast('Peso, medidas e fotos ativados')}}));
+  }
   on('goDet',()=>{S.modo='detalhado';save();route();toast('Acompanhamento detalhado ativado')});on('toolsE',toolsSheet)};
 
 /* Primeira entrada (21/12, refino): no lugar do destaque no primeiro círculo, 2 passos curtos com "Pular". Sem protocolo,
