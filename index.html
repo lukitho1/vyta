@@ -856,7 +856,8 @@ main.ox::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-g
 .ox-ri .tm{min-width:48px;font-size:13px;font-weight:800;color:#C9E879;font-variant-numeric:tabular-nums}
 .ox-ri .nm{flex:1;min-width:0;font-size:15px;font-weight:600;line-height:1.3}
 .ox-ri .nm small{display:block;font-size:12.5px;color:#C3D5CA;font-weight:500}
-.ox-ri.off .nm,.ox-ri.off .tm{opacity:.42;text-decoration:line-through}
+.ox-ri.off .ox-rnm,.ox-ri.off .tm{opacity:.42;text-decoration:line-through}
+.ox-ri.off .nm small{opacity:.78;text-decoration:none}
 /* Tela 01 (abertura, ainda sem conta): celular com o vídeo real do app */
 .ox1{width:100%;max-width:420px;margin:auto 0;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
 .ox1-wm{font-family:Manrope,sans-serif;font-weight:800;font-size:30px;letter-spacing:-.055em;color:#F7F5EF;line-height:1}
@@ -1362,7 +1363,7 @@ const ic=(n,s=22)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="${
 
 function fresh(){return {v:2,sdMig:1,soundOff:false,stage:'welcome',step:0,name:'',
   ob:{goals:[],devs:[],sups:[],phase:'',med:'',form:'',conc:'',dose:null,day:null,hour:20,diff:'',sex:'',birth:'',hcm:null,kg:null,start:'',startKg:null,goal:null,pace:0.5,act:'',why:[],notif:false,units:'m',main:'',sleepIssue:[],bed:23,wake:7,enerWhen:'',enerCause:[],ativDays:3,ativKind:[],marks:[],habits:[]},
-  plan:null,sub:null,rx:null,apps:[],weights:[],water:{},meals:{},workouts:{},symptoms:[],lessons:{},measures:[],photos:[],plateau:{},consent:{terms:false,health:false,news:false,date:''},sups:[],supLog:{},habits:[],habLog:{},reports:[],ch:[],follow:[],saved:[],liked:[],hidden:[],blocked:[],myPosts:[],role:'user',verif:null,ref:null,bio:{sono:{},fc:{},passos:{},hrv:{}},chat:[],log:[],questions:[],aiContext:{text:'',updatedAt:''},meu:{titulo:'',objetivo:'',desde:''},exams:[],pros:[],theme:'auto'}}
+  plan:null,sub:null,rx:null,apps:[],weights:[],water:{},meals:{},workouts:{},symptoms:[],lessons:{},measures:[],photos:[],plateau:{},consent:{terms:false,health:false,news:false,date:''},sups:[],supLog:{},habits:[],habLog:{},habHist:{},siteNames:{},reports:[],ch:[],follow:[],saved:[],liked:[],hidden:[],blocked:[],myPosts:[],role:'user',verif:null,ref:null,bio:{sono:{},fc:{},passos:{},hrv:{}},chat:[],log:[],questions:[],aiContext:{text:'',updatedAt:''},meu:{titulo:'',objetivo:'',desde:''},exams:[],pros:[],theme:'auto'}}
 let S;try{LAST_JS=KEY?STORE.getItem(KEY)||'':'';S=LAST_JS?JSON.parse(LAST_JS):null}catch(e){S=null}
 if(!S||S.v!==2)S=fresh();
 const DEMO_NEW=DEMO&&S.stage!=='app';
@@ -1371,7 +1372,7 @@ S.soundOff=S.soundOff===true;if(S.name)S.name=nmFix(S.name);
 S.measures=S.measures||[];S.photos=S.photos||[];S.plateau=S.plateau||{};
 /* Histórico da Vyta AI: tudo o que a pessoa conta fica guardado para o resumo da consulta (não é apagado com "Limpar conversa"). */
 S.log=S.log||[];S.questions=S.questions||[];S.aiContext=S.aiContext&&typeof S.aiContext==='object'?{text:String(S.aiContext.text||''),updatedAt:String(S.aiContext.updatedAt||'')}:{text:'',updatedAt:''};
-S.meu=S.meu||{titulo:'',objetivo:'',desde:''};S.exams=S.exams||[];S.habits=S.habits||[];S.habLog=S.habLog||{};S.removedSups=S.removedSups||[];S.removedHabs=S.removedHabs||[];S.reports=S.reports||[];S.ch=S.ch||[];S.follow=S.follow||[];S.saved=S.saved||[];S.liked=S.liked||[];S.hidden=S.hidden||[];S.blocked=S.blocked||[];S.myPosts=S.myPosts||[];S.role=S.role||'user';S.clubs=S.clubs||[];S.myClub=S.myClub||{on:0,price:5.9,sim:100};S.inv=S.inv||{friends:[],founder:true};S.inv.friends=S.inv.friends||[];S.duo=S.duo||{};S.dayLog=S.dayLog||{};S.track=S.track||'itens';
+S.meu=S.meu||{titulo:'',objetivo:'',desde:''};S.exams=S.exams||[];S.habits=S.habits||[];S.habLog=S.habLog||{};S.habHist=S.habHist||{};S.siteNames=S.siteNames||{};S.removedSups=S.removedSups||[];S.removedHabs=S.removedHabs||[];S.reports=S.reports||[];S.ch=S.ch||[];S.follow=S.follow||[];S.saved=S.saved||[];S.liked=S.liked||[];S.hidden=S.hidden||[];S.blocked=S.blocked||[];S.myPosts=S.myPosts||[];S.role=S.role||'user';S.clubs=S.clubs||[];S.myClub=S.myClub||{on:0,price:5.9,sim:100};S.inv=S.inv||{friends:[],founder:true};S.inv.friends=S.inv.friends||[];S.duo=S.duo||{};S.dayLog=S.dayLog||{};S.track=S.track||'itens';
 S.siteLog=S.siteLog||{};S.checkin=S.checkin||{};S.tone=S.tone==='leve'?'leve':'firme';S.com=S.com||{likes:[],votes:{},mine:[],dec:{},reps:[],blk:[],hid:[],removed:[]};(S.com.mine||[]).forEach(m=>{if(m.st==='analise')m.st='ok'});S.snooze=Object.fromEntries(Object.entries(S.snooze||{}).filter(([k,v])=>v&&v.d>=ymd(new Date())));
 (S.habits||[]).forEach(h=>{if(!h)return;const hr=+String(h.time||'08:00').slice(0,2);if(h.hid==='e_sol'&&hr>=12&&h.name==='Banho de sol pela manhã')h.name='Banho de sol ao acordar';if(h.hid==='s_sol'&&hr>=12&&h.name==='Luz do sol pela manhã')h.name='Luz do sol ao acordar'});
 }
@@ -1503,7 +1504,7 @@ const FOCO_T={trat:'Meu tratamento com receita',sup:'Vitaminas e suplementos',pe
 const FOCOS=()=>{const g=GOALS.slice(),i=g.findIndex(x=>x[0]==='trat');g.splice(i+1,0,['pep','Meus peptídeos','syr']);return g};
 const pepGroups=()=>KB.cats.filter(c=>c.id!=='insumos'&&c.id!=='outros').map(c=>[c.nome,KBI.filter(p=>p.cat===c.id&&p.slug!=='tirzepatida').map(p=>p.nome)]).filter(g=>g[1].length);
 const pepList=()=>{const o=O();return [...(o.peps||[]),...((o.pepOther||'').trim()?[o.pepOther.trim()]:[])]};
-const pepCfg=n=>{const o=O();o.pepCfg=o.pepCfg||{};return o.pepCfg[n]||(o.pepCfg[n]={dose:'',f:'todo',day:null,hour:8})};
+const pepCfg=n=>{const o=O();o.pepCfg=o.pepCfg||{};if(!o.pepCfg[n]){const ex=(S.sups||[]).find(x=>isPep(x)&&sameItem(x.name,n));if(ex){const tm=(ex.times&&ex.times[0])||supAt(ex)||'08:00',hr=Math.max(0,Math.min(23,+String(tm).slice(0,2)||8)),ds=ex.days||[0,1,2,3,4,5,6],f=ds.length===1?'sem':(ds.length===5&&!ds.includes(0)&&!ds.includes(6))?'util':'todo';o.pepCfg[n]={dose:String(ex.amount||''),f,day:ds.length===1?ds[0]:null,hour:hr}}else o.pepCfg[n]={dose:'',f:'todo',day:null,hour:8}}return o.pepCfg[n]};
 const pepDays=c=>c.f==='todo'?[0,1,2,3,4,5,6]:c.f==='util'?[1,2,3,4,5]:[c.day];
 const FOCO_S={pep:'Lembrete, a dose que você usa, frasco e rodízio de locais',trat:'Lembrete e histórico do remédio ou da aplicação',sup:'Um lembrete por turno, só com os nomes',peso:'Hábitos e peso, no seu ritmo',sono:'Hábitos para a noite e para o acordar',ener:'Água, pausas e movimento',ansi:'Pausas, respiração e descanso',ativ:'Movimento que cabe na semana',meta:'Hábitos e exames em dia',long:'Pequenos hábitos para o dia a dia'};
 const hPrev=()=>{const o=O(),hs=HABS.filter(h=>(o.habSel||[]).includes(h.id)).sort((a,b)=>habTime(a)<habTime(b)?-1:1);return hs.map(h=>`<div class="row" style="font-size:14px"><span class="pill" style="flex:none;min-width:54px;justify-content:center">${habTime(h)}</span><span>${esc(h.n)}</span></div>`).join('')||'<div class="sub">Nenhum hábito escolhido.</div>'};
@@ -1752,22 +1753,26 @@ const oxTurnoTxt={'manhã':'de manhã','tarde':'à tarde','noite':'à noite'};
 const oxKgMode=()=>['peso','forca'].includes(O().obj);
 const oxOpt=(pr,attr,t,s,i)=>`<button type="button" class="ox-opt" ${attr} aria-pressed="${pr}">${i?`<span class="oi" aria-hidden="true">${ic(i,20)}</span>`:''}<span>${t}${s?`<small>${s}</small>`:''}</span><span class="ox-ck" aria-hidden="true">${pr?ic('check',14):''}</span></button>`;
 /* Tela 05: peptídeos (só o nome que a pessoa já usa e a dose que ela anota, nunca sugestão) e tratamento com receita */
-const oxPepT=()=>pepList().length>0,oxTratT=()=>!!O().med;
-const oxPepMiss=()=>{const f=pepList().find(n=>pepCfg(n).f==='sem'&&pepCfg(n).day==null);return f?'Escolha o dia da semana de '+f+'.':''};
+const oxPepSaved=n=>(S.sups||[]).find(x=>isPep(x)&&sameItem(x.name,n));
+const oxPepSavedList=()=>(S.sups||[]).filter(isPep);
+const oxPepT=()=>pepList().length>0||oxPepSavedList().length>0,oxTratT=()=>!!O().med;
+const oxPepMiss=()=>{const f=pepList().find(n=>!oxPepSaved(n)&&pepCfg(n).f==='sem'&&pepCfg(n).day==null);return f?'Escolha o dia da semana de '+f+'.':''};
 const oxTratMiss=()=>{const o=O();if(!o.med)return 'Escolha o remédio.';if(o.med==='outro'&&!(o.medNm||'').trim())return 'Escreva o nome que está na receita.';if(!o.form)return 'Diga como ele vem.';if(o.form==='frasco'&&!(+o.conc>0))return 'Informe a concentração do frasco.';if(!o.freq)return 'Escolha a frequência.';if(o.freq==='sem'&&o.day==null)return 'Escolha o dia da semana.';if(o.freq==='dias'&&!(o.days||[]).length)return 'Escolha os dias.';return ''};
 const oxNeedPep=()=>{const o=O();return (o.uses||[]).includes('pep')&&!o.impPep},oxNeedRx=()=>{const o=O();return (o.uses||[]).includes('trat')&&!o.impRx};
 const oxUsoMiss=()=>{const p=oxNeedPep()&&oxPepT(),r=oxNeedRx()&&oxTratT();if(!p&&!r)return oxNeedPep()&&oxNeedRx()?'Marque um peptídeo ou o remédio, ou toque em Configurar depois.':oxNeedPep()?'Marque pelo menos um peptídeo, ou toque em Configurar depois.':'Escolha o remédio, ou toque em Configurar depois.';return (p&&oxPepMiss())||(r&&oxTratMiss())||''};
-const oxPepChip=n=>{const pr=(O().peps||[]).includes(n);return `<button type="button" class="ox-chip sm" data-pp="${esc(n)}" aria-pressed="${pr}">${pr?ic('check',14):''}${esc(n)}</button>`};
+const oxPepChip=n=>{const sv=oxPepSaved(n);if(sv)return `<button type="button" class="ox-chip sm" disabled aria-pressed="true" aria-label="${esc(n)}, já está na sua rotina">${ic('check',14)}${esc(n)} · na rotina</button>`;const pr=(O().peps||[]).includes(n);return `<button type="button" class="ox-chip sm" data-pp="${esc(n)}" aria-pressed="${pr}">${pr?ic('check',14):''}${esc(n)}</button>`};
 function oxPepRes(){const qy=(O().pepQ||'').trim();if(qy.length<2)return '';const k=normN(qy),ns=pepGroups().flatMap(g=>g[1]).filter(n=>normN(n).includes(k)).slice(0,8);
   return ns.map(oxPepChip).join('')+(ns.some(n=>normN(n)===k)?'':`<button type="button" class="ox-chip sm" data-ppn="${esc(qy)}">${ic('plus',14)}Usar “${esc(qy)}”</button>`)}
-const oxPepCard=n=>{const c=pepCfg(n);return `<div class="ox-card"><div class="ox-card-h"><b>${esc(n)}</b><button type="button" class="ox-x" data-prm="${esc(n)}" aria-label="Tirar ${esc(n)}">${ic('x',18)}</button></div>
+const oxPepCard=n=>{const sv=oxPepSaved(n),c=pepCfg(n);
+  if(sv){const ts=sv.times&&sv.times.length?sv.times:[supAt(sv)];return `<div class="ox-card"><div class="ox-card-h"><b>${esc(sv.name)}</b><span class="pill" style="font-size:11.5px;padding:3px 9px">na rotina</span></div><div class="sub" style="font-size:13px">${esc(freqOf(sv)||'todo dia')} · ${esc(ts.join(' e '))}${amtOf(sv)?' · '+esc(amtOf(sv)):''}</div></div>`}
+  return `<div class="ox-card"><div class="ox-card-h"><b>${esc(n)}</b><button type="button" class="ox-x" data-prm="${esc(n)}" aria-label="Tirar ${esc(n)}">${ic('x',18)}</button></div>
 <div class="ox-chips">${[['todo','Todo dia'],['util','Seg a sex'],['sem','1x por semana']].map(([v,t])=>`<button type="button" class="ox-chip sm" data-pf="${esc(n)}|${v}" aria-pressed="${c.f===v}">${t}</button>`).join('')}</div>
 ${c.f==='sem'?`<div class="ox-chips">${WDs.map((d,i)=>`<button type="button" class="ox-chip sm" data-pw="${esc(n)}|${i}" aria-pressed="${c.day===i}">${d}</button>`).join('')}</div>`:''}
-<div class="grid2"><label class="f">Horário<select class="in" data-ph="${esc(n)}">${Array.from({length:24},(_,hh)=>`<option value="${hh}" ${c.hour===hh?'selected':''}>${pad(hh)}:00</option>`).join('')}</select></label><label class="f">Dose (opcional)<input class="in" data-pd="${esc(n)}" value="${esc(c.dose||'')}" placeholder="Como está na receita" autocomplete="off"></label></div></div>`};
-function oxPepHtml(){const o=O(),pl=pepList();
+<div class="grid2"><label class="f">Horário<select class="in" data-ph="${esc(n)}">${Array.from({length:24},(_,hh)=>`<option value="${hh}" ${c.hour===hh?'selected':''}>${pad(hh)}:00</option>`).join('')}</select></label><label class="f">Dose (opcional)<input class="in" data-pd="${esc(n)}" value="${esc(c.dose||'')}" placeholder="Dose anotada" autocomplete="off"></label></div></div>`};
+function oxPepHtml(){const o=O(),svList=oxPepSavedList(),pl=pepList().filter(n=>!oxPepSaved(n));
   return `<div class="ox-lbl">Seus peptídeos</div><label class="f">Buscar pelo nome<input class="in" id="oxPq" value="${esc(o.pepQ||'')}" placeholder="O nome que está no frasco" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></label><div class="ox-chips" id="oxPr">${oxPepRes()}</div>
 <button type="button" class="ox-lnk" id="oxPall" style="align-self:flex-start">${o.pepAll?'Esconder a lista completa':'Ver a lista completa'}</button>
-${o.pepAll?pepGroups().map(([g,ns])=>`<div class="ox-lbl" style="margin-top:0">${esc(g)}</div><div class="ox-chips">${ns.map(oxPepChip).join('')}</div>`).join(''):''}${pl.map(oxPepCard).join('')}`}
+${o.pepAll?pepGroups().map(([g,ns])=>`<div class="ox-lbl" style="margin-top:0">${esc(g)}</div><div class="ox-chips">${ns.map(oxPepChip).join('')}</div>`).join(''):''}${svList.map(x=>oxPepCard(x.name)).join('')}${pl.map(oxPepCard).join('')}`}
 function oxTratHtml(){const o=O(),ds=DOSES[o.med]||[],custom=typeof o.dose==='number'&&!ds.includes(o.dose),chp=(pr,a,t)=>`<button type="button" class="ox-chip sm" ${a} aria-pressed="${pr}">${t}</button>`;
   return `<div class="ox-lbl">Seu tratamento com receita</div><div class="ox-card"><div class="ox-chips">${MEDS.map(md=>chp(o.med===md[0],`data-med="${md[0]}"`,md[0]==='outro'?'Outro':md[1])).join('')}</div>
 ${o.med==='outro'?`<label class="f">Nome na receita<input class="in" id="oxMn" value="${esc(o.medNm||'')}" placeholder="O nome do remédio" autocomplete="off"></label>`:''}
@@ -1784,7 +1789,20 @@ function oxSupPick(st){const o=O(),have=new Set([...oxSupNames(),...(S.sups||[])
     const box=el.querySelector('#spl'),qi=el.querySelector('#spq'),okb=el.querySelector('#spok');
     const drawL=()=>{const k=normN(qi.value);box.innerHTML=all.map(([g,ns])=>{const f=ns.filter(n=>!k||normN(n+' '+(SUP_ALIAS[n]||'')).includes(k));return f.length?`<div><div class="lbl" style="color:var(--mut);margin-bottom:6px">${esc(g)}</div><div class="chips">${f.map(n=>`<button class="chip ${sel.has(n)?'on':''}" data-n="${esc(n)}" aria-pressed="${sel.has(n)}">${esc(n)}</button>`).join('')}</div></div>`:''}).join('')||'<div class="sub">Nada com esse nome na lista. Depois você pode digitar o nome em Meu Protocolo.</div>';okb.disabled=!sel.size;okb.textContent=sel.size?'Adicionar '+sel.size:'Adicionar'};
     qi.addEventListener('input',drawL);box.addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;const n=b.dataset.n;sel.has(n)?sel.delete(n):sel.add(n);drawL()});
-    okb.onclick=()=>{o.supX=[...(o.supX||[]),...sel];o.supNone=false;if(S.removedSups&&S.removedSups.length){const picked=new Set([...sel].flatMap(n=>[normN(n),normN(baseName(n))]));S.removedSups=S.removedSups.filter(r=>!picked.has(r))}save();close();oxBody(st)};drawL()})}
+    okb.onclick=()=>{
+      const qArr=o.supQ=o.supQ||[],xArr=o.supX=o.supX||[];
+      [...sel].forEach(n=>{
+        const q=OX_SUPS.find(z=>sameItem(z[2],n)||z[6].test(normN(baseName(n))));
+        if(q){if(!qArr.includes(q[2]))qArr.push(q[2])}
+        else if(!xArr.some(y=>sameItem(y,n)))xArr.push(n);
+      });
+      o.supNone=false;
+      if(S.removedSups&&S.removedSups.length){
+        const picked=new Set([...sel].flatMap(n=>{const q=OX_SUPS.find(z=>sameItem(z[2],n)||z[6].test(normN(baseName(n))));return [normN(n),normN(baseName(n)),...(q?[normN(q[2])]:[])]}));
+        S.removedSups=S.removedSups.filter(r=>!picked.has(r)&&!OX_SUPS.some(q=>picked.has(normN(q[2]))&&q[6].test(r)));
+      }
+      save();close();oxBody(st);
+    };drawL()})}
 const oxSupTime=n=>{const q=OX_SUPS.find(z=>z[2]===n);if(q){const at=oxSupAt(q)||supDefaultAt(q[3],n);return [at,turnoOf(at)]}const tu=isSleepSup(n)?'noite':'manhã',at=supDefaultAt(tu,n);return [at,tu]};
 const oxSupRows=()=>oxSupNames().map(n=>[n,...oxSupTime(n)]).sort((a,b)=>a[1]<b[1]?-1:1).map(([n,t])=>`<div><span>${esc(n)}</span><b>${t} <span style="font-weight:500;color:#C3D5CA">${horaPeriodoTxt(t)}</span></b></div>`).join('');
 /* Tela 08: o hábito de exemplo é o primeiro da trilha; sem objetivo, um copo de água ao acordar */
@@ -1798,13 +1816,15 @@ function oxDemoDo(e){OX.demo=1;const orb=document.getElementById('oxOrb'),hb=doc
   vyTone(e);oxFoot()}
 /* Tela 09: semana ilustrada: d = feito, m = em branco, o = parou */
 const oxWeek=(l,pat)=>`<div class="ox-wkr"><span>${l}</span>${pat.split(' ').map((c,i)=>`<i class="${c}" aria-hidden="true">${['S','T','Q','Q','S','S','D'][i]}</i>`).join('')}</div>`;
-/* Tela 10: régua de peso. Só grava o peso depois que a pessoa mexe na régua ou no + e −: nada fica salvo com valor de exemplo. */
+/* Tela 10: régua de peso. Só grava novo peso se a pessoa mexer na régua ou no + e −; ao refazer, já mostra o último peso e a meta salvos. */
 const RUL={min:35,max:200,step:.1,px:8};
-const oxRulVal=k=>{const o=O();if(k==='kg'){if(o.kgT&&o.kg>0)return o.kg;const lw=(S.weights||[]).filter(w=>w&&w.kg>0).sort((a,b)=>a.date<b.date?-1:1).pop();return lw?lw.kg:o.kg>0?o.kg:70}return o.goalT&&o.goalX>0?o.goalX:oxRulVal('kg')};
-const oxGoalTxt=()=>{const o=O();if(!o.kgT||!o.goalT)return '';const d=Math.round((o.goalX-o.kg)*10)/10;
+const oxSavedKg=()=>{const o=O();if(o.kgT&&o.kg>0)return o.kg;const lw=(S.weights||[]).filter(w=>w&&w.kg>0).sort((a,b)=>a.date<b.date?-1:1).pop();return lw?lw.kg:(S.setupDone&&o.kg>0?o.kg:null)};
+const oxSavedGoal=()=>{const o=O();if(o.goalT&&o.goalX>0)return o.goalX;if(o.obj==='peso'&&o.goalOn&&o.goal>0)return o.goal;if(o.obj==='forca'&&o.goalF>0)return o.goalF;return null};
+const oxRulVal=k=>{if(k==='kg')return oxSavedKg()||70;return oxSavedGoal()||oxRulVal('kg')};
+const oxGoalTxt=()=>{const o=O(),kv=o.kgT&&o.kg>0?o.kg:oxSavedKg(),gv=o.goalT&&o.goalX>0?o.goalX:oxSavedGoal();if(!(kv>0)||!(gv>0))return '';const d=Math.round((gv-kv)*10)/10;
   if(o.obj==='peso')return d<0?'Meta: '+br(-d,1)+' kg a menos':d===0?'Sem meta por enquanto':'Para emagrecer, a meta fica abaixo do peso de hoje';
   return d>0?'Meta: '+br(d,1)+' kg a mais':d<0?'Meta: '+br(-d,1)+' kg a menos':'Manter o peso de hoje'};
-const oxRuler=(k,label)=>{const o=O(),isSet=k==='kg'?o.kgT:o.goalT,v=oxRulVal(k);
+const oxRuler=(k,label)=>{const o=O(),isSet=k==='kg'?(!!o.kgT||oxSavedKg()!=null):(!!o.goalT||oxSavedGoal()!=null),v=oxRulVal(k);
   return `<div class="ox-card" style="gap:6px"><div class="ox-lbl" style="margin:0;text-align:center">${label}</div><div class="ox-num${isSet?'':' wait'}" id="oxN_${k}"><button type="button" class="ox-pm" data-pm="${k}|-1" aria-label="Diminuir 0,1 kg">${ic('minus',18)}</button><span><span id="oxV_${k}">${br(v,1)}</span> <small>kg</small></span><button type="button" class="ox-pm" data-pm="${k}|1" aria-label="Aumentar 0,1 kg">${ic('plus',18)}</button></div>
 <div class="ox-rw"><div class="ox-rul" id="oxR_${k}" tabindex="0" role="slider" aria-label="${label}, em quilos" aria-valuemin="${RUL.min}" aria-valuemax="${RUL.max}" aria-valuenow="${v}" aria-valuetext="${br(v,1)} kg"><div class="ox-rt"></div></div><span class="ox-rc" aria-hidden="true"></span></div>${isSet?'':'<p class="ox-note" style="text-align:center;margin:0">Arraste a régua ou use o + e o −</p>'}</div>`};
 const oxRulFrom=el=>{const v=RUL.min+Math.round(el.scrollLeft/RUL.px)*RUL.step;return Math.round(Math.min(RUL.max,Math.max(RUL.min,v))*10)/10};
@@ -1860,7 +1880,7 @@ function oxRot(){const o=O(),rows=[];
   const off=o.habOff||[];oxHabDef().forEach(id=>{if(hasHab(id))return;const hb=HABS.find(x=>x.id===id);if(hb){const ht=habTime(hb);rows.push({t:ht,n:habLabel(hb,ht),s:'hábito · '+daysTxt(daysOf(hb)),k:'hab',id,off:off.includes(id)})}});
   return rows.sort((a,b)=>a.t<b.t?-1:a.t>b.t?1:0)}
 const oxRotHtml=()=>{const rows=oxRot();if(!rows.length)return '<p class="ox-note">Sua rotina começa vazia. Você adiciona itens e hábitos em Meu Protocolo quando quiser.</p>';
-  return rows.map(r=>r.k==='hab'?`<button type="button" class="ox-ri${r.off?' off':''}" data-ho="${r.id}" aria-pressed="${!r.off}" aria-label="${esc(r.n)}, ${r.off?'fora da rotina. Toque para pôr de volta':'na rotina. Toque para tirar'}"><span class="tm">${r.t}</span><span class="nm">${esc(r.n)}<small>${r.off?'fora da rotina · toque para voltar':esc(r.s)}</small></span><span class="ox-ck" aria-hidden="true" style="${r.off?'':'background:#C9E879;border-color:#C9E879'}">${r.off?'':ic('check',14)}</span></button>`
+  return rows.map(r=>r.k==='hab'?`<button type="button" class="ox-ri${r.off?' off':''}" data-ho="${r.id}" aria-pressed="${!r.off}" aria-label="${esc(r.n)}, ${r.off?'fora da rotina. Toque para pôr de volta':'na rotina. Toque para tirar'}"><span class="tm">${r.t}</span><span class="nm"><span class="ox-rnm">${esc(r.n)}</span><small>${r.off?'fora da rotina · toque para voltar':esc(r.s)}</small></span><span class="ox-ck" aria-hidden="true" style="${r.off?'':'background:#C9E879;border-color:#C9E879'}">${r.off?'':ic('check',14)}</span></button>`
     :`<div class="ox-ri"><span class="tm">${r.t}</span><span class="nm">${esc(r.n)}<small>${esc(r.s)}</small></span></div>`).join('')};
 const oxRotCount=()=>{const rows=oxRot(),nh=rows.filter(r=>r.k==='hab'&&!r.off).length,ni=rows.filter(r=>r.k==='it').length;return [ni?ni+(ni===1?' item':' itens'):'',nh?nh+(nh===1?' hábito':' hábitos'):''].filter(Boolean).join(' · ')};
 
@@ -1881,7 +1901,7 @@ const OX_STEPS=[
 {id:'sup',show:()=>(O().uses||[]).length>0,q:'Algum destes faz parte do seu dia?',s:'Um toque marca e já organiza no horário de costume. Você ajusta depois.',
  r:()=>{const o=O(),rm=new Set(S.removedSups||[]);
   if(rm.size){o.supQ=(o.supQ||[]).filter(n=>!rm.has(normN(n)));o.supX=(o.supX||[]).filter(n=>!rm.has(normN(n)))}
-  const qs=o.supQ||[],xs=o.supX||[],ns=oxSupNames();
+  const qs=o.supQ||[],xs=(o.supX||[]).filter(n=>!OX_SUPS.some(q=>sameItem(q[2],n)||q[6].test(normN(baseName(n))))&&!findItem(n)),ns=oxSupNames();
   return `<div class="ox-chips">${OX_SUPS.map(q=>oxSupHas(q)?`<button type="button" class="ox-chip" disabled aria-pressed="true" aria-label="${q[1]}, já está na sua rotina"><span class="ox-emo" aria-hidden="true">${q[0]}</span>${q[1]} · na rotina</button>`:`<button type="button" class="ox-chip" data-sq="${esc(q[2])}" aria-pressed="${qs.includes(q[2])}"><span class="ox-emo" aria-hidden="true">${q[0]}</span>${q[1]}</button>`).join('')}${xs.map(n=>`<button type="button" class="ox-chip" data-sx="${esc(n)}" aria-pressed="true" aria-label="${esc(n)}, toque para tirar"><span class="ox-emo" aria-hidden="true">💊</span>${esc(n)}</button>`).join('')}<button type="button" class="ox-chip" id="oxSo"><span class="ox-emo" aria-hidden="true">💊</span>Outro</button><button type="button" class="ox-chip" id="oxSn" aria-pressed="${!!o.supNone}"><span class="ox-emo" aria-hidden="true">🚫</span>Nenhum</button></div>
 ${ns.length?`<div class="ox-card"><div class="ox-lbl" style="margin:0">Horários sugeridos</div><div class="ox-sum">${oxSupRows()}</div></div>`:''}${o.supNone?'<p class="ox-note">Sem suplementos novos por enquanto. Se começar algum, é só adicionar em Meu Protocolo.</p>':''}`},
  ok:()=>oxSupNames().length>0||!!O().supNone||oxSupMine(),miss:()=>'Marque o que você usa ou toque em Nenhum.'},
@@ -1896,7 +1916,7 @@ ${ns.length?`<div class="ox-card"><div class="ox-lbl" style="margin:0">Horários
  r:()=>{const o=O();if(oxKgMode())return `${oxRuler('kg','Seu peso hoje')}${oxRuler('meta','Sua meta (opcional)')}<div class="ox-dif" id="oxDf" aria-live="polite">${oxGoalTxt()}</div><p class="ox-note">${o.obj==='peso'?'A meta é sua: o Vyta não sugere peso nem prazo.':'A meta ajuda a acompanhar a evolução do treino.'}</p>`;
   const hs=((o.wake-o.bed+24)%24)||24;return `<div class="ox-time"><span class="lb">${ic('sun',20)}Acordo às</span><span class="vv"><button type="button" class="ox-pm" data-tm="wake|-1" aria-label="Acordar uma hora antes">${ic('minus',18)}</button><b id="oxTw">${pad(o.wake)}:00</b><button type="button" class="ox-pm" data-tm="wake|1" aria-label="Acordar uma hora depois">${ic('plus',18)}</button></span></div>
 <div class="ox-time"><span class="lb">${ic('moon',20)}Durmo às</span><span class="vv"><button type="button" class="ox-pm" data-tm="bed|-1" aria-label="Dormir uma hora antes">${ic('minus',18)}</button><b id="oxTb">${pad(o.bed)}:00</b><button type="button" class="ox-pm" data-tm="bed|1" aria-label="Dormir uma hora depois">${ic('plus',18)}</button></span></div><p class="ox-note" id="oxTh" style="text-align:center">${hs} ${hs===1?'hora':'horas'} entre deitar e acordar</p>`},
- m:()=>{if(oxKgMode())oxRulMount()},ok:()=>!oxKgMode()||!!O().kgT,miss:()=>'Arraste a régua para marcar o seu peso, ou toque em Pular.',skip:['Pular',()=>{const o=O();if(oxKgMode()){o.kgT=0;o.goalT=0}}]},
+ m:()=>{if(oxKgMode())oxRulMount()},ok:()=>!oxKgMode()||!!O().kgT||oxSavedKg()!=null,miss:()=>'Arraste a régua para marcar o seu peso, ou toque em Pular.',skip:['Pular',()=>{const o=O();if(oxKgMode()){o.kgT=0;o.goalT=0}}]},
 {id:'avisos',q:'Lembretes na hora certa',s:'Veja como eles chegam no seu celular:',
  r:()=>{const o=O();return `${oxNtfPrev()}<button type="button" class="ox-tg" id="oxNm" role="switch" aria-checked="${!!S.notifNames}"><span><b>Mostrar o nome dos itens</b><small>Desligado, o aviso não mostra o nome do remédio, do peptídeo ou do suplemento na tela bloqueada.</small></span><span class="ox-sw" aria-hidden="true"></span></button>
 <button type="button" class="btn b3" id="oxCal" style="flex:none;width:100%;min-height:46px">${ic('cal',17)}Colocar lembretes no calendário do celular</button>
@@ -2111,11 +2131,20 @@ function setupApp(){
     if((!o.freq||o.freq==='sem')&&o.form!=='outro'){
       const start=o.phase==='ja'&&o.start?parse(o.start):t;if(o.day==null)o.day=start.getDay();let first=new Date(start);while(first.getDay()!==o.day)first=addDays(first,1);
       const base={med:medName(),form:o.form,conc:+o.conc||0,dose:o.dose==='nao'?null:o.dose,day:o.day,hour:o.hour};
-      if(S.rx){if(S.rx.vial&&!S.rx.vial.conc)S.rx.vial.conc=S.rx.conc;Object.assign(S.rx,base)}else S.rx=Object.assign(base,{start:ymd(first)});
+      if(S.rx){
+        if(S.rx.vial&&!S.rx.vial.conc)S.rx.vial.conc=S.rx.conc;
+        if(sameItem(S.rx.med,base.med)){
+          if(S.rx.dose==null&&base.dose!=null)S.rx.dose=base.dose;
+          if(!S.rx.conc&&base.conc)S.rx.conc=base.conc;
+        }else if(redo){
+          const tm=pad(o.hour)+':00',ds=[o.day];
+          if(!findItem(base.med))S.sups.push({id:'s'+Date.now().toString(36)+'rx',name:base.med,amount:typeof base.dose==='number'?br(base.dose)+' mg':'',kind:'rx',times:[tm],time:turnoOf(tm),days:ds,freq:daysTxt(ds),note:o.form==='frasco'&&+o.conc?'frasco '+br(+o.conc)+' mg/mL':''});
+        }else Object.assign(S.rx,base);
+      }else S.rx=Object.assign(base,{start:ymd(first)});
     }else{
       const nm=medName(),tm=pad(o.hour)+':00',ds=o.freq==='dia'?[0,1,2,3,4,5,6]:o.freq==='sem'?[o.day]:((o.days||[]).length?o.days.slice().sort():[0,1,2,3,4,5,6]);
       const it={name:nm,amount:typeof o.dose==='number'?br(o.dose)+' mg':'',kind:'rx',times:[tm],time:turnoOf(tm),days:ds,freq:daysTxt(ds),note:o.form==='frasco'&&+o.conc?'frasco '+br(+o.conc)+' mg/mL':''};
-      const ex=S.sups.find(x=>x.kind==='rx'&&nrm(x.name)===nrm(nm));if(ex)Object.assign(ex,it);else S.sups.push(Object.assign({id:'s'+Date.now().toString(36)+'rx'},it));
+      const ex=S.sups.find(x=>x.kind==='rx'&&sameItem(x.name,nm));if(ex){if(!redo)Object.assign(ex,it)}else if(!findItem(nm))S.sups.push(Object.assign({id:'s'+Date.now().toString(36)+'rx'},it));
     }
   }
   (o.sups||[]).forEach((n,i)=>{if(findItem(n))return;const it={id:'s'+i+Date.now().toString(36),name:n,amount:'',time:(o.supT&&o.supT[n])||(n==='Magnésio'?'noite':'manhã'),days:[0,1,2,3,4,5,6],freq:'todo dia'};if(o.supAt&&o.supAt[n])it.at=o.supAt[n];S.sups.push(it)});
@@ -2123,7 +2152,7 @@ function setupApp(){
   S.meu.desde=S.meu.desde||(S.rx&&S.rx.start)||ymd(t);
   (o.habSel||[]).forEach(id=>addHabit(id,1));
   if(!redo&&S.ref){const c=CREATORS.find(k=>k.id===S.ref);if(c&&c.ch)joinCh(c.ch,1)}
-  if(S.pendRot){S.pendRot.forEach(h=>addHabit(h,1));S.pendRot=null}
+  if(S.pendRot){const rmH=new Set([...(S.removedHabs||[]),...(o.habOff||[])]);S.pendRot.filter(h=>!rmH.has(h)).forEach(h=>addHabit(h,1));S.pendRot=null}
   applyPending();
 }
 
@@ -2286,6 +2315,11 @@ function ox1Restart(){AU.restart=1;AU.err='';AU.ok='';showAuth('inicio')}
 function auClose(){const el=document.getElementById('auth');if(el)el.remove();document.documentElement.classList.remove('au-on');clearBootBg();
   ['app','tabs'].forEach(i=>{const n=document.getElementById(i);if(n){n.inert=false;n.removeAttribute('aria-hidden')}});AU.show=0;AU.restart=0;AU.tab='inicio'}
 function resetRoutine(){const dk=tday(),o=O();
+  S.siteNames=S.siteNames||{};S.habHist=S.habHist||{};
+  if(S.rx&&S.rx.med)(S.apps||[]).forEach(a=>{if(a&&!a.med)a.med=S.rx.med});
+  (S.sups||[]).forEach(x=>{if(x&&x.id&&x.name)S.siteNames[x.id]=x.name});
+  Object.values(S.siteLog||{}).forEach(dayMap=>Object.keys(dayMap||{}).forEach(mid=>{const it=supOf(mid);if(it&&it.name){S.siteNames[mid]=it.name;S.siteNames[String(mid).split('@')[0]]=it.name}}));
+  (S.habits||[]).forEach(h=>{if(!h||!h.hid)return;const prev=S.habHist[h.hid],sc=h.since||h.start_date||dk;S.habHist[h.hid]={id:(prev&&prev.id)||h.id,since:prev&&prev.since&&prev.since<sc?prev.since:sc}});
   S.sups=[];S.habits=[];S.rx=null;S.pendRot=null;S.snooze={};S.notified=null;S.removedSups=[];S.removedHabs=[];
   [S.supLog,S.habLog,S.dayLog,S.siteLog,S.checkin].forEach(L=>{if(L&&typeof L==='object')delete L[dk]});
   Object.assign(o,{main:'',goals:[],obj:'',objs:[],objMore:0,uses:[],imp:0,impPep:0,impRx:0,usoLater:0,supQ:[],supX:[],supNone:false,dif:'',habOff:[],kgT:0,goalT:0,goalX:null,pepQ:'',pepAll:0,refOpen:0,sups:[],supT:{},supAt:{},peps:[],pepOther:'',pepCfg:{},habSel:null,habG:'',habAll:0,marks:[],med:'',phase:'',form:'',conc:'',dose:null,day:null,freq:'',days:[]});
@@ -3386,7 +3420,7 @@ function registerApp(){
     let site=ns;const n=nextApp();
     el.querySelector('#rs').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;site=b.dataset.s;el.querySelectorAll('.site').forEach(x=>x.classList.toggle('on',x===b))});
     el.querySelector('#rok').addEventListener('click',()=>{const d=el.querySelector('#rd').value||tday();const late=Math.max(0,dayDiff(n.date,parse(d)));
-      const doSave=()=>{S.apps.push({date:d,dose:S.rx.dose,site,late,...(S.rx.vial&&d>=S.rx.vial.since?{vialId:S.rx.vial.id}:{})});save();close();route();const st=vialStatus();toast(st&&st.alert?'Aplicação registrada. Confira o saldo do frasco.':'Aplicação registrada. Próximo local: '+nextSite())};
+      const doSave=()=>{S.apps.push({date:d,dose:S.rx.dose,site,late,med:S.rx.med,...(S.rx.vial&&d>=S.rx.vial.since?{vialId:S.rx.vial.id}:{})});save();close();route();const st=vialStatus();toast(st&&st.alert?'Aplicação registrada. Confira o saldo do frasco.':'Aplicação registrada. Próximo local: '+nextSite())};
       if(S.apps.some(a=>a.date===d)){sheet(`<h2 style="font-size:20px">Já existe uma aplicação em ${fmtD(d)}</h2><div class="sub">Registrar outra no mesmo dia conta duas aplicações${S.rx.vial?' e desconta duas vezes do frasco':''}. Se foi um toque a mais, não registre.</div><button class="btn b1" id="dupNo" style="flex:none">Não registrar</button><button class="btn b3" id="dupYes" style="flex:none">Registrar outra mesmo assim</button>`,(e2,c2)=>{e2.querySelector('#dupNo').onclick=()=>{c2();close()};e2.querySelector('#dupYes').onclick=()=>{c2();doSave()}});return}
       doSave()});
   });
@@ -3398,7 +3432,7 @@ function pepAppSheet(mid){const x=supOf(mid);if(!x)return;const tt=String(mid).s
 <div><div style="font-size:13px;font-weight:600;margin-bottom:8px">Local da aplicação</div><div class="grid3" id="ps">${SITES.map(s=>`<button class="site ${s===(was||ns)?'on':''}" data-s="${s}"><b>${s}</b><span>${s===ns?'sugerido':''}</span></button>`).join('')}</div></div>
 <button class="btn b1" id="pok" style="flex:none">Registrar</button><button class="btn b3" data-close style="flex:none">Cancelar</button>`,(el,close)=>{let site=was||ns;
     el.querySelector('#ps').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;site=b.dataset.s;el.querySelectorAll('#ps .site').forEach(k=>k.classList.toggle('on',k===b))});
-    el.querySelector('#pok').onclick=()=>{const L=S.supLog[tday()]=S.supLog[tday()]||[];if(!L.includes(mid))L.push(mid);(S.siteLog[tday()]=S.siteLog[tday()]||{})[mid]=site;if(S.snooze)delete S.snooze[mid];save();close();route();
+    el.querySelector('#pok').onclick=()=>{const L=S.supLog[tday()]=S.supLog[tday()]||[];if(!L.includes(mid))L.push(mid);(S.siteLog[tday()]=S.siteLog[tday()]||{})[mid]=site;S.siteNames=S.siteNames||{};S.siteNames[mid]=x.name;S.siteNames[String(mid).split('@')[0]]=x.name;if(S.snooze)delete S.snooze[mid];save();close();route();
       const v=x.vial?pepVial(x):null;toast(v&&!v.need&&v.alert?'Aplicação registrada. Confira o saldo do frasco.':'Aplicação registrada · '+site)}})}
 /* Ver rodízio: locais usados por último e as últimas aplicações, de todos os injetáveis (com edição de local e exclusão confirmada). */
 function pepSiteEditSheet(h,onDone){if(!h||!h.d||!h.mid)return;let site=h.s||nextSite();
@@ -3416,8 +3450,8 @@ function pepSiteEditSheet(h,onDone){if(!h||!h.d||!h.mid)return;let site=h.s||nex
 function siteSheet(){const dm=d=>pad(parse(d).getDate())+'/'+pad(parse(d).getMonth()+1);
   sheet('<div id="srotb" style="display:flex;flex-direction:column;gap:12px"></div>',(el)=>{const box=el.querySelector('#srotb');
     const draw=()=>{const m=siteUse(),ns=nextSite(),H=[];
-      S.apps.forEach((a,i)=>H.push({kind:'rx',i,d:a.date,n:S.rx?S.rx.med:'Aplicação',s:a.site,t:''}));
-      Object.entries(S.siteLog||{}).forEach(([d,o])=>Object.entries(o||{}).forEach(([mid,s])=>{const x=supOf(mid);H.push({kind:'pep',d,mid,n:x?x.name:'Aplicação',s,t:String(mid).split('@')[1]||''})}));
+      S.apps.forEach((a,i)=>H.push({kind:'rx',i,d:a.date,n:a.med||(S.rx?S.rx.med:'Aplicação'),s:a.site,t:''}));
+      Object.entries(S.siteLog||{}).forEach(([d,o])=>Object.entries(o||{}).forEach(([mid,s])=>{const x=supOf(mid),sn=(S.siteNames&&(S.siteNames[mid]||S.siteNames[String(mid).split('@')[0]]))||'';H.push({kind:'pep',d,mid,n:x?x.name:(sn||'Aplicação'),s,t:String(mid).split('@')[1]||''})}));
       H.sort((a,b)=>(a.d+a.t)<(b.d+b.t)?1:-1);const top=H.slice(0,12);
       box.innerHTML=`<h2 style="font-size:20px">Rodízio de locais</h2><div class="sub">Trocar o local a cada aplicação ajuda a evitar nódulos e irritação na pele. O Vyta sugere o local usado há mais tempo, somando todas as suas injeções.</div>
 <div class="grid3">${SITES.map(s=>`<div class="site ${s===ns?'on':''}"><b>${s}</b><span>${s===ns?'próximo':m[s]?dm(m[s]):'—'}</span></div>`).join('')}</div>
@@ -3684,7 +3718,7 @@ const habGoal=()=>{const o=S.ob||{},ok=g=>HABS.some(h=>h.g.includes(g));return o
 const habsFor=g=>HABS.filter(h=>h.g.includes(g)).sort((a,b)=>habTime(a)<habTime(b)?-1:1);
 const habCore=g=>{if(g==='ansi')return ['e_resp','s_diario','e_arlivre','l_social'];const o=S.ob||{};if(g==='long'&&(o.habits||[]).length){const ids=[...new Set(o.habits.flatMap(k=>HABIT_PICK[k]||[]))];if(ids.length)return ids}return habsFor(g).filter(h=>h.c).map(h=>h.id)};
 const hasHab=hid=>S.habits.some(x=>x.hid===hid);
-function addHabit(hid,quiet){const h=HABS.find(x=>x.id===hid);if(!h||hasHab(hid))return;const ht=habTime(h);S.habits.push({id:'h'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),hid,name:habLabel(h,ht),time:ht,days:daysOf(h),note:'',since:tday()});if(S.removedHabs&&S.removedHabs.length)S.removedHabs=S.removedHabs.filter(r=>r!==hid);if(!S.meu.desde)S.meu.desde=(S.rx&&S.rx.start)||tday();if(!quiet){save();toast('Hábito adicionado à sua rotina')}}
+function addHabit(hid,quiet){const h=HABS.find(x=>x.id===hid);if(!h||hasHab(hid))return;const ht=habTime(h),prev=S.habHist&&S.habHist[hid],useId=prev&&prev.id&&!S.habits.some(k=>k.id===prev.id)?prev.id:'h'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),useSince=prev&&prev.since?prev.since:tday();S.habits.push({id:useId,hid,name:habLabel(h,ht),time:ht,days:daysOf(h),note:'',since:useSince,start_date:useSince});if(S.removedHabs&&S.removedHabs.length)S.removedHabs=S.removedHabs.filter(r=>r!==hid);if(!S.meu.desde)S.meu.desde=(S.rx&&S.rx.start)||tday();if(!quiet){save();toast('Hábito adicionado à sua rotina')}}
 const habOn=(x,dk)=>(x.days||[0,1,2,3,4,5,6]).includes(parse(dk).getDay());
 /* Para o resumo da consulta: conta só o que foi marcado item por item; os dias respondidos de uma vez aparecem à parte. */
 const habAdhR=(x,n)=>{let due=0,done=0;for(let i=0;i<n;i++){const dk=ymd(addDays(today(),-i));if(x.since&&dk<x.since)break;if(!habOn(x,dk))continue;const au=(S.dayLog&&S.dayLog[dk]&&S.dayLog[dk].h)||[];if(au.includes(x.id)||(S.dayLog&&S.dayLog[dk]&&S.dayLog[dk].a!=='tudo'&&!(S.habLog[dk]||[]).includes(x.id)&&S.dayLog[dk]))continue;due++;if((S.habLog[dk]||[]).includes(x.id))done++}return [done,due]};
@@ -3715,7 +3749,7 @@ function habitSheet(id){
     const days=[...x.days];
     el.querySelectorAll('[data-hd]').forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.hd,k=days.indexOf(i);k<0?days.push(i):days.splice(k,1);b.classList.toggle('on',k<0)}));
     el.querySelector('#hok').addEventListener('click',()=>{if(!days.length){toast('Escolha ao menos um dia');return}x.time=el.querySelector('#ht').value||x.time;x.days=days.sort();x.note=el.querySelector('#hn').value.trim();save();close();route();toast('Hábito atualizado')});
-    el.querySelector('#hdel').addEventListener('click',()=>{sheet(`<h2 style="font-size:20px">Tirar ${esc(x.name)} da rotina?</h2><div class="sub">Este hábito sai de Hoje e de Meu Protocolo. Os dias já marcados no histórico continuam salvos.</div><button class="btn b1" id="hdelOk" data-testid="modal-confirmar-apagar" style="flex:none;background:var(--red);color:#0B1F1B">Tirar da rotina</button><button class="btn b3" data-close style="flex:none">Cancelar</button>`,(e2,c2)=>{e2.querySelector('#hdelOk').addEventListener('click',()=>{S.habits=S.habits.filter(k=>k.id!==id);if(x.hid){S.removedHabs=S.removedHabs||[];if(!S.removedHabs.includes(x.hid))S.removedHabs.push(x.hid)}save();c2();close();route();toast('Hábito removido da rotina')})})});
+    el.querySelector('#hdel').addEventListener('click',()=>{sheet(`<h2 style="font-size:20px">Tirar ${esc(x.name)} da rotina?</h2><div class="sub">Este hábito sai de Hoje e de Meu Protocolo. Os dias já marcados no histórico continuam salvos.</div><button class="btn b1" id="hdelOk" data-testid="modal-confirmar-apagar" style="flex:none;background:var(--red);color:#0B1F1B">Tirar da rotina</button><button class="btn b3" data-close style="flex:none">Cancelar</button>`,(e2,c2)=>{e2.querySelector('#hdelOk').addEventListener('click',()=>{if(x.hid){S.habHist=S.habHist||{};const prev=S.habHist[x.hid],sc=x.since||x.start_date||tday();S.habHist[x.hid]={id:(prev&&prev.id)||x.id,since:prev&&prev.since&&prev.since<sc?prev.since:sc}}S.habits=S.habits.filter(k=>k.id!==id);if(x.hid){S.removedHabs=S.removedHabs||[];if(!S.removedHabs.includes(x.hid))S.removedHabs.push(x.hid)}save();c2();close();route();toast('Hábito removido da rotina')})})});
   });
 }
 const TURNOS=[['manhã','Manhã','sun'],['tarde','Tarde','sun'],['noite','Noite','moon']];
@@ -4784,14 +4818,23 @@ function exListHtml(){
   };
   return `<div class="ex-chrono">${groups.map(g=>`<section class="ex-grp" aria-label="${esc(g.label)}"><div class="ex-grph"><b>${esc(g.label)}</b><span>${g.list.length} ${g.list.length===1?'exame':'exames'}</span></div><div class="ex-rail">${g.list.map(card).join('')}</div></section>`).join('')}</div>`;
 }
+function exFltsHtml(all){
+  const base=exYear?all.filter(e=>String(e.date||'').slice(0,4)===exYear):all;
+  const evo=examEvoCounts();
+  const hasEvo=base.some(e=>(e.items||[]).some(it=>evo[mKey(it)]>=2));
+  const topMk=[];base.forEach(e=>(e.items||[]).forEach(it=>{const k=mKey(it);if(!topMk.some(x=>x[0]===k))topMk.push([k,mName(it)])}));
+  if(exFlt&&exFlt!=='evo'&&!topMk.some(x=>x[0]===exFlt))exFlt='';
+  if(exFlt==='evo'&&!hasEvo)exFlt='';
+  return `<button type="button" class="chip ${exFlt===''?'on':''}" data-ef="" style="flex:none">Todos (${base.length})</button>${hasEvo?`<button type="button" class="chip ${exFlt==='evo'?'on':''}" data-ef="evo" style="flex:none">Com evolução</button>`:''}${topMk.slice(0,8).map(([k,nm])=>`<button type="button" class="chip ${exFlt===k?'on':''}" data-ef="${esc(k)}" style="flex:none">${esc(nm)}</button>`).join('')}`;
+}
 R.exames=()=>{
-  const all=S.exams||[],evo=examEvoCounts(),hasEvo=Object.values(evo).some(c=>c>=2);
+  const all=S.exams||[];
   const years=[...new Set(all.map(e=>String(e.date||'').slice(0,4)).filter(y=>/^\d{4}$/.test(y)))].sort((a,b)=>b.localeCompare(a));
   if(exYear&&!years.includes(exYear))exYear='';
-  const topMk=[];all.forEach(e=>(e.items||[]).forEach(it=>{const k=mKey(it);if(!topMk.some(x=>x[0]===k))topMk.push([k,mName(it)])}));
+  const fltsH=all.length?exFltsHtml(all):'';
   return `${heroHeader('Meu <span class="ed-i">Protocolo</span>','Monte, ajuste e compartilhe',{bg:'assets/bg-topo-noite.jpg',tk:'no',stickTitle:'Meu <span class="ed-i">Protocolo</span>'})}${protoNav('exames')}
 <section class="card ex-hero">${svgMountLines(true)}<h2>Organize <span class="ed-i">seus exames</span></h2><p class="sub" style="margin:0;font-size:14px;color:#CFE0D7;line-height:1.48">Guarde seus laudos e marcadores em um cronograma por data para acompanhar seu histórico ao longo do tempo e preparar a próxima consulta.</p><div style="display:flex;flex-direction:column;gap:8px;margin-top:2px"><button type="button" class="btn b1" id="exAdd" style="width:100%;flex:none">${ic('plus',18)}Adicionar exame</button><button type="button" class="btn b3" id="exRpt" style="width:100%;flex:none;min-height:44px;font-size:14px">${ic('doc',16)}Incluir no resumo da consulta</button></div></section>
-${all.length?`<div style="display:flex;flex-direction:column;gap:8px"><input class="in" id="exQ" type="search" value="${esc(exQ)}" placeholder="Buscar por nome do exame ou marcador…" autocomplete="off" aria-label="Buscar exame ou marcador">${years.length>1?`<div class="chips" id="exYears" style="flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px"><button type="button" class="chip ${exYear===''?'on':''}" data-ey="" style="flex:none">Todos os anos</button>${years.map(y=>`<button type="button" class="chip ${exYear===y?'on':''}" data-ey="${y}" style="flex:none">${y}</button>`).join('')}</div>`:''}<div class="chips" id="exFlts" style="flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px"><button type="button" class="chip ${exFlt===''?'on':''}" data-ef="" style="flex:none">Todos (${all.length})</button>${hasEvo?`<button type="button" class="chip ${exFlt==='evo'?'on':''}" data-ef="evo" style="flex:none">Com evolução</button>`:''}${topMk.slice(0,8).map(([k,nm])=>`<button type="button" class="chip ${exFlt===k?'on':''}" data-ef="${esc(k)}" style="flex:none">${esc(nm)}</button>`).join('')}</div></div>`:''}
+${all.length?`<div style="display:flex;flex-direction:column;gap:8px"><input class="in" id="exQ" type="search" value="${esc(exQ)}" placeholder="Buscar por nome do exame ou marcador…" autocomplete="off" aria-label="Buscar exame ou marcador">${years.length>1?`<div class="chips" id="exYears" style="flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px"><button type="button" class="chip ${exYear===''?'on':''}" data-ey="" style="flex:none">Todos os anos</button>${years.map(y=>`<button type="button" class="chip ${exYear===y?'on':''}" data-ey="${y}" style="flex:none">${y}</button>`).join('')}</div>`:''}<div class="chips" id="exFlts" style="flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px">${fltsH}</div></div>`:''}
 <div id="exList" style="display:flex;flex-direction:column;gap:12px">${exListHtml()}</div>
 <p class="ex-comp">${EX_COMP}</p>`;
 };
@@ -4812,41 +4855,50 @@ M.exames=()=>{
     box.querySelectorAll('[data-exatt]').forEach(b=>b.onclick=()=>{const e=(S.exams||[]).find(x=>x.id===b.dataset.exatt);if(e)examAttachView(e)});
     box.querySelectorAll('[data-exed]').forEach(b=>b.onclick=()=>{const e=(S.exams||[]).find(x=>x.id===b.dataset.exed);if(e)examSheet(e)});
     box.querySelectorAll('[data-exdel]').forEach(b=>b.onclick=()=>{const e=(S.exams||[]).find(x=>x.id===b.dataset.exdel);if(!e)return;
-      sheet(`<h2 style="font-size:20px">Excluir este exame?</h2><div class="sub"><b>${esc(e.title||'Exame laboratorial')}</b> (${fmtD(e.date)}) e seus ${(e.items||[]).length} marcadores serão removidos ${ACC&&!DEMO?'deste aparelho e da sua conta sincronizada na nuvem':'deste aparelho'}.</div><button class="btn b1" id="exDelOk" style="flex:none;background:#F29B8E;color:#0B1F1B">Excluir exame</button><button class="btn b3" data-close style="flex:none">Cancelar</button>`,(se,sclose)=>{
+      const nAtt=examAtts(e).length;
+      const attMsg=nAtt?` e ${nAtt===1?'o anexo salvo':'os '+nAtt+' anexos salvos'} neste aparelho`:' (junto com eventuais anexos salvos neste aparelho)';
+      sheet(`<h2 style="font-size:20px">Excluir este exame?</h2><div class="sub"><b>${esc(e.title||'Exame laboratorial')}</b> (${fmtD(e.date)}), seus ${(e.items||[]).length} marcadores${attMsg} serão removidos ${ACC&&!DEMO?'deste aparelho e da sua conta sincronizada na nuvem':'deste aparelho'}.</div><button class="btn b1" id="exDelOk" style="flex:none;background:#F29B8E;color:#0B1F1B">Excluir exame</button><button class="btn b3" data-close style="flex:none">Cancelar</button>`,(se,sclose)=>{
         se.querySelector('#exDelOk').onclick=()=>{S.exams=S.exams.filter(x=>x.id!==e.id);save();sclose();route();toast('Exame excluído')};
       })});
     const clr=box.querySelector('#exClr');if(clr)clr.onclick=()=>{exQ='';exFlt='';exYear='';route()};
   };
   if(qi)qi.addEventListener('input',()=>{exQ=qi.value;if(box){box.innerHTML=exListHtml();bindList()}});
-  if(yrs)yrs.addEventListener('click',e=>{const b=e.target.closest('[data-ey]');if(!b)return;exYear=b.dataset.ey;yrs.querySelectorAll('[data-ey]').forEach(x=>x.classList.toggle('on',x===b));if(box){box.innerHTML=exListHtml();bindList()}});
+  if(yrs)yrs.addEventListener('click',e=>{const b=e.target.closest('[data-ey]');if(!b)return;exYear=b.dataset.ey;yrs.querySelectorAll('[data-ey]').forEach(x=>x.classList.toggle('on',x===b));if(flts)flts.innerHTML=exFltsHtml(S.exams||[]);if(box){box.innerHTML=exListHtml();bindList()}});
   if(flts)flts.addEventListener('click',e=>{const b=e.target.closest('[data-ef]');if(!b)return;exFlt=b.dataset.ef;flts.querySelectorAll('[data-ef]').forEach(x=>x.classList.toggle('on',x===b));if(box){box.innerHTML=exListHtml();bindList()}});
   bindList();
 };
 function examSheet(orig){
   const isEdit=!!(orig&&orig.id);
-  const d=isEdit?{id:orig.id,title:orig.title||'',date:orig.date||tday(),lab:orig.lab||'',note:orig.note||'',attachments:examAtts(orig).map(a=>Object.assign({},a)),items:(orig.items||[]).map(i=>Object.assign({},i)),pasteOpen:false,pasteTxt:''}
+  const mkAid=()=>'a'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+  const d=isEdit?{id:orig.id,title:orig.title||'',date:orig.date||tday(),lab:orig.lab||'',note:orig.note||'',attachments:examAtts(orig).map(a=>Object.assign({_aid:mkAid()},a)),items:(orig.items||[]).map(i=>Object.assign({},i)),pasteOpen:false,pasteTxt:''}
     :{title:'',date:tday(),lab:'',note:'',attachments:[],items:[],pasteOpen:false,pasteTxt:''};
   const num=v=>{const x=decParse(v);return isFinite(x)?x:null};
-  const addParsedItems=items=>{
-    let added=0;
+  const addParsedItems=(items,srcAid)=>{
+    let added=0,dup=0;
     (items||[]).forEach(it=>{
       const mk=it.m?'m:'+it.m:'n:'+nrm(it.name||'');
-      if(d.items.some(x=>(x.m?'m:'+x.m:'n:'+nrm(x.name||''))===mk&&x.v===it.v))return;
-      d.items.push({...(it.m?{m:it.m}:{name:it.name}),v:it.v,u:it.u||'',min:it.min??null,max:it.max??null});
+      const ex=d.items.find(x=>(x.m?'m:'+x.m:'n:'+nrm(x.name||''))===mk&&x.v===it.v);
+      if(ex){dup++;if(srcAid&&Array.isArray(ex._srcs)&&!ex._srcs.includes(srcAid))ex._srcs.push(srcAid);return}
+      const ni={...(it.m?{m:it.m}:{name:it.name}),v:it.v,u:it.u||'',min:it.min??null,max:it.max??null};
+      if(srcAid)ni._srcs=[srcAid];
+      d.items.push(ni);
       added++;
     });
-    return added;
+    return {added,dup};
   };
   const hasImgAtt=()=>d.attachments.some(a=>a.type==='image'||a.photo);
+  const atLimit=()=>d.attachments.length>=8;
   const draw=()=>`<h2 style="font-size:21px">${isEdit?'Editar exame':'Adicionar exame'}</h2>
 <div class="sub">Anote os valores exatamente como estão no seu laudo para acompanhar seu histórico e levar à consulta.</div>
 <label class="f">Nome do exame<input class="in" id="exTitle" value="${esc(d.title)}" maxlength="70" placeholder="Ex.: Check-up geral, Vitaminas, Perfil lipídico"></label>
-<div class="grid2"><label class="f">Data<input class="in" type="date" id="exd" value="${esc(d.date)}"></label><label class="f">Laboratório (opcional)<input class="in" id="exl" value="${esc(d.lab)}" maxlength="50" placeholder="Ex.: nome do laboratório"></label></div>
+<div class="grid2"><label class="f">Data<input class="in" type="date" id="exd" value="${esc(d.date)}"></label><label class="f">Laboratório (opcional)<input class="in" id="exl" value="${esc(d.lab)}" maxlength="50" placeholder="Nome do lab"></label></div>
 <div style="display:flex;flex-direction:column;gap:8px">
-  <div class="row" style="gap:8px"><label class="btn b3" style="flex:1;min-height:44px;font-size:13.5px;padding:8px 10px">${ic('cam',16)}Anexar fotos ou PDFs<input type="file" accept="application/pdf,.pdf,image/*" id="exFile" multiple hidden></label><button type="button" class="btn b3" id="exPasteTog" style="flex:1;min-height:44px;font-size:13.5px;padding:8px 10px">${ic('doc',16)}Colar texto do laudo</button></div>
-  ${d.attachments.length?`<div class="card" style="gap:8px;padding:10px 12px"><div class="between" style="gap:8px"><span class="lbl" style="color:var(--mut)">Arquivos anexados (${d.attachments.length}/8)</span></div><div class="ex-attlist">${d.attachments.map((a,idx)=>`<div class="ex-attrow">${a.photo?`<img class="ex-attth" src="${a.photo}" alt="Prévia de ${esc(a.name||'anexo')}">`:`<span class="ex-attth" aria-hidden="true">${ic('doc',18)}</span>`}<div style="min-width:0;flex:1"><b style="display:block;font-size:13.5px;overflow-wrap:anywhere">${esc(a.name||'Anexo')}</b><span class="sub" style="font-size:12px">${a.type==='pdf'?'PDF':'Foto ou print'} · salvo só neste aparelho</span></div><button type="button" class="link" data-rmatt="${idx}" style="color:#F29B8E;min-height:36px;font-size:13px;padding:0 4px">Remover</button></div>`).join('')}</div>${hasImgAtt()&&!EXAM_AI_EDGE.enabled?'<div class="sub" style="font-size:12px;line-height:1.45">Fotos e prints ficam salvos apenas neste aparelho. Confira os valores olhando as imagens acima para preencher os marcadores abaixo.</div>':''}</div>`:''}
+  <div class="row" style="gap:8px"><label class="btn b3" id="exFileLbl" aria-disabled="${atLimit()}" style="flex:1;min-height:44px;font-size:13.5px;padding:8px 10px;${atLimit()?'opacity:.45;pointer-events:none':''}">${ic('cam',16)}Anexar fotos ou PDFs<input type="file" accept="application/pdf,.pdf,image/*" id="exFile" multiple ${atLimit()?'disabled':''} hidden></label><button type="button" class="btn b3" id="exPasteTog" style="flex:1;min-height:44px;font-size:13.5px;padding:8px 10px">${ic('doc',16)}Colar texto do laudo</button></div>
+  <div class="sub" style="font-size:12px">Até 8 arquivos por exame (fotos, prints ou PDFs).</div>
+  ${atLimit()?'<div class="warn" id="exLimWarn" role="status" style="font-size:13px">Limite de 8 anexos por exame atingido. Remova um arquivo abaixo se quiser anexar outro.</div>':''}
+  ${d.attachments.length?`<div class="card" style="gap:8px;padding:10px 12px"><div class="between" style="gap:8px"><span class="lbl" style="color:var(--mut)">Arquivos anexados (${d.attachments.length}/8)</span></div><div class="ex-attlist">${d.attachments.map((a,idx)=>`<div class="ex-attrow">${a.photo?`<img class="ex-attth" src="${a.photo}" alt="Prévia de ${esc(a.name||'anexo')}">`:`<span class="ex-attth" aria-hidden="true">${ic('doc',18)}</span>`}<div style="min-width:0;flex:1"><b style="display:block;font-size:13.5px;overflow-wrap:anywhere">${esc(a.name||'Anexo')}</b><span class="sub" style="font-size:12px">${a.type==='pdf'?'PDF não armazenado na nuvem · valores extraídos sincronizam com a conta':'Foto ou print · salvo só neste aparelho'}</span></div><button type="button" class="link" data-rmatt="${idx}" style="color:#F29B8E;min-height:36px;font-size:13px;padding:0 4px">Remover</button></div>`).join('')}</div>${hasImgAtt()&&!EXAM_AI_EDGE.enabled?'<div class="sub" style="font-size:12px;line-height:1.45">Fotos e prints ficam salvos apenas neste aparelho. Confira os valores olhando as imagens acima para preencher os marcadores abaixo.</div>':''}</div>`:''}
   ${d.pasteOpen?`<div class="card" style="gap:8px;padding:12px"><label class="f">Cole o texto copiado do laudo (opcional)<textarea class="in" id="exPaste" rows="4" style="min-height:92px;padding-top:10px" placeholder="Ex.: Vitamina D 42 ng/mL&#10;Ferritina 88 ng/mL">${esc(d.pasteTxt)}</textarea></label><button type="button" class="btn b2" id="exParseGo" style="flex:none;min-height:42px;font-size:14px">Preencher marcadores do texto</button></div>`:''}
-  <div class="ex-priv">${ic('shield',15)}<span><b>Privacidade:</b> Você pode selecionar vários prints, fotos ou PDFs de uma vez. Imagens e arquivos do laudo ficam salvos apenas neste aparelho; os valores e anotações sincronizam com a sua conta na nuvem.</span></div>
+  <div class="ex-priv">${ic('shield',15)}<span><b>Privacidade:</b> Você pode selecionar até 8 prints, fotos ou PDFs por exame. Imagens ficam salvas apenas neste aparelho e arquivos PDF não são armazenados na nuvem; os valores numéricos extraídos e anotações sincronizam com a sua conta.</span></div>
   <div class="sub" style="font-size:12px;line-height:1.4">Para PDFs com texto, o Vyta extrai os valores automaticamente neste aparelho, mas não armazena o PDF completo. Mantenha os arquivos originais guardados com você.</div>
 </div>
 <div class="card" style="gap:0;padding:10px 14px"><div class="between" style="margin-bottom:6px"><span class="lbl" style="color:var(--mut)">Marcadores anotados (${d.items.length})</span></div><div class="list">${d.items.map((i,k)=>`<div style="display:flex;flex-direction:column;gap:6px;padding:8px 0"><div class="between"><b style="font-size:14.5px">${esc(mName(i))}</b><button type="button" class="link" data-rm="${k}" style="color:#F29B8E;min-height:30px;font-size:13px">Remover</button></div><div class="grid2"><label class="f" style="font-size:12px">Valor<input class="in" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" data-dec="signed" data-k="${k}" data-f="v" value="${esc(decFmt(i.v))}"></label><label class="f" style="font-size:12px">Unidade<input class="in" data-k="${k}" data-f="u" value="${esc(i.u||'')}"></label></div></div>`).join('')||'<div class="sub" style="padding:6px 0">Adicione os marcadores do seu exame abaixo.</div>'}</div></div>
@@ -4887,28 +4939,44 @@ ${isEdit?`<button type="button" class="btn b3" id="exDelEd" data-testid="modal-a
       keep();grabDraft();el.innerHTML=draw();mount(el,close);toast('Marcador incluído');
     };
     el.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{keep();d.items.splice(+b.dataset.rm,1);el.innerHTML=draw();mount(el,close)});
-    el.querySelectorAll('[data-rmatt]').forEach(b=>b.onclick=()=>{keep();d.attachments.splice(+b.dataset.rmatt,1);el.innerHTML=draw();mount(el,close)});
+    el.querySelectorAll('[data-rmatt]').forEach(b=>b.onclick=()=>{
+      keep();
+      const idx=+b.dataset.rmatt,rem=d.attachments.splice(idx,1)[0];
+      let rmItems=0;
+      if(rem&&rem._aid){
+        d.items=d.items.filter(it=>{
+          if(!Array.isArray(it._srcs)||!it._srcs.includes(rem._aid))return true;
+          it._srcs=it._srcs.filter(s=>s!==rem._aid);
+          if(it._srcs.length===0){rmItems++;return false}
+          return true;
+        });
+      }
+      el.innerHTML=draw();mount(el,close);
+      if(rmItems)toast(`Arquivo e ${rmItems} ${rmItems===1?'marcador extraído dele foram removidos':'marcadores extraídos dele foram removidos'}.`);
+    });
     el.querySelector('#exPasteTog').onclick=()=>{keep();d.pasteOpen=!d.pasteOpen;el.innerHTML=draw();mount(el,close)};
     const pgo=el.querySelector('#exParseGo');if(pgo)pgo.onclick=()=>{
       keep();if(!d.pasteTxt.trim()){toast('Cole o texto do laudo primeiro');return}
       const r=exParse(d.pasteTxt,O().sex);
       if(r.date&&!isEdit)d.date=r.date;
-      const added=addParsedItems(r.items);
+      const {added,dup}=addParsedItems(r.items,null);
+      if(!added&&dup){toast(`${dup} ${dup===1?'marcador duplicado foi ignorado':'marcadores duplicados foram ignorados'} por já estar na lista.`);return}
       if(!added){toast('Não identifiquei novos marcadores conhecidos. Adicione manualmente abaixo.');return}
-      d.pasteOpen=false;el.innerHTML=draw();mount(el,close);toast(added+(added===1?' marcador preenchido. Confira antes de salvar.':' marcadores preenchidos. Confira antes de salvar.'));
+      d.pasteOpen=false;el.innerHTML=draw();mount(el,close);
+      toast(`${added} ${added===1?'marcador preenchido':'marcadores preenchidos'}${dup?` (${dup} ${dup===1?'duplicado ignorado':'duplicados ignorados'})`:''}. Confira antes de salvar.`);
     };
     const fi=el.querySelector('#exFile');if(fi)fi.onchange=async e=>{
       const files=[...(e.target.files||[])];e.target.value='';if(!files.length)return;keep();
       const slots=Math.max(0,8-d.attachments.length);
-      if(!slots){toast('Limite de 8 anexos por exame atingido.');return}
+      if(!slots){el.innerHTML=draw();mount(el,close);toast('Limite de 8 anexos por exame atingido.');return}
       const batch=files.slice(0,slots);
-      let imgCount=0,pdfCount=0,parsedCount=0;
+      let imgCount=0,pdfCount=0,parsedCount=0,dupCount=0;
       if(batch.some(f=>/pdf$/i.test(f.type)||/\.pdf$/i.test(f.name)))toast('Lendo arquivos neste aparelho…');
       for(const f of batch){
         const isPdf=/pdf$/i.test(f.type)||/\.pdf$/i.test(f.name);
-        const nm=String(f.name||'Arquivo').slice(0,60);
+        const nm=String(f.name||'Arquivo').slice(0,60),aid=mkAid();
         if(!isPdf){
-          try{const ph=await readPhoto(f,900,false);d.attachments.push({name:nm,type:'image',photo:ph});imgCount++}
+          try{const ph=await readPhoto(f,900,false);d.attachments.push({_aid:aid,name:nm,type:'image',photo:ph});imgCount++}
           catch(err){toast(err.message||'Não consegui ler uma das fotos.')}
           continue;
         }
@@ -4919,20 +4987,24 @@ ${isEdit?`<button type="button" class="btn b3" id="exDelEd" data-testid="modal-a
           if(txt.trim()){
             const r=exParse(txt,O().sex);
             if(r.date&&!isEdit)d.date=r.date;
-            parsedCount+=addParsedItems(r.items);
+            const res=addParsedItems(r.items,aid);
+            parsedCount+=res.added;dupCount+=res.dup;
           }else{
             try{ph=await pdfPreview(f)}catch(err){}
           }
         }catch(err){}
-        d.attachments.push({name:nm,type:'pdf',photo:ph});
+        d.attachments.push({_aid:aid,name:nm,type:'pdf',photo:ph});
       }
       el.innerHTML=draw();mount(el,close);
-      if(parsedCount)toast(`${parsedCount} ${parsedCount===1?'marcador lido':'marcadores lidos'} de ${batch.length} ${batch.length===1?'arquivo':'arquivos'}. Confira os valores antes de salvar.`);
+      if(parsedCount)toast(`${parsedCount} ${parsedCount===1?'marcador lido':'marcadores lidos'} de ${batch.length} ${batch.length===1?'arquivo':'arquivos'}${dupCount?` (${dupCount} ${dupCount===1?'duplicado ignorado':'duplicados ignorados'})`:''}. Confira os valores antes de salvar.`);
+      else if(dupCount)toast(`${dupCount} ${dupCount===1?'marcador duplicado foi ignorado':'marcadores duplicados foram ignorados'} por já estar na lista.`);
       else if(imgCount||pdfCount)toast(`${imgCount+pdfCount} ${imgCount+pdfCount===1?'arquivo anexado':'arquivos anexados'} neste aparelho.`);
-      if(files.length>slots)toast('Apenas os primeiros 8 anexos foram mantidos.');
+      if(files.length>slots)toast('Limite de 8 anexos: apenas os primeiros arquivos foram mantidos.');
     };
     const delEd=el.querySelector('#exDelEd');if(delEd)delEd.onclick=()=>{
-      sheet(`<h2 style="font-size:20px">Excluir este exame?</h2><div class="sub"><b>${esc(d.title||'Exame laboratorial')}</b> (${fmtD(d.date)}) e seus ${(d.items||[]).length} marcadores serão removidos ${ACC&&!DEMO?'deste aparelho e da sua conta sincronizada na nuvem':'deste aparelho'}.</div><button class="btn b1" id="exDelOk2" style="flex:none;background:#F29B8E;color:#0B1F1B">Excluir exame</button><button class="btn b3" data-close style="flex:none">Cancelar</button>`,(se,sclose)=>{
+      const nAtt=d.attachments.length;
+      const attMsg=nAtt?` e ${nAtt===1?'o anexo salvo':'os '+nAtt+' anexos salvos'} neste aparelho`:' (junto com eventuais anexos salvos neste aparelho)';
+      sheet(`<h2 style="font-size:20px">Excluir este exame?</h2><div class="sub"><b>${esc(d.title||'Exame laboratorial')}</b> (${fmtD(d.date)}), seus ${(d.items||[]).length} marcadores${attMsg} serão removidos ${ACC&&!DEMO?'deste aparelho e da sua conta sincronizada na nuvem':'deste aparelho'}.</div><button class="btn b1" id="exDelOk2" style="flex:none;background:#F29B8E;color:#0B1F1B">Excluir exame</button><button class="btn b3" data-close style="flex:none">Cancelar</button>`,(se,sclose)=>{
         se.querySelector('#exDelOk2').onclick=()=>{S.exams=S.exams.filter(x=>x.id!==d.id);save();sclose();close();route();toast('Exame excluído')};
       });
     };
@@ -5899,7 +5971,7 @@ function aiAnswer(q){
   const hasOralKw=has0('vitamina','suplement','capsula','gota','oral','magnesio','zinco','ferro','calcio','omega','b12','vit d','d3','colecalciferol')||/\b\d[\d.\s]*\s*(ui|iu)\b/.test(n0);
   const megaDose=/\b(\d{2,}[.\s]?\d{3}|\d{4,})\s*(ui|iu|mcg|mg)\b/.test(n0)||has0('megadose','mega dose','dose alta','alta dose','superdose');
   const oralMega=hasOralKw&&(megaDose||(has0('por dia','todo dia','diaria','diario')&&/\b\d[\d.,\s]*\s*(ui|iu|mcg|mg)\b/.test(n0)));
-  if(oralMega)crit.push({k:'mega',tag:'duvida',h:`<b>Atenção com doses altas ou uso diário de vitaminas e suplementos por conta própria:</b> quantidades elevadas (como megadoses diárias de vitaminas A, D, E, K ou minerais) podem acumular no organismo e causar efeitos indesejados. O Vyta não indica nem valida doses — confirme sempre a quantidade e a frequência seguras com seu médico ou nutricionista.`,a:[['Anotar esta dúvida para a consulta','anotar','p'],['Preparar resumo','resumo']]});
+  if(oralMega)crit.push({k:'mega',tag:'duvida',h:`<b>Atenção com doses altas ou uso diário de vitaminas e suplementos por conta própria:</b> quantidades elevadas (como megadoses diárias de vitaminas A, D, E, K ou minerais) podem acumular no organismo e causar efeitos indesejados. O Vyta não indica nem valida doses. Confirme sempre a quantidade e a frequência seguras com seu médico ou nutricionista.`,a:[['Anotar esta dúvida para a consulta','anotar','p'],['Preparar resumo','resumo']]});
   const sobreDose0=!!(med0||pk0)||has0('dose','dosagem','remedio','medicamento','aplicac','caneta','unidades','mcg')||/\d\s*mg\b/.test(n0);
   const ajuste0=sobreDose0&&has0('aumentar','aumento','diminuir','reduzir','dobrar','pular','subir','baixar','mudar','ajustar','trocar')&&!(has0('horario','hora','turno','periodo')&&!has0('dose','dosagem','mg','mcg','unidades','dobrar','aumentar','diminuir','reduzir','subir','baixar'));
   if(ajuste0)crit.push({k:'ajuste',tag:'duvida',h:`Mudar a dose é uma decisão de quem prescreveu, então não posso orientar isso. Se aparecer algum sintoma, registre: ele também entra no resumo.`,a:[['Anotar esta dúvida para a consulta','anotar','p'],['Ver resumo','resumo'],['Registrar sintoma','sintoma']]});
@@ -5934,10 +6006,10 @@ function aiAnswer(q){
     const med=BULA.find(b=>b.k.some(w=>wb(w,n)));
     const esqueciOntem=has('esqueci','esquecer','nao tomei','pulei','deixei de tomar','esquecido')&&(has('ontem','outro dia','anterior','atrasad','marcar ontem','registrar ontem','esqueci de tomar')||(!med&&!pk));
     if(esqueciOntem)
-      return {k:'esqueci',tag:'conversa',h:`No Vyta, os itens individuais da rotina são marcados no dia atual — não há edição retroativa item por item de dias anteriores (no modo <b>Só lembretes</b>, dá para responder como foi ontem em um toque).<br><br><b>Como retomar:</b> um dia em branco não apaga a sua constância; siga normalmente os horários de hoje. Se a dúvida for sobre compensar ou dobrar uma dose esquecida, não dobre por conta própria — siga a bula ou confirme com quem prescreveu.<span class="src">Uso educativo · não é orientação médica</span>`,a:[['Ver minha rotina de hoje','#inicio','p'],['Anotar esta dúvida para a consulta','anotar']]};
+      return {k:'esqueci',tag:'conversa',h:`No Vyta, os itens individuais da rotina são marcados no dia atual, sem edição retroativa item por item de dias anteriores (no modo <b>Só lembretes</b>, dá para responder como foi ontem em um toque).<br><br><b>Como retomar:</b> um dia em branco não apaga a sua constância; siga normalmente os horários de hoje. Se a dúvida for sobre compensar ou dobrar uma dose esquecida, não dobre por conta própria: siga a bula ou confirme com quem prescreveu.<span class="src">Uso educativo · não é orientação médica</span>`,a:[['Ver minha rotina de hoje','#inicio','p'],['Anotar esta dúvida para a consulta','anotar']]};
     const oralVit=(has('vitamina','suplement','capsula','gota','comprimid','oral','magnesio','zinco','ferro','calcio','omega','b12','vit d','d3','colecalciferol')||/\b\d[\d.\s]*\s*(ui|iu)\b/.test(n))&&!med&&!pk&&!has('seringa','injet','subcutan','aplicac','frasco','diluente');
     if(oralVit&&has('posso tomar','posso usar','quanto tomar','dose','dosagem'))
-      return {k:'oralvit',tag:'duvida',h:`<b>Atenção com doses ou uso diário de vitaminas e suplementos por conta própria:</b> quantidades elevadas podem acumular no organismo e causar efeitos indesejados. O Vyta não indica nem valida doses — confirme sempre a quantidade e a frequência seguras com seu médico ou nutricionista.${minhas()}<span class="src">Uso educativo · não é orientação médica</span>`,a:[['Anotar esta dúvida para a consulta','anotar','p'],['Preparar resumo','resumo']]};
+      return {k:'oralvit',tag:'duvida',h:`<b>Atenção com doses ou uso diário de vitaminas e suplementos por conta própria:</b> quantidades elevadas podem acumular no organismo e causar efeitos indesejados. O Vyta não indica nem valida doses. Confirme sempre a quantidade e a frequência seguras com seu médico ou nutricionista.${minhas()}<span class="src">Uso educativo · não é orientação médica</span>`,a:[['Anotar esta dúvida para a consulta','anotar','p'],['Preparar resumo','resumo']]};
     const horQ=has('que horas','horario','quando tomo','quando aplico','quando e a','proxima aplic','proxima dose','dia da aplic')&&has('remedio','medicamento','aplica','dose','tomar','tomo','caneta','suplement','vitamin','itens','prescri','tratamento');
     if(horQ){const xs=[];if(S.rx){const nx=nextApp();xs.push(`${esc(S.rx.med)}: 1× por semana, ${WD[S.rx.day]} às ${pad(S.rx.hour)}h. Próxima: ${nx.days===0?'hoje':nx.days===1?'amanhã':fmtD(ymd(nx.date))}`)}
       S.sups.forEach(x=>xs.push(`${esc(x.name)}: ${soloItem(x)&&x.times&&x.times.length?x.times.join(' e '):supAt(x)}${x.days&&x.days.length<7?' · '+daysTxt(x.days):''}`));
@@ -6014,7 +6086,7 @@ function aiAnswer(q){
     }
     if(hits.length===1){
       const one=hits[0];
-      return {tag:one.tag,h:one.h+(missed?`<div class="sub" style="margin-top:8px">Notei mais de uma pergunta na mesma mensagem. Respondi o que consegui aqui — pode enviar a outra separadamente que eu te ajudo.</div>`:''),a:one.a};
+      return {tag:one.tag,h:one.h+(missed?`<div class="sub" style="margin-top:8px">Notei mais de uma pergunta na mesma mensagem. Respondi o que consegui aqui. Pode enviar a outra separadamente que eu te ajudo.</div>`:''),a:one.a};
     }
     const fullR=aiSingle(q);
     return fullR.fb?{tag:fullR.tag,h:fullR.h+`<div class="sub" style="margin-top:8px">Se você juntou mais de uma pergunta na mesma mensagem, tente enviar uma por vez.</div>`,a:fullR.a}:fullR;
@@ -6029,12 +6101,12 @@ const offlineBar=ctx=>navigator.onLine===false?`<div class="subn" role="status" 
 const syncOfflineBar=()=>{const s=document.getElementById('offSlot');if(s)s.innerHTML=offlineBar(s.dataset.offctx)};
 const AI_EXT_PROMPT=`Preciso levar um resumo objetivo do meu contexto de saúde e suplementação para o aplicativo Vyta.
 Com base no que já conversamos aqui, escreva um resumo curto em português do Brasil, em tópicos diretos e sem travessões, contendo apenas:
-1. Meus principais objetivos de saúde e bem estar.
+1. Meus principais objetivos de saúde e bem-estar.
 2. Rotina atual de suplementos, hábitos, sono, alimentação e treinos (apenas o que eu já mencionei usar ou praticar).
 3. Restrições, alergias ou sintomas que eu já relatei.
 4. Dúvidas ou pontos que eu quero levar para a próxima consulta médica.
 
-Regras obrigatórias: não faça diagnóstico, não prescreva tratamentos e não sugira novas doses nem ajustes de doses. Organize apenas o que eu já informei.`;
+Regras obrigatórias: não inclua nome completo, documentos nem dados de contato. Não faça diagnóstico, não prescreva tratamentos e não sugira novas doses nem ajustes de doses. Organize apenas o que eu já informei.`;
 function aiContextSheet(){
   const cur=S.aiContext&&typeof S.aiContext==='object'?S.aiContext:{text:'',updatedAt:''};
   const copyPrompt=async()=>{
@@ -6051,7 +6123,7 @@ function aiContextSheet(){
 <details class="card" style="gap:8px;padding:12px 14px"><summary style="cursor:pointer;font-size:13.5px;font-weight:700;color:#DDF2A4">Ver o texto do prompt</summary><pre style="white-space:pre-wrap;font-family:Inter,sans-serif;font-size:12.5px;line-height:1.48;color:#CBE0D4;margin:8px 0 0">${esc(AI_EXT_PROMPT)}</pre></details>
 <label class="f">Cole aqui o resumo gerado<textarea class="in" id="aiCtxTxt" rows="7" maxlength="4000" style="min-height:148px;padding-top:10px" placeholder="Cole o texto gerado pela outra IA aqui...">${esc(cur.text||'')}</textarea></label>
 <div class="between" style="font-size:12px;color:var(--mut)"><span id="aiCtxLen">${(cur.text||'').length} de 4.000 caracteres</span>${cur.updatedAt?`<span>Salvo em ${fmtD(cur.updatedAt)}</span>`:''}</div>
-<div class="ex-priv">${ic('shield',15)}<span>Uso educativo e organizacional. Este resumo fica salvo na sua conta para apoiar sua organização e não substitui avaliação médica. O Vyta não faz diagnóstico nem sugere doses.</span></div>
+<div class="ex-priv">${ic('shield',15)}<span>Uso educativo e organizacional. Este resumo fica salvo na sua conta na nuvem (sincronizado e protegido pelo seu acesso, e não apenas neste aparelho) e não substitui avaliação médica. O Vyta não faz diagnóstico nem sugere doses.</span></div>
 <button type="button" class="btn b1" id="aiCtxSave" style="flex:none">Salvar contexto na Vyta AI</button>
 ${cur.text?`<button type="button" class="btn b3" id="aiCtxDel" style="flex:none;color:#F29B8E">Apagar resumo salvo</button>`:''}
 <button type="button" class="btn b3" data-close style="flex:none">Fechar</button>`,(el,close)=>{
@@ -6220,7 +6292,16 @@ ${S.rx?'':`<button class="opt ${rx?'on':''}" id="fsrx" aria-pressed="${rx}"><spa
         if(step===0){name=box.querySelector('#fsn').value.trim()||name;step++;draw();return}
         if(step===1){if(!selH.size){toast('Escolha pelo menos um hábito');return}step++;draw();return}
         S.meu.titulo=name;
-        hids.forEach(id=>{if(selH.has(id))addHabit(id,1);else S.habits=S.habits.filter(h=>h.hid!==id)});
+        hids.forEach(id=>{
+          if(selH.has(id))addHabit(id,1);
+          else{
+            const exH=S.habits.find(h=>h.hid===id);
+            if(exH){S.habHist=S.habHist||{};const prev=S.habHist[id],sc=exH.since||exH.start_date||tday();S.habHist[id]={id:(prev&&prev.id)||exH.id,since:prev&&prev.since&&prev.since<sc?prev.since:sc}}
+            S.habits=S.habits.filter(h=>h.hid!==id);
+            S.removedHabs=S.removedHabs||[];
+            if(!S.removedHabs.includes(id))S.removedHabs.push(id);
+          }
+        });
         QUICK_SUPS.forEach(n=>{if(selS.has(n)&&!has(n))S.sups.push({id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name:n,amount:'',time:n==='Magnésio'?'noite':'manhã',days:[0,1,2,3,4,5,6],freq:'todo dia'})});
         S.first=Object.assign(S.first||{},{proto:1});save();close();
         if(rx){location.hash='meu';setTimeout(rxAddSheet,350);return}
@@ -7190,8 +7271,8 @@ function exportData(){
 /* Ajuda e sugestões (21/12): relato de erro fora do feed público. Sem servidor, o relato fica guardado no aparelho
    (S.bugReports, que também vai na cópia de segurança) e pode ser copiado para mandar à equipe. Com a comunidade desligada,
    "Sugerir uma melhoria" abre esta mesma janela, no modo ideia. */
-const BUG_WHERE=['Hoje','Meu Protocolo','Trilhas','Aprender','Comunidade','Vyta AI','Perfil','Outro'];
-const bugWhere=r=>{const k=String(r||'').split('|')[0];return {inicio:'Hoje',meu:'Meu Protocolo',habitos:'Meu Protocolo',exames:'Meu Protocolo',protocolo:'Meu Protocolo',quadro:'Meu Protocolo',calculadora:'Meu Protocolo',trilha:'Trilhas',trilhas:'Trilhas',aprender:'Aprender',peptideos:'Aprender',pep:'Aprender',art:'Aprender',artigos:'Aprender',suplementos:'Aprender',biohacking:'Aprender',rotulo:'Aprender',comunidade:'Comunidade',moderacao:'Comunidade',ia:'Vyta AI',perfil:'Perfil'}[k]||'Outro'};
+const BUG_WHERE=['Hoje','Meu Protocolo','Exames','Trilhas','Aprender','Comunidade','Vyta AI','Perfil','Outro'];
+const bugWhere=r=>{const k=String(r||'').split('|')[0];return {inicio:'Hoje',meu:'Meu Protocolo',habitos:'Meu Protocolo',exames:'Exames',protocolo:'Meu Protocolo',quadro:'Meu Protocolo',calculadora:'Meu Protocolo',trilha:'Trilhas',trilhas:'Trilhas',aprender:'Aprender',peptideos:'Aprender',pep:'Aprender',art:'Aprender',artigos:'Aprender',suplementos:'Aprender',biohacking:'Aprender',rotulo:'Aprender',comunidade:'Comunidade',moderacao:'Comunidade',ia:'Vyta AI',perfil:'Perfil'}[k]||'Outro'};
 function bugSheet(kind){const idea=kind==='ideia',now=new Date(),hr=pad(now.getHours())+':'+pad(now.getMinutes());
   sheet(`<h2 style="font-size:20px">${idea?'Sugerir uma melhoria':'Relatar um erro'}</h2><div class="sub">${idea?'Conte o que deixaria o Vyta mais útil na sua rotina.':'No modo prévia, o relato fica salvo apenas neste aparelho.'}</div>
 <label class="f">${idea?'Sobre qual parte?':'Onde aconteceu?'}<select class="in" id="bgW">${BUG_WHERE.map(w=>`<option>${w}</option>`).join('')}</select></label>
@@ -7610,7 +7691,7 @@ R.progresso=()=>{
     }
     const cards=[
       {id:'goal-card-weight',cls:'gcar-c-weight',lbl:'Peso',ic:'chart',pill:wPill,val:wMain,sub:wSub,act:wAct,pct:bodyOn?wPct:0},
-      {id:'goal-card-week',cls:'gcar-c-week',lbl:'Constância na semana',ic:'cal',pill:wkPct+'%',val:`${wkDays} de 7 dias`,sub:wkDays>=5?'Ritmo firme nos últimos 7 dias':wkDays>0?'Cada dia marcado fortalece a rotina':'Marque o primeiro item em Hoje',pct:wkPct},
+      {id:'goal-card-week',cls:'gcar-c-week',lbl:'Últimos 7 dias',ic:'cal',pill:wkPct+'%',val:`${wkDays} de 7 dias`,sub:wkDays>=5?'Ritmo firme nos últimos 7 dias':wkDays>0?'Cada dia marcado fortalece a rotina':'Marque o primeiro item em Hoje',pct:wkPct},
       {id:'goal-card-streak',cls:'gcar-c-streak',lbl:'Sequência atual',ic:'bolt',pill:`Marco ${nextM}d`,val:`${r} ${r===1?'dia':'dias'}`,sub:r>0?`Próximo marco: ${nextM} dias seguidos`:'Um item hoje inicia sua sequência',pct:stPct},
       {id:'goal-card-level',cls:'gcar-c-level',lbl:'Nível e pontos',ic:'award',pill:`${pts} pts`,val:lvObj.name,sub:lvObj.next?`Faltam ${nxtMin-pts} pts para ${lvObj.next[0]}`:'Nível máximo alcançado',pct:lvPct}
     ];
