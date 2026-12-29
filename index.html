@@ -1352,7 +1352,7 @@ S.soundOff=S.soundOff===true;if(S.name)S.name=nmFix(S.name);
 S.measures=S.measures||[];S.photos=S.photos||[];S.plateau=S.plateau||{};
 /* Histórico da Vyta AI: tudo o que a pessoa conta fica guardado para o resumo da consulta (não é apagado com "Limpar conversa"). */
 S.log=S.log||[];S.questions=S.questions||[];
-S.meu=S.meu||{titulo:'',objetivo:'',desde:''};S.exams=S.exams||[];S.habits=S.habits||[];S.habLog=S.habLog||{};S.reports=S.reports||[];S.ch=S.ch||[];S.follow=S.follow||[];S.saved=S.saved||[];S.liked=S.liked||[];S.hidden=S.hidden||[];S.blocked=S.blocked||[];S.myPosts=S.myPosts||[];S.role=S.role||'user';S.clubs=S.clubs||[];S.myClub=S.myClub||{on:0,price:5.9,sim:100};S.inv=S.inv||{friends:[],founder:true};S.inv.friends=S.inv.friends||[];S.duo=S.duo||{};S.dayLog=S.dayLog||{};S.track=S.track||'itens';
+S.meu=S.meu||{titulo:'',objetivo:'',desde:''};S.exams=S.exams||[];S.habits=S.habits||[];S.habLog=S.habLog||{};S.removedSups=S.removedSups||[];S.removedHabs=S.removedHabs||[];S.reports=S.reports||[];S.ch=S.ch||[];S.follow=S.follow||[];S.saved=S.saved||[];S.liked=S.liked||[];S.hidden=S.hidden||[];S.blocked=S.blocked||[];S.myPosts=S.myPosts||[];S.role=S.role||'user';S.clubs=S.clubs||[];S.myClub=S.myClub||{on:0,price:5.9,sim:100};S.inv=S.inv||{friends:[],founder:true};S.inv.friends=S.inv.friends||[];S.duo=S.duo||{};S.dayLog=S.dayLog||{};S.track=S.track||'itens';
 S.siteLog=S.siteLog||{};S.checkin=S.checkin||{};S.tone=S.tone==='leve'?'leve':'firme';S.com=S.com||{likes:[],votes:{},mine:[],dec:{},reps:[],blk:[],hid:[],removed:[]};(S.com.mine||[]).forEach(m=>{if(m.st==='analise')m.st='ok'});S.snooze=Object.fromEntries(Object.entries(S.snooze||{}).filter(([k,v])=>v&&v.d>=ymd(new Date())));
 (S.habits||[]).forEach(h=>{if(!h)return;const hr=+String(h.time||'08:00').slice(0,2);if(h.hid==='e_sol'&&hr>=12&&h.name==='Banho de sol pela manhã')h.name='Banho de sol ao acordar';if(h.hid==='s_sol'&&hr>=12&&h.name==='Luz do sol pela manhã')h.name='Luz do sol ao acordar'});
 }
@@ -1670,7 +1670,7 @@ const firstNm=()=>nmFix(S.name).split(' ')[0]||'';
 
 const OX_USE=[['pep','Meus peptídeos','A dose que você usa, frasco e rodízio','syr'],['trat','Tratamento com receita','Remédio ou aplicação, com lembrete','doc'],['sup','Suplementos','Vitaminas e outros, por horário','pill']];
 const OX_OBJ=[['peso','Cuidar do peso','Comida, movimento e peso'],['sono','Dormir melhor','Noite e acordar'],['ener','Ter mais energia e disposição','Água, luz e pausas'],['ansi','Menos ansiedade e estresse','Pausas e respiração'],
-  ['foco','Ter mais foco','Uma tarefa por vez'],['forca','Ganhar força','Treino e recuperação'],['pele','Pele, cabelo e unhas','Sol, fios e rotina diária'],['art','Cuidar das articulações','Movimento com conforto']];
+  ['foco','Ter mais foco','Uma tarefa por vez'],['forca','Ganhar força','Treino e recuperação'],['pele','Pele, cabelo e unhas','Proteção solar, fios e rotina'],['art','Cuidar das articulações','Movimento com conforto']];
 const oxObjT=k=>(OX_OBJ.find(x=>x[0]===k)||['',''])[1];
 /* Hábitos que entram com cada trilha (3 do objetivo principal e 1 de cada objetivo a mais). Todos são da biblioteca HABS. */
 const OX_HAB={peso:['e_proteina','p_prato','p_pesar'],sono:['s_acordar','s_desacelerar','s_deitar'],ener:['e_agua','e_sol','e_pausa'],ansi:['e_resp','e_arlivre','s_diario'],
@@ -1719,13 +1719,14 @@ function ntfBody(due){const pub=x=>x.pub||('itens da '+turnoOf(x.at));
 const OX={t:0,raf:0,demo:0,sv:0};
 function oxObjClean(o){if(!o)return;const ok=k=>OX_OBJ.some(x=>x[0]===k);if(!ok(o.obj))o.obj='';o.objs=[...new Set((o.objs||[]).filter(g=>g&&g!==o.obj&&ok(g)))].slice(0,2)}
 function oxSetGoals(){const o=O(),u=o.uses||[];oxObjClean(o);const ob=o.obj||'',os=o.objs||[];
-  o.main=ob||(u.includes('pep')?'pep':u.includes('trat')?'trat':u.includes('sup')?'sup':'');
-  o.goals=[...new Set([ob,...os,...u,...(u.includes('pep')?['trat']:[])].filter(Boolean))]}
+  const fall=S.setupDone?((S.sups||[]).some(x=>isPep(x))?'pep':(S.rx||(S.sups||[]).some(x=>x.kind==='rx'))?'trat':(S.sups||[]).length?'sup':''):'';
+  o.main=ob||(u.includes('pep')?'pep':u.includes('trat')?'trat':u.includes('sup')?'sup':fall);
+  o.goals=[...new Set([ob,...os,...u,...(u.includes('pep')?['trat']:[]),...(fall&&!ob?[fall]:[])].filter(Boolean))]}
 const oxHabDef=()=>{const o=O(),ids=[];oxObjClean(o);(OX_HAB[o.obj]||[]).forEach(h=>ids.push(h));(o.objs||[]).forEach(g=>{const h=(OX_HAB[g]||[]).find(x=>!ids.includes(x));if(h)ids.push(h)});return ids.filter(id=>HABS.some(x=>x.id===id))};
 const oxHabSel=()=>{const off=O().habOff||[];return oxHabDef().filter(id=>!off.includes(id))};
 const oxSupAt=q=>{const o=O(),raw=Array.isArray(q[4])?hm((q[4][0]==='W'?(o.wake??7):(o.bed??23))*60+q[4][1]):q[4];return Array.isArray(q[4])?raw:clampAwakeTime(raw,'day')};
 const oxSupHas=q=>(S.sups||[]).some(x=>!isPep(x)&&!isRx(x)&&(sameItem(x.name,q[2])||q[6].test(normN(baseName(x.name)))));
-const oxSupNames=()=>{const o=O();return o.supNone?[]:[...(o.supQ||[]).filter(n=>{const q=OX_SUPS.find(z=>z[2]===n);return !q||!oxSupHas(q)}),...(o.supX||[])]};
+const oxSupNames=()=>{const o=O();return o.supNone?[]:[...(o.supQ||[]).filter(n=>{if(findItem(n))return false;const q=OX_SUPS.find(z=>z[2]===n);return !q||!oxSupHas(q)}),...(o.supX||[]).filter(n=>!findItem(n))]};
 const oxSupMine=()=>(S.sups||[]).some(x=>!isPep(x)&&!isRx(x));
 const horaPeriodoTxt=t=>{const h=+String(t||'08:00').slice(0,2);return h<5?'da madrugada':h<12?'de manhã':h<18?'à tarde':'à noite'};
 const oxTurnoTxt={'manhã':'de manhã','tarde':'à tarde','noite':'à noite'};
@@ -1753,7 +1754,7 @@ function oxTratHtml(){const o=O(),ds=DOSES[o.med]||[],custom=typeof o.dose==='nu
 ${o.med==='outro'?`<label class="f">Nome na receita<input class="in" id="oxMn" value="${esc(o.medNm||'')}" placeholder="O nome do remédio" autocomplete="off"></label>`:''}
 ${o.med?`<div class="ox-lbl" style="margin-top:2px">Como ele vem?</div><div class="ox-chips">${[['caneta','Caneta'],['frasco','Frasco e seringa'],['outro','Comprimido ou outro']].map(([v,t])=>chp(o.form===v,`data-fm="${v}"`,t)).join('')}</div>${o.form==='frasco'?`<label class="f">Concentração (mg/mL), como no rótulo<input class="in" id="oxCc" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" data-dec="1" value="${esc(decFmt(o.conc))}" placeholder="Como está no rótulo"></label>`:''}`:''}
 ${o.med&&o.form?`<div class="ox-lbl" style="margin-top:2px">Dose da sua receita (opcional)</div><div class="ox-chips">${ds.map(d=>chp(o.dose===d,`data-dz="${d}"`,br(d)+' mg')).join('')}${chp(custom,'data-dz="custom"',custom?'Outra: '+br(o.dose)+' mg':'Digitar a dose')}${chp(o.dose==='nao','data-dz="nao"','Ainda não sei')}</div>
-<div class="ox-lbl" style="margin-top:2px">Com que frequência?</div><div class="ox-chips">${[['sem','1 vez por semana'],['dia','Todo dia'],['dias','Em alguns dias']].map(([v,t])=>chp(o.freq===v,`data-fq="${v}"`,t)).join('')}</div>
+<div class="ox-lbl" style="margin-top:2px">Com que frequência?</div><div class="ox-chips">${[['sem','1x por semana'],['dia','Todo dia'],['dias','Em alguns dias']].map(([v,t])=>chp(o.freq===v,`data-fq="${v}"`,t)).join('')}</div>
 ${o.freq==='sem'?`<div class="ox-chips">${WDs.map((d,i)=>chp(o.day===i,`data-day="${i}"`,d)).join('')}</div>`:''}${o.freq==='dias'?`<div class="ox-chips">${WDs.map((d,i)=>chp((o.days||[]).includes(i),`data-dd="${i}"`,d)).join('')}</div>`:''}
 ${o.freq?`<label class="f">Horário<select class="in" id="oxHr">${Array.from({length:24},(_,hh)=>`<option value="${hh}" ${o.hour===hh?'selected':''}>${pad(hh)}:00</option>`).join('')}</select></label>`:''}`:''}</div>`}
 function oxDoseSheet(st){sheet(`<h2 style="font-size:20px">Qual é a sua dose?</h2><label class="f">Dose em mg, como está na receita<input class="in" id="dv" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" data-dec="1" placeholder="Como está na receita" style="font-size:22px;text-align:center"></label><div class="row"><button class="btn b3" data-close>Cancelar</button><button class="btn b1" id="dok">Salvar</button></div>`,(el,close)=>{
@@ -1764,7 +1765,7 @@ function oxSupPick(st){const o=O(),have=new Set([...oxSupNames(),...(S.sups||[])
     const box=el.querySelector('#spl'),qi=el.querySelector('#spq'),okb=el.querySelector('#spok');
     const drawL=()=>{const k=normN(qi.value);box.innerHTML=all.map(([g,ns])=>{const f=ns.filter(n=>!k||normN(n+' '+(SUP_ALIAS[n]||'')).includes(k));return f.length?`<div><div class="lbl" style="color:var(--mut);margin-bottom:6px">${esc(g)}</div><div class="chips">${f.map(n=>`<button class="chip ${sel.has(n)?'on':''}" data-n="${esc(n)}" aria-pressed="${sel.has(n)}">${esc(n)}</button>`).join('')}</div></div>`:''}).join('')||'<div class="sub">Nada com esse nome na lista. Depois você pode digitar o nome em Meu Protocolo.</div>';okb.disabled=!sel.size;okb.textContent=sel.size?'Adicionar '+sel.size:'Adicionar'};
     qi.addEventListener('input',drawL);box.addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;const n=b.dataset.n;sel.has(n)?sel.delete(n):sel.add(n);drawL()});
-    okb.onclick=()=>{o.supX=[...(o.supX||[]),...sel];o.supNone=false;save();close();oxBody(st)};drawL()})}
+    okb.onclick=()=>{o.supX=[...(o.supX||[]),...sel];o.supNone=false;if(S.removedSups&&S.removedSups.length){const picked=new Set([...sel].flatMap(n=>[normN(n),normN(baseName(n))]));S.removedSups=S.removedSups.filter(r=>!picked.has(r))}save();close();oxBody(st)};drawL()})}
 const oxSupTime=n=>{const q=OX_SUPS.find(z=>z[2]===n);if(q){const at=oxSupAt(q)||supDefaultAt(q[3],n);return [at,turnoOf(at)]}const tu=isSleepSup(n)?'noite':'manhã',at=supDefaultAt(tu,n);return [at,tu]};
 const oxSupRows=()=>oxSupNames().map(n=>[n,...oxSupTime(n)]).sort((a,b)=>a[1]<b[1]?-1:1).map(([n,t])=>`<div><span>${esc(n)}</span><b>${t} <span style="font-weight:500;color:#C3D5CA">${horaPeriodoTxt(t)}</span></b></div>`).join('');
 /* Tela 08: o hábito de exemplo é o primeiro da trilha; sem objetivo, um copo de água ao acordar */
@@ -1800,7 +1801,7 @@ function oxRulMount(){['kg','meta'].forEach(k=>{const el=document.getElementById
   ['pointerdown','touchstart','wheel'].forEach(ev=>el.addEventListener(ev,()=>{el._u=1},{passive:true}));
   let tm=0;el.addEventListener('scroll',()=>{const v=oxRulFrom(el);oxRulShow(k,v,el._u);if(el._u)oxRulPut(k,v);clearTimeout(tm);tm=setTimeout(()=>{const x=oxRulX(oxRulFrom(el));if(Math.abs(x-el.scrollLeft)>.5)el.scrollLeft=x},140)},{passive:true});
   el.addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1,PageUp:10,PageDown:-10}[e.key];if(!d)return;e.preventDefault();oxRulStep(k,d)})})}
-const oxTimesUpd=()=>{const o=O(),hs=((o.wake-o.bed+24)%24)||24,put=(id,t)=>{const e=document.getElementById(id);if(e)e.textContent=t};put('oxTw',pad(o.wake)+':00');put('oxTb',pad(o.bed)+':00');put('oxTh',hs+' horas entre deitar e acordar')};
+const oxTimesUpd=()=>{const o=O(),hs=((o.wake-o.bed+24)%24)||24,put=(id,t)=>{const e=document.getElementById(id);if(e)e.textContent=t};put('oxTw',pad(o.wake)+':00');put('oxTb',pad(o.bed)+':00');put('oxTh',hs+(hs===1?' hora':' horas')+' entre deitar e acordar')};
 /* Tela 11: prévia dos avisos, com o mesmo texto que o app manda (ntfHabTxt, ntfSupTxt) */
 function oxNtfPrev(){const o=O(),rows=[],hs=oxHabSel(),hid=hs.includes(OX_NTF[o.obj])?OX_NTF[o.obj]:hs[0];
   if(hid){const hb=HABS.find(x=>x.id===hid);if(hb&&habCat(hid)!=='trat'){const ht=habTime(hb);rows.push([ht,ntfHabTxt(hid,habLabel(hb,ht))])}}
@@ -1824,7 +1825,7 @@ function oxHoldMount(){const hb=document.getElementById('oxHold'),rg=document.ge
   hb.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();down(e)}});hb.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter')up()});
   hb.addEventListener('contextmenu',e=>e.preventDefault());hb.addEventListener('click',e=>e.preventDefault())}
 /* Tela 13: anel de progresso e os 4 passos; avanço manual em Continuar (sem pular sozinho) */
-const oxBuildSteps=()=>{const o=O(),u=o.uses||[];return [u.length||o.imp?'Organizando o que você usa':'Separando os hábitos da sua trilha','Ajustando os horários ao seu dia','Preparando os seus lembretes',o.obj?(o.obj==='pele'?'Preparando sua trilha de pele, cabelo e unhas':'Preparando sua trilha para '+oxObjT(o.obj).toLowerCase()):'Deixando o resumo da consulta pronto']};
+const oxBuildSteps=()=>{const o=O(),u=o.uses||[];return [u.length||o.imp?'Organizando o que você usa':'Separando os hábitos da sua trilha','Ajustando os horários ao seu dia','Preparando os seus lembretes',o.obj?(o.obj==='pele'?'Preparando sua trilha de pele, cabelo e unhas':o.obj==='ansi'?'Preparando sua trilha para ter menos ansiedade e estresse':'Preparando sua trilha para '+oxObjT(o.obj).toLowerCase()):'Deixando o resumo da consulta pronto']};
 const oxQuotes=()=>{if(S.setupDone)return '';const o=O(),qs=PILOT_TESTIMONIALS.filter(x=>x&&x.texto);if(!qs.length)return '';const pick=[...qs.filter(x=>x.trilha&&x.trilha===o.obj),...qs.filter(x=>!x.trilha||x.trilha!==o.obj)].slice(0,2);
   return `<div class="ox-quotes">${pick.some(x=>x.exemplo)?`<p class="ox-qnote">${esc(PILOT_NOTE)}</p>`:''}${pick.map(x=>`<figure class="ox-quote"><span class="ox-qav" aria-hidden="true">${esc(x.ini||(x.autor||'?').charAt(0))}</span><div><blockquote>“${esc(x.texto)}”</blockquote><figcaption>${esc(x.autor||'')}</figcaption></div></figure>`).join('')}</div>`};
 function oxBuildMount(){const rg=document.getElementById('oxBr'),pc=document.getElementById('oxBp'),lis=[...document.querySelectorAll('#oxB [data-bs]')],CIRC=615.8,DUR=matchMedia('(prefers-reduced-motion: reduce)').matches?800:1800,t0=performance.now(),marks=[.1,.36,.62,.88];
@@ -1836,7 +1837,7 @@ function oxRot(){const o=O(),rows=[];
   if(S.rx)rows.push({t:pad(S.rx.hour)+':00',n:S.rx.med,s:'já na rotina · '+WDT[S.rx.day],k:'it'});
   if(oxNeedPep()&&!o.usoLater&&!oxPepMiss())pepList().forEach(n=>{if(findItem(n))return;const c=pepCfg(n);rows.push({t:pad(c.hour)+':00',n:n+((c.dose||'').trim()?' · '+c.dose.trim():''),s:'peptídeo · '+(c.f==='sem'?WDT[c.day]:daysTxt(pepDays(c))),k:'it'})});
   if(oxNeedRx()&&!o.usoLater&&o.med&&!oxTratMiss()){const dz=typeof o.dose==='number'?' · '+br(o.dose)+' mg':'';rows.push({t:pad(o.hour)+':00',n:medName()+dz,s:'com receita · '+(o.freq==='sem'?WDT[o.day]:o.freq==='dia'?'todo dia':daysTxt((o.days||[]).slice().sort())),k:'it'})}
-  oxSupNames().forEach(n=>{if((S.sups||[]).some(x=>nrm(x.name)===nrm(n)))return;rows.push({t:oxSupTime(n)[0],n,s:'suplemento · todo dia',k:'it'})});
+  oxSupNames().forEach(n=>{if(findItem(n))return;rows.push({t:oxSupTime(n)[0],n,s:'suplemento · todo dia',k:'it'})});
   const off=o.habOff||[];oxHabDef().forEach(id=>{if(hasHab(id))return;const hb=HABS.find(x=>x.id===id);if(hb){const ht=habTime(hb);rows.push({t:ht,n:habLabel(hb,ht),s:'hábito · '+daysTxt(daysOf(hb)),k:'hab',id,off:off.includes(id)})}});
   return rows.sort((a,b)=>a.t<b.t?-1:a.t>b.t?1:0)}
 const oxRotHtml=()=>{const rows=oxRot();if(!rows.length)return '<p class="ox-note">Sua rotina começa vazia. Você adiciona itens e hábitos em Meu Protocolo quando quiser.</p>';
@@ -1847,11 +1848,11 @@ const oxRotCount=()=>{const rows=oxRot(),nh=rows.filter(r=>r.k==='hab'&&!r.off).
 const OX_STEPS=[
 {id:'usa',q:'O que você quer organizar?',s:'Marque quantos quiser. Dá para mudar tudo depois.',
  r:()=>{const o=O(),u=o.uses||[];return (o.imp?`<div class="ox-okbox" role="status">${ic('check',18)}<span><b>${o.imp} ${o.imp===1?'item importado':'itens importados'}</b><small>Já estão na sua rotina. Você confere tudo em Meu Protocolo.</small></span></div>`:'')
-  +`<button type="button" class="ox-imp" id="oxImp"><span class="oi" aria-hidden="true">${ic('doc',22)}</span><span><b>Já tenho um protocolo</b><small>Importar PDF ou texto e conferir antes de salvar</small></span>${ic('chev',18)}</button><div class="ox-lbl">Ou marque o que você já usa</div>`
+  +`<button type="button" class="ox-imp" id="oxImp"><span class="oi" aria-hidden="true">${ic('doc',22)}</span><span><b>Já tenho um protocolo</b><small>Importar PDF, texto ou foto e conferir antes de salvar</small></span>${ic('chev',18)}</button><div class="ox-lbl">Ou marque o que você já usa</div>`
   +OX_USE.map(([k,t,s,i])=>oxOpt(u.includes(k),`data-use="${k}"`,t,s,i)).join('')+`<p class="ox-note">Não usa nenhum? Tudo bem: na próxima tela você escolhe o seu objetivo e os hábitos.</p>`
   +(S.setupDone?'':`<div class="ox-alt"><button type="button" class="ox-lnk" id="oxDemo">Explorar com dados de exemplo</button><button type="button" class="ox-lnk" id="oxRest">Restaurar uma cópia de segurança</button>${ACC&&!DEMO?'<button type="button" class="ox-lnk" id="oxOut">Sair desta conta</button>':''}</div>${isIOS()&&!isStandalone()?'<p class="ox-note" style="text-align:center;font-size:12.5px">No iPhone, dá para colocar o Vyta na tela inicial (Compartilhar › Adicionar à Tela de Início). Lá, é só entrar com o mesmo e-mail.</p>':''}`)},
  ok:()=>true},
-{id:'obj',q:'Qual é o seu objetivo principal?',s:()=>(O().uses||[]).length?'Opcional. Ele escolhe os hábitos e a trilha que vêm junto com a sua rotina.':'Ele escolhe os hábitos e a trilha que vêm junto com a sua rotina.',
+{id:'obj',q:'Qual é o seu objetivo principal?',s:()=>(O().uses||[]).length?'Opcional. A partir dele, o Vyta sugere os hábitos e a trilha da sua rotina.':'A partir dele, o Vyta sugere os hábitos e a trilha da sua rotina.',
  r:()=>{const o=O(),more=o.objMore||OX_OBJ.slice(4).some(x=>x[0]===o.obj||(o.objs||[]).includes(x[0]));
   const tile=([k,t,s],i)=>{const md=ONBOARDING_MEDIA.tracks[k]||{},main=o.obj===k,sec=(o.objs||[]).includes(k),pr=main||sec;return `<button type="button" class="ox-tile" data-obj="${k}" aria-pressed="${pr}" aria-label="${t}${main?', objetivo principal':sec?', objetivo a mais':''}"><img src="${md.src}" alt="" decoding="async" ${i>3?'loading="lazy"':''} style="object-position:${md.pos||'center 25%'}">${main?'<span class="ox-tag">Principal</span>':sec?'<span class="ox-tag sec">Também</span>':''}<span class="ox-ck" aria-hidden="true">${pr?ic('check',14):''}</span><span class="ox-tt"><b>${t}</b><small>${s}</small></span></button>`};
   return `<div class="ox-grid">${OX_OBJ.slice(0,more?8:4).map(tile).join('')}</div>${more?'':`<button type="button" class="ox-more" id="oxMore">Ver mais 4 objetivos ${ic('chev',16)}</button>`}<p class="ox-note" id="oxObN">${o.obj?'Quer somar outro? Toque em até mais 2. Toque de novo para desmarcar.':'Toque em um para escolher. Depois, se quiser, marque até mais 2.'}</p>`},
@@ -1863,7 +1864,7 @@ const OX_STEPS=[
   if(rm.size){o.supQ=(o.supQ||[]).filter(n=>!rm.has(normN(n)));o.supX=(o.supX||[]).filter(n=>!rm.has(normN(n)))}
   const qs=o.supQ||[],xs=o.supX||[],ns=oxSupNames();
   return `<div class="ox-chips">${OX_SUPS.map(q=>oxSupHas(q)?`<button type="button" class="ox-chip" disabled aria-pressed="true" aria-label="${q[1]}, já está na sua rotina"><span class="ox-emo" aria-hidden="true">${q[0]}</span>${q[1]} · na rotina</button>`:`<button type="button" class="ox-chip" data-sq="${esc(q[2])}" aria-pressed="${qs.includes(q[2])}"><span class="ox-emo" aria-hidden="true">${q[0]}</span>${q[1]}</button>`).join('')}${xs.map(n=>`<button type="button" class="ox-chip" data-sx="${esc(n)}" aria-pressed="true" aria-label="${esc(n)}, toque para tirar"><span class="ox-emo" aria-hidden="true">💊</span>${esc(n)}</button>`).join('')}<button type="button" class="ox-chip" id="oxSo"><span class="ox-emo" aria-hidden="true">💊</span>Outro</button><button type="button" class="ox-chip" id="oxSn" aria-pressed="${!!o.supNone}"><span class="ox-emo" aria-hidden="true">🚫</span>Nenhum</button></div>
-${ns.length?`<div class="ox-card"><div class="ox-lbl" style="margin:0">Lembretes que entram</div><div class="ox-sum">${oxSupRows()}</div></div>`:''}${o.supNone?'<p class="ox-note">Sem suplementos novos por enquanto. Se começar algum, é só adicionar em Meu Protocolo.</p>':''}`},
+${ns.length?`<div class="ox-card"><div class="ox-lbl" style="margin:0">Horários sugeridos</div><div class="ox-sum">${oxSupRows()}</div></div>`:''}${o.supNone?'<p class="ox-note">Sem suplementos novos por enquanto. Se começar algum, é só adicionar em Meu Protocolo.</p>':''}`},
  ok:()=>oxSupNames().length>0||!!O().supNone||oxSupMine(),miss:()=>'Marque o que você usa ou toque em Nenhum.'},
 {id:'dif',q:'Qual é a sua maior dificuldade hoje?',s:'Escolha a que mais pesa. O Vyta começa por ela.',r:()=>{const u=O().uses||[],hasInj=u.includes('pep')||u.includes('trat');return OX_DIF.filter(([k])=>k!=='estoque'||hasInj).map(([k,t,s,i])=>oxOpt(O().dif===k,`data-dif="${k}"`,t,s,i)).join('')},ok:()=>!!O().dif,miss:()=>'Escolha uma opção.'},
 {id:'demo',show:()=>!S.setupDone,noOrb:1,q:'Um gostinho do Vyta',s:'Toque no círculo para marcar o hábito.',
@@ -1875,7 +1876,7 @@ ${ns.length?`<div class="ox-card"><div class="ox-lbl" style="margin:0">Lembretes
 {id:'dados',show:()=>!!O().obj||!(O().uses||[]).length,q:()=>oxKgMode()?'Seu peso hoje':'Seus horários',s:()=>oxKgMode()?'Só você vê. Serve para acompanhar a sua evolução.':'Os hábitos seguem a hora em que você acorda e dorme.',
  r:()=>{const o=O();if(oxKgMode())return `${oxRuler('kg','Seu peso hoje')}${oxRuler('meta','Sua meta (opcional)')}<div class="ox-dif" id="oxDf" aria-live="polite">${oxGoalTxt()}</div><p class="ox-note">${o.obj==='peso'?'A meta é sua: o Vyta não sugere peso nem prazo.':'A meta ajuda a acompanhar a evolução do treino.'}</p>`;
   const hs=((o.wake-o.bed+24)%24)||24;return `<div class="ox-time"><span class="lb">${ic('sun',20)}Acordo às</span><span class="vv"><button type="button" class="ox-pm" data-tm="wake|-1" aria-label="Acordar uma hora antes">${ic('minus',18)}</button><b id="oxTw">${pad(o.wake)}:00</b><button type="button" class="ox-pm" data-tm="wake|1" aria-label="Acordar uma hora depois">${ic('plus',18)}</button></span></div>
-<div class="ox-time"><span class="lb">${ic('moon',20)}Durmo às</span><span class="vv"><button type="button" class="ox-pm" data-tm="bed|-1" aria-label="Dormir uma hora antes">${ic('minus',18)}</button><b id="oxTb">${pad(o.bed)}:00</b><button type="button" class="ox-pm" data-tm="bed|1" aria-label="Dormir uma hora depois">${ic('plus',18)}</button></span></div><p class="ox-note" id="oxTh" style="text-align:center">${hs} horas entre deitar e acordar</p>`},
+<div class="ox-time"><span class="lb">${ic('moon',20)}Durmo às</span><span class="vv"><button type="button" class="ox-pm" data-tm="bed|-1" aria-label="Dormir uma hora antes">${ic('minus',18)}</button><b id="oxTb">${pad(o.bed)}:00</b><button type="button" class="ox-pm" data-tm="bed|1" aria-label="Dormir uma hora depois">${ic('plus',18)}</button></span></div><p class="ox-note" id="oxTh" style="text-align:center">${hs} ${hs===1?'hora':'horas'} entre deitar e acordar</p>`},
  m:()=>{if(oxKgMode())oxRulMount()},ok:()=>!oxKgMode()||!!O().kgT,miss:()=>'Arraste a régua para marcar o seu peso, ou toque em Pular.',skip:['Pular',()=>{const o=O();if(oxKgMode()){o.kgT=0;o.goalT=0}}]},
 {id:'avisos',q:'Lembretes na hora certa',s:'Veja como eles chegam no seu celular:',
  r:()=>{const o=O();return `${oxNtfPrev()}<button type="button" class="ox-tg" id="oxNm" role="switch" aria-checked="${!!S.notifNames}"><span><b>Mostrar o nome dos itens</b><small>Desligado, o aviso não mostra o nome do remédio, do peptídeo ou do suplemento na tela bloqueada.</small></span><span class="ox-sw" aria-hidden="true"></span></button>
@@ -1894,7 +1895,7 @@ ${S.setupDone?'':(o.refOpen||S.referral_code||S.friendCode?`<label class="f">Có
   return `<div class="ox-hero"><img src="${md.src}" alt="" style="object-position:${md.pos||'center 25%'}">${ox14Vid()}<div class="tt">${S.setupDone?'':`<span class="ox-seal">${ic('spark',14)}Acesso Fundador Gratuito</span>`}<h1 id="oxQ" tabindex="-1">Seu plano Vyta está pronto${nm?', '+esc(nm):''}</h1></div></div>
 ${o.obj?`<p class="ox-note">Trilha: <b style="color:#F7F5EF">${esc(oxObjT(o.obj))}</b>${(o.objs||[]).length?' · também '+o.objs.map(g=>esc(oxObjT(g).toLowerCase())).join(' e '):''}</p>`:''}
 <div class="ox-card"><div class="ox-lbl" style="margin:0">Suas primeiras 4 semanas</div><ol class="ox-tl">${wk.map(([t,x])=>`<li><b>${t}</b><span>${x}</span></li>`).join('')}</ol></div>
-<div class="ox-card"><div class="ox-card-h"><div class="ox-lbl" style="margin:0">Sua rotina</div><span class="ox-note" id="oxRc" style="font-size:12.5px">${oxRotCount()}</span></div><div class="ox-rlist" id="oxRl">${oxRotHtml()}</div>${dl?`<p class="ox-note" style="display:flex;gap:8px;align-items:flex-start"><span style="color:#C9E879;flex:none">${ic(dl[0],16)}</span><span>Sua maior dificuldade: ${esc(dl[1].charAt(0).toLowerCase()+dl[1].slice(1))}</span></p>`:''}</div>
+<div class="ox-card"><div class="ox-card-h"><div class="ox-lbl" style="margin:0">Sua rotina</div><span class="ox-note" id="oxRc" style="font-size:12.5px">${oxRotCount()}</span></div><div class="ox-rlist" id="oxRl">${oxRotHtml()}</div>${dl?`<p class="ox-note" style="display:flex;gap:8px;align-items:flex-start"><span style="color:#C9E879;flex:none">${ic(dl[0],16)}</span><span>Como o Vyta ajuda nisso: ${esc(dl[1].charAt(0).toLowerCase()+dl[1].slice(1))}</span></p>`:''}</div>
 <p class="ox-note" style="text-align:center">Fase de testes: tudo liberado, sem cobrança. Você muda a rotina quando quiser em Meu Protocolo.</p>`},
  go:()=>'Entrar no meu dia',m:ox14Video,ok:()=>true}];
 
@@ -1941,7 +1942,7 @@ function oxClick(st,e){const o=O(),g=s=>e.target.closest(s);let b;
   if(g('#oxOut')){accOutSheet('sair');return}
   if(b=g('[data-obj]')){oxObjClean(o);const k=b.dataset.obj,os=o.objs=o.objs||[];
     if(o.obj===k)o.obj=os.shift()||'';else if(os.includes(k))o.objs=os.filter(x=>x!==k);else if(!o.obj)o.obj=k;else if(os.length<2)os.push(k);else{toast('Você já marcou 3 objetivos. Toque em um para desmarcar.');return}
-    oxObjClean(o);o.habOff=[];oxSetGoals();save();
+    oxObjClean(o);o.habOff=oxHabDef().filter(id=>(S.removedHabs||[]).includes(id));oxSetGoals();save();
     document.querySelectorAll('#oxB [data-obj]').forEach(tl=>{const q=tl.dataset.obj,main=o.obj===q,sec=(o.objs||[]).includes(q),pr=main||sec,tg=tl.querySelector('.ox-tag');tl.setAttribute('aria-pressed',pr);tl.querySelector('.ox-ck').innerHTML=pr?ic('check',14):'';if(tg)tg.remove();if(pr)tl.querySelector('img').insertAdjacentHTML('afterend',`<span class="ox-tag${main?'':' sec'}">${main?'Principal':'Também'}</span>`);tl.setAttribute('aria-label',oxObjT(q)+(main?', objetivo principal':sec?', objetivo a mais':''))});
     const nt=document.getElementById('oxObN');if(nt)nt.textContent=o.obj?'Quer somar outro? Toque em até mais 2. Toque de novo para desmarcar.':'Toque em um para escolher. Depois, se quiser, marque até mais 2.';oxFoot();return}
   if(g('#oxMore')){o.objMore=1;save();oxBody(st);return}
@@ -1957,7 +1958,7 @@ function oxClick(st,e){const o=O(),g=s=>e.target.closest(s);let b;
   if(b=g('[data-fq]')){o.freq=b.dataset.fq;if(o.freq==='dias'&&!(o.days||[]).length)o.days=[1,3,5];save();oxBody(st);return}
   if(b=g('[data-day]')){o.day=+b.dataset.day;save();oxBody(st);return}
   if(b=g('[data-dd]')){const a=o.days=o.days||[],v=+b.dataset.dd,ix=a.indexOf(v);ix<0?a.push(v):a.splice(ix,1);save();oxBody(st);return}
-  if(b=g('[data-sq]')){const n=b.dataset.sq,a=o.supQ=o.supQ||[],ix=a.indexOf(n);ix<0?a.push(n):a.splice(ix,1);if(ix<0){o.supNone=false;S.removedSups=(S.removedSups||[]).filter(r=>r!==normN(n))}save();oxBody(st);return}
+  if(b=g('[data-sq]')){const n=b.dataset.sq,a=o.supQ=o.supQ||[],ix=a.indexOf(n);ix<0?a.push(n):a.splice(ix,1);if(ix<0){o.supNone=false;const q=OX_SUPS.find(z=>z[2]===n);S.removedSups=(S.removedSups||[]).filter(r=>r!==normN(n)&&!(q&&q[6].test(r)))}save();oxBody(st);return}
   if(b=g('[data-sx]')){o.supX=(o.supX||[]).filter(x=>x!==b.dataset.sx);save();oxBody(st);return}
   if(g('#oxSo')){oxSupPick(st);return}
   if(g('#oxSn')){o.supNone=!o.supNone;if(o.supNone){o.supQ=[];o.supX=[]}save();oxBody(st);return}
@@ -1986,7 +1987,7 @@ function oxImported(made){const o=O(),it=S.sups||[],u=new Set(o.uses||[]);o.imp=
 function oxFinish(){const o=O(),first=!S.setupDone;oxSetGoals();
   const pepOn=oxNeedPep()&&!o.usoLater&&oxPepT()&&!oxPepMiss();if(!pepOn)o.peps=[];o.pepOther='';
   const rxOn=oxNeedRx()&&!o.usoLater&&oxTratT()&&!oxTratMiss();if(rxOn){o.phase='ja';if(!S.rx)o.start=tday()}else{o.med='';o.phase='sem'}
-  const sq=o.supNone?[]:(o.supQ||[]).filter(n=>{const q=OX_SUPS.find(z=>z[2]===n);return !q||!oxSupHas(q)}),sx=o.supNone?[]:(o.supX||[]);
+  const sq=o.supNone?[]:(o.supQ||[]).filter(n=>{if(findItem(n))return false;const q=OX_SUPS.find(z=>z[2]===n);return !q||!oxSupHas(q)}),sx=o.supNone?[]:(o.supX||[]).filter(n=>!findItem(n));
   o.sups=[...sq,...sx];o.supT={};o.supAt={};
   sq.forEach(n=>{const q=OX_SUPS.find(z=>z[2]===n);if(!q)return;const at=oxSupAt(q);if(at){o.supAt[n]=at;o.supT[n]=turnoOf(at)}else o.supT[n]=q[3]});
   sx.forEach(n=>{const [at,tu]=oxSupTime(n);o.supT[n]=tu;o.supAt[n]=at});
@@ -2098,7 +2099,7 @@ function setupApp(){
       const ex=S.sups.find(x=>x.kind==='rx'&&nrm(x.name)===nrm(nm));if(ex)Object.assign(ex,it);else S.sups.push(Object.assign({id:'s'+Date.now().toString(36)+'rx'},it));
     }
   }
-  (o.sups||[]).forEach((n,i)=>{if(S.sups.some(x=>nrm(x.name)===nrm(n)))return;const it={id:'s'+i+Date.now().toString(36),name:n,amount:'',time:(o.supT&&o.supT[n])||(n==='Magnésio'?'noite':'manhã'),days:[0,1,2,3,4,5,6],freq:'todo dia'};if(o.supAt&&o.supAt[n])it.at=o.supAt[n];S.sups.push(it)});
+  (o.sups||[]).forEach((n,i)=>{if(findItem(n))return;const it={id:'s'+i+Date.now().toString(36),name:n,amount:'',time:(o.supT&&o.supT[n])||(n==='Magnésio'?'noite':'manhã'),days:[0,1,2,3,4,5,6],freq:'todo dia'};if(o.supAt&&o.supAt[n])it.at=o.supAt[n];S.sups.push(it)});
   if(o.main==='pep'||(o.uses||[]).includes('pep'))pepList().forEach((n,i)=>{if(findItem(n))return;const c=pepCfg(n),tm=pad(c.hour)+':00',ds=pepDays(c);S.sups.push({id:'s'+i+Date.now().toString(36)+'p',name:n,amount:c.dose.trim(),kind:'pep',times:[tm],time:turnoOf(tm),days:ds,freq:daysTxt(ds),note:''})});
   S.meu.desde=S.meu.desde||(S.rx&&S.rx.start)||ymd(t);
   (o.habSel||[]).forEach(id=>addHabit(id,1));
@@ -2266,7 +2267,7 @@ function ox1Restart(){AU.restart=1;AU.err='';AU.ok='';showAuth('inicio')}
 function auClose(){const el=document.getElementById('auth');if(el)el.remove();document.documentElement.classList.remove('au-on');clearBootBg();
   ['app','tabs'].forEach(i=>{const n=document.getElementById(i);if(n){n.inert=false;n.removeAttribute('aria-hidden')}});AU.show=0;AU.restart=0;AU.tab='inicio'}
 function resetRoutine(){const dk=tday(),o=O();
-  S.sups=[];S.habits=[];S.rx=null;S.pendRot=null;S.snooze={};S.notified=null;
+  S.sups=[];S.habits=[];S.rx=null;S.pendRot=null;S.snooze={};S.notified=null;S.removedSups=[];S.removedHabs=[];
   [S.supLog,S.habLog,S.dayLog,S.siteLog,S.checkin].forEach(L=>{if(L&&typeof L==='object')delete L[dk]});
   Object.assign(o,{main:'',goals:[],obj:'',objs:[],objMore:0,uses:[],imp:0,impPep:0,impRx:0,usoLater:0,supQ:[],supX:[],supNone:false,dif:'',habOff:[],kgT:0,goalT:0,goalX:null,pepQ:'',pepAll:0,refOpen:0,sups:[],supT:{},supAt:{},peps:[],pepOther:'',pepCfg:{},habSel:null,habG:'',habAll:0,marks:[],med:'',phase:'',form:'',conc:'',dose:null,day:null,freq:'',days:[]});
   S.meu=Object.assign(S.meu||{},{titulo:'',objetivo:'',desde:''});save()}
@@ -3664,7 +3665,7 @@ const habGoal=()=>{const o=S.ob||{},ok=g=>HABS.some(h=>h.g.includes(g));return o
 const habsFor=g=>HABS.filter(h=>h.g.includes(g)).sort((a,b)=>habTime(a)<habTime(b)?-1:1);
 const habCore=g=>{if(g==='ansi')return ['e_resp','s_diario','e_arlivre','l_social'];const o=S.ob||{};if(g==='long'&&(o.habits||[]).length){const ids=[...new Set(o.habits.flatMap(k=>HABIT_PICK[k]||[]))];if(ids.length)return ids}return habsFor(g).filter(h=>h.c).map(h=>h.id)};
 const hasHab=hid=>S.habits.some(x=>x.hid===hid);
-function addHabit(hid,quiet){const h=HABS.find(x=>x.id===hid);if(!h||hasHab(hid))return;const ht=habTime(h);S.habits.push({id:'h'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),hid,name:habLabel(h,ht),time:ht,days:daysOf(h),note:'',since:tday()});if(!S.meu.desde)S.meu.desde=(S.rx&&S.rx.start)||tday();if(!quiet){save();toast('Hábito adicionado à sua rotina')}}
+function addHabit(hid,quiet){const h=HABS.find(x=>x.id===hid);if(!h||hasHab(hid))return;const ht=habTime(h);S.habits.push({id:'h'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),hid,name:habLabel(h,ht),time:ht,days:daysOf(h),note:'',since:tday()});if(S.removedHabs&&S.removedHabs.length)S.removedHabs=S.removedHabs.filter(r=>r!==hid);if(!S.meu.desde)S.meu.desde=(S.rx&&S.rx.start)||tday();if(!quiet){save();toast('Hábito adicionado à sua rotina')}}
 const habOn=(x,dk)=>(x.days||[0,1,2,3,4,5,6]).includes(parse(dk).getDay());
 /* Para o resumo da consulta: conta só o que foi marcado item por item; os dias respondidos de uma vez aparecem à parte. */
 const habAdhR=(x,n)=>{let due=0,done=0;for(let i=0;i<n;i++){const dk=ymd(addDays(today(),-i));if(x.since&&dk<x.since)break;if(!habOn(x,dk))continue;const au=(S.dayLog&&S.dayLog[dk]&&S.dayLog[dk].h)||[];if(au.includes(x.id)||(S.dayLog&&S.dayLog[dk]&&S.dayLog[dk].a!=='tudo'&&!(S.habLog[dk]||[]).includes(x.id)&&S.dayLog[dk]))continue;due++;if((S.habLog[dk]||[]).includes(x.id))done++}return [done,due]};
@@ -3695,7 +3696,7 @@ function habitSheet(id){
     const days=[...x.days];
     el.querySelectorAll('[data-hd]').forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.hd,k=days.indexOf(i);k<0?days.push(i):days.splice(k,1);b.classList.toggle('on',k<0)}));
     el.querySelector('#hok').addEventListener('click',()=>{if(!days.length){toast('Escolha ao menos um dia');return}x.time=el.querySelector('#ht').value||x.time;x.days=days.sort();x.note=el.querySelector('#hn').value.trim();save();close();route();toast('Hábito atualizado')});
-    el.querySelector('#hdel').addEventListener('click',()=>{sheet(`<h2 style="font-size:20px">Tirar ${esc(x.name)} da rotina?</h2><div class="sub">Este hábito sai de Hoje e de Meu Protocolo. Os dias já marcados no histórico continuam salvos.</div><button class="btn b1" id="hdelOk" data-testid="modal-confirmar-apagar" style="flex:none;background:var(--red);color:#0B1F1B">Tirar da rotina</button><button class="btn b3" data-close style="flex:none">Cancelar</button>`,(e2,c2)=>{e2.querySelector('#hdelOk').addEventListener('click',()=>{S.habits=S.habits.filter(k=>k.id!==id);save();c2();close();route();toast('Hábito removido da rotina')})})});
+    el.querySelector('#hdel').addEventListener('click',()=>{sheet(`<h2 style="font-size:20px">Tirar ${esc(x.name)} da rotina?</h2><div class="sub">Este hábito sai de Hoje e de Meu Protocolo. Os dias já marcados no histórico continuam salvos.</div><button class="btn b1" id="hdelOk" data-testid="modal-confirmar-apagar" style="flex:none;background:var(--red);color:#0B1F1B">Tirar da rotina</button><button class="btn b3" data-close style="flex:none">Cancelar</button>`,(e2,c2)=>{e2.querySelector('#hdelOk').addEventListener('click',()=>{S.habits=S.habits.filter(k=>k.id!==id);if(x.hid){S.removedHabs=S.removedHabs||[];if(!S.removedHabs.includes(x.hid))S.removedHabs.push(x.hid)}save();c2();close();route();toast('Hábito removido da rotina')})})});
   });
 }
 const TURNOS=[['manhã','Manhã','sun'],['tarde','Tarde','sun'],['noite','Noite','moon']];
@@ -4234,7 +4235,7 @@ ${rx?'':`<label class="row" style="gap:10px;align-items:center;min-height:44px">
         else if(id)Object.assign(x,d);
         else{nid='s'+Date.now().toString(36);S.sups.push({id:nid,...d})}
         if(!S.meu.desde)S.meu.desde=(S.rx&&S.rx.start)||tday();
-        if(S.removedSups&&S.removedSups.length){const dn=normN(d.name);S.removedSups=S.removedSups.filter(r=>r!==dn)}
+        if(S.removedSups&&S.removedSups.length){const dn=normN(d.name),dnb=normN(baseName(d.name));S.removedSups=S.removedSups.filter(r=>r!==dn&&r!==dnb&&!OX_SUPS.some(q=>q[6].test(dnb||dn)&&normN(q[2])===r))}
         save();close();
         if(!id||o.from==='add')goFlash(nid);else route();
         alAfter(_ak);toast(cafMv?'A cafeína ficou de manhã: à tarde e à noite ela pode atrapalhar o sono.':replaceEx?d.name+' substituiu o item anterior':id?'Item atualizado':rx?'Tratamento adicionado. Ele aparece em Hoje nos dias escolhidos.':d.name+' entrou na sua rotina')};
@@ -4244,11 +4245,12 @@ ${rx?'':`<label class="row" style="gap:10px;align-items:center;min-height:44px">
     const del=$('#idel');if(del)del.addEventListener('click',()=>{
       sheet(`<h2 style="font-size:20px">Remover ${esc(x.name)}?</h2><div class="sub">Este item sai da sua rotina e dos lembretes. Você pode adicioná-lo de novo quando quiser.</div><button class="btn b1" id="idDelOk" data-testid="modal-confirmar-apagar" style="flex:none;background:#F29B8E;color:#0B1F1B">Remover do protocolo</button><button class="btn b3" data-close style="flex:none">Cancelar</button>`,(se,sclose)=>{
         se.querySelector('#idDelOk').onclick=()=>{S.sups=S.sups.filter(i=>i.id!==id);
-          const rn=normN(x.name),ob=O();S.removedSups=S.removedSups||[];
+          const rn=normN(x.name),rnb=normN(baseName(x.name)),ob=O();S.removedSups=S.removedSups||[];
           if(!S.removedSups.includes(rn))S.removedSups.push(rn);
-          OX_SUPS.forEach(q=>{if(q[6].test(rn)){const qn=normN(q[2]);if(!S.removedSups.includes(qn))S.removedSups.push(qn)}});
-          if(ob.supQ)ob.supQ=ob.supQ.filter(n=>normN(n)!==rn&&!S.removedSups.includes(normN(n)));
-          if(ob.supX)ob.supX=ob.supX.filter(n=>normN(n)!==rn&&!S.removedSups.includes(normN(n)));
+          if(rnb&&!S.removedSups.includes(rnb))S.removedSups.push(rnb);
+          OX_SUPS.forEach(q=>{if(q[6].test(rnb||rn)){const qn=normN(q[2]);if(!S.removedSups.includes(qn))S.removedSups.push(qn)}});
+          if(ob.supQ)ob.supQ=ob.supQ.filter(n=>normN(n)!==rn&&normN(n)!==rnb&&!S.removedSups.includes(normN(n)));
+          if(ob.supX)ob.supX=ob.supX.filter(n=>normN(n)!==rn&&normN(n)!==rnb&&!S.removedSups.includes(normN(n)));
           save();sclose();close();route();toast('Item removido do protocolo')};
       });
     });
@@ -7224,9 +7226,9 @@ M.perfil=()=>{
     sheet(`<h2 style="font-size:20px">Conectar ${d[1]}</h2><p style="margin:0">No app instalado, o Vyta pede a sua permissão ao ${d[1]} e mostra exatamente o que será lido: sono, passos, frequência cardíaca em repouso e HRV. Você pode desconectar quando quiser.</p><div class="warn" style="background:var(--soft);color:var(--soft-ink)">Neste protótipo a conexão não acontece. Registre os indicadores à mão em Saúde.</div><button class="btn b1" id="dok" style="flex:none">Marcar como pendente</button><button class="btn b3" data-close style="flex:none">Cancelar</button>`,(el,close)=>el.querySelector('#dok').addEventListener('click',()=>{a.push(k);save();close();route()}));}));
   on('demoP',startDemo);on('tourAgain',()=>{location.hash='inicio';setTimeout(startTour,300)});on('replan',()=>{
     sheet(`<h2 style="font-size:20px">Refazer o cadastro inicial</h2><div class="sub">Você pode atualizar seus objetivos, horários e adicionar novos itens ou hábitos à sua rotina.</div><div class="sub">Seus registros anteriores, fotos, exames e seu histórico de peso continuam salvos e não são apagados.</div><button class="btn b1" id="rpGo" style="flex:none;min-height:44px">Continuar</button><button class="btn b3" data-close style="flex:none;min-height:44px">Cancelar</button>`,(el,close)=>{
-      el.querySelector('#rpGo').onclick=()=>{const ob=O(),cur=S.sups||[];
-        ob.supQ=[];ob.supX=[];ob.supNone=false;
-        if(ob.peps)ob.peps=ob.peps.filter(n=>cur.some(s=>isPep(s)&&normN(s.name)===normN(n)));
+      el.querySelector('#rpGo').onclick=()=>{const ob=O();
+        Object.assign(ob,{uses:[],imp:0,impPep:0,impRx:0,usoLater:0,supQ:[],supX:[],supNone:false,peps:[],pepOther:'',pepQ:'',pepAll:0,med:'',medNm:'',phase:'',form:'',conc:'',dose:null,day:null,freq:'',days:[],kgT:0,goalT:0,goalX:null});
+        ob.habOff=oxHabDef().filter(id=>(S.removedHabs||[]).includes(id));
         S.stage='quiz';S.step=0;S.obs='usa';save();close();render()}});
   });
 };
