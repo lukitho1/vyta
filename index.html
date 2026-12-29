@@ -1131,6 +1131,25 @@ nav.tabs a[href="#ia"].on .ti{border:2px solid #C9E879;background:radial-gradien
 .ex-priv{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:rgba(16,44,36,.72);border:1px solid rgba(201,232,121,.22);font-size:12.5px;color:#CBE0D4;line-height:1.45}
 .ex-priv svg{color:#C9E879;flex:none;margin-top:2px}
 .ex-comp{font-size:12.5px;line-height:1.45;color:var(--mut);text-align:center;margin:4px 0 0}
+.ex-chrono{display:flex;flex-direction:column;gap:14px}
+.ex-grp{display:flex;flex-direction:column;gap:10px}
+.ex-grph{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 2px}
+.ex-grph b{font-size:13px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#C9E879}
+.ex-grph span{font-size:12px;color:var(--mut)}
+.ex-rail{position:relative;display:flex;flex-direction:column;gap:10px;padding-left:18px}
+.ex-rail::before{content:'';position:absolute;left:5px;top:16px;bottom:16px;width:2px;border-radius:2px;background:rgba(201,232,121,.22)}
+.ex-node{position:relative}
+.ex-node::before{content:'';position:absolute;left:-17px;top:21px;width:10px;height:10px;border-radius:50%;background:#0B1F1B;border:2px solid #8FAE9B}
+.ex-node.open::before{background:#C9E879;border-color:#C9E879;box-shadow:0 0 8px rgba(201,232,121,.45)}
+.ex-tog{background:none;border:0;padding:0;margin:0;color:inherit;text-align:left;display:flex;align-items:flex-start;gap:8px;width:100%;min-width:0;cursor:pointer}
+.ex-tog .chv{color:var(--mut);flex:none;margin-top:2px;transition:transform .2s ease}
+.ex-node.open .ex-tog .chv{transform:rotate(90deg);color:#C9E879}
+.ex-prev{font-size:12.5px;color:#A8C0B4;line-height:1.4;overflow-wrap:anywhere}
+.ex-attlist{display:flex;flex-direction:column;gap:8px}
+.ex-attrow{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:rgba(9,26,22,.72);border:1px solid var(--line)}
+.ex-attth{width:42px;height:42px;border-radius:8px;object-fit:cover;flex:none;background:rgba(16,44,36,.8);border:1px solid var(--line);display:grid;place-items:center;color:#C9E879}
+.ai-ctx{background:var(--card);border:1px solid rgba(201,232,121,.2);gap:8px}
+.ai-ctx-prev{font-size:13px;line-height:1.45;color:#CBE0D4;background:rgba(9,26,22,.62);border:1px solid var(--line);border-radius:12px;padding:10px 12px;white-space:pre-wrap;overflow-wrap:anywhere}
 /* Vyta AI: cartão teste, balões com mini orbe, passos numerados, lista com linhas finas e campo fixo */
 .ai-info{background:var(--card);border:1px solid rgba(205,232,218,.16);gap:10px}
 .ai-badge{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;padding:5px 12px;border-radius:999px;background:rgba(201,232,121,.1);border:1px solid rgba(201,232,121,.34);color:#C9E879;font-size:12.5px;font-weight:700}
@@ -1343,7 +1362,7 @@ const ic=(n,s=22)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="${
 
 function fresh(){return {v:2,sdMig:1,soundOff:false,stage:'welcome',step:0,name:'',
   ob:{goals:[],devs:[],sups:[],phase:'',med:'',form:'',conc:'',dose:null,day:null,hour:20,diff:'',sex:'',birth:'',hcm:null,kg:null,start:'',startKg:null,goal:null,pace:0.5,act:'',why:[],notif:false,units:'m',main:'',sleepIssue:[],bed:23,wake:7,enerWhen:'',enerCause:[],ativDays:3,ativKind:[],marks:[],habits:[]},
-  plan:null,sub:null,rx:null,apps:[],weights:[],water:{},meals:{},workouts:{},symptoms:[],lessons:{},measures:[],photos:[],plateau:{},consent:{terms:false,health:false,news:false,date:''},sups:[],supLog:{},habits:[],habLog:{},reports:[],ch:[],follow:[],saved:[],liked:[],hidden:[],blocked:[],myPosts:[],role:'user',verif:null,ref:null,bio:{sono:{},fc:{},passos:{},hrv:{}},chat:[],log:[],questions:[],meu:{titulo:'',objetivo:'',desde:''},exams:[],pros:[],theme:'auto'}}
+  plan:null,sub:null,rx:null,apps:[],weights:[],water:{},meals:{},workouts:{},symptoms:[],lessons:{},measures:[],photos:[],plateau:{},consent:{terms:false,health:false,news:false,date:''},sups:[],supLog:{},habits:[],habLog:{},reports:[],ch:[],follow:[],saved:[],liked:[],hidden:[],blocked:[],myPosts:[],role:'user',verif:null,ref:null,bio:{sono:{},fc:{},passos:{},hrv:{}},chat:[],log:[],questions:[],aiContext:{text:'',updatedAt:''},meu:{titulo:'',objetivo:'',desde:''},exams:[],pros:[],theme:'auto'}}
 let S;try{LAST_JS=KEY?STORE.getItem(KEY)||'':'';S=LAST_JS?JSON.parse(LAST_JS):null}catch(e){S=null}
 if(!S||S.v!==2)S=fresh();
 const DEMO_NEW=DEMO&&S.stage!=='app';
@@ -1351,7 +1370,7 @@ function normS(){
 S.soundOff=S.soundOff===true;if(S.name)S.name=nmFix(S.name);
 S.measures=S.measures||[];S.photos=S.photos||[];S.plateau=S.plateau||{};
 /* Histórico da Vyta AI: tudo o que a pessoa conta fica guardado para o resumo da consulta (não é apagado com "Limpar conversa"). */
-S.log=S.log||[];S.questions=S.questions||[];
+S.log=S.log||[];S.questions=S.questions||[];S.aiContext=S.aiContext&&typeof S.aiContext==='object'?{text:String(S.aiContext.text||''),updatedAt:String(S.aiContext.updatedAt||'')}:{text:'',updatedAt:''};
 S.meu=S.meu||{titulo:'',objetivo:'',desde:''};S.exams=S.exams||[];S.habits=S.habits||[];S.habLog=S.habLog||{};S.removedSups=S.removedSups||[];S.removedHabs=S.removedHabs||[];S.reports=S.reports||[];S.ch=S.ch||[];S.follow=S.follow||[];S.saved=S.saved||[];S.liked=S.liked||[];S.hidden=S.hidden||[];S.blocked=S.blocked||[];S.myPosts=S.myPosts||[];S.role=S.role||'user';S.clubs=S.clubs||[];S.myClub=S.myClub||{on:0,price:5.9,sim:100};S.inv=S.inv||{friends:[],founder:true};S.inv.friends=S.inv.friends||[];S.duo=S.duo||{};S.dayLog=S.dayLog||{};S.track=S.track||'itens';
 S.siteLog=S.siteLog||{};S.checkin=S.checkin||{};S.tone=S.tone==='leve'?'leve':'firme';S.com=S.com||{likes:[],votes:{},mine:[],dec:{},reps:[],blk:[],hid:[],removed:[]};(S.com.mine||[]).forEach(m=>{if(m.st==='analise')m.st='ok'});S.snooze=Object.fromEntries(Object.entries(S.snooze||{}).filter(([k,v])=>v&&v.d>=ymd(new Date())));
 (S.habits||[]).forEach(h=>{if(!h)return;const hr=+String(h.time||'08:00').slice(0,2);if(h.hid==='e_sol'&&hr>=12&&h.name==='Banho de sol pela manhã')h.name='Banho de sol ao acordar';if(h.hid==='s_sol'&&hr>=12&&h.name==='Luz do sol pela manhã')h.name='Luz do sol ao acordar'});
@@ -4703,20 +4722,40 @@ ${chartsHtml}
     el.querySelector('#eeTerm').onclick=()=>{close();examTermSheet(mk,title)};
   });
 }
+/* Base de upload múltiplo e integração futura via Supabase Edge Function (v34):
+   Por segurança, chaves de API nunca entram no código público. Na Etapa 1, todas as fotos e PDFs permanecem
+   somente no aparelho e a extração automática de texto roda localmente para PDFs selecionados. */
+const EXAM_AI_EDGE={enabled:false,fn:'extract-exam-markers'};
+function examAtts(e){
+  if(!e)return [];
+  if(Array.isArray(e.attachments)&&e.attachments.length)return e.attachments.filter(a=>a&&(a.photo||a.name));
+  if(e.photo||e.attachName)return [{name:e.attachName||(e.photo?'Foto do laudo':'Laudo anexado'),type:e.photo&&!/\.pdf$/i.test(e.attachName||'')?'image':'pdf',photo:e.photo||''}];
+  return [];
+}
+async function examExtractViaEdge(attachments){
+  if(!EXAM_AI_EDGE.enabled||!sb||!ACC||DEMO)return null;
+  const {data,error}=await sb.functions.invoke(EXAM_AI_EDGE.fn,{body:{attachments:attachments.map(a=>({name:a.name,type:a.type,dataUrl:a.photo||''}))}});
+  if(error)throw error;
+  return data;
+}
 function examAttachView(e){
-  sheet(`<h2 style="font-size:20px">${esc(e.title||'Anexo do exame')}</h2>
-<div class="sub">${fmtD(e.date)}${e.lab?' · '+esc(e.lab):''}${e.attachName?' · '+esc(e.attachName):''}</div>
-${e.photo?`<img src="${e.photo}" alt="Anexo do exame" style="width:100%;max-height:58vh;object-fit:contain;border-radius:14px;background:rgba(9,26,22,.8);border:1px solid var(--line)">`:'<div class="card sub">O Vyta guarda os valores extraídos e a prévia ou foto no aparelho, mas não armazena o arquivo PDF completo ('+esc(e.attachName||'laudo')+'). Mantenha o PDF original guardado com você.</div>'}
+  const atts=examAtts(e);
+  sheet(`<h2 style="font-size:20px">${esc(e.title||'Anexos do exame')}</h2>
+<div class="sub">${fmtD(e.date)}${e.lab?' · '+esc(e.lab):''} · ${atts.length} ${atts.length===1?'anexo':'anexos'}</div>
+<div style="display:flex;flex-direction:column;gap:12px">${atts.map(a=>`<div class="card" style="gap:8px;padding:12px"><div class="sub" style="color:#DDF2A4;font-weight:600;overflow-wrap:anywhere">${ic('doc',14)} ${esc(a.name||'Anexo')}</div>${a.photo?`<img src="${a.photo}" alt="Anexo do exame" style="width:100%;max-height:52vh;object-fit:contain;border-radius:12px;background:rgba(9,26,22,.8);border:1px solid var(--line)">`:'<div class="sub">O Vyta guarda os valores extraídos e a prévia ou foto no aparelho, mas não armazena o arquivo PDF completo ('+esc(a.name||'laudo')+'). Mantenha o PDF original guardado com você.</div>'}</div>`).join('')||'<div class="card sub">Nenhum anexo salvo neste aparelho.</div>'}</div>
 <div class="ex-priv">${ic('shield',15)}<span>Salvo apenas neste aparelho. Fotos e arquivos não são enviados para a nuvem.</span></div>
 <p class="ex-comp">${EX_COMP}</p>
 <button class="btn b3" data-close style="flex:none">Fechar</button>`);
 }
-let exQ='',exFlt='';
+let exQ='',exFlt='',exYear='';
+const EX_OPEN=new Set();
+const exMonthLabel=ym=>{if(!/^\d{4}-\d\d$/.test(ym))return 'Sem data';const [y,m]=ym.split('-').map(Number);return (MOL[m-1]?cap(MOL[m-1]):'Mês '+m)+' '+y};
 function exListHtml(){
   const all=(S.exams||[]).slice().sort((a,b)=>(a.date||'').localeCompare(b.date||'')*-1);
-  if(!all.length)return `<section class="card ex-empty"><span class="ex-empty-ic" aria-hidden="true">${ic('flask',24)}</span><h3 style="font-size:18px;color:#F7F5EF">Nenhum exame guardado ainda</h3><p class="sub" style="margin:0;max-width:290px;font-size:14px;line-height:1.5">Toque em <b style="color:#F2F5F1">+ Adicionar exame</b> para anotar o nome, a data e os marcadores do seu laudo. Você também pode anexar foto, PDF ou colar o texto do laudo para ajudar no preenchimento.</p></section>`;
+  if(!all.length)return `<section class="card ex-empty"><span class="ex-empty-ic" aria-hidden="true">${ic('flask',24)}</span><h3 style="font-size:18px;color:#F7F5EF">Nenhum exame guardado ainda</h3><p class="sub" style="margin:0;max-width:290px;font-size:14px;line-height:1.5">Toque em <b style="color:#F2F5F1">+ Adicionar exame</b> para anotar o nome, a data e os marcadores do seu laudo. Você também pode anexar fotos, PDFs ou colar o texto do laudo para ajudar no preenchimento.</p></section>`;
   const evo=examEvoCounts(),q=nrm(exQ.trim());
   const filt=all.filter(e=>{
+    if(exYear&&String(e.date||'').slice(0,4)!==exYear)return false;
     if(exFlt==='evo'&&!(e.items||[]).some(it=>evo[mKey(it)]>=2))return false;
     if(exFlt&&exFlt!=='evo'&&!(e.items||[]).some(it=>mKey(it)===exFlt))return false;
     if(!q)return true;
@@ -4724,27 +4763,49 @@ function exListHtml(){
     return hay.includes(q);
   });
   if(!filt.length)return `<section class="card" style="text-align:center;gap:8px;padding:22px"><div class="sub">Nenhum exame encontrado com esse filtro.</div><button class="link" id="exClr" style="align-self:center">Limpar busca</button></section>`;
+  const forceOpen=!!(q||exFlt);
+  const firstId=filt[0]?filt[0].id:'';
+  const groups=[];const gMap=new Map();
+  filt.forEach(e=>{
+    const ym=/^\d{4}-\d\d/.test(e.date||'')?e.date.slice(0,7):'sem';
+    if(!gMap.has(ym)){const g={ym,label:exMonthLabel(ym),list:[]};gMap.set(ym,g);groups.push(g)}
+    gMap.get(ym).list.push(e);
+  });
   const mRow=it=>{
     const mk=mKey(it),nm=mName(it),cnt=evo[mk]||0,ref=refTxt(it);
     return `<div class="ex-m"><div class="ex-mtop"><button type="button" class="ex-mname" data-exopen="${esc(mk)}" data-exnm="${esc(nm)}" data-excnt="${cnt}">${esc(nm)}</button><span class="ex-mval">${br(it.v)}<small>${esc(it.u||'')}</small></span></div>${ref?`<div class="sub" style="font-size:12px">Ref. do laudo: ${esc(ref)}${it.u?' '+esc(it.u):''}</div>`:''}<div class="ex-mfoot"><button type="button" class="ex-link" data-exterm="${esc(mk)}" data-exnm="${esc(nm)}">${ic('book',13)}Entender este termo</button>${cnt>=2?`<button type="button" class="ex-link evo" data-exevo="${esc(mk)}" data-exnm="${esc(nm)}">${ic('chart',13)}Evolução · ${cnt} datas</button>`:''}</div></div>`;
   };
-  return filt.map(e=>`<article class="ex-card"><div class="ex-head"><div style="min-width:0;flex:1"><h3 style="font-size:17px;font-weight:800;line-height:1.25;color:#F7F5EF">${esc(e.title||'Exame laboratorial')}</h3><div class="ex-meta"><span>${fmtD(e.date)}</span>${e.lab?`<span>· ${esc(e.lab)}</span>`:''}<span>· ${(e.items||[]).length} ${(e.items||[]).length===1?'marcador':'marcadores'}</span></div></div><div class="ex-acts"><button type="button" data-exed="${esc(e.id)}" aria-label="Editar ${esc(e.title||'exame')}">${ic('pen',16)}</button><button type="button" class="del" data-exdel="${esc(e.id)}" aria-label="Excluir ${esc(e.title||'exame')}">${ic('x',17)}</button></div></div>${e.photo||e.attachName?`<button type="button" class="ex-att" data-exatt="${esc(e.id)}">${ic('doc',14)}${esc(e.attachName||(e.photo?'Foto do laudo anexada':'Laudo anexado'))}</button>`:''}${e.note?`<div class="ex-qnote"><span class="lbl" style="color:var(--mut);display:block;margin-bottom:2px">Anotações para a consulta</span>${esc(e.note)}</div>`:''}<div class="ex-mlist">${(e.items||[]).map(mRow).join('')}</div></article>`).join('');
+  const card=e=>{
+    const isOpen=forceOpen||EX_OPEN.has(e.id)||(e.id===firstId&&!EX_OPEN.has('!'+e.id));
+    const atts=examAtts(e);
+    const items=e.items||[];
+    const prevNames=items.slice(0,3).map(mName).join(', ')+(items.length>3?' e mais '+(items.length-3):'');
+    return `<div class="ex-node${isOpen?' open':''}"><article class="ex-card"><div class="ex-head"><button type="button" class="ex-tog" data-extog="${esc(e.id)}" aria-expanded="${isOpen}"><span class="chv" aria-hidden="true">${ic('chev',16)}</span><span style="min-width:0;flex:1"><h3 style="font-size:16.5px;font-weight:800;line-height:1.25;color:#F7F5EF">${esc(e.title||'Exame laboratorial')}</h3><div class="ex-meta"><span>${fmtD(e.date)}</span>${e.lab?`<span>· ${esc(e.lab)}</span>`:''}<span>· ${items.length} ${items.length===1?'marcador':'marcadores'}</span>${atts.length?`<span>· ${atts.length} ${atts.length===1?'anexo':'anexos'}</span>`:''}</div></span></button><div class="ex-acts"><button type="button" data-exed="${esc(e.id)}" aria-label="Editar ${esc(e.title||'exame')}">${ic('pen',16)}</button><button type="button" class="del" data-exdel="${esc(e.id)}" aria-label="Excluir ${esc(e.title||'exame')}">${ic('x',17)}</button></div></div>${isOpen?`${atts.length?`<button type="button" class="ex-att" data-exatt="${esc(e.id)}">${ic('doc',14)}${atts.length===1?esc(atts[0].name||'Anexo do laudo'):`Ver ${atts.length} anexos no aparelho`}</button>`:''}${e.note?`<div class="ex-qnote"><span class="lbl" style="color:var(--mut);display:block;margin-bottom:2px">Anotações para a consulta</span>${esc(e.note)}</div>`:''}<div class="ex-mlist">${items.map(mRow).join('')}</div>`:`${prevNames?`<div class="ex-prev">${esc(prevNames)}</div>`:''}`}</article></div>`;
+  };
+  return `<div class="ex-chrono">${groups.map(g=>`<section class="ex-grp" aria-label="${esc(g.label)}"><div class="ex-grph"><b>${esc(g.label)}</b><span>${g.list.length} ${g.list.length===1?'exame':'exames'}</span></div><div class="ex-rail">${g.list.map(card).join('')}</div></section>`).join('')}</div>`;
 }
 R.exames=()=>{
   const all=S.exams||[],evo=examEvoCounts(),hasEvo=Object.values(evo).some(c=>c>=2);
+  const years=[...new Set(all.map(e=>String(e.date||'').slice(0,4)).filter(y=>/^\d{4}$/.test(y)))].sort((a,b)=>b.localeCompare(a));
+  if(exYear&&!years.includes(exYear))exYear='';
   const topMk=[];all.forEach(e=>(e.items||[]).forEach(it=>{const k=mKey(it);if(!topMk.some(x=>x[0]===k))topMk.push([k,mName(it)])}));
   return `${heroHeader('Meu <span class="ed-i">Protocolo</span>','Monte, ajuste e compartilhe',{bg:'assets/bg-topo-noite.jpg',tk:'no',stickTitle:'Meu <span class="ed-i">Protocolo</span>'})}${protoNav('exames')}
-<section class="card ex-hero">${svgMountLines(true)}<h2>Organize <span class="ed-i">seus exames</span></h2><p class="sub" style="margin:0;font-size:14px;color:#CFE0D7;line-height:1.48">Guarde seus laudos e marcadores para acompanhar seu histórico ao longo do tempo e preparar a próxima consulta.</p><div style="display:flex;flex-direction:column;gap:8px;margin-top:2px"><button type="button" class="btn b1" id="exAdd" style="width:100%;flex:none">${ic('plus',18)}Adicionar exame</button><button type="button" class="btn b3" id="exRpt" style="width:100%;flex:none;min-height:44px;font-size:14px">${ic('doc',16)}Incluir no resumo da consulta</button></div></section>
-${all.length?`<div style="display:flex;flex-direction:column;gap:8px"><input class="in" id="exQ" type="search" value="${esc(exQ)}" placeholder="Buscar por nome do exame ou marcador…" autocomplete="off" aria-label="Buscar exame ou marcador"><div class="chips" id="exFlts" style="flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px"><button type="button" class="chip ${exFlt===''?'on':''}" data-ef="" style="flex:none">Todos (${all.length})</button>${hasEvo?`<button type="button" class="chip ${exFlt==='evo'?'on':''}" data-ef="evo" style="flex:none">Com evolução</button>`:''}${topMk.slice(0,8).map(([k,nm])=>`<button type="button" class="chip ${exFlt===k?'on':''}" data-ef="${esc(k)}" style="flex:none">${esc(nm)}</button>`).join('')}</div></div>`:''}
+<section class="card ex-hero">${svgMountLines(true)}<h2>Organize <span class="ed-i">seus exames</span></h2><p class="sub" style="margin:0;font-size:14px;color:#CFE0D7;line-height:1.48">Guarde seus laudos e marcadores em um cronograma por data para acompanhar seu histórico ao longo do tempo e preparar a próxima consulta.</p><div style="display:flex;flex-direction:column;gap:8px;margin-top:2px"><button type="button" class="btn b1" id="exAdd" style="width:100%;flex:none">${ic('plus',18)}Adicionar exame</button><button type="button" class="btn b3" id="exRpt" style="width:100%;flex:none;min-height:44px;font-size:14px">${ic('doc',16)}Incluir no resumo da consulta</button></div></section>
+${all.length?`<div style="display:flex;flex-direction:column;gap:8px"><input class="in" id="exQ" type="search" value="${esc(exQ)}" placeholder="Buscar por nome do exame ou marcador…" autocomplete="off" aria-label="Buscar exame ou marcador">${years.length>1?`<div class="chips" id="exYears" style="flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px"><button type="button" class="chip ${exYear===''?'on':''}" data-ey="" style="flex:none">Todos os anos</button>${years.map(y=>`<button type="button" class="chip ${exYear===y?'on':''}" data-ey="${y}" style="flex:none">${y}</button>`).join('')}</div>`:''}<div class="chips" id="exFlts" style="flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px"><button type="button" class="chip ${exFlt===''?'on':''}" data-ef="" style="flex:none">Todos (${all.length})</button>${hasEvo?`<button type="button" class="chip ${exFlt==='evo'?'on':''}" data-ef="evo" style="flex:none">Com evolução</button>`:''}${topMk.slice(0,8).map(([k,nm])=>`<button type="button" class="chip ${exFlt===k?'on':''}" data-ef="${esc(k)}" style="flex:none">${esc(nm)}</button>`).join('')}</div></div>`:''}
 <div id="exList" style="display:flex;flex-direction:column;gap:12px">${exListHtml()}</div>
 <p class="ex-comp">${EX_COMP}</p>`;
 };
 M.exames=()=>{
   on('exAdd',()=>examSheet());
-  on('exRpt',()=>{if(!rptSel)rptSel={rot:1,reg:1,peso:S.weights.length?1:0,sint:1,exam:0,quest:1,dose:0,conv:0};report()});
-  const qi=document.getElementById('exQ'),box=document.getElementById('exList'),flts=document.getElementById('exFlts');
+  on('exRpt',()=>{if(!rptSel)rptSel={rot:1,reg:1,peso:S.weights.length?1:0,sint:1,exam:0,quest:1,dose:0,conv:0,ext:0};report()});
+  const qi=document.getElementById('exQ'),box=document.getElementById('exList'),flts=document.getElementById('exFlts'),yrs=document.getElementById('exYears');
   const bindList=()=>{
     if(!box)return;
+    box.querySelectorAll('[data-extog]').forEach(b=>b.onclick=()=>{
+      const id=b.dataset.extog,wasOpen=b.getAttribute('aria-expanded')==='true';
+      if(wasOpen){EX_OPEN.delete(id);EX_OPEN.add('!'+id)}else{EX_OPEN.delete('!'+id);EX_OPEN.add(id)}
+      box.innerHTML=exListHtml();bindList();
+    });
     box.querySelectorAll('[data-exterm]').forEach(b=>b.onclick=()=>examTermSheet(b.dataset.exterm,b.dataset.exnm));
     box.querySelectorAll('[data-exevo]').forEach(b=>b.onclick=()=>examEvoSheet(b.dataset.exevo,b.dataset.exnm));
     box.querySelectorAll('[data-exopen]').forEach(b=>b.onclick=()=>{if(+b.dataset.excnt>=2)examEvoSheet(b.dataset.exopen,b.dataset.exnm);else examTermSheet(b.dataset.exopen,b.dataset.exnm)});
@@ -4754,27 +4815,39 @@ M.exames=()=>{
       sheet(`<h2 style="font-size:20px">Excluir este exame?</h2><div class="sub"><b>${esc(e.title||'Exame laboratorial')}</b> (${fmtD(e.date)}) e seus ${(e.items||[]).length} marcadores serão removidos ${ACC&&!DEMO?'deste aparelho e da sua conta sincronizada na nuvem':'deste aparelho'}.</div><button class="btn b1" id="exDelOk" style="flex:none;background:#F29B8E;color:#0B1F1B">Excluir exame</button><button class="btn b3" data-close style="flex:none">Cancelar</button>`,(se,sclose)=>{
         se.querySelector('#exDelOk').onclick=()=>{S.exams=S.exams.filter(x=>x.id!==e.id);save();sclose();route();toast('Exame excluído')};
       })});
-    const clr=box.querySelector('#exClr');if(clr)clr.onclick=()=>{exQ='';exFlt='';route()};
+    const clr=box.querySelector('#exClr');if(clr)clr.onclick=()=>{exQ='';exFlt='';exYear='';route()};
   };
   if(qi)qi.addEventListener('input',()=>{exQ=qi.value;if(box){box.innerHTML=exListHtml();bindList()}});
+  if(yrs)yrs.addEventListener('click',e=>{const b=e.target.closest('[data-ey]');if(!b)return;exYear=b.dataset.ey;yrs.querySelectorAll('[data-ey]').forEach(x=>x.classList.toggle('on',x===b));if(box){box.innerHTML=exListHtml();bindList()}});
   if(flts)flts.addEventListener('click',e=>{const b=e.target.closest('[data-ef]');if(!b)return;exFlt=b.dataset.ef;flts.querySelectorAll('[data-ef]').forEach(x=>x.classList.toggle('on',x===b));if(box){box.innerHTML=exListHtml();bindList()}});
   bindList();
 };
 function examSheet(orig){
   const isEdit=!!(orig&&orig.id);
-  const d=isEdit?{id:orig.id,title:orig.title||'',date:orig.date||tday(),lab:orig.lab||'',note:orig.note||'',attachName:orig.attachName||'',photo:orig.photo||'',items:(orig.items||[]).map(i=>Object.assign({},i)),pasteOpen:false,pasteTxt:''}
-    :{title:'',date:tday(),lab:'',note:'',attachName:'',photo:'',items:[],pasteOpen:false,pasteTxt:''};
+  const d=isEdit?{id:orig.id,title:orig.title||'',date:orig.date||tday(),lab:orig.lab||'',note:orig.note||'',attachments:examAtts(orig).map(a=>Object.assign({},a)),items:(orig.items||[]).map(i=>Object.assign({},i)),pasteOpen:false,pasteTxt:''}
+    :{title:'',date:tday(),lab:'',note:'',attachments:[],items:[],pasteOpen:false,pasteTxt:''};
   const num=v=>{const x=decParse(v);return isFinite(x)?x:null};
+  const addParsedItems=items=>{
+    let added=0;
+    (items||[]).forEach(it=>{
+      const mk=it.m?'m:'+it.m:'n:'+nrm(it.name||'');
+      if(d.items.some(x=>(x.m?'m:'+x.m:'n:'+nrm(x.name||''))===mk&&x.v===it.v))return;
+      d.items.push({...(it.m?{m:it.m}:{name:it.name}),v:it.v,u:it.u||'',min:it.min??null,max:it.max??null});
+      added++;
+    });
+    return added;
+  };
+  const hasImgAtt=()=>d.attachments.some(a=>a.type==='image'||a.photo);
   const draw=()=>`<h2 style="font-size:21px">${isEdit?'Editar exame':'Adicionar exame'}</h2>
 <div class="sub">Anote os valores exatamente como estão no seu laudo para acompanhar seu histórico e levar à consulta.</div>
 <label class="f">Nome do exame<input class="in" id="exTitle" value="${esc(d.title)}" maxlength="70" placeholder="Ex.: Check-up geral, Vitaminas, Perfil lipídico"></label>
 <div class="grid2"><label class="f">Data<input class="in" type="date" id="exd" value="${esc(d.date)}"></label><label class="f">Laboratório (opcional)<input class="in" id="exl" value="${esc(d.lab)}" maxlength="50" placeholder="Ex.: nome do laboratório"></label></div>
 <div style="display:flex;flex-direction:column;gap:8px">
-  <div class="row" style="gap:8px"><label class="btn b3" style="flex:1;min-height:44px;font-size:13.5px;padding:8px 10px">${ic('cam',16)}Anexar foto ou PDF<input type="file" accept="application/pdf,.pdf,image/*" id="exFile" hidden></label><button type="button" class="btn b3" id="exPasteTog" style="flex:1;min-height:44px;font-size:13.5px;padding:8px 10px">${ic('doc',16)}Colar texto do laudo</button></div>
-  ${d.photo||d.attachName?`<div class="card" style="gap:8px;padding:10px 12px"><div class="between" style="gap:8px"><span class="sub" style="color:#DDF2A4;font-weight:600">${ic('doc',14)} ${esc(d.attachName||'Foto do laudo anexada')}</span><button type="button" class="link" id="exRmAtt" style="color:#F29B8E;min-height:30px;font-size:13px">Remover</button></div>${d.photo?`<img src="${d.photo}" alt="Prévia do laudo" style="width:100%;max-height:200px;object-fit:contain;border-radius:10px;background:rgba(9,26,22,.8)">`:''}</div>`:''}
+  <div class="row" style="gap:8px"><label class="btn b3" style="flex:1;min-height:44px;font-size:13.5px;padding:8px 10px">${ic('cam',16)}Anexar fotos ou PDFs<input type="file" accept="application/pdf,.pdf,image/*" id="exFile" multiple hidden></label><button type="button" class="btn b3" id="exPasteTog" style="flex:1;min-height:44px;font-size:13.5px;padding:8px 10px">${ic('doc',16)}Colar texto do laudo</button></div>
+  ${d.attachments.length?`<div class="card" style="gap:8px;padding:10px 12px"><div class="between" style="gap:8px"><span class="lbl" style="color:var(--mut)">Arquivos anexados (${d.attachments.length}/8)</span></div><div class="ex-attlist">${d.attachments.map((a,idx)=>`<div class="ex-attrow">${a.photo?`<img class="ex-attth" src="${a.photo}" alt="Prévia de ${esc(a.name||'anexo')}">`:`<span class="ex-attth" aria-hidden="true">${ic('doc',18)}</span>`}<div style="min-width:0;flex:1"><b style="display:block;font-size:13.5px;overflow-wrap:anywhere">${esc(a.name||'Anexo')}</b><span class="sub" style="font-size:12px">${a.type==='pdf'?'PDF':'Foto ou print'} · salvo só neste aparelho</span></div><button type="button" class="link" data-rmatt="${idx}" style="color:#F29B8E;min-height:36px;font-size:13px;padding:0 4px">Remover</button></div>`).join('')}</div>${hasImgAtt()&&!EXAM_AI_EDGE.enabled?'<div class="sub" style="font-size:12px;line-height:1.45">Fotos e prints ficam salvos apenas neste aparelho. Confira os valores olhando as imagens acima para preencher os marcadores abaixo.</div>':''}</div>`:''}
   ${d.pasteOpen?`<div class="card" style="gap:8px;padding:12px"><label class="f">Cole o texto copiado do laudo (opcional)<textarea class="in" id="exPaste" rows="4" style="min-height:92px;padding-top:10px" placeholder="Ex.: Vitamina D 42 ng/mL&#10;Ferritina 88 ng/mL">${esc(d.pasteTxt)}</textarea></label><button type="button" class="btn b2" id="exParseGo" style="flex:none;min-height:42px;font-size:14px">Preencher marcadores do texto</button></div>`:''}
-  <div class="ex-priv">${ic('shield',15)}<span><b>Privacidade:</b> Fotos e arquivos do laudo ficam salvos apenas neste aparelho. Os valores e anotações sincronizam com a sua conta na nuvem, protegidos pelo seu acesso.</span></div>
-  <div class="sub" style="font-size:12px;line-height:1.4">Para PDFs, o Vyta extrai os valores e guarda a prévia ou foto no aparelho, mas não armazena o PDF completo — mantenha o arquivo original guardado com você.</div>
+  <div class="ex-priv">${ic('shield',15)}<span><b>Privacidade:</b> Você pode selecionar vários prints, fotos ou PDFs de uma vez. Imagens e arquivos do laudo ficam salvos apenas neste aparelho; os valores e anotações sincronizam com a sua conta na nuvem.</span></div>
+  <div class="sub" style="font-size:12px;line-height:1.4">Para PDFs com texto, o Vyta extrai os valores automaticamente neste aparelho, mas não armazena o PDF completo. Mantenha os arquivos originais guardados com você.</div>
 </div>
 <div class="card" style="gap:0;padding:10px 14px"><div class="between" style="margin-bottom:6px"><span class="lbl" style="color:var(--mut)">Marcadores anotados (${d.items.length})</span></div><div class="list">${d.items.map((i,k)=>`<div style="display:flex;flex-direction:column;gap:6px;padding:8px 0"><div class="between"><b style="font-size:14.5px">${esc(mName(i))}</b><button type="button" class="link" data-rm="${k}" style="color:#F29B8E;min-height:30px;font-size:13px">Remover</button></div><div class="grid2"><label class="f" style="font-size:12px">Valor<input class="in" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" data-dec="signed" data-k="${k}" data-f="v" value="${esc(decFmt(i.v))}"></label><label class="f" style="font-size:12px">Unidade<input class="in" data-k="${k}" data-f="u" value="${esc(i.u||'')}"></label></div></div>`).join('')||'<div class="sub" style="padding:6px 0">Adicione os marcadores do seu exame abaixo.</div>'}</div></div>
 <section class="card" style="gap:10px;padding:14px"><h3 style="font-size:15.5px">Adicionar marcador</h3>
@@ -4794,7 +4867,6 @@ ${isEdit?`<button type="button" class="btn b3" id="exDelEd" data-testid="modal-a
       if(ti)d.title=ti.value.trim().slice(0,70);if(dt)d.date=dt.value||tday();if(lb)d.lab=lb.value.trim().slice(0,50);if(nt)d.note=nt.value.trim().slice(0,320);if(pt)d.pasteTxt=pt.value;
       el.querySelectorAll('[data-k]').forEach(x=>{const idx=+x.dataset.k,f=x.dataset.f;if(!d.items[idx])return;d.items[idx][f]=f==='u'?x.value.trim().slice(0,24):num(x.value)});
     };
-    const re=()=>{keep();el.innerHTML=draw();mount(el,close)};
     const grabDraft=()=>{
       const k=el.querySelector('#exk').value,v=num(el.querySelector('#exv').value),u=el.querySelector('#exu').value.trim().slice(0,24);
       if(!k||v==null)return false;
@@ -4815,38 +4887,49 @@ ${isEdit?`<button type="button" class="btn b3" id="exDelEd" data-testid="modal-a
       keep();grabDraft();el.innerHTML=draw();mount(el,close);toast('Marcador incluído');
     };
     el.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{keep();d.items.splice(+b.dataset.rm,1);el.innerHTML=draw();mount(el,close)});
+    el.querySelectorAll('[data-rmatt]').forEach(b=>b.onclick=()=>{keep();d.attachments.splice(+b.dataset.rmatt,1);el.innerHTML=draw();mount(el,close)});
     el.querySelector('#exPasteTog').onclick=()=>{keep();d.pasteOpen=!d.pasteOpen;el.innerHTML=draw();mount(el,close)};
-    const rmAtt=el.querySelector('#exRmAtt');if(rmAtt)rmAtt.onclick=()=>{keep();d.photo='';d.attachName='';el.innerHTML=draw();mount(el,close)};
     const pgo=el.querySelector('#exParseGo');if(pgo)pgo.onclick=()=>{
       keep();if(!d.pasteTxt.trim()){toast('Cole o texto do laudo primeiro');return}
       const r=exParse(d.pasteTxt,O().sex);
       if(r.date&&!isEdit)d.date=r.date;
-      if(!r.items.length){toast('Não identifiquei marcadores conhecidos. Adicione manualmente abaixo.');return}
-      r.items.forEach(it=>d.items.push({...(it.m?{m:it.m}:{name:it.name}),v:it.v,u:it.u||'',min:it.min??null,max:it.max??null}));
-      d.pasteOpen=false;el.innerHTML=draw();mount(el,close);toast(r.items.length+(r.items.length===1?' marcador preenchido. Confira antes de salvar.':' marcadores preenchidos. Confira antes de salvar.'));
+      const added=addParsedItems(r.items);
+      if(!added){toast('Não identifiquei novos marcadores conhecidos. Adicione manualmente abaixo.');return}
+      d.pasteOpen=false;el.innerHTML=draw();mount(el,close);toast(added+(added===1?' marcador preenchido. Confira antes de salvar.':' marcadores preenchidos. Confira antes de salvar.'));
     };
     const fi=el.querySelector('#exFile');if(fi)fi.onchange=async e=>{
-      const f=e.target.files[0];e.target.value='';if(!f)return;keep();
-      const isPdf=/pdf$/i.test(f.type)||/\.pdf$/i.test(f.name);
-      d.attachName=f.name.slice(0,60);
-      if(!isPdf){
-        try{d.photo=await readPhoto(f,900,false)}catch(err){toast(err.message||'Não consegui ler esta foto.');return}
-        el.innerHTML=draw();mount(el,close);toast('Foto anexada neste aparelho');return;
-      }
-      toast('Lendo o PDF neste aparelho…');
-      try{
-        const txt=await pdfText(f);
-        if(txt.trim()){
-          const r=exParse(txt,O().sex);
-          if(r.date&&!isEdit)d.date=r.date;
-          r.items.forEach(it=>d.items.push({...(it.m?{m:it.m}:{name:it.name}),v:it.v,u:it.u||'',min:it.min??null,max:it.max??null}));
-          toast(r.items.length?r.items.length+' marcadores lidos. Confira os valores antes de salvar.':'PDF anexado. Adicione os marcadores manualmente.');
-        }else{
-          try{d.photo=await pdfPreview(f)}catch(err){}
-          toast('PDF anexado. Digite os valores olhando a prévia.');
+      const files=[...(e.target.files||[])];e.target.value='';if(!files.length)return;keep();
+      const slots=Math.max(0,8-d.attachments.length);
+      if(!slots){toast('Limite de 8 anexos por exame atingido.');return}
+      const batch=files.slice(0,slots);
+      let imgCount=0,pdfCount=0,parsedCount=0;
+      if(batch.some(f=>/pdf$/i.test(f.type)||/\.pdf$/i.test(f.name)))toast('Lendo arquivos neste aparelho…');
+      for(const f of batch){
+        const isPdf=/pdf$/i.test(f.type)||/\.pdf$/i.test(f.name);
+        const nm=String(f.name||'Arquivo').slice(0,60);
+        if(!isPdf){
+          try{const ph=await readPhoto(f,900,false);d.attachments.push({name:nm,type:'image',photo:ph});imgCount++}
+          catch(err){toast(err.message||'Não consegui ler uma das fotos.')}
+          continue;
         }
-      }catch(err){toast('PDF anexado. Você pode digitar os valores abaixo.')}
+        pdfCount++;
+        let ph='';
+        try{
+          const txt=await pdfText(f);
+          if(txt.trim()){
+            const r=exParse(txt,O().sex);
+            if(r.date&&!isEdit)d.date=r.date;
+            parsedCount+=addParsedItems(r.items);
+          }else{
+            try{ph=await pdfPreview(f)}catch(err){}
+          }
+        }catch(err){}
+        d.attachments.push({name:nm,type:'pdf',photo:ph});
+      }
       el.innerHTML=draw();mount(el,close);
+      if(parsedCount)toast(`${parsedCount} ${parsedCount===1?'marcador lido':'marcadores lidos'} de ${batch.length} ${batch.length===1?'arquivo':'arquivos'}. Confira os valores antes de salvar.`);
+      else if(imgCount||pdfCount)toast(`${imgCount+pdfCount} ${imgCount+pdfCount===1?'arquivo anexado':'arquivos anexados'} neste aparelho.`);
+      if(files.length>slots)toast('Apenas os primeiros 8 anexos foram mantidos.');
     };
     const delEd=el.querySelector('#exDelEd');if(delEd)delEd.onclick=()=>{
       sheet(`<h2 style="font-size:20px">Excluir este exame?</h2><div class="sub"><b>${esc(d.title||'Exame laboratorial')}</b> (${fmtD(d.date)}) e seus ${(d.items||[]).length} marcadores serão removidos ${ACC&&!DEMO?'deste aparelho e da sua conta sincronizada na nuvem':'deste aparelho'}.</div><button class="btn b1" id="exDelOk2" style="flex:none;background:#F29B8E;color:#0B1F1B">Excluir exame</button><button class="btn b3" data-close style="flex:none">Cancelar</button>`,(se,sclose)=>{
@@ -4860,11 +4943,13 @@ ${isEdit?`<button type="button" class="btn b3" id="exDelEd" data-testid="modal-a
       if(bad){toast(`Erro de digitação em ${mName(bad)}: confira o valor numérico (não aceita negativo ou fora de escala).`);return}
       const valid=d.items.filter(i=>i.v!=null);
       if(!valid.length){toast('Adicione pelo menos um marcador com valor numérico');return}
-      const clean={id:isEdit?d.id:'e'+Date.now().toString(36),title:(d.title||'Exame laboratorial').slice(0,70),date:d.date||tday(),lab:(d.lab||'').slice(0,50),note:(d.note||'').slice(0,320),attachName:d.attachName||'',photo:d.photo||'',
+      const atts=d.attachments.slice(0,8).map(a=>({name:String(a.name||'Anexo').slice(0,60),type:a.type==='pdf'?'pdf':'image',photo:a.photo||''}));
+      const firstPh=atts.find(a=>a.photo);
+      const clean={id:isEdit?d.id:'e'+Date.now().toString(36),title:(d.title||'Exame laboratorial').slice(0,70),date:d.date||tday(),lab:(d.lab||'').slice(0,50),note:(d.note||'').slice(0,320),attachName:atts[0]?atts[0].name:'',photo:firstPh?firstPh.photo:'',attachments:atts,
         items:valid.map(i=>{const o={v:i.v,u:(i.u||'').slice(0,24),min:i.min??null,max:i.max??null};if(i.m)o.m=i.m;else o.name=(i.name||'Marcador').slice(0,50);return o})};
       if(isEdit){const ix=S.exams.findIndex(x=>x.id===d.id);if(ix>=0)S.exams[ix]=clean;else S.exams.push(clean)}
       else S.exams.push(clean);
-      if(!save()){clean.photo='';save();toast('Exame salvo sem a foto (espaço cheio no aparelho)')}
+      if(!save()){clean.photo='';clean.attachments=atts.map(a=>({name:a.name,type:a.type,photo:''}));save();toast('Exame salvo sem as fotos (espaço cheio no aparelho)')}
       else toast(isEdit?'Exame atualizado':'Exame salvo');
       close();location.hash='exames';route();
     };
@@ -5873,6 +5958,12 @@ function aiAnswer(q){
     if(pk&&!sintQ&&has('efeito','colateral','reacao','reacoes'))return {k:'pepef:'+pk.slug,tag:'conversa',h:`Os efeitos observados nos estudos com <b>${esc(pk.nome)}</b> estão na ficha, com a qualidade da evidência. Se você sentir algo, registre o sintoma: ele entra no resumo para a consulta. Se for forte ou não passar, fale com quem prescreveu.${src('biblioteca Vyta · ficha '+esc(pk.nome))}<span class="src">Uso educativo · não é orientação médica</span>`,a:[['Ver ficha','#pep-'+pk.slug],['Registrar sintoma','sintoma'],['Sinais de alerta','#art-alerta']]};
     if(pk&&!sintQ)return {k:'pep:'+pk.slug,h:pepEdu(pk,0),a:[['Ver ficha','#pep-'+pk.slug],...(pk.cat==='outros'?[]:[['Reconstituir com segurança','#art-reconstituicao']]),['Sinais de alerta','#art-alerta']]};
     if(has('peptid'))return {k:'peptid',h:`A <b>biblioteca de peptídeos</b> reúne ${KBI.filter(p=>p.cat!=='outros').length} peptídeos: o que é, como age, a qualidade da evidência, as doses descritas nos estudos e a situação no Brasil. Pergunte por um nome, por exemplo “o que é BPC-157?”.`,a:[['Abrir biblioteca','#peptideos']]};
+    if(has('meu contexto','contexto importado','resumo importado','outra ia','chatgpt','claude','gemini')){
+      const ctxTxt=String((S.aiContext&&S.aiContext.text)||'').trim();
+      if(!ctxTxt)return {k:'aicontext',tag:'conversa',h:`Você ainda não importou um resumo de outra IA. Toque no botão abaixo para copiar o prompt pronto, colar no ChatGPT ou Claude e guardar seu contexto aqui no Vyta.`,a:[['Importar resumo de outra IA','aicontext','p']]};
+      const cut=ctxTxt.length>220?ctxTxt.slice(0,217).trim()+'…':ctxTxt;
+      return {k:'aicontext',tag:'conversa',h:`Seu contexto importado de outra IA está salvo${S.aiContext.updatedAt?' (atualizado em '+fmtD(S.aiContext.updatedAt)+')':''}:<div class="ai-ctx-prev" style="margin-top:8px">${esc(cut)}</div>Você pode editar, atualizar ou incluir este resumo na tela de consulta quando quiser.`,a:[['Ver ou editar contexto','aicontext','p'],['Preparar resumo','resumo']]};
+    }
     if(has('resumo','consulta','relatorio','levar ao medico','nutricionista'))
       return {k:'resumo',h:`Montei o resumo com os seus registros. Você revisa e escolhe se quer compartilhar.`,a:[['Abrir resumo','resumo']]};
     const topic=has('dormir','sono','insonia','acordo cansad','acordar','deitar')?'sono':has('energia','cansad','disposic','sonolen','fadiga','sem pique')?'ener':has('ansiedade','ansios','estresse','estressad','nervosis','acalmar','mais calma','menos tens')?'ansi':has('emagrec','perder peso','perder gordura')?'peso':has('glicose','glicemia','metabol','insulina')?'meta':has('exercic','treino','movimento','sedentar','me mexer')?'ativ':has('longevidade','envelhecer','bons habitos','saudavel')?'long':'';
@@ -5936,16 +6027,59 @@ const aiSug=()=>{const pp=(S.sups||[]).find(x=>isPep(x));if(pp)return ['O que é
 const aiCount=()=>(S.log||[]).filter(m=>m.d===tday()).length;
 const offlineBar=ctx=>navigator.onLine===false?`<div class="subn" role="status" data-testid="aviso-offline">${ic('wifioff',15)}<span>${ctx==='com'?'Você está offline. O modo prévia continua funcionando, mas as imagens da comunidade podem não carregar.':'Você está offline. A Vyta AI segue funcionando com os registros salvos neste aparelho.'}</span></div>`:'';
 const syncOfflineBar=()=>{const s=document.getElementById('offSlot');if(s)s.innerHTML=offlineBar(s.dataset.offctx)};
+const AI_EXT_PROMPT=`Preciso levar um resumo objetivo do meu contexto de saúde e suplementação para o aplicativo Vyta.
+Com base no que já conversamos aqui, escreva um resumo curto em português do Brasil, em tópicos diretos e sem travessões, contendo apenas:
+1. Meus principais objetivos de saúde e bem estar.
+2. Rotina atual de suplementos, hábitos, sono, alimentação e treinos (apenas o que eu já mencionei usar ou praticar).
+3. Restrições, alergias ou sintomas que eu já relatei.
+4. Dúvidas ou pontos que eu quero levar para a próxima consulta médica.
+
+Regras obrigatórias: não faça diagnóstico, não prescreva tratamentos e não sugira novas doses nem ajustes de doses. Organize apenas o que eu já informei.`;
+function aiContextSheet(){
+  const cur=S.aiContext&&typeof S.aiContext==='object'?S.aiContext:{text:'',updatedAt:''};
+  const copyPrompt=async()=>{
+    try{await navigator.clipboard.writeText(AI_EXT_PROMPT);toast('Prompt copiado. Cole no ChatGPT ou Claude.')}
+    catch(e){
+      const ta=document.createElement('textarea');ta.value=AI_EXT_PROMPT;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();
+      try{document.execCommand('copy');toast('Prompt copiado. Cole no ChatGPT ou Claude.')}catch(err){toast('Copie o texto abrindo "Ver o texto do prompt".')}
+      ta.remove();
+    }
+  };
+  sheet(`<h2 style="font-size:21px">Trazer resumo de outra IA</h2>
+<div class="sub">Use o botão abaixo para copiar um pedido pronto para o ChatGPT ou Claude. Depois, cole aqui o resumo gerado para deixar seu contexto salvo na Vyta AI.</div>
+<button type="button" class="btn b2" id="aiCopyPr" style="flex:none">${ic('doc',17)}Copiar prompt de extração</button>
+<details class="card" style="gap:8px;padding:12px 14px"><summary style="cursor:pointer;font-size:13.5px;font-weight:700;color:#DDF2A4">Ver o texto do prompt</summary><pre style="white-space:pre-wrap;font-family:Inter,sans-serif;font-size:12.5px;line-height:1.48;color:#CBE0D4;margin:8px 0 0">${esc(AI_EXT_PROMPT)}</pre></details>
+<label class="f">Cole aqui o resumo gerado<textarea class="in" id="aiCtxTxt" rows="7" maxlength="4000" style="min-height:148px;padding-top:10px" placeholder="Cole o texto gerado pela outra IA aqui...">${esc(cur.text||'')}</textarea></label>
+<div class="between" style="font-size:12px;color:var(--mut)"><span id="aiCtxLen">${(cur.text||'').length} de 4.000 caracteres</span>${cur.updatedAt?`<span>Salvo em ${fmtD(cur.updatedAt)}</span>`:''}</div>
+<div class="ex-priv">${ic('shield',15)}<span>Uso educativo e organizacional. Este resumo fica salvo na sua conta para apoiar sua organização e não substitui avaliação médica. O Vyta não faz diagnóstico nem sugere doses.</span></div>
+<button type="button" class="btn b1" id="aiCtxSave" style="flex:none">Salvar contexto na Vyta AI</button>
+${cur.text?`<button type="button" class="btn b3" id="aiCtxDel" style="flex:none;color:#F29B8E">Apagar resumo salvo</button>`:''}
+<button type="button" class="btn b3" data-close style="flex:none">Fechar</button>`,(el,close)=>{
+    const ta=el.querySelector('#aiCtxTxt'),cnt=el.querySelector('#aiCtxLen');
+    el.querySelector('#aiCopyPr').onclick=copyPrompt;
+    ta.addEventListener('input',()=>{if(cnt)cnt.textContent=ta.value.length.toLocaleString('pt-BR')+' de 4.000 caracteres'});
+    el.querySelector('#aiCtxSave').onclick=()=>{
+      const txt=ta.value.trim().slice(0,4000);
+      if(!txt){toast('Cole o resumo antes de salvar.');return}
+      S.aiContext={text:txt,updatedAt:tday()};save();close();route();toast('Contexto salvo na Vyta AI');
+    };
+    const del=el.querySelector('#aiCtxDel');
+    if(del)del.onclick=()=>{S.aiContext={text:'',updatedAt:''};save();close();route();toast('Resumo removido da Vyta AI')};
+  });
+}
 R.ia=()=>{
   const tl0=timeline(tday()),core0=tl0.filter(isCoreTl),it=core0.length?core0:tl0,dn=it.filter(x=>x.done).length;
   const orb=`<span class="msg-orb" aria-hidden="true"><i></i></span>`;
   const sl=S.chat.slice(-20),off=S.chat.length-sl.length;
   const lastAiIdx=sl.map(m=>!m.me).lastIndexOf(true);
+  const ctx=S.aiContext&&S.aiContext.text?S.aiContext:null;
+  const ctxCut=ctx?(ctx.text.length>150?ctx.text.slice(0,147).trim()+'…':ctx.text):'';
   const bub=(m,i)=>m.me?`<div class="msg me">${esc(m.t)}</div>`:`<div class="msg-row">${orb}<div class="msg ai">${m.h}${(m.a||[]).length?`<div class="row" style="flex-wrap:wrap;gap:8px;margin-top:10px">${m.a.map(([l,x,k,dis],j)=>{const old=i<lastAiIdx,offB=!!(dis||old);return k==='p'?`<button class="ai-go" data-ai="${x}" data-mi="${off+i}" data-aj="${j}" ${offB?'disabled aria-disabled="true" style="opacity:.45;pointer-events:none"':''}>${l}${offB?'':ic('chev',15)}</button>`:`<button class="pill" data-ai="${x}" data-mi="${off+i}" data-aj="${j}" ${offB?'disabled aria-disabled="true" style="opacity:.45;pointer-events:none"':''}>${l}</button>`}).join('')}</div>`:''}</div></div>`;
   const sugIc=t=>/reconstitu|dose/i.test(t)?'shield':/rodízio/i.test(t)?'pulse':/resumo/i.test(t)?'doc':/enjoo|peso/i.test(t)?'heart':'book';
   const left=pro()?null:Math.max(0,5-aiCount());
   return `${heroHeader('Vyta <span class="ed-i">AI</span>','Explica, organiza e resume',{ai:true})}${tabHint('ia')}<div id="offSlot" data-offctx="ia">${offlineBar('ia')}</div>
 <section class="card ai-info"><span class="ai-badge">${ic('spark',14)} Versão de teste</span><b>As respostas são prontas, montadas no aparelho a partir dos seus registros.</b><div class="sub">Ainda não é uma inteligência artificial de conversa livre. Não diagnostica nem indica doses. O que você escreve fica no seu histórico${S.log.length?` (${S.log.length} mensagens)`:''} e só entra no resumo da consulta se você escolher.</div><button class="ai-sos" id="sos">${ic('shield',15)}Preciso de ajuda agora</button></section>
+<section class="card ai-ctx"><div class="between" style="gap:8px"><b style="font-size:15.5px">Contexto de outra IA</b>${ctx?`<span class="pill" style="font-size:11.5px;padding:3px 9px">Salvo</span>`:''}</div>${ctx?`<div class="ai-ctx-prev">${esc(ctxCut)}</div><div class="sub" style="font-size:12px">Atualizado em ${fmtD(ctx.updatedAt||tday())}. Você pode editar ou remover quando quiser.</div>`:`<div class="sub">Já conversa sobre sua rotina no ChatGPT ou Claude? Copie o prompt pronto e traga um resumo objetivo para cá.</div>`}<button type="button" class="btn b3" id="aiCtxBtn" style="flex:none;min-height:44px;font-size:14px">${ic('doc',16)}${ctx?'Ver ou atualizar resumo':'Trazer resumo de outra IA'}</button></section>
 <div class="chat" id="chat" aria-live="polite">
 <div class="msg-row">${orb}<div class="msg ai">${dn?`${S.name?esc(S.name.split(' ')[0])+', você':'Você'} já fez <b style="color:#C9E879">${dn} de ${it.length} itens</b> hoje. Bom ritmo! Posso organizar o resto do dia ou preparar o resumo para a consulta.`:`Oi${S.name?', '+esc(S.name.split(' ')[0]):''}! Tire dúvidas sobre ${hasPepOrRx()?'peptídeos, ':''}suplementos e a sua rotina. Eu não indico doses: quando quiser levar uma dúvida à consulta, você escolhe se deseja anotar.`}</div></div>
 <div class="msg ai ai-guia"><span><b>Dúvida sobre como usar o Vyta?</b> Me diga o que quer fazer que eu te guio passo a passo.</span><div class="gchips">${AI_GUIA.map(([q,i])=>`<button type="button" class="gchip" data-q="${q}">${ic(i,18)}<span>${q}</span><span class="chv" aria-hidden="true">${ic('chev',16)}</span></button>`).join('')}</div></div>
@@ -5976,10 +6110,11 @@ M.ia=()=>{
     const r=aiAnswer(q);S.chat.push({me:1,t:q,d:tday()},{h:r.h,a:r.a});
     const n=new Date();S.log.push({d:tday(),h:pad(n.getHours())+':'+pad(n.getMinutes()),t:q,tag:r.tag||'conversa'});if(S.chat.length>60)S.chat=S.chat.slice(-60);save();route();vyReply(isUrgent(q))};
   document.getElementById('askf').addEventListener('submit',e=>{e.preventDefault();ask(document.getElementById('askq').value)});
-  on('sos',sosSheet);
+  on('sos',sosSheet);on('aiCtxBtn',aiContextSheet);
   V.querySelectorAll('[data-q]').forEach(b=>b.addEventListener('click',()=>ask(b.dataset.q)));
   V.querySelectorAll('[data-ai]').forEach(b=>b.addEventListener('click',()=>{if(b.disabled)return;const x=b.dataset.ai;
     if(x[0]==='#'){location.hash=x.slice(1);return}
+    if(x==='aicontext'){aiContextSheet();return}
     if(x==='pick'){pickSheet('manhã');return}if(x==='pickskin'){pickSheet('manhã','skin');return}if(x==='habs'){habLibSheet();return}if(x==='rx'){rxAddSheet();return}
     if(x==='import'){importSheet();return}if(x==='checkin'){checkinSheet();return}if(x==='fab'){fabSheet();return}
     if(x==='sleep'){sleepSheet();return}if(x==='notif'){notifSheet();return}if(x==='install'){installSheet();return}if(x==='goal'){goalSheet();return}if(x==='photo'){photoSheet();return}
@@ -7107,7 +7242,7 @@ ${ACC&&!DEMO?'':`<button class="setr" id="rzRow"><span class="tic" style="color:
 ${DEMO?'':`<button class="setr" id="demoP"><span class="tic">${ic('play',18)}</span><span class="setr-t"><b>Ver o app com dados de exemplo</b><span class="sub">Não mexe nos seus registros</span></span>${ic('chev',16)}</button>`}
 <button class="setr" id="replan"><span class="tic">${ic('list',18)}</span><span class="setr-t"><b>Refazer o cadastro inicial</b><span class="sub">Atualiza objetivos e preferências; seu histórico não é apagado</span></span>${ic('chev',16)}</button>
 </section>
-<p class="demo">O Vyta apoia o acompanhamento e não substitui a orientação de profissionais de saúde.<br><span style="opacity:.72;font-size:12px">Versão vyta-v33</span></p>`;
+<p class="demo">O Vyta apoia o acompanhamento e não substitui a orientação de profissionais de saúde.<br><span style="opacity:.72;font-size:12px">Versão vyta-v34</span></p>`;
 };
 /* Perfil enxuto (21/12, refino): notificações e privacidade abrem em janelas, no estilo de Ajustes do iPhone. */
 function notifSheet(){
@@ -7236,7 +7371,7 @@ M.perfil=()=>{
 /* Resumo para a consulta (19/12, avaliação do Astra): a pessoa escolhe os blocos e o texto copiado é igual ao que aparece.
    Doses e conversas com a Vyta AI ficam desligadas por padrão. A contagem mostra itens marcados, não adesão ao tratamento.
    O resumo só conta como "gerado" (pontos e conquista) quando é copiado ou compartilhado. */
-const RPT_B=[['rot','Minha rotina atual'],['reg','O que registrei'],['peso','Peso'],['sint','Como me senti (sintomas)'],['exam','Exames'],['quest','Perguntas e anotações para a consulta'],['dose','Incluir as doses registradas'],['conv','Incluir o que contei à Vyta AI']];
+const RPT_B=[['rot','Minha rotina atual'],['reg','O que registrei'],['peso','Peso'],['sint','Como me senti (sintomas)'],['exam','Exames'],['quest','Perguntas e anotações para a consulta'],['dose','Incluir as doses registradas'],['conv','Incluir o que contei à Vyta AI'],['ext','Incluir resumo importado de outra IA']];
 const RPT_PLUS=['sint','exam','conv'];
 let rptSel=null;
 function marks7(){let due=0,done=0;for(let i=0;i<7;i++){const dk=ymd(addDays(today(),-i));if(S.joined&&dk<S.joined)break;timeline(dk).filter(x=>x.k==='hab'||x.k==='sup'||x.k==='supg').forEach(x=>{due++;if(x.done)done++})}return [done,due]}
@@ -7259,16 +7394,18 @@ function reportText(sel){
   if(sel.quest)L.push('','PERGUNTAS E ANOTAÇÕES PARA A CONSULTA',...(S.questions.length?S.questions.map(x=>`- ${x.t}`):['Nenhuma pergunta anotada.']));
   if(sel.conv){const TAG={duvida:'dúvida',relato:'relato',alerta:'sinal de alerta',conversa:'conversa'},by={};S.log.forEach(m=>(by[m.d]=by[m.d]||[]).push(m));
     L.push('',`O QUE CONTEI À VYTA AI (${S.log.length} mensagens)`,...(S.log.length?Object.keys(by).sort().flatMap(d=>[fmtD(d)+':',...by[d].map(m=>`  ${m.h} [${TAG[m.tag]||m.tag}] ${m.t}`)]):['Nenhuma mensagem.']))}
+  if(sel.ext&&S.aiContext&&S.aiContext.text)L.push('','CONTEXTO IMPORTADO DE OUTRA IA',S.aiContext.text);
   return L.join('\n');
 }
 function report(){
-  if(!rptSel)rptSel={rot:1,reg:1,peso:S.weights.length?1:0,sint:1,exam:0,quest:1,dose:0,conv:0};
+  if(!rptSel)rptSel={rot:1,reg:1,peso:S.weights.length?1:0,sint:1,exam:0,quest:1,dose:0,conv:0,ext:0};
   const can=k=>pro()||!RPT_PLUS.includes(k);
   sheet('<div id="rptb" style="display:flex;flex-direction:column;gap:12px"></div>',(el,close)=>{const box=el.querySelector('#rptb');
     const draw=()=>{const sel={};Object.keys(rptSel).forEach(k=>sel[k]=rptSel[k]&&can(k));const txt=reportText(sel);
+      const rptList=RPT_B.filter(([k])=>k!=='ext'||!!(S.aiContext&&S.aiContext.text));
       const qCard=S.questions.length?`<section class="card" style="gap:6px;padding:12px 14px"><div class="between"><span class="lbl" style="color:var(--mut)">Perguntas e anotações salvas (${S.questions.length})</span></div><div class="list">${S.questions.map((q,i)=>`<div class="between" style="gap:8px;align-items:flex-start;padding:8px 0"><div style="flex:1;min-width:0;font-size:14px;line-height:1.4;overflow-wrap:anywhere">${esc(q.t)}${q.d?`<div class="sub" style="font-size:12px">${fmtD(q.d)}</div>`:''}</div><div class="row" style="gap:4px;flex:none"><button type="button" class="link" data-qed="${i}" style="min-height:44px;min-width:44px;padding:0 6px;font-size:13px" aria-label="Editar anotação">Editar</button><button type="button" class="link" data-qdel="${i}" style="min-height:44px;min-width:44px;padding:0 6px;font-size:13px;color:var(--red)" aria-label="Apagar anotação">Apagar</button></div></div>`).join('')}</div></section>`:'';
       box.innerHTML=`<h2 style="font-size:20px">Resumo para a consulta</h2><div class="sub">Escolha o que entra. O texto abaixo é exatamente o que será copiado ou compartilhado.</div>
-<div class="card" style="gap:2px;padding:6px 14px">${RPT_B.map(([k,l])=>`<label class="between" style="min-height:44px;gap:10px;${k==='dose'?'border-top:1px solid var(--line);margin-top:4px;padding-top:6px':''}"><span style="font-size:15px">${l}${can(k)?'':' <span class="pill" style="font-size:11px">Plus</span>'}${k==='dose'||k==='conv'||k==='exam'?`<span class="sub" style="display:block;font-size:12px">${k==='dose'?'Desligado: o resumo leva os nomes, sem as quantidades.':k==='exam'?'Desligado por padrão: marque se quiser incluir seus exames.':'Desligado: as conversas não entram no resumo.'}</span>`:''}</span><input type="checkbox" data-rk="${k}" ${sel[k]?'checked':''} ${can(k)?'':'disabled'} style="width:22px;height:22px;accent-color:var(--pri);flex:none"></label>`).join('')}</div>
+<div class="card" style="gap:2px;padding:6px 14px">${rptList.map(([k,l])=>`<label class="between" style="min-height:44px;gap:10px;${k==='dose'?'border-top:1px solid var(--line);margin-top:4px;padding-top:6px':''}"><span style="font-size:15px">${l}${can(k)?'':' <span class="pill" style="font-size:11px">Plus</span>'}${k==='dose'||k==='conv'||k==='exam'||k==='ext'?`<span class="sub" style="display:block;font-size:12px">${k==='dose'?'Desligado: o resumo leva os nomes, sem as quantidades.':k==='exam'?'Desligado por padrão: marque se quiser incluir seus exames.':k==='ext'?'Desligado por padrão: marque se quiser incluir o texto importado de outra IA.':'Desligado: as conversas não entram no resumo.'}</span>`:''}</span><input type="checkbox" data-rk="${k}" ${sel[k]?'checked':''} ${can(k)?'':'disabled'} style="width:22px;height:22px;accent-color:var(--pri);flex:none"></label>`).join('')}</div>
 ${qCard}
 <pre id="rptt" style="white-space:pre-wrap;font-size:13px;background:var(--card);border-radius:12px;padding:12px;margin:0">${esc(txt)}</pre>
 ${pro()?'':`<section class="card" style="gap:8px;background:var(--soft)"><b>Sintomas, exames e conversas entram no Vyta Plus</b><button class="btn b1" id="rpu" style="flex:none">Ver planos</button></section>`}
@@ -7760,11 +7897,11 @@ const cloudT=v=>{const t=Date.parse(String(v||'').replace(/(\.\d{3})\d+/,'$1'));
 const isNetErr=e=>!navigator.onLine||!!e&&(e.name==='AuthRetryableFetchError'||e.status===0||/failed to fetch|networkerror|load failed|network request failed|fetch failed/i.test(String(e.message||'')));
 /* O que vai para a nuvem: a rotina sem as fotos (perfil, progresso, refeições e laudos) e sem o nome dos arquivos anexados
    de exames (attachName), que ficam só no aparelho. Quando a rotina chega da nuvem, os anexos locais voltam para o lugar. */
-function cloudOut(s){return JSON.stringify(s,function(k,v){if(this===s&&k==='photos')return [];if(k==='attachName')return undefined;return typeof v==='string'&&v.slice(0,11)==='data:image/'?undefined:v})}
+function cloudOut(s){return JSON.stringify(s,function(k,v){if(this===s&&k==='photos')return [];if(k==='attachName'||k==='attachments')return undefined;return typeof v==='string'&&v.slice(0,11)==='data:image/'?undefined:v})}
 function cloudIn(c,local){const st=JSON.parse(JSON.stringify(c));if(!local)return st;
   st.photos=local.photos||[];if(local.avatar)st.avatar=local.avatar;
   const lm=local.meals||{};Object.keys(st.meals||{}).forEach(d=>(st.meals[d]||[]).forEach((x,i)=>{const y=(lm[d]||[])[i];if(x&&y&&y.photo&&!x.photo&&y.name===x.name)x.photo=y.photo}));
-  const le=local.exams||[];(st.exams||[]).forEach(x=>{const y=x&&le.find(e=>e&&(e.id?e.id===x.id:e.date===x.date&&e.lab===x.lab));if(y){if(y.photo&&!x.photo)x.photo=y.photo;if(y.attachName&&!x.attachName)x.attachName=y.attachName}});
+  const le=local.exams||[];(st.exams||[]).forEach(x=>{const y=x&&le.find(e=>e&&(e.id?e.id===x.id:e.date===x.date&&e.lab===x.lab));if(y){if(y.photo&&!x.photo)x.photo=y.photo;if(y.attachName&&!x.attachName)x.attachName=y.attachName;if(Array.isArray(y.attachments)&&y.attachments.length&&(!x.attachments||!x.attachments.length))x.attachments=y.attachments}});
   return st}
 function legacyState(){try{const s=JSON.parse(localStorage.getItem(LEGACY));return s&&s.v===2?s:null}catch(e){return null}}
 function keepPrev(id,st){try{localStorage.setItem('vyta_prev_'+id,typeof st==='string'?st:JSON.stringify(st))}catch(e){}}
@@ -7834,11 +7971,44 @@ function syncBadge(){const b=document.getElementById('accSync');if(b)b.outerHTML
 function syncLate(){if(document.getElementById('syncNew'))return;const d=document.createElement('div');d.id='syncNew';d.className='sync-bar';d.setAttribute('role','status');
   d.innerHTML='<span>Sua conta tem registros mais novos, feitos em outro aparelho.</span><button class="link" type="button">Atualizar</button>';
   d.querySelector('button').onclick=()=>location.reload();document.body.appendChild(d)}
-addEventListener('online',()=>{syncBadge();syncOfflineBar();if(ACC&&!DEMO&&syncMeta().dirty){clearTimeout(SYNC.t);SYNC.t=setTimeout(syncPush,800)}});
+/* Persistência de sessão no iPhone/PWA (v34): reativa a renovação automática ao voltar do segundo plano e
+   tenta refreshSession() antes de considerar a sessão encerrada, evitando pedidos desnecessários de login. */
+function sbHasStoredSession(){
+  try{
+    for(let i=0;i<localStorage.length;i++){
+      const k=localStorage.key(i);
+      if(!k||!/^sb-.*-auth-token$/.test(k))continue;
+      const v=JSON.parse(localStorage.getItem(k)||'null');
+      if(v&&(v.refresh_token||(v.currentSession&&v.currentSession.refresh_token)))return true;
+    }
+  }catch(e){}
+  return false;
+}
+async function sbEnsureSession(){
+  if(!sb)return {user:null,netErr:true};
+  let r;try{r=await sb.auth.getSession()}catch(e){r={data:{session:null},error:e}}
+  let user=r&&r.data&&r.data.session?r.data.session.user:null;
+  if(user)return {user,netErr:false};
+  if(r&&r.error&&isNetErr(r.error))return {user:null,netErr:true};
+  if(sbHasStoredSession()&&sb.auth.refreshSession){
+    try{
+      const rr=await sb.auth.refreshSession();
+      user=rr&&rr.data&&rr.data.session?rr.data.session.user:null;
+      if(user)return {user,netErr:false};
+      if(rr&&rr.error&&isNetErr(rr.error))return {user:null,netErr:true};
+    }catch(e){if(isNetErr(e))return {user:null,netErr:true}}
+  }
+  return {user:null,netErr:navigator.onLine===false};
+}
+addEventListener('online',async()=>{syncBadge();syncOfflineBar();if(sb&&sb.auth&&sb.auth.startAutoRefresh)try{sb.auth.startAutoRefresh()}catch(e){}
+  if(ACC&&!DEMO){await sbEnsureSession();if(syncMeta().dirty){clearTimeout(SYNC.t);SYNC.t=setTimeout(syncPush,800)}}});
 addEventListener('offline',()=>{syncBadge();syncOfflineBar()});
-document.addEventListener('visibilitychange',()=>{if(!ACC||DEMO||!APP_ON)return;
-  if(document.visibilityState==='hidden'){SYNC.hid=Date.now();if(syncMeta().dirty){clearTimeout(SYNC.t);syncPush()}}
-  else if(SYNC.hid&&Date.now()-SYNC.hid>6e4&&!syncMeta().dirty&&!SYNC.busy&&!SYNC.late)syncPull()});
+document.addEventListener('visibilitychange',async()=>{if(!ACC||DEMO||!APP_ON)return;
+  if(document.visibilityState==='hidden'){SYNC.hid=Date.now();if(sb&&sb.auth&&sb.auth.stopAutoRefresh)try{sb.auth.stopAutoRefresh()}catch(e){}if(syncMeta().dirty){clearTimeout(SYNC.t);syncPush()}}
+  else{
+    if(sb&&sb.auth&&sb.auth.startAutoRefresh)try{sb.auth.startAutoRefresh()}catch(e){}
+    if(SYNC.hid&&Date.now()-SYNC.hid>6e4){await sbEnsureSession();if(!syncMeta().dirty&&!SYNC.busy&&!SYNC.late)syncPull()}
+  }});
 
 /* Minha conta (Perfil): nome e e-mail da conta, situação da nuvem, sair, trocar de conta e zerar a rotina. */
 /* Termos de Uso e Política de Privacidade (21/12): os textos oficiais ficam em LEGAL e abrem numa janela por cima de tudo
@@ -8033,23 +8203,29 @@ async function enterAccount(user,o){o=o||{};
   location.reload()}
 function authWatch(){try{sb.auth.onAuthStateChange((ev,ses)=>{
   if(ev==='PASSWORD_RECOVERY')setTimeout(()=>{AU.email=ses&&ses.user&&ses.user.email||AU.email;AU.err='';showAuth('nova')},0);
-  else if(ev==='SIGNED_OUT'&&ACC&&!AU.leaving)setTimeout(()=>{if(!AU.show)showAuth('entrar','Sua sessão terminou. Entre de novo para continuar.')},0)})}catch(e){}}
+  else if(ev==='SIGNED_OUT'&&ACC&&!AU.leaving)setTimeout(async()=>{
+    if(AU.show||AU.leaving||navigator.onLine===false)return;
+    const chk=await sbEnsureSession();
+    if(chk.user||chk.netErr)return;
+    if(!AU.show)showAuth('entrar','Sua sessão terminou. Entre de novo para continuar.');
+  },0)})}catch(e){}}
 /* Abertura: sem sessão, a tela de acesso; com sessão, lê a nuvem antes de desenhar (até 2,5 s; sem internet, abre com a
-   cópia do aparelho e sincroniza depois). */
+   cópia do aparelho e sincroniza depois). No iPhone/PWA, tenta renovar o token antes de pedir novo login. */
 async function authBoot(){
   const P=new URLSearchParams(AUTH_URL.replace(/^#/,'')+'&'+AUTH_Q.replace(/^\?/,'')),tok=P.has('access_token'),recov=P.get('type')==='recovery',bad=P.get('error_code')||P.get('error_description');
   if(bad){AU.err=auErrText({code:P.get('error_code')||'',message:P.get('error_description')||''});try{history.replaceState(null,'',location.pathname)}catch(e){}}
   AU.tab=localStorage.getItem('vyta.hadAcc')?'entrar':'inicio';
   if(!sb){if(ACC){startApp();return}showAuth(null,'Sem conexão com a internet. Conecte-se para criar sua conta ou entrar.');return}
+  if(sb.auth&&sb.auth.startAutoRefresh)try{sb.auth.startAutoRefresh()}catch(e){}
   authWatch();
   const wait=ACC&&!tok?setTimeout(()=>{if(!AU.show)startApp()},2500):0;
-  let r;try{r=await sb.auth.getSession()}catch(e){r={data:{session:null},error:e}}
-  const user=r&&r.data&&r.data.session?r.data.session.user:null;
+  const res=await sbEnsureSession();
+  const user=res.user;
   if(user&&recov){clearTimeout(wait);AU.email=user.email||'';showAuth('nova');return}
   if(user&&ACC&&ACC.id===user.id){if(!DEMO){if(APP_ON)syncPull();else await syncPull()}clearTimeout(wait);startApp();if(bad&&AU.err)toast(AU.err);return}
   clearTimeout(wait);
   if(user){try{await enterAccount(user,{})}catch(e){console.warn('Vyta · acesso',e);showAuth('entrar',auErrText(e))}return}
-  if(ACC&&r&&r.error&&isNetErr(r.error)){startApp();return}
+  if(ACC&&res.netErr){startApp();return}
   if(ACC){showAuth('entrar','Sua sessão terminou. Entre de novo para continuar.');return}
   showAuth()}
 
