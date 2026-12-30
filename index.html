@@ -971,8 +971,10 @@ main.ox::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-g
 .vhero.vh-am::after,.vhero.vh-ta::after{background:linear-gradient(180deg,rgba(8,22,18,.56) 0%,rgba(8,22,18,.18) 38%,rgba(11,31,27,.68) 74%,#0B1F1B 100%)}
 .vhero.vh-no .vhero-bg{background-position:62% top}
 .vhero.vh-hoje{min-height:208px;padding-bottom:16px}
-.vhero.vh-ai{min-height:178px;background:radial-gradient(88% 120% at 78% 36%,rgba(130,196,92,.24) 0%,rgba(26,74,56,.42) 42%,rgba(11,31,27,0) 76%),#0B1F1B}
+.vhero.vh-ai{min-height:128px;padding-bottom:10px;background:radial-gradient(88% 120% at 78% 36%,rgba(130,196,92,.24) 0%,rgba(26,74,56,.42) 42%,rgba(11,31,27,0) 76%),#0B1F1B}
 .vhero.vh-ai::after{background:linear-gradient(180deg,transparent 55%,#0B1F1B 100%)}
+.vhero.vh-ai .vhero-body{margin-top:8px}
+.vhero.vh-ai .vhero-orb{width:104px;height:80px;margin:-10px -6px -6px 0}
 .vhero-top{display:flex;align-items:center;justify-content:space-between;gap:10px;position:relative;z-index:2}
 .vhero-top-r{display:flex;align-items:center;gap:8px;margin-left:auto}
 .vhero a.me,.vstick a.me{width:44px;height:44px;border-radius:50%;background:rgba(13,34,28,.74);border:1.5px solid rgba(242,245,241,.38);box-shadow:0 4px 14px rgba(0,0,0,.28);color:#F2F5F1}
@@ -1149,12 +1151,17 @@ nav.tabs a[href="#ia"].on .ti{border:2px solid #C9E879;background:radial-gradien
 .ex-attlist{display:flex;flex-direction:column;gap:8px}
 .ex-attrow{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:rgba(9,26,22,.72);border:1px solid var(--line)}
 .ex-attth{width:42px;height:42px;border-radius:8px;object-fit:cover;flex:none;background:rgba(16,44,36,.8);border:1px solid var(--line);display:grid;place-items:center;color:#C9E879}
-.ai-ctx{background:var(--card);border:1px solid rgba(201,232,121,.2);gap:8px}
-.ai-ctx-prev{font-size:13px;line-height:1.45;color:#CBE0D4;background:rgba(9,26,22,.62);border:1px solid var(--line);border-radius:12px;padding:10px 12px;white-space:pre-wrap;overflow-wrap:anywhere}
-/* Vyta AI: cartão teste, balões com mini orbe, passos numerados, lista com linhas finas e campo fixo */
-.ai-info{background:var(--card);border:1px solid rgba(205,232,218,.16);gap:10px}
-.ai-badge{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;padding:5px 12px;border-radius:999px;background:rgba(201,232,121,.1);border:1px solid rgba(201,232,121,.34);color:#C9E879;font-size:12.5px;font-weight:700}
-.ai-sos{display:inline-flex;align-items:center;gap:7px;align-self:flex-start;background:none;border:0;padding:4px 0;min-height:36px;color:#F29B8E;font-size:14px;font-weight:600}
+.ai-ctx{background:var(--card);border:1px solid rgba(201,232,121,.2);padding:10px 14px;flex-direction:row;align-items:center;justify-content:space-between;gap:10px}
+.ai-ctx-b{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.ai-ctx-h{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ai-ctx-s{font-size:12.5px;line-height:1.35;color:var(--mut);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.ai-ctx-btn{flex:none;min-height:38px;padding:0 12px;font-size:13px;white-space:nowrap;border-radius:12px}
+/* Vyta AI: cartão teste condensado, balões com mini orbe, passos numerados, lista com linhas finas e campo fixo */
+.ai-info{background:var(--card);border:1px solid rgba(205,232,218,.16);padding:11px 14px;gap:6px}
+.ai-info-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.ai-info-tx{font-size:12.5px;line-height:1.4;color:#CBE0D4;margin:0}
+.ai-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;background:rgba(201,232,121,.1);border:1px solid rgba(201,232,121,.34);color:#C9E879;font-size:12px;font-weight:700}
+.ai-sos{display:inline-flex;align-items:center;gap:5px;background:none;border:0;padding:2px 0;min-height:32px;color:#F29B8E;font-size:13px;font-weight:600}
 .msg-row{display:flex;align-items:flex-start;gap:10px}
 .msg-orb{width:30px;height:30px;border-radius:50%;flex:none;margin-top:2px;background:radial-gradient(circle at 44% 40%,#649C54 0%,#1E4638 56%,#0E251F 100%);border:1px solid rgba(201,232,121,.36);display:grid;place-items:center;box-shadow:0 0 12px rgba(201,232,121,.25)}
 .msg-orb i{width:7px;height:7px;border-radius:50%;background:#E6FFA2;box-shadow:0 0 7px 2px rgba(201,232,121,.85)}
@@ -1205,9 +1212,9 @@ nav.tabs a[href="#ia"].on .ti{border:2px solid #C9E879;background:radial-gradien
 .cst-fw{background:#112B24;border-color:#0B1F1B}
 /* Evolução: carrossel visual de metas (CSS puro, 100% offline), dica com folha, métricas limão sobre montanhas */
 .gcar-wrap{width:100%;max-width:100%;overflow:hidden;display:flex;flex-direction:column;gap:4px}
-.gcar-track{display:flex;align-items:stretch;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:11%;padding:6px 11% 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.gcar-track{display:flex;align-items:stretch;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline-start:0;padding:6px 11% 8px 0;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
 .gcar-track::-webkit-scrollbar{display:none}
-.gcar-card{position:relative;overflow:hidden;flex:0 0 78%;scroll-snap-align:center;scroll-snap-stop:always;border-radius:20px;padding:18px 18px 16px;min-height:166px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;border:1px solid rgba(205,232,218,.12);box-shadow:0 6px 18px rgba(0,0,0,.22);transform:scale(.94);opacity:.72;transition:transform .24s ease,opacity .24s ease,border-color .24s ease,box-shadow .24s ease;color:#F2F5F1}
+.gcar-card{position:relative;overflow:hidden;flex:0 0 89%;scroll-snap-align:start;scroll-snap-stop:always;border-radius:20px;padding:16px 18px 15px;min-height:156px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;border:1px solid rgba(205,232,218,.12);box-shadow:0 6px 18px rgba(0,0,0,.22);transform:scale(.97);opacity:.78;transition:transform .24s ease,opacity .24s ease,border-color .24s ease,box-shadow .24s ease;color:#F2F5F1}
 .gcar-card.on{transform:scale(1);opacity:1;border-color:rgba(201,232,121,.34);box-shadow:0 12px 26px rgba(0,0,0,.32)}
 .gcar-card>*{position:relative;z-index:1}
 .gcar-card::before,.gcar-card::after{content:"";position:absolute;pointer-events:none;z-index:0}
@@ -1227,7 +1234,7 @@ nav.tabs a[href="#ia"].on .ti{border:2px solid #C9E879;background:radial-gradien
 .gcar-k{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#A7C1B5}
 .gcar-k svg{color:#C9E879;flex:none}
 .gcar-pill{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:rgba(205,232,218,.09);border:1px solid rgba(205,232,218,.14);color:#DCE7D8;white-space:nowrap}
-.gcar-val{font-family:Manrope,Inter,sans-serif;font-size:28px;font-weight:800;line-height:1.1;letter-spacing:-.02em;color:#F7F5EF;font-variant-numeric:tabular-nums}
+.gcar-val{font-family:Manrope,Inter,sans-serif;font-size:26px;font-weight:800;line-height:1.12;letter-spacing:-.02em;color:#F7F5EF;font-variant-numeric:tabular-nums}
 .gcar-sub{font-size:13px;color:#A7C1B5;line-height:1.35}
 .gcar-act{align-self:flex-start;min-height:44px;padding:0 12px;margin:-4px 0 -6px -12px;border:0;background:none;color:#C9E879;font-size:13.5px;font-weight:700;display:inline-flex;align-items:center;gap:5px}
 .gcar-bar{display:flex;flex-direction:column;gap:6px;margin-top:auto}
@@ -1237,8 +1244,25 @@ nav.tabs a[href="#ia"].on .ti{border:2px solid #C9E879;background:radial-gradien
 .gcar-dot{min-width:44px;min-height:44px;border:0;background:none;padding:0;display:inline-flex;align-items:center;justify-content:center}
 .gcar-dot i{display:block;width:7px;height:7px;border-radius:99px;background:rgba(205,232,218,.28);transition:width .2s ease,background .2s ease}
 .gcar-dot.on i{width:20px;background:#C9E879}
-@media(min-width:600px){.gcar-track{scroll-padding-inline:18%;padding:6px 18% 8px;gap:12px}.gcar-card{flex:0 0 64%}}
+@media(min-width:600px){.gcar-track{scroll-padding-inline-start:0;padding:6px 24% 8px 0;gap:12px}.gcar-card{flex:0 0 76%}}
 @media(prefers-reduced-motion:reduce){.gcar-card,.gcar-tr i,.gcar-dot i{transition:none}}
+/* Celebração leve ao bater a meta do dia (v35): orbe verde-lima sincronizado com o som */
+.dayc.vy-goal-hit{border-color:rgba(201,232,121,.7);box-shadow:0 0 0 2px rgba(201,232,121,.18),0 10px 28px rgba(201,232,121,.18);transition:border-color .35s ease,box-shadow .35s ease}
+.dayc.vy-goal-hit .dayc-vy svg{animation:vyDayPop .68s cubic-bezier(.22,1.28,.36,1)}
+@keyframes vyDayPop{0%{transform:scale(.88)}45%{transform:scale(1.16)}100%{transform:scale(1)}}
+#vyGoalFx{position:fixed;inset:0;z-index:90;pointer-events:none;display:grid;place-items:center;overflow:hidden;padding:24px}
+.vy-gfx-in{position:relative;display:flex;flex-direction:column;align-items:center;gap:12px;animation:vyGfxLife 1.95s cubic-bezier(.22,.82,.32,1) forwards}
+.vy-gfx-orb{position:relative;width:116px;height:116px;display:grid;place-items:center;filter:drop-shadow(0 0 28px rgba(201,232,121,.45));animation:vyGfxOrb .62s cubic-bezier(.22,1.24,.36,1)}
+.vy-gfx-ring{position:absolute;inset:6px;border-radius:50%;border:2px solid rgba(201,232,121,.72);opacity:0;animation:vyGfxRing 1.05s cubic-bezier(.16,.84,.32,1) forwards}
+.vy-gfx-ring.r2{border-color:rgba(247,245,239,.45);border-width:1.5px;animation-delay:.14s;animation-duration:1.15s}
+.vy-gfx-sp{position:absolute;inset:0;pointer-events:none}
+.vy-gfx-sp i{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;opacity:0;animation:vyGfxSpark .95s cubic-bezier(.16,.84,.32,1) var(--d,0s) forwards}
+.vy-gfx-lbl{padding:8px 16px;border-radius:999px;background:rgba(12,34,29,.92);border:1px solid rgba(201,232,121,.45);color:#C9E879;font-family:Manrope,Inter,sans-serif;font-size:14px;font-weight:800;letter-spacing:-.01em;box-shadow:0 10px 26px rgba(0,0,0,.38);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+@keyframes vyGfxLife{0%{opacity:0;transform:translateY(10px) scale(.86)}14%{opacity:1;transform:translateY(0) scale(1)}78%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-8px) scale(.96)}}
+@keyframes vyGfxOrb{0%{transform:scale(.68)}55%{transform:scale(1.1)}100%{transform:scale(1)}}
+@keyframes vyGfxRing{0%{transform:scale(.62);opacity:.85}100%{transform:scale(1.95);opacity:0}}
+@keyframes vyGfxSpark{0%{transform:translate(0,0) scale(.5);opacity:0}18%{opacity:1}100%{transform:translate(var(--x,0px),var(--y,0px)) scale(.2);opacity:0}}
+@media(prefers-reduced-motion:reduce){.dayc.vy-goal-hit .dayc-vy svg,.vy-gfx-orb,.vy-gfx-ring,.vy-gfx-sp i{animation:none!important}.vy-gfx-ring,.vy-gfx-sp{display:none}.vy-gfx-in{animation:vyGfxFade 1.1s ease forwards}@keyframes vyGfxFade{0%{opacity:0}18%,78%{opacity:1}100%{opacity:0}}}
 .subn{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:16px;background:var(--card);border:1px solid var(--line);font-size:13.5px;line-height:1.45;color:#D6E4DD}
 .subn svg{color:#C9E879;flex:none;margin-top:2px}.subn b{color:#C9E879}
 .dsum{position:relative;overflow:hidden}
@@ -2530,70 +2554,144 @@ function vySvg(k,sz,lt,stg,stgName){
   ${st>2?`<g class="vy-st"><g class="vy-orb" fill="#C9E879"><circle cx="107" cy="77.1" r="2.4"/><circle cx="21.7" cy="92.1" r="1.8"/><circle cx="51.3" cy="10.8" r="2.1"/>${st>3?'<circle cx="94.6" cy="24.9" r="1.6"/>':''}</g></g>`:''}
   ${peak?`<g class="vy-dust" fill="${tone}"><path d="M24 80C8 46 58 16 90 30" fill="none" stroke="${tone}" stroke-width="${sw}" stroke-linecap="round"/><circle cx="90" cy="30" r="4.4"/><circle cx="83" cy="95" r="2"/><circle cx="100" cy="73" r="1.6"/><circle cx="37" cy="92" r="1.5"/></g>`:''}</svg>`
 }
-/* Assinatura local. O contexto só nasce no gesto que autoriza o som. */
+/* Pacote de sons sutis (Web Audio API, 100% offline).
+   O contexto só nasce/retoma em resposta direta a um toque real (event.isTrusted, regra do iPhone/iOS)
+   e respeita obrigatoriamente a chave "Sons do app" (S.soundOff) do Perfil.
+   Tipos:
+   - 'habit': marcar hábito ou check-in concluído
+   - 'proto': registrar aplicação ou suplemento no protocolo
+   - 'goal': bater a meta do dia (sincronizado com a animação do orbe verde-lima)
+   - 'milestone': subir de nível ou fechar uma sequência
+   - 'sig': assinatura da abertura/onboarding */
 let vyAudio=null;
-function vyTone(event,delay=0){
+const vyPlayedEv=new WeakSet(),vyHandledEv=new WeakSet();
+function vyTone(event,delay=0,kind='sig'){
   if(!event?.isTrusted||S.soundOff||document.hidden)return;
+  if(vyPlayedEv.has(event))return;
   const AC=window.AudioContext||window.webkitAudioContext;
   if(!AC)return;
+  vyPlayedEv.add(event);
   try{
     if(!vyAudio||vyAudio.state==='closed')vyAudio=new AC();
     const ctx=vyAudio;
-    /* 21/12 (refino): volume audível no alto-falante do celular (pulso 0,28; acorde 0,18, 0,12 e 0,08). O horário das
-       notas só é lido depois que o resume() termina: antes disso, no iPhone, o relógio do áudio fica parado e as notas
-       caíam no passado, sem som. Um limitador suave evita distorção. O pulso grave usa onda triangular, que tem
-       harmônicos e aparece melhor em alto-falante pequeno. No iPhone em modo silencioso, o sistema não toca. */
     const play=()=>{
       if(S.soundOff||ctx.state!=='running')return;
       const lim=ctx.createDynamicsCompressor();
-      try{lim.threshold.value=-3;lim.knee.value=4;lim.ratio.value=6;lim.attack.value=.002;lim.release.value=.2}catch(e){}
+      try{lim.threshold.value=-4;lim.knee.value=6;lim.ratio.value=6;lim.attack.value=.002;lim.release.value=.18}catch(e){}
       lim.connect(ctx.destination);
-      const start=ctx.currentTime+.03+delay;
+      const start=ctx.currentTime+.02+delay;
       function note(hz,offset,attack,duration,volume,endHz,type){
         const t=start+offset,osc=ctx.createOscillator(),env=ctx.createGain();
         osc.type=type||'sine';osc.frequency.setValueAtTime(hz,t);
-        if(endHz)osc.frequency.exponentialRampToValueAtTime(endHz,t+.12);
-        env.gain.setValueAtTime(0,t);
+        if(endHz)osc.frequency.exponentialRampToValueAtTime(endHz,t+Math.min(.12,duration*.7));
+        env.gain.setValueAtTime(.0001,t);
         env.gain.linearRampToValueAtTime(volume,t+attack);
         env.gain.exponentialRampToValueAtTime(.0001,t+duration);
         osc.connect(env);env.connect(lim);
-        osc.onended=()=>{osc.disconnect();env.disconnect()};
-        osc.start(t);osc.stop(t+duration+.01)
+        osc.onended=()=>{try{osc.disconnect();env.disconnect()}catch(e){}};
+        osc.start(t);osc.stop(t+duration+.015)
       }
-      note(196,0,.02,.24,.28,146.83,'triangle');
-      note(587.33,.078,.014,.38,.18);
-      note(880,.091,.012,.34,.12);
-      note(1108.73,.104,.01,.31,.08);
-      setTimeout(()=>{try{lim.disconnect()}catch(e){}},1400+delay*1000)
+      if(kind==='habit'){
+        note(523.25,0,.008,.14,.14);
+        note(659.25,.058,.008,.18,.11);
+      }else if(kind==='proto'){
+        note(329.63,0,.008,.13,.15,293.66,'triangle');
+        note(493.88,.048,.008,.17,.11);
+      }else if(kind==='goal'){
+        note(220,0,.016,.24,.18,196,'triangle');
+        note(587.33,.045,.012,.34,.15);
+        note(739.99,.115,.012,.34,.13);
+        note(880,.185,.012,.36,.12);
+        note(1174.66,.255,.014,.42,.09);
+      }else if(kind==='milestone'){
+        note(261.63,0,.018,.28,.16,246.94,'triangle');
+        note(523.25,.04,.012,.32,.15);
+        note(659.25,.12,.012,.34,.13);
+        note(783.99,.2,.012,.38,.12);
+        note(1046.5,.29,.014,.48,.1);
+      }else{
+        note(196,0,.02,.24,.28,146.83,'triangle');
+        note(587.33,.078,.014,.38,.18);
+        note(880,.091,.012,.34,.12);
+        note(1108.73,.104,.01,.31,.08);
+      }
+      setTimeout(()=>{try{lim.disconnect()}catch(e){}},1300+delay*1000)
     };
+    if(ctx.state==='running'){play();return}
     const pr=ctx.resume?ctx.resume():null;
     (pr&&pr.then?pr:Promise.resolve()).then(play).catch(()=>{})
   }catch(e){/* A interface funciona mesmo sem saída de áudio. */}
 }
-// Compara os valores antes e após o mesmo clique, sem som na carga, restauração ou troca de tela.
-function vyAllHabits(){
-  const dk=tday(),due=S.habits.filter(h=>vyHabit(h)&&habOn(h,dk));
-  return due.length>0&&due.every(h=>(S.habLog[dk]||[]).includes(h.id))
+const vyPlay=(kind,event,delay=0)=>vyTone(event,delay,kind);
+const VY_STREAK_MARKS=[3,7,14,21,30,60,90,180,365];
+function vyDayGoalDone(){
+  try{
+    const dk=tday(),tl=timeline(dk),core=tl.filter(isCoreTl),base=core.length?core:tl;
+    if(!base.length)return false;
+    if(S.track==='dia')return !!(S.dayLog[dk]&&S.dayLog[dk].a==='tudo');
+    return base.every(x=>x.done);
+  }catch(e){return false}
 }
-/* 22/12: a primeira marcação do dia (hábito ou cuidado: suplemento, skincare, água, refeição, movimento) também toca a
-   assinatura, uma vez por dia (localStorage 'vyta.som.dia' com a data de hoje). Aplicação, remédio e peptídeo não contam,
-   como no crescimento do Vy. Um clique toca no máximo uma vez; com "Sons do app" desligado, nada toca. */
-const vyDoneN=()=>routine(tday()).filter(x=>x.done&&vyCare(x)).length;
+let vyGoalTm=0;
+function vyGoalCelebrate(isMilestone){
+  clearTimeout(vyGoalTm);
+  const old=document.getElementById('vyGoalFx');if(old)old.remove();
+  const dc=document.querySelector('.dayc');
+  if(dc){dc.classList.remove('vy-goal-hit');void dc.offsetWidth;dc.classList.add('vy-goal-hit');setTimeout(()=>{if(dc.isConnected)dc.classList.remove('vy-goal-hit')},1800)}
+  const red=matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fx=document.createElement('div');
+  fx.id='vyGoalFx';fx.setAttribute('role','status');fx.setAttribute('aria-live','polite');
+  const sp=red?'':Array.from({length:8},(_,i)=>{const a=i/8*Math.PI*2-.35,r=76+(i%2)*18;return `<i style="--x:${Math.round(Math.cos(a)*r)}px;--y:${Math.round(Math.sin(a)*r)}px;--d:${(i*.028).toFixed(3)}s;background:${i%3?'#C9E879':'#F7F5EF'}"></i>`}).join('');
+  fx.innerHTML=`<div class="vy-gfx-in"><div class="vy-gfx-orb"><span class="vy-gfx-ring" aria-hidden="true"></span><span class="vy-gfx-ring r2" aria-hidden="true"></span><span class="vy-gfx-sp" aria-hidden="true">${sp}</span>${vySvg('flor',108,1)}</div><span class="vy-gfx-lbl">${isMilestone?'Meta do dia · Novo marco!':'Meta do dia concluída'}</span></div>`;
+  document.body.appendChild(fx);
+  try{navigator.vibrate&&navigator.vibrate([18,40,24])}catch(e){}
+  vyGoalTm=setTimeout(()=>{if(fx.isConnected)fx.remove()},red?1150:2050);
+}
+function vySnap(){
+  const dk=tday();
+  let lv=0,wks=0,rd=0;
+  try{lv=levelOf(points()).i}catch(e){}
+  try{wks=streak().weeks}catch(e){}
+  try{rd=rdN()}catch(e){}
+  return {level:lv,weeks:wks,rd,goal:vyDayGoalDone(),habs:(S.habLog[dk]||[]).length,sups:(S.supLog[dk]||[]).length,apps:(S.apps||[]).length};
+}
+function vyAfterAction(ev,before,opts){
+  opts=opts||{};
+  const after=vySnap();
+  const goalHit=!before.goal&&after.goal;
+  const milestoneHit=after.level>before.level||after.weeks>before.weeks||(after.rd>before.rd&&VY_STREAK_MARKS.includes(after.rd));
+  const protoHit=!!opts.proto||after.sups>before.sups||after.apps>before.apps;
+  const habitHit=!!opts.habit||after.habs>before.habs;
+  if(ev)vyHandledEv.add(ev);
+  if(goalHit){
+    vyPlay(milestoneHit?'milestone':'goal',ev);
+    vyGoalCelebrate(milestoneHit);
+  }else if(milestoneHit){
+    vyPlay('milestone',ev);
+  }else if(protoHit){
+    vyPlay('proto',ev);
+  }else if(habitHit){
+    vyPlay('habit',ev);
+  }
+  return {goalHit,milestoneHit,protoHit,habitHit};
+}
+/* Fallback leve apenas para ações secundárias (água, peso, exame, treino) que possam subir de nível ou fechar sequência.
+   Nunca dispara fora dos 4 momentos nem duplica cliques já tratados por vyAfterAction. */
 const vyEvents=new WeakMap();
 document.addEventListener('click',e=>{
-  if(!e.isTrusted||S.soundOff||S.stage!=='app')return;
+  if(!e.isTrusted||S.stage!=='app')return;
   const b=e.target.closest('button');if(!b)return;
-  const habit=b.dataset.act==='hab'&&vyHabitId(b.dataset.id);
-  const day=b.dataset.dka&&b.dataset.dka!=='nao'&&routine(b.dataset.dk).some(vyCare);
-  if(!habit&&!day&&!b.dataset.act&&!b.matches('#aguaP,#dP,[data-ai="agua"],[data-fa="agua"],#mok,#rr,[data-ex],[data-done],#exok'))return;
-  let done=-1;try{done=vyDoneN()}catch(x){}
-  vyEvents.set(e,{level:levelOf(points()).i,canFinish:(habit||(day&&b.dataset.dk===tday()))&&!vyAllHabits(),done})
+  if(!b.matches('#aguaP,#dP,[data-ai="agua"],[data-fa="agua"],#mok,#rr,[data-ex],[data-done],#exok,#wok,#tk'))return;
+  vyEvents.set(e,vySnap());
 },true);
 document.addEventListener('click',e=>{
+  if(vyHandledEv.has(e))return;
   const before=vyEvents.get(e);if(!before)return;
-  let first=false;
-  try{if(before.done>=0&&vyDoneN()>before.done){let d='';try{d=localStorage.getItem('vyta.som.dia')||''}catch(x){}if(d!==tday()){first=true;try{localStorage.setItem('vyta.som.dia',tday())}catch(x){}}}}catch(x){}
-  if(first||(before.canFinish&&vyAllHabits())||levelOf(points()).i>before.level)vyTone(e)
+  const after=vySnap();
+  const goalHit=!before.goal&&after.goal;
+  const milestoneHit=after.level>before.level||after.weeks>before.weeks||(after.rd>before.rd&&VY_STREAK_MARKS.includes(after.rd));
+  if(goalHit){vyPlay(milestoneHit?'milestone':'goal',e);vyGoalCelebrate(milestoneHit)}
+  else if(milestoneHit){vyPlay('milestone',e)}
 });
 
 /* Marca (21/12, refino): o V curvo em fita, redesenhado a partir da imagem de referência dos donos. Em 2D: off-white #F7F5EF
@@ -2718,7 +2816,7 @@ function checkinSheet(){const dk=tday(),L=ciList(),prev=(S.checkin||{})[dk],A=Ob
     const keep=()=>{S.checkin[dk]=A;save()};
     const syncSym=level=>{S.symptoms=S.symptoms.filter(s=>!(s.date===dk&&s.ci));S.symptoms.push({date:dk,what:'Náusea',level:level||'Leve',note:'Check-in do dia',ci:1})};
     const draw=event=>{const box=el.querySelector('#cib');
-      if(i>=L.length){A.done=1;keep();if(L.some(c=>typeof A[c.k]==='boolean'))vyTone(event);const hard=A.humor===false;box.innerHTML=`<div class="cicard" style="background:var(--card)">${vyCi('fim',120)}<div class="q">Check-in feito!</div><div class="sub">Suas respostas entram em Evolução e, se você quiser, no resumo da consulta.</div></div>
+      if(i>=L.length){const ciSnap=vySnap();A.done=1;keep();vyAfterAction(event,ciSnap,{habit:L.some(c=>typeof A[c.k]==='boolean')});const hard=A.humor===false;box.innerHTML=`<div class="cicard" style="background:var(--card)">${vyCi('fim',120)}<div class="q">Check-in feito!</div><div class="sub">Suas respostas entram em Evolução e, se você quiser, no resumo da consulta.</div></div>
 <div style="display:flex;flex-direction:column;gap:8px">${L.map(c=>`<div class="between" style="background:var(--card);border-radius:14px;padding:10px 12px;font-size:14px"><span class="pill">${c.cat}</span><span>${A[c.k]===true?c.yes+(c.k==='enjoo'&&A.lvl?' ('+A.lvl.toLowerCase()+')':''):A[c.k]===false?c.no:'pulou'}</span></div>`).join('')}</div>
 ${A.lvl==='Forte'?'<div class="warn">Enjoo forte: fale com quem prescreveu. Com vômitos que não param, dor abdominal intensa e persistente ou sinais de desidratação, procure atendimento de urgência (SAMU 192).</div>':''}${hard?'<div class="card" style="gap:4px;background:var(--soft);color:var(--soft-ink);font-size:15px">Dias mais pesados acontecem. Hoje, foque só no essencial da sua rotina.</div>':''}
 <button class="btn b1" id="ciEnd" style="flex:none">Fechar</button>`;el.querySelector('#ciEnd').onclick=()=>{close();route()};return}
@@ -2984,7 +3082,7 @@ function d2Sheet(){
 function supgSheet(turno){
   const [tu,at,gk]=String(turno).split('|'),sk=gk==='k',xs=S.sups.filter(x=>x.time===tu&&(!at||supAt(x)===at)&&grpItem(x)&&!!x.skin===sk).sort((a,b)=>sk?(a.skord||9)-(b.skord||9):0);
   const draw=el=>{const L=S.supLog[tday()]||[],dn=xs.filter(x=>L.includes(x.id)).length;el.innerHTML=`<h2 style="font-size:20px">${sk?'Skincare':'Suplementos'} da ${tu}${xs.length?` <span class="part-b">${dn}/${xs.length}</span>`:''}</h2><div class="sub">${sk?'Na ordem de aplicar. Um toque no círculo de Hoje marca todos; aqui você marca um por um.':'Um toque no círculo de Hoje marca todos. Aqui você marca um por um, se tomou só alguns.'}</div><div class="list">${xs.map(x=>`<div class="between" style="padding:8px 0;gap:12px"><div><b style="font-size:15px">${esc(x.name)}</b>${amtOf(x)?`<div class="sub">${esc(amtOf(x))}</div>`:''}</div><button class="ck ${L.includes(x.id)?'on':''}" data-one="${x.id}" aria-pressed="${L.includes(x.id)}" aria-label="${esc(x.name)}">${L.includes(x.id)?ic('check',16):''}</button></div>`).join('')}</div><button class="btn b3" data-close style="flex:none">Pronto</button>`;
-    el.querySelectorAll('[data-one]').forEach(b=>b.addEventListener('click',()=>{const M=S.supLog[tday()]=S.supLog[tday()]||[],i=M.indexOf(b.dataset.one);i<0?M.push(b.dataset.one):M.splice(i,1);save();draw(el);route()}))};
+    el.querySelectorAll('[data-one]').forEach(b=>b.addEventListener('click',e=>{const gSnap=vySnap(),M=S.supLog[tday()]=S.supLog[tday()]||[],i=M.indexOf(b.dataset.one);i<0?M.push(b.dataset.one):M.splice(i,1);save();draw(el);route();vyAfterAction(e,gSnap)}))};
   sheet('<div id="sgb" style="display:flex;flex-direction:column;gap:12px"></div>',(el,close)=>{const b=el.querySelector('#sgb');draw(b);el.parentNode.addEventListener('click',e=>{if(e.target===el.parentNode||e.target.closest('[data-close]'))route()})});
 }
 M.inicio=()=>{bindFs();V.querySelectorAll('[data-hv]').forEach(b=>b.addEventListener('click',()=>{const v=b.dataset.hv==='abs'?'abs':'hora';if(S.hojeView===v)return;S.hojeView=v;save();route()}));
@@ -2993,7 +3091,7 @@ M.inicio=()=>{bindFs();V.querySelectorAll('[data-hv]').forEach(b=>b.addEventList
    if(hv.length){const ms=Math.max(...hv)-now;clearTimeout(HTM);setTimeout(()=>V.querySelectorAll('.tl.held').forEach(r=>r.classList.add('leaving')),Math.max(0,ms-300));
      HTM=setTimeout(()=>{if((location.hash.slice(1)||'inicio')==='inicio'&&!document.querySelector('.sheet-bg')&&!document.getElementById('tour'))route()},ms+30)}}
   V.querySelectorAll('[data-fr]').forEach(b=>b.addEventListener('click',()=>fraseAct(b)));
-  V.querySelectorAll('[data-hero]').forEach(b=>b.addEventListener('click',()=>checkAct(b)));
+  V.querySelectorAll('[data-hero]').forEach(b=>b.addEventListener('click',e=>checkAct(b,e)));
   V.querySelectorAll('[data-vact]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.vact;if(k==='rx')location.hash='protocolo';else itemSheet(k.slice(2))}));
   V.querySelectorAll('[data-hsz]').forEach(b=>b.addEventListener('click',()=>snoozeSheet(b.dataset.hsz,b.dataset.hn,b.dataset.hsz==='rx',(b.dataset.hal||'').split(',').filter(Boolean))));
   on('emImp',importSheet);
@@ -3016,7 +3114,7 @@ M.inicio=()=>{bindFs();V.querySelectorAll('[data-hv]').forEach(b=>b.addEventList
   V.querySelectorAll('[data-inv]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.inv;S.invSeen=S.invSeen||{};S.invSeen[k]=tday();save();if(k==='evo')location.hash='progresso';else{route();toolsSheet()}}));
   V.querySelectorAll('[data-invno]').forEach(b=>b.addEventListener('click',()=>{S.invSeen=S.invSeen||{};S.invSeen[b.dataset.invno]=tday();save();route()}));
   on('mealq',()=>mealSheet(slotNow()));
-  V.querySelectorAll('[data-dka]').forEach(b=>b.addEventListener('click',()=>{const dk=b.dataset.dk,a=b.dataset.dka,p0=points(),l0=levelOf(p0).i;dayAnswer(dk,a);route();const l1=levelOf(points()).i;if(l1>l0)levelSheet(l1);else toast(a==='nao'?'Registrado. Amanhã é outro dia.':(dk===tday()?'Dia registrado':'Ontem registrado')+(points()>p0?': +'+(points()-p0)+' pontos':''))}));
+  V.querySelectorAll('[data-dka]').forEach(b=>b.addEventListener('click',e=>{const gSnap=vySnap(),dk=b.dataset.dk,a=b.dataset.dka,p0=points(),l0=levelOf(p0).i;dayAnswer(dk,a);route();const gFx=vyAfterAction(e,gSnap,{habit:a==='parte'});const l1=levelOf(points()).i;if(l1>l0)levelSheet(l1);else if(!gFx.goalHit)toast(a==='nao'?'Registrado. Amanhã é outro dia.':(dk===tday()?'Dia registrado':'Ontem registrado')+(points()>p0?': +'+(points()-p0)+' pontos':''))}));
   V.querySelectorAll('[data-dkc]').forEach(b=>b.addEventListener('click',()=>{dayClear(b.dataset.dkc);save();route()}));
   on('ynao',()=>{S.yAsk=tday();save();route()});
   V.querySelectorAll('[data-supg]').forEach(b=>b.addEventListener('click',()=>supgSheet(b.dataset.supg)));
@@ -3026,7 +3124,7 @@ M.inicio=()=>{bindFs();V.querySelectorAll('[data-hv]').forEach(b=>b.addEventList
   on('rcp',()=>{const mk=ymd(addDays(today(),-today().getDate())).slice(0,7);S.inv.recap=mk;save();retroSheet(mk)});
   if(S.pendRot&&S.pendRot.length)setTimeout(rotSheet,300);
   on('d2go',d2Sheet);on('d2no',()=>{O().d2skip=tday();save();route()});
-  V.querySelectorAll('.ck[data-act]').forEach(b=>b.addEventListener('click',()=>checkAct(b)));
+  V.querySelectorAll('.ck[data-act]').forEach(b=>b.addEventListener('click',e=>checkAct(b,e)));
   V.querySelectorAll('[data-hinfo]').forEach(b=>b.addEventListener('click',()=>habitSheet(b.dataset.hinfo)));
   V.querySelectorAll('[data-mslot]').forEach(b=>b.addEventListener('click',()=>{const L=S.meals[tday()]||[],i=L.findIndex(m=>m.slot===b.dataset.mslot);i>=0?mealView(tday(),i):mealSheet(b.dataset.mslot)}));
   V.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{location.hash=b.dataset.go}));
@@ -3084,14 +3182,15 @@ const feelTxt=()=>{const F=S.feel||{},ks=Object.keys(F).sort();if(!ks.length)ret
 const yCard=()=>{const y=ymd(addDays(today(),-1));if(S.dayLog[y]||S.yAsk===tday()||(S.joined&&S.joined>=y))return '';if((S.habLog[y]||[]).length||(S.supLog[y]||[]).length||(S.meals[y]||[]).length)return '';if(!routine(y).some(x=>x.k==='hab'||x.k==='sup'))return '';
   return `<section class="card" style="gap:10px"><div class="row" style="gap:12px;align-items:center"><span class="tic">${ic('cal',18)}</span><div style="flex:1"><b>Ontem ficou sem registro. Como foi?</b><div class="sub">Um toque resolve. Esquecer um dia não zera nada.</div></div></div>${dayBtns(y)}<button class="link" id="ynao" style="align-self:center">Agora não</button></section>`};
 function habWarn(){const n=S.habits.length;if(n>7&&!S.habWarned){S.habWarned=1;save();setTimeout(()=>toast(`Você tem ${n} hábitos. Até 7 costuma funcionar melhor: comece por eles e acrescente outros quando ficarem fáceis.`),400)}else if(n<=7&&S.habWarned){S.habWarned=0;save()}}
-function checkAct(b){
-  const a=b.dataset.act,id=b.dataset.id,slot=b.dataset.slot,p0=points(),l0=levelOf(p0).i,b0=badgesOn();
+function checkAct(b,ev){
+  const a=b.dataset.act,id=b.dataset.id,slot=b.dataset.slot,p0=points(),l0=levelOf(p0).i,b0=badgesOn(),gSnap=vySnap();
   doRoutine(b);
+  const gFx=vyAfterAction(ev,gSnap);
   setTimeout(()=>{const p1=points();if(p1<=p0)return;
     const sel='.ck[data-act="'+a+'"]'+(id?'[data-id="'+id+'"]':'')+(slot?'[data-slot="'+slot+'"]':'');V.querySelectorAll(sel).forEach(e=>e.classList.add('pop'));
     try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}
     const l1=levelOf(p1).i,nb=badgesOn().filter(x=>!b0.includes(x));
-    if(l1>l0)levelSheet(l1);else if(nb.length)toast('Nova conquista: '+BADGES.find(x=>x[0]===nb[0])[1]);else toast('+'+(p1-p0)+' pontos')},30);
+    if(l1>l0)levelSheet(l1);else if(nb.length)toast('Nova conquista: '+BADGES.find(x=>x[0]===nb[0])[1]);else if(!gFx.goalHit)toast('+'+(p1-p0)+' pontos')},30);
 }
 function levelSheet(i){
   sheet(`<div style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;padding-top:8px"><span class="tic" style="width:72px;height:72px;border-radius:36px;background:var(--lime);color:var(--lime-ink)">${ic('award',36)}</span><div class="lbl" style="color:var(--pri)">Novo nível</div><h2 style="font-size:28px">${LEVELS[i][0]}</h2><div class="sub">Você chegou aqui com disciplina, no seu ritmo. É isso que muda a saúde de verdade.</div></div><button class="btn b1" id="lvs" style="flex:none">${ic('share',18)}Compartilhar conquista</button><button class="btn b3" data-close style="flex:none">Continuar</button>`,(el)=>el.querySelector('#lvs').addEventListener('click',shareAchievement));
@@ -3147,7 +3246,7 @@ ${grp('Corpo e descanso',it.filter(x=>x.k==='mov'||x.k==='sono'),`<a href="#trei
 <a href="#meu" class="card" style="text-decoration:none;color:var(--ink);gap:6px"><span class="ib" style="border-radius:12px">${ic('syr',20)}</span><b>Meu Protocolo</b><span class="sub">Montar, ajustar e compartilhar</span></a></div>
 <button class="btn b3" id="sint" style="flex:none">${ic('pulse',18)}Registrar sintoma</button>`;
 };
-M.rotina=()=>{V.querySelectorAll('[data-act]').forEach(b=>b.addEventListener('click',()=>doRoutine(b)));on('supm',supSheet);on('sint',symptomSheet);on('habm',()=>habLibSheet())};
+M.rotina=()=>{V.querySelectorAll('[data-act]').forEach(b=>b.addEventListener('click',e=>{const gSnap=vySnap();doRoutine(b);vyAfterAction(e,gSnap)}));on('supm',supSheet);on('sint',symptomSheet);on('habm',()=>habLibSheet())};
 /* Formulário antigo da ficha (19/12): saiu. Com nome, abre a tela do item; sem nome, a lista para escolher. */
 function supSheet(pre){if(typeof pre==='string'&&pre.trim())addItemFlow(pre.trim());else pickSheet('manhã')}
 
@@ -3419,10 +3518,10 @@ function registerApp(){
 <button class="btn b1" id="rok" style="flex:none">Salvar aplicação</button><button class="btn b3" data-close style="flex:none">Cancelar</button>`,(el,close)=>{
     let site=ns;const n=nextApp();
     el.querySelector('#rs').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;site=b.dataset.s;el.querySelectorAll('.site').forEach(x=>x.classList.toggle('on',x===b))});
-    el.querySelector('#rok').addEventListener('click',()=>{const d=el.querySelector('#rd').value||tday();const late=Math.max(0,dayDiff(n.date,parse(d)));
-      const doSave=()=>{S.apps.push({date:d,dose:S.rx.dose,site,late,med:S.rx.med,...(S.rx.vial&&d>=S.rx.vial.since?{vialId:S.rx.vial.id}:{})});save();close();route();const st=vialStatus();toast(st&&st.alert?'Aplicação registrada. Confira o saldo do frasco.':'Aplicação registrada. Próximo local: '+nextSite())};
-      if(S.apps.some(a=>a.date===d)){sheet(`<h2 style="font-size:20px">Já existe uma aplicação em ${fmtD(d)}</h2><div class="sub">Registrar outra no mesmo dia conta duas aplicações${S.rx.vial?' e desconta duas vezes do frasco':''}. Se foi um toque a mais, não registre.</div><button class="btn b1" id="dupNo" style="flex:none">Não registrar</button><button class="btn b3" id="dupYes" style="flex:none">Registrar outra mesmo assim</button>`,(e2,c2)=>{e2.querySelector('#dupNo').onclick=()=>{c2();close()};e2.querySelector('#dupYes').onclick=()=>{c2();doSave()}});return}
-      doSave()});
+    el.querySelector('#rok').addEventListener('click',e=>{const d=el.querySelector('#rd').value||tday();const late=Math.max(0,dayDiff(n.date,parse(d)));
+      const doSave=ev=>{const gSnap=vySnap();S.apps.push({date:d,dose:S.rx.dose,site,late,med:S.rx.med,...(S.rx.vial&&d>=S.rx.vial.since?{vialId:S.rx.vial.id}:{})});save();close();route();const gFx=vyAfterAction(ev,gSnap,{proto:true});const st=vialStatus();if(!gFx.goalHit)toast(st&&st.alert?'Aplicação registrada. Confira o saldo do frasco.':'Aplicação registrada. Próximo local: '+nextSite())};
+      if(S.apps.some(a=>a.date===d)){sheet(`<h2 style="font-size:20px">Já existe uma aplicação em ${fmtD(d)}</h2><div class="sub">Registrar outra no mesmo dia conta duas aplicações${S.rx.vial?' e desconta duas vezes do frasco':''}. Se foi um toque a mais, não registre.</div><button class="btn b1" id="dupNo" style="flex:none">Não registrar</button><button class="btn b3" id="dupYes" style="flex:none">Registrar outra mesmo assim</button>`,(e2,c2)=>{e2.querySelector('#dupNo').onclick=()=>{c2();close()};e2.querySelector('#dupYes').onclick=ev2=>{c2();doSave(ev2)}});return}
+      doSave(e)});
   });
 }
 /* Registrar a aplicação de um peptídeo injetável: escolhe o local (o sugerido vem marcado). */
@@ -3432,8 +3531,8 @@ function pepAppSheet(mid){const x=supOf(mid);if(!x)return;const tt=String(mid).s
 <div><div style="font-size:13px;font-weight:600;margin-bottom:8px">Local da aplicação</div><div class="grid3" id="ps">${SITES.map(s=>`<button class="site ${s===(was||ns)?'on':''}" data-s="${s}"><b>${s}</b><span>${s===ns?'sugerido':''}</span></button>`).join('')}</div></div>
 <button class="btn b1" id="pok" style="flex:none">Registrar</button><button class="btn b3" data-close style="flex:none">Cancelar</button>`,(el,close)=>{let site=was||ns;
     el.querySelector('#ps').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;site=b.dataset.s;el.querySelectorAll('#ps .site').forEach(k=>k.classList.toggle('on',k===b))});
-    el.querySelector('#pok').onclick=()=>{const L=S.supLog[tday()]=S.supLog[tday()]||[];if(!L.includes(mid))L.push(mid);(S.siteLog[tday()]=S.siteLog[tday()]||{})[mid]=site;S.siteNames=S.siteNames||{};S.siteNames[mid]=x.name;S.siteNames[String(mid).split('@')[0]]=x.name;if(S.snooze)delete S.snooze[mid];save();close();route();
-      const v=x.vial?pepVial(x):null;toast(v&&!v.need&&v.alert?'Aplicação registrada. Confira o saldo do frasco.':'Aplicação registrada · '+site)}})}
+    el.querySelector('#pok').onclick=e=>{const gSnap=vySnap(),L=S.supLog[tday()]=S.supLog[tday()]||[];if(!L.includes(mid))L.push(mid);(S.siteLog[tday()]=S.siteLog[tday()]||{})[mid]=site;S.siteNames=S.siteNames||{};S.siteNames[mid]=x.name;S.siteNames[String(mid).split('@')[0]]=x.name;if(S.snooze)delete S.snooze[mid];save();close();route();const gFx=vyAfterAction(e,gSnap,{proto:true});
+      const v=x.vial?pepVial(x):null;if(!gFx.goalHit)toast(v&&!v.need&&v.alert?'Aplicação registrada. Confira o saldo do frasco.':'Aplicação registrada · '+site)}})}
 /* Ver rodízio: locais usados por último e as últimas aplicações, de todos os injetáveis (com edição de local e exclusão confirmada). */
 function pepSiteEditSheet(h,onDone){if(!h||!h.d||!h.mid)return;let site=h.s||nextSite();
   sheet(`<h2 style="font-size:20px">Editar aplicação</h2><div class="sub">${esc(h.n)} · ${fmtD(h.d)}${h.t?' · '+h.t:''}</div>
@@ -6150,8 +6249,8 @@ R.ia=()=>{
   const sugIc=t=>/reconstitu|dose/i.test(t)?'shield':/rodízio/i.test(t)?'pulse':/resumo/i.test(t)?'doc':/enjoo|peso/i.test(t)?'heart':'book';
   const left=pro()?null:Math.max(0,5-aiCount());
   return `${heroHeader('Vyta <span class="ed-i">AI</span>','Explica, organiza e resume',{ai:true})}${tabHint('ia')}<div id="offSlot" data-offctx="ia">${offlineBar('ia')}</div>
-<section class="card ai-info"><span class="ai-badge">${ic('spark',14)} Versão de teste</span><b>As respostas são prontas, montadas no aparelho a partir dos seus registros.</b><div class="sub">Ainda não é uma inteligência artificial de conversa livre. Não diagnostica nem indica doses. O que você escreve fica no seu histórico${S.log.length?` (${S.log.length} mensagens)`:''} e só entra no resumo da consulta se você escolher.</div><button class="ai-sos" id="sos">${ic('shield',15)}Preciso de ajuda agora</button></section>
-<section class="card ai-ctx"><div class="between" style="gap:8px"><b style="font-size:15.5px">Contexto de outra IA</b>${ctx?`<span class="pill" style="font-size:11.5px;padding:3px 9px">Salvo</span>`:''}</div>${ctx?`<div class="ai-ctx-prev">${esc(ctxCut)}</div><div class="sub" style="font-size:12px">Atualizado em ${fmtD(ctx.updatedAt||tday())}. Você pode editar ou remover quando quiser.</div>`:`<div class="sub">Já conversa sobre sua rotina no ChatGPT ou Claude? Copie o prompt pronto e traga um resumo objetivo para cá.</div>`}<button type="button" class="btn b3" id="aiCtxBtn" style="flex:none;min-height:44px;font-size:14px">${ic('doc',16)}${ctx?'Ver ou atualizar resumo':'Trazer resumo de outra IA'}</button></section>
+<section class="card ai-info"><div class="ai-info-top"><span class="ai-badge">${ic('spark',13)} Versão de teste</span><button class="ai-sos" id="sos">${ic('shield',14)}Preciso de ajuda agora</button></div><p class="ai-info-tx">Respostas locais com base nos seus registros${S.log.length?` (${S.log.length} msgs)`:''}. Não diagnostica nem indica doses; o histórico só vai ao resumo se você escolher.</p></section>
+<section class="card ai-ctx"><div class="ai-ctx-b"><div class="ai-ctx-h"><b style="font-size:14.5px">Contexto de outra IA</b>${ctx?`<span class="pill" style="font-size:11px;padding:2px 8px">Salvo</span>`:''}</div><div class="ai-ctx-s">${ctx?esc(ctxCut):'Traga um resumo objetivo do ChatGPT ou Claude.'}</div></div><button type="button" class="btn b3 ai-ctx-btn" id="aiCtxBtn">${ic('doc',14)}${ctx?'Ver / editar':'Trazer'}</button></section>
 <div class="chat" id="chat" aria-live="polite">
 <div class="msg-row">${orb}<div class="msg ai">${dn?`${S.name?esc(S.name.split(' ')[0])+', você':'Você'} já fez <b style="color:#C9E879">${dn} de ${it.length} itens</b> hoje. Bom ritmo! Posso organizar o resto do dia ou preparar o resumo para a consulta.`:`Oi${S.name?', '+esc(S.name.split(' ')[0]):''}! Tire dúvidas sobre ${hasPepOrRx()?'peptídeos, ':''}suplementos e a sua rotina. Eu não indico doses: quando quiser levar uma dúvida à consulta, você escolhe se deseja anotar.`}</div></div>
 <div class="msg ai ai-guia"><span><b>Dúvida sobre como usar o Vyta?</b> Me diga o que quer fazer que eu te guio passo a passo.</span><div class="gchips">${AI_GUIA.map(([q,i])=>`<button type="button" class="gchip" data-q="${q}">${ic(i,18)}<span>${q}</span><span class="chv" aria-hidden="true">${ic('chev',16)}</span></button>`).join('')}</div></div>
@@ -7313,7 +7412,7 @@ ${FEAT.descubra&&S.clubs.length?`<section class="card" style="gap:8px"><h2 style
 ${ACC&&!DEMO?'':`<button class="setr" id="rzRow"><span class="tic" style="color:#F29B8E">${ic('x',18)}</span><span class="setr-t"><b style="color:#F29B8E">Zerar minha rotina</b><span class="sub">Recomeçar do zero; seu nome e seu histórico ficam</span></span>${ic('chev',16)}</button>`}
 </section>
 <section class="card" style="gap:12px"><h2 style="font-size:18px">Aparência e sons</h2><div class="between" style="padding:2px 0"><span><b>Tema</b><span class="sub" style="display:block">Tema escuro oficial do Vyta</span></span><span class="pill">Escuro</span></div>
-<button id="vySound" type="button" role="switch" aria-label="Sons do app" aria-checked="${!S.soundOff}"><span><b>Sons do app</b><span class="sub" style="display:block">Hábitos, check-in e novos níveis</span></span><span class="vy-track" aria-hidden="true"></span></button>
+<button id="vySound" type="button" role="switch" aria-label="Sons do app" aria-checked="${!S.soundOff}"><span><b>Sons do app</b><span class="sub" style="display:block">Hábitos, meta do dia, registros e níveis</span></span><span class="vy-track" aria-hidden="true"></span></button>
 <button id="vyReplay" type="button">${svgSunMount()}<svg width="26" height="26" viewBox="55 55 150 150" aria-hidden="true">${vyMark()}<circle cx="${VY_DOT[0]}" cy="${VY_DOT[1]}" r="10" fill="#C9E879"/></svg><span>Ver abertura</span></button></section>
 <section class="setl-open" aria-label="Ajuda e mais"><h2>Ajuda e mais</h2>
 <button class="setr" id="hlpIdea"><span class="tic">${ic('bulb',18)}</span><span class="setr-t"><b>Sugerir uma melhoria</b><span class="sub">${COM_ON&&!PRV?'Outras pessoas votam nas melhores ideias':'Conte o que deixaria o Vyta mais útil na sua rotina'}</span></span>${ic('chev',16)}</button>
@@ -7323,7 +7422,7 @@ ${ACC&&!DEMO?'':`<button class="setr" id="rzRow"><span class="tic" style="color:
 ${DEMO?'':`<button class="setr" id="demoP"><span class="tic">${ic('play',18)}</span><span class="setr-t"><b>Ver o app com dados de exemplo</b><span class="sub">Não mexe nos seus registros</span></span>${ic('chev',16)}</button>`}
 <button class="setr" id="replan"><span class="tic">${ic('list',18)}</span><span class="setr-t"><b>Refazer o cadastro inicial</b><span class="sub">Atualiza objetivos e preferências; seu histórico não é apagado</span></span>${ic('chev',16)}</button>
 </section>
-<p class="demo">O Vyta apoia o acompanhamento e não substitui a orientação de profissionais de saúde.<br><span style="opacity:.72;font-size:12px">Versão vyta-v34</span></p>`;
+<p class="demo">O Vyta apoia o acompanhamento e não substitui a orientação de profissionais de saúde.<br><span style="opacity:.72;font-size:12px">Versão vyta-v35</span></p>`;
 };
 /* Perfil enxuto (21/12, refino): notificações e privacidade abrem em janelas, no estilo de Ajustes do iPhone. */
 function notifSheet(){
@@ -7505,7 +7604,7 @@ ${pro()?'':`<section class="card" style="gap:8px;background:var(--soft)"><b>Sint
         if(S.reports.includes(tday()))return;
         const before=levelOf(points()).i;
         S.reports.push(tday());save();
-        if(levelOf(points()).i>before&&navigator.userActivation?.isActive)vyTone(event)
+        if(levelOf(points()).i>before&&navigator.userActivation?.isActive)vyPlay('milestone',event)
       };
       box.querySelector('#cp').onclick=async event=>{try{await navigator.clipboard.writeText(txt);used(event);toast('Copiado')}catch(e){toast('Não deu para copiar aqui')}};
       const sh=box.querySelector('#rsh');if(sh)sh.onclick=async event=>{try{await navigator.share({title:'Resumo Vyta',text:txt});used(event)}catch(e){}};
@@ -7735,11 +7834,11 @@ M.progresso=()=>{on('rep',report);on('bodyOn',()=>{S.bodyTrack=true;save();route
   const trk=document.getElementById('gcarTrack'),dts=document.getElementById('gcarDots');
   if(trk&&dts){const cds=[...trk.querySelectorAll('[data-gi]')],dbs=[...dts.querySelectorAll('[data-gdot]')];let raf=0;
     const setActive=idx=>{cds.forEach((c,k)=>c.classList.toggle('on',k===idx));dbs.forEach((b,k)=>{b.classList.toggle('on',k===idx);b.setAttribute('aria-current',String(k===idx))})};
-    const centerIdx=()=>{const mid=trk.scrollLeft+trk.clientWidth/2;let best=0,bd=1e9;cds.forEach((c,k)=>{const d=Math.abs((c.offsetLeft+c.offsetWidth/2)-mid);if(d<bd){bd=d;best=k}});return best};
-    const goTo=idx=>{const c=cds[idx];if(!c)return;trk.scrollTo({left:c.offsetLeft-(trk.clientWidth-c.offsetWidth)/2,behavior:'smooth'});setActive(idx)};
-    trk.addEventListener('scroll',()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;setActive(centerIdx())})},{passive:true});
+    const activeIdx=()=>{if(trk.scrollLeft+trk.clientWidth>=trk.scrollWidth-8)return cds.length-1;let best=0,bd=1e9;cds.forEach((c,k)=>{const d=Math.abs(c.offsetLeft-trk.scrollLeft);if(d<bd){bd=d;best=k}});return best};
+    const goTo=idx=>{const c=cds[idx];if(!c)return;trk.scrollTo({left:c.offsetLeft,behavior:'smooth'});setActive(idx)};
+    trk.addEventListener('scroll',()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;setActive(activeIdx())})},{passive:true});
     dbs.forEach(b=>b.addEventListener('click',()=>goTo(+b.dataset.gdot)));
-    cds.forEach(c=>c.addEventListener('click',e=>{if(e.target.closest('button'))return;const idx=+c.dataset.gi;if(idx!==centerIdx())goTo(idx)}));
+    cds.forEach(c=>c.addEventListener('click',e=>{if(e.target.closest('button'))return;const idx=+c.dataset.gi;if(idx!==activeIdx())goTo(idx)}));
     trk.querySelectorAll('[data-gcact]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.gcact;if(k==='weight')weightSheet();else if(k==='meta')metaSheet();else if(k==='bodyOn'){S.bodyTrack=true;save();route();toast('Peso, medidas e fotos ativados')}}));
   }
   on('goDet',()=>{S.modo='detalhado';save();route();toast('Acompanhamento detalhado ativado')});on('toolsE',toolsSheet)};
