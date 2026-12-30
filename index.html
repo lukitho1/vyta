@@ -1600,11 +1600,27 @@ function validateBackupState(st){
   for(const k of objElemArr){
     if(st[k]!=null&&!st[k].every(isObj))return false;
   }
+  if(st.items!=null&&!st.items.every(isObj))return false;
+  const optStr=(o,ks)=>ks.every(k=>o[k]==null||typeof o[k]==='string');
+  const supTextKeys=['id','name','amount','time','freq','note','kind','at','via','since','start_date','form','caps','comp','bloco'];
+  const habTextKeys=['id','hid','name','time','freq','note','since','start_date'];
   for(const s of st.sups){
-    if(s.name!=null&&typeof s.name!=='string')return false;
+    if(!optStr(s,supTextKeys))return false;
     if(s.days!=null&&(!Array.isArray(s.days)||!s.days.every(n=>typeof n==='number'&&Number.isFinite(n))))return false;
     if(s.times!=null&&(!Array.isArray(s.times)||!s.times.every(t=>typeof t==='string')))return false;
     if(s.vial!=null&&!isObj(s.vial))return false;
+  }
+  if(st.items!=null){
+    for(const it of st.items){
+      if(!optStr(it,supTextKeys))return false;
+      if(it.days!=null&&(!Array.isArray(it.days)||!it.days.every(n=>typeof n==='number'&&Number.isFinite(n))))return false;
+      if(it.times!=null&&(!Array.isArray(it.times)||!it.times.every(t=>typeof t==='string')))return false;
+      if(it.vial!=null&&!isObj(it.vial))return false;
+    }
+  }
+  for(const h of st.habits){
+    if(!optStr(h,habTextKeys))return false;
+    if(h.days!=null&&(!Array.isArray(h.days)||!h.days.every(n=>typeof n==='number'&&Number.isFinite(n))))return false;
   }
   for(const ex of st.exams){
     if(ex.items!=null&&(!Array.isArray(ex.items)||!ex.items.every(isObj)))return false;
@@ -1821,12 +1837,27 @@ function idbPruneAcc(accId,keepSet){
   });
 }
 const SAFE_IMG_DATA=/^data:image\/(?:png|jpe?g|webp|gif|avif);base64,[A-Za-z0-9+/=\s]+$/i;
+const hasSvgTarget=s=>{
+  const check=u=>/\.svgz?(?:[/?#&]|$)|format=svg\b|image\/svg/i.test(u);
+  if(check(s))return true;
+  try{
+    const parsed=new URL(s);
+    const p=parsed.pathname||'';
+    if(check(p)||check(parsed.href))return true;
+    try{
+      const decPath=decodeURIComponent(p);
+      const decHref=decodeURIComponent(parsed.href);
+      if(check(decPath)||check(decHref))return true;
+    }catch(e){}
+  }catch(e){return true}
+  return false;
+};
 const imgReady=v=>{
   if(typeof v!=='string'||!v)return false;
   const s=v.trim();
   if(SAFE_IMG_DATA.test(s))return true;
-  if(/^blob:https?:\/\/[^\s"'<>]+$/i.test(s))return true;
-  if(/^https:\/\/[^\s"'<>]+$/i.test(s))return true;
+  if(/^blob:https?:\/\/[^\s"'<>]+$/i.test(s))return !/\.svgz?(?:[/?#&]|$)/i.test(s);
+  if(/^https:\/\/[^\s"'<>]+$/i.test(s))return !hasSvgTarget(s);
   return false;
 };
 function idbKeyFor(v){
@@ -2135,15 +2166,18 @@ function syncVialPreIdsOnRemove(dk,id){
   (S.sups||[]).forEach(x=>{
     const v=x&&x.vial;if(!v)return;
     const belongs=id===x.id||String(id).startsWith(x.id+'@');
-    if(belongs&&v.hist&&v.hist[hk]>0){
-      v.spentMg=Math.max(0,Math.round(((+v.spentMg||0)-v.hist[hk])*1e6)/1e6);
-      delete v.hist[hk];
-    }else if(belongs&&v.spentMg>0&&v.markSince&&(dk<v.markSince||(dk===v.markSince&&Array.isArray(v.markIds)&&v.markIds.includes(id)))&&(!v.since||dk>=v.since)){
-      const refund=v.prevDm>0?v.prevDm:(pepDoseMg(x)||0);
-      if(refund>0)v.spentMg=Math.max(0,Math.round(((+v.spentMg||0)-refund)*1e6)/1e6);
+    const isPre=v.since===dk&&Array.isArray(v.preIds)&&v.preIds.includes(id);
+    if(belongs&&!isPre){
+      if(v.hist&&v.hist[hk]>0){
+        v.spentMg=Math.max(0,Math.round(((+v.spentMg||0)-v.hist[hk])*1e6)/1e6);
+        delete v.hist[hk];
+      }else if(!v.hist&&v.spentMg>0&&v.markSince&&(dk<v.markSince||(dk===v.markSince&&Array.isArray(v.markIds)&&v.markIds.includes(id)))&&(!v.since||dk>=v.since)){
+        const refund=v.prevDm>0?v.prevDm:(pepDoseMg(x)||0);
+        if(refund>0)v.spentMg=Math.max(0,Math.round(((+v.spentMg||0)-refund)*1e6)/1e6);
+      }
     }
-    if(v.since===dk&&Array.isArray(v.preIds)){const i=v.preIds.indexOf(id);if(i>=0)v.preIds.splice(i,1)}
-    if(v.markSince===dk&&Array.isArray(v.markIds)){const i=v.markIds.indexOf(id);if(i>=0)v.markIds.splice(i,1)}
+    if(v.since===dk&&Array.isArray(v.preIds)){const i=v.preIds.indexOf(id);if(i>=0){v.preIds.splice(i,1);v.base=v.preIds.length}}
+    if(v.markSince===dk&&Array.isArray(v.markIds)){const i=v.markIds.indexOf(id);if(i>=0){v.markIds.splice(i,1);v.markBase=v.markIds.length}}
   });
 }
 function undoRestore(raw,wDelta=0){
@@ -3821,7 +3855,7 @@ function day1MarkPast(ev){
         L.push(x.id);markSupTs(dk,x.id,true);protoAdd=true;
       }
     }else if(x.k==='dose'&&S.rx&&!S.apps.some(a=>a.date===dk)){
-      S.apps.push({date:dk,dose:S.rx.dose||0,site:'',late:0,med:S.rx.med,...(S.rx.vial&&dk>=S.rx.vial.since?{vialId:S.rx.vial.id}:{})});
+      S.apps.push({date:dk,dose:S.rx.dose||0,site:'',late:0,med:S.rx.med,...(S.rx.day!=null?{expectedDay:S.rx.day}:{}),...(S.rx.vial&&dk>=S.rx.vial.since?{vialId:S.rx.vial.id}:{})});
       protoAdd=true;
     }
   });
@@ -4034,7 +4068,7 @@ const visBadges=()=>BADGES.filter(b=>!BADGES_HIDE.has(b[0]));
 const badgesOn=()=>visBadges().filter(b=>{try{return !!b[4]()}catch(e){return false}}).map(b=>b[0]);
 /* Modo "Só lembretes" e "Como foi ontem?" (18/12). "Fiz tudo" marca os hábitos e itens do dia; trocar a resposta desfaz. */
 const DAY_A=[['tudo','Fiz tudo'],['parte','Fiz parte'],['nao','Não deu']];const dayL=a=>(DAY_A.find(x=>x[0]===a)||['',''])[1];
-function dayClear(dk){const prev=S.dayLog[dk];if(!prev)return;const nowT=Date.now();if(prev.h){S.habLog[dk]=(S.habLog[dk]||[]).filter(i=>!prev.h.includes(i));prev.h.forEach(i=>markHabTs(dk,i,false,nowT))}if(prev.s){S.supLog[dk]=(S.supLog[dk]||[]).filter(i=>!prev.s.includes(i));prev.s.forEach(i=>markSupTs(dk,i,false,nowT))}delete S.dayLog[dk]}
+function dayClear(dk){const prev=S.dayLog[dk];if(!prev)return;const nowT=Date.now();if(prev.h){S.habLog[dk]=(S.habLog[dk]||[]).filter(i=>!prev.h.includes(i));prev.h.forEach(i=>markHabTs(dk,i,false,nowT))}if(prev.s){S.supLog[dk]=(S.supLog[dk]||[]).filter(i=>!prev.s.includes(i));prev.s.forEach(i=>{markSupTs(dk,i,false,nowT);syncVialPreIdsOnRemove(dk,i)})}delete S.dayLog[dk]}
 function dayAnswer(dk,a){dayClear(dk);const e={a},nowT=Date.now();if(a==='tudo'){const it=routine(dk),hs=it.filter(x=>x.k==='hab'&&!x.done).map(x=>x.id),ss=it.filter(x=>x.k==='sup'&&!x.done).map(x=>x.id);S.habLog[dk]=(S.habLog[dk]||[]).concat(hs);S.supLog[dk]=(S.supLog[dk]||[]).concat(ss);hs.forEach(i=>markHabTs(dk,i,true,nowT));ss.forEach(i=>markSupTs(dk,i,true,nowT));e.h=hs;e.s=ss}S.dayLog[dk]=e;save()}
 const dayPct=dk=>{const d=S.dayLog&&S.dayLog[dk],p=rPct(routine(dk));return d&&d.a==='tudo'?100:p};
 const dayBtns=(dk,noPri)=>`<div class="row" style="gap:8px;flex-wrap:wrap">${DAY_A.map(([k,l])=>`<button class="btn ${k==='tudo'&&!noPri?'b1':'b2'}" data-dka="${k}" data-dk="${dk}" style="flex:1;min-width:90px;min-height:44px;font-size:14px">${l}</button>`).join('')}</div>`;
@@ -4397,7 +4431,7 @@ ${emptyRes?`<div class="warn" style="display:flex;flex-direction:column;gap:8px;
     let site=ns;const n=nextApp();
     el.querySelector('#rs').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;site=b.dataset.s;el.querySelectorAll('.site').forEach(x=>x.classList.toggle('on',x===b))});
     el.querySelector('#rok').addEventListener('click',e=>{const d=el.querySelector('#rd').value||tday();const late=Math.max(0,dayDiff(n.date,parse(d)));
-      const doSave=ev=>{const uSnap=undoSnap(),gSnap=vySnap();S.apps.push({date:d,dose:S.rx.dose,site,late,med:S.rx.med,...(S.rx.vial&&d>=S.rx.vial.since?{vialId:S.rx.vial.id}:{})});save();close();route();vyAfterAction(ev,gSnap,{proto:true});const st=vialStatus();
+      const doSave=ev=>{const uSnap=undoSnap(),gSnap=vySnap();S.apps.push({date:d,dose:S.rx.dose,site,late,med:S.rx.med,...(S.rx.day!=null?{expectedDay:S.rx.day}:{}),...(S.rx.vial&&d>=S.rx.vial.since?{vialId:S.rx.vial.id}:{})});save();close();route();vyAfterAction(ev,gSnap,{proto:true});const st=vialStatus();
         if(st&&st.count===0&&(S.rx.stock||0)>0)toast('Registrado · frasco chegou a 0%. Você tem '+S.rx.stock+' na reserva.',{label:'Abrir frasco',fn:()=>vialSheet({fresh:1}),ms:6000});
         else toast(st&&st.alert?'Registrado · confira o saldo do frasco':'Registrado · próximo local: '+siteLbl(nextSite()),{label:'Desfazer',fn:()=>undoRestore(uSnap),ms:5000})};
       if(S.apps.some(a=>a.date===d)){sheet(`<h2 style="font-size:20px">Já existe uma aplicação em ${fmtD(d)}</h2><div class="sub">Registrar outra no mesmo dia conta duas aplicações${S.rx.vial?' e desconta duas vezes do frasco':''}. Se foi um toque a mais, não registre.</div><button class="btn b1" id="dupNo" style="flex:none">Não registrar</button><button class="btn b3" id="dupYes" style="flex:none">Registrar outra mesmo assim</button>`,(e2,c2)=>{e2.querySelector('#dupNo').onclick=()=>{c2();close()};e2.querySelector('#dupYes').onclick=ev2=>{c2();doSave(ev2)}});return}
@@ -4533,6 +4567,11 @@ function rxRemoveSheet(onAfter){
   sheet(`<h2 style="font-size:20px">Remover ${esc(S.rx.med)}?</h2><div class="sub">Este tratamento semanal sai da sua rotina e dos lembretes. O histórico de aplicações anteriores continua salvo.</div><button class="btn b1" id="rxDelOk" style="flex:none;background:#F29B8E;color:#0B1F1B">Remover tratamento</button><button class="btn b3" data-close style="flex:none">Cancelar</button>`,(se,sclose)=>{
     se.querySelector('#rxDelOk').onclick=()=>{
       const rev=Date.now();
+      if(S.rx&&S.rx.day!=null){
+        (S.apps||[]).forEach(a=>{
+          if(a&&a.expectedDay==null&&(!a.med||sameItem(a.med,S.rx.med)))a.expectedDay=S.rx.day;
+        });
+      }
       S.rx=null;S.rxRev=rev;
       if(S.snooze)delete S.snooze.rx;
       save();sclose();if(onAfter)onAfter();
@@ -4568,6 +4607,7 @@ const appOnExpectedDay=a=>{
   if(!a||!a.date)return false;
   if(a.late>0)return false;
   if(S.rx&&S.rx.day!=null&&(!a.med||sameItem(a.med,S.rx.med)))return parse(a.date).getDay()===S.rx.day;
+  if(a.expectedDay!=null&&Number.isFinite(+a.expectedDay))return parse(a.date).getDay()===+a.expectedDay;
   return !a.late;
 };
 R.protocolo=()=>{
@@ -4593,7 +4633,7 @@ function appEditSheet(i,onDone){const a=S.apps[i];if(!a)return;let site=a.site;
 <div><div style="font-size:13px;font-weight:600;margin-bottom:8px">Local</div><div class="grid2" id="as">${SITES.map(s=>`<button class="site ${s===a.site?'on':''}" data-s="${s}"><b>${siteLbl(s)}</b><span></span></button>`).join('')}</div></div>
 <button class="btn b1" id="aok" style="flex:none">Salvar correção</button><button class="btn b3" id="adel" style="flex:none;color:var(--red)">Apagar este registro</button><button class="btn b3" data-close style="flex:none">Cancelar</button>`,(el,close)=>{
     el.querySelector('#as').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;site=b.dataset.s;el.querySelectorAll('#as .site').forEach(x=>x.classList.toggle('on',x===b))});
-    el.querySelector('#aok').onclick=()=>{a.date=el.querySelector('#ad').value||a.date;a.site=site;save();close();if(onDone)onDone();route();toast('Aplicação corrigida')};
+    el.querySelector('#aok').onclick=()=>{a.date=el.querySelector('#ad').value||a.date;a.site=site;if(S.rx&&S.rx.day!=null&&(!a.med||sameItem(a.med,S.rx.med))&&a.expectedDay==null)a.expectedDay=S.rx.day;save();close();if(onDone)onDone();route();toast('Aplicação corrigida')};
     el.querySelector('#adel').onclick=()=>sheet(`<h2 style="font-size:20px">Apagar a aplicação de ${fmtD(a.date)}?</h2><div class="sub">Ela sai do histórico${a.vialId?' e o saldo do frasco é recalculado':''}. Não dá para desfazer.</div><button class="btn b1" id="adk" style="flex:none;background:var(--red);color:#0B1F1B">Apagar registro</button><button class="btn b3" data-close style="flex:none">Cancelar</button>`,(e2,c2)=>{e2.querySelector('#adk').onclick=()=>{S.apps.splice(i,1);save();c2();close();if(onDone)onDone();route();toast('Registro apagado')}});
   });
 }
@@ -5221,7 +5261,7 @@ function pepVial(x){const v=x&&x.vial;if(!v||!(v.mg>0)||!(v.ml>0))return null;co
 function vialNewSheet(id){const x=supOf(id);if(!x||!x.vial)return;const v=x.vial;
   sheet(`<h2 style="font-size:20px">Frasco novo de ${esc(x.name)}</h2><div class="sub">Igual ao anterior: ${br(v.mg,2)} mg com ${br(v.ml,2)} mL de diluente. O saldo começa de novo a partir de hoje.</div>
 <button class="btn b1" id="vnok" style="flex:none">Sim, frasco novo igual</button><button class="btn b3" id="vned" style="flex:none">O frasco é diferente</button>`,(el,close)=>{
-    el.querySelector('#vnok').onclick=()=>{const preIds=todayMarkIds(x);x.vial={mg:v.mg,ml:v.ml,alert:v.alert||3,id:newVialId(),since:tday(),base:preIds.length,preIds,spentMg:0};if(x.stock>0)x.stock--;save();close();route();toast('Frasco novo registrado'+(x.stock>=0&&x.stock!=null?' · '+x.stock+' fechado'+(x.stock===1?'':'s')+' em casa':''))};
+    el.querySelector('#vnok').onclick=()=>{const preIds=todayMarkIds(x);x.vial={mg:v.mg,ml:v.ml,alert:v.alert||3,id:newVialId(),since:tday(),base:preIds.length,preIds,spentMg:0,hist:{}};if(x.stock>0)x.stock--;save();close();route();toast('Frasco novo registrado'+(x.stock>=0&&x.stock!=null?' · '+x.stock+' fechado'+(x.stock===1?'':'s')+' em casa':''))};
     el.querySelector('#vned').onclick=()=>{close();itemSheet(id)}})}
 const pepVialHome=()=>{const L=(S.sups||[]).filter(x=>x.vial).map(x=>[x,pepVial(x)]).filter(([,s])=>s&&!s.need&&s.alert);if(!L.length)return '';
   return `<section class="warn" style="display:flex;flex-direction:column;gap:8px"><b>${ic('bell',16)} Atenção ao frasco</b>${L.map(([x,s])=>`<div class="between" style="gap:8px"><span style="font-size:14px"><b>${esc(x.name)}</b>: ${vialEndTxt(s)}</span><button class="link" data-vnew="${x.id}" style="flex:none">Frasco novo</button></div>`).join('')}</section>`};
@@ -5327,7 +5367,7 @@ ${rx?'':`<label class="row" style="gap:10px;align-items:center;min-height:44px">
     $('#ivuse').addEventListener('click',()=>{$('#iui').value=$('#ivuse').dataset.ui;toast('UI preenchida. Confira com o rótulo e com quem prescreveu.')});
     const vn=$('#ivnew');if(vn){let arm=0,tm=null;const vnL=()=>{vn.innerHTML=ic('flask',16)+'Abri um frasco novo';vn.classList.remove('b1')};
       vn.addEventListener('click',()=>{if(!arm){arm=1;vn.textContent=stock>0?'Confirmar: frasco novo igual · desconta 1 da reserva':'Confirmar: frasco novo igual';vn.classList.add('b1');tm=setTimeout(()=>{arm=0;vnL()},4000);return}
-        clearTimeout(tm);arm=0;const preIds=todayMarkIds(x);x.vial={mg:x.vial.mg,ml:x.vial.ml,alert:x.vial.alert||3,id:newVialId(),since:tday(),base:preIds.length,preIds,spentMg:0};if(stock>0){stock--;$('#istn').textContent=stock}x.stock=stock>0?stock:undefined;save();route();
+        clearTimeout(tm);arm=0;const preIds=todayMarkIds(x);x.vial={mg:x.vial.mg,ml:x.vial.ml,alert:x.vial.alert||3,id:newVialId(),since:tday(),base:preIds.length,preIds,spentMg:0,hist:{}};if(stock>0){stock--;$('#istn').textContent=stock}x.stock=stock>0?stock:undefined;save();route();
         const s=pepVial(x),m=$('#ivmeter');if(m)m.innerHTML=s&&!s.need?vialMeter(s.pct,pepDoses(s),pepFore(s)):'';vnL();ivSum();toast('Frasco novo aberto. O saldo começa de novo hoje · '+stock+(stock===1?' fechado':' fechados')+' em casa.')})}
     {const bl=$('#iblk');if(bl)bl.addEventListener('click',e=>{const c=e.target.closest('[data-blk]');if(!c)return;bl.querySelectorAll('[data-blk]').forEach(b=>b.classList.toggle('on',b===c))});const sd=$('#isd');if(sd)sd.addEventListener('change',()=>{const t=$('#isdT');if(t)t.textContent=sdTxt({start_date:sd.value})})}
     let emptyDoseOk=false;
@@ -5373,11 +5413,12 @@ ${rx?'':`<label class="row" style="gap:10px;align-items:center;min-height:44px">
               for(const dkLog in (S.supLog||{})){
                 if(dkLog<sinceK)continue;
                 const hits=(S.supLog[dkLog]||[]).filter(i=>i===x.id||String(i).startsWith(x.id+'@'));
-                const counted=dkLog===sinceK?(preList?hits.filter(i=>!preList.includes(i)):hits.slice(baseN)):hits;
+                const counted=(dkLog===sinceK?(preList?hits.filter(i=>!preList.includes(i)):hits.slice(baseN)):hits)
+                  .filter(i=>!(prevV.since===dkLog&&Array.isArray(prevV.preIds)&&prevV.preIds.includes(i)));
                 counted.forEach(mid=>{hist[dkLog+'|'+mid]=oldDm});
               }
               const mkIds=todayMarkIds(x);
-              d.vial=Object.assign({},prevV,{spentMg:pepVialUsedMg(x),markSince:tday(),markBase:mkIds.length,markIds:mkIds,prevDm:oldDm,hist});
+              d.vial=Object.assign({},prevV,{spentMg:Math.round(pepVialUsedMg(x)*1e6)/1e6,markSince:tday(),markBase:mkIds.length,markIds:mkIds,prevDm:oldDm,hist});
             }else{
               d.vial=x.vial;
             }
@@ -5407,6 +5448,12 @@ ${rx?'':`<label class="row" style="gap:10px;align-items:center;min-height:44px">
               const nowT=Date.now();markSupTs(dk,ok,false,nowT);markSupTs(dk,nk,true,nowT);
               if(S.siteLog&&S.siteLog[dk]&&S.siteLog[dk][ok]){S.siteLog[dk][nk]=S.siteLog[dk][ok];delete S.siteLog[dk][ok]}
               if(S.snooze&&S.snooze[ok]){S.snooze[nk]=S.snooze[ok];delete S.snooze[ok]}
+              if(x.vial){
+                const v=x.vial,ohk=dk+'|'+ok,nhk=dk+'|'+nk;
+                if(v.since===dk&&Array.isArray(v.preIds)){const pi=v.preIds.indexOf(ok);if(pi>=0)v.preIds[pi]=nk}
+                if(v.markSince===dk&&Array.isArray(v.markIds)){const mi=v.markIds.indexOf(ok);if(mi>=0)v.markIds[mi]=nk}
+                if(v.hist&&Object.prototype.hasOwnProperty.call(v.hist,ohk)){v.hist[nhk]=v.hist[ohk];delete v.hist[ohk]}
+              }
             };
             if(oldTimes&&newTimes){
               const rmDone=oldTimes.filter(t=>!newTimes.includes(t)&&L.includes(x.id+'@'+t));
@@ -7030,7 +7077,7 @@ const IMP_DW=/(aplicar|aplique|aplica|dose|doses|usar|use|tomar|tome|injetar|inj
 const IMP_DA=/^\s*(por dia|ao dia|\/\s*dia|por semana|na semana|\/\s*sem|semanal|semanais|diari|por aplicac|em cada aplicac|cada aplicac|por noite|a noite|ao deitar|antes de dormir|\d\s*x\b|\d\s*vezes|uma vez|duas vezes|tres vezes)/;
 const IMP_VIAL_LINE=/\b(frasco|vial|ampola|caneta|diluente|agua bac|ml)\b/;
 const IMP_POS_REM=/^\s*(?:[-•*\u2013]\s*|\d+[.)\-]\s*)*(?:(?:atencao|aviso|obs|observacao|importante|cuidado|alerta|maxima\s+atencao)\s*:\s*)?(?:nao\s+(?:esquecer|esqueca|deixar\s+de|deixe\s+de|pular|pule|faltar|falte|perder|perca))\b/;
-const IMP_NEG_PHRASE=/(?:^|[\s,;:(\-\u2013/])(?:(?:nao|nunca|jamais)\s+(?:(?:deve|deva|deveria|pode|possa|precisa|tente|tentar|volte\s+a|voltar\s+a|e\s+(?:para|pra|necessario|preciso|recomendado|indicado)|vai|va|convem)\s+)?(?:ser\s+)?(?:tomar|tome|tomad[oa]s?|usar|use|usad[oa]s?|aplicar|aplique|aplicad[oa]s?|injetar|injete|injetad[oa]s?|utilizar|utilizad[oa]s?|consumir|consumid[oa]s?|ingerir|ingerid[oa]s?|misturar|misturad[oa]s?|combinar|combinad[oa]s?|fazer\s+uso|reutilizar|reutilizad[oa]s?|administrar|administrad[oa]s?|ultrapassar|ultrapasse|ultrapassad[oa]s?|exceder|exceda|excedid[oa]s?|passar\s+de|passe\s+de|ir\s+alem(?:\s+de)?|va\s+alem(?:\s+de)?|chegar\s+a|voltar(?:\s+(?:a|para|pra))?|volte(?:\s+(?:a|para|pra))?|baixar(?:\s+(?:a|para|pra))?|baixe(?:\s+(?:a|para|pra))?|repetir|repita|repetid[oa]s?|dobrar|dobre|dobrad[oa]s?|aumentar|aumente|subir|suba|reduzir|reduza|diminuir|diminua|iniciar|inicie|comecar|comece|continuar|continue)\b|(?:nunca|jamais)\s*:?\s*\d+(?:[.,]\d+)?\s*(?:mg|mcg|ug|g|ui|iu|ml|unidades?|unid|u|caps|capsulas?|comprimidos?|cps|gotas?|scoops?|medidas?|doses?)\b|(?:nao|nunca|jamais)\s+mais\s+(?:que|de)\b|(?:suspender|suspenda|interromper|interrompa|descontinuar|descontinue|cancelar|cancele)\b|parar\s+(?:de\s+(?:tomar|usar|aplicar|injetar|utilizar|consumir)|se\s+(?:passar|chegar|atingir|ultrapassar|exceder)|(?:a|com\s+a?)\s+dose\b|com\b|\d)|sem\s+(?:tomar|usar|aplicar|injetar|utilizar|consumir|passar(?:\s+de)?|ultrapassar|exceder|ir\s+alem(?:\s+de)?)\b|evit(?:ar|e)\b|proibid[oa]s?\b|contraindicad[oa]s?\b|contra[- ]?indicac\w*\b|(?:ate\s+)?no\s+maxim[oa]\b|(?:dose|limite|quantidade|total|consumo)\s+maxim[oa]\b|(?:limite|teto)(?:\s+(?:maxim[oa]|diari[oa]|semanal|mensal|por\s+dia|ao\s+dia|por\s+semana|na\s+semana))?(?:\s*:\s*\d|\s+(?:de\b|\d))|maxim[oa](?:\s+(?:diari[oa]|semanal|mensal|por\s+dia|ao\s+dia|por\s+semana|na\s+semana|por\s+aplicac\w*|permitid[oa]|recomendad[oa]|aceitavel))?(?:\s*:\s*\d|\s+(?:de\b|\d))|max\.?(?:\s+(?:diari[oa]|semanal|mensal))?(?:\s*:\s*\d|\s+(?:de\b|\d))|ate\s*:?\s*\d+(?:[.,]\d+)?\s*(?:mg|mcg|ug|g|ui|iu|ml|unidades?|unid|u|caps|capsulas?|comprimidos?|cps|gotas?|scoops?|medidas?|doses?)\b)/;
+const IMP_NEG_PHRASE=/(?:^|[\s,;:(\-\u2013/])(?:(?:nao|nunca|jamais)\s+(?:(?:deve|deva|deveria|pode|possa|precisa|tente|tentar|volte\s+a|voltar\s+a|e\s+(?:para|pra|necessario|preciso|recomendado|indicado)|vai|va|convem)\s+)?(?:ser\s+)?(?:tomar|tome|tomad[oa]s?|usar|use|usad[oa]s?|aplicar|aplique|aplicad[oa]s?|injetar|injete|injetad[oa]s?|utilizar|utilizad[oa]s?|consumir|consumid[oa]s?|ingerir|ingerid[oa]s?|misturar|misturad[oa]s?|combinar|combinad[oa]s?|fazer\s+uso|reutilizar|reutilizad[oa]s?|administrar|administrad[oa]s?|ultrapassar|ultrapasse|ultrapassad[oa]s?|exceder|exceda|excedid[oa]s?|passar\s+de|passe\s+de|ir\s+alem(?:\s+de)?|va\s+alem(?:\s+de)?|chegar\s+a|voltar(?:\s+(?:a|para|pra))?|volte(?:\s+(?:a|para|pra))?|retornar(?:\s+(?:a|para|pra))?|retorne(?:\s+(?:a|para|pra))?|baixar(?:\s+(?:a|para|pra))?|baixe(?:\s+(?:a|para|pra))?|repetir|repita|repetid[oa]s?|dobrar|dobre|dobrad[oa]s?|aumentar|aumente|subir|suba|reduzir|reduza|diminuir|diminua|iniciar|inicie|comecar|comece|continuar|continue)\b|(?:nao|nunca|jamais)\s+(?:e\s+(?:para|pra|necessario|preciso|recomendado|indicado)|precisa(?:\s+de)?)\s*(?::\s*)?(?:(?:a|o)\s+)?(?:\d+(?:[.,]\d+)?\s*(?:mg|mcg|ug|g|ui|iu|ml|unidades?|unid|u|caps|capsulas?|comprimidos?|cps|gotas?|scoops?|medidas?|doses?)|dose\b|aplicac\w*\b)|(?:nunca|jamais)\s*:?\s*\d+(?:[.,]\d+)?\s*(?:mg|mcg|ug|g|ui|iu|ml|unidades?|unid|u|caps|capsulas?|comprimidos?|cps|gotas?|scoops?|medidas?|doses?)\b|(?:nao|nunca|jamais)\s+mais\s+(?:que|de)\b|(?:suspender|suspenda|interromper|interrompa|descontinuar|descontinue|cancelar|cancele)\b|parar\s+(?:de\s+(?:tomar|usar|aplicar|injetar|utilizar|consumir)|(?:ao|se)\s+(?:passar|chegar|atingir|ultrapassar|exceder)|(?:em|nos?|nas?)\s+(?:\d|(?:(?:a|o)\s+)?(?:dose|aplicac\w*)\b)|(?:a|o|com\s+(?:a|o)?)\s+(?:dose|aplicac\w*)\b|com\b|\d)|sem\s+(?:tomar|usar|aplicar|injetar|utilizar|consumir|passar(?:\s+de)?|ultrapassar|exceder|ir\s+alem(?:\s+de)?|chegar(?:\s+(?:a|em|nos?|nas?))?|atingir)\b|evit(?:ar|e)\b|proibid[oa]s?\b|contraindicad[oa]s?\b|contra[- ]?indicac\w*\b|(?:ate\s+)?no\s+maxim[oa]\b|(?:dose|limite|quantidade|total|consumo)\s+maxim[oa]\b|(?:limite|teto)(?:\s+(?:maxim[oa]|diari[oa]|semanal|mensal|por\s+dia|ao\s+dia|por\s+semana|na\s+semana))?(?:\s*:\s*\d|\s+(?:de\b|\d))|maxim[oa](?:\s+(?:diari[oa]|semanal|mensal|por\s+dia|ao\s+dia|por\s+semana|na\s+semana|por\s+aplicac\w*|permitid[oa]|recomendad[oa]|aceitavel))?(?:\s*:\s*\d|\s+(?:de\b|\d))|max\.?(?:\s+(?:diari[oa]|semanal|mensal))?(?:\s*:\s*\d|\s+(?:de\b|\d))|ate\s*:?\s*\d+(?:[.,]\d+)?\s*(?:mg|mcg|ug|g|ui|iu|ml|unidades?|unid|u|caps|capsulas?|comprimidos?|cps|gotas?|scoops?|medidas?|doses?)\b)/;
 const IMP_NEG_FLAG='Uma orientação de proibição ou limite foi ignorada na leitura automática: confira a dose no protocolo original';
 const IMP_OTHER_SUB=/\b(outr[ao]s?\s+substancias?|outro\s+medicamento|outro\s+item|outro\s+suplemento)\b/;
 const IMP_STRAY_DAY=/^(dom(ingo)?|seg(unda)?|ter(ca)?|qua(rta)?|qui(nta)?|sex(ta)?|sab(ado)?)(\s*-?\s*feira)?\.?$/;
@@ -7109,9 +7156,11 @@ function impParse(text){
       if(negM){
         const negIdx=negM.index;
         const beforeNeg=dm0.filter(m=>m.i<negIdx),afterNeg=dm0.filter(m=>m.i>=negIdx);
-        const keepM=/(?:[,;.]|\bmas\b|\be\b)\s*(?:manter|mantenha|continuar(?:\s+com)?|continue(?:\s+com)?|seguir(?:\s+com)?|siga(?:\s+com)?|ficar(?:\s+(?:em|com))?|fique(?:\s+(?:em|com))?|usar|use|aplicar|aplique|tomar|tome)\b/.exec(nLine.slice(negIdx));
+        const keepM=/(?:[,;./-]|\bmas\b|\be\b)\s*(?:manter|mantenha|continuar(?:\s+com)?|continue(?:\s+com)?|seguir(?:\s+com)?|siga(?:\s+com)?|ficar(?:\s+(?:em|com))?|fique(?:\s+(?:em|com))?|usar|use|aplicar|aplique|tomar|tome)\b/.exec(nLine.slice(negIdx));
         const keepDoses=keepM?dm0.filter(m=>m.i>=negIdx+keepM.index):[];
-        if(beforeNeg.length){
+        const negSpanDoses=keepM?dm0.filter(m=>m.i>=negIdx&&m.i<negIdx+keepM.index):afterNeg;
+        const beforeIsNegated=beforeNeg.length>0&&keepDoses.length>0&&beforeNeg.every(b=>negSpanDoses.some(ng=>sameDose(b.s,ng.s)));
+        if(beforeNeg.length&&!beforeIsNegated){
           dm0=beforeNeg;negIgnored=true;
         }else if(keepDoses.length){
           dm0=keepDoses;negIgnored=true;
@@ -8152,7 +8201,7 @@ M.ia=()=>{
     if(x.startsWith('editit:')){itemSheet(x.slice(7));return}
     if(x.startsWith('moveit:')){if(b.disabled)return;const [,tu,idStr]=x.split(':'),ids=idStr.split(',').filter(Boolean),dk=tday();let mv=0,caf=0;
       ids.forEach(id=>{const it=supOf(id);if(!it)return;it.time=tu;delete it.at;if(it.times&&it.times.length===1)it.times=[supDefaultAt(tu,it.name)];
-        if(S.supLog&&Array.isArray(S.supLog[dk])){const rmK=S.supLog[dk].filter(k=>k===id||String(k).startsWith(id+'@'));S.supLog[dk]=S.supLog[dk].filter(k=>k!==id&&!String(k).startsWith(id+'@'));rmK.forEach(k=>markSupTs(dk,k,false))}
+        if(S.supLog&&Array.isArray(S.supLog[dk])){const rmK=S.supLog[dk].filter(k=>k===id||String(k).startsWith(id+'@'));S.supLog[dk]=S.supLog[dk].filter(k=>k!==id&&!String(k).startsWith(id+'@'));rmK.forEach(k=>{markSupTs(dk,k,false);syncVialPreIdsOnRemove(dk,k)})}
         if(cafFix(it))caf=1;mv++});
       const mi=+b.dataset.mi,aj=+b.dataset.aj;if(S.chat[mi]&&S.chat[mi].a&&S.chat[mi].a[aj]){const a=S.chat[mi].a[aj];S.chat[mi].a[aj]=[mv===1?'Movido para a '+tu:'Movidos para a '+tu,a[1],a[2],1]}
       save();route();toast(caf?'Atualizado (cafeína mantida de manhã).':mv===1?'Item movido para a '+tu+' (pendente até você marcar)':mv+' itens movidos para a '+tu+' (pendentes até você marcar)');return}
@@ -8298,7 +8347,7 @@ function demoState(){
     S.supLog[dk]=S.sups.filter(()=>rnd()<(last?0.4:0.82)).map(x=>x.id);
     S.water[dk]=last?750:1250+Math.round(rnd()*5)*250;
     if(i%7===0)S.weights.push({date:dk,kg:Math.round((84.2-(i+42)*0.115+(rnd()-0.5)*0.6)*10)/10});
-    if(S.rx&&d.getDay()===S.rx.day&&dk>=S.rx.start&&!last){S.apps.push({date:dk,dose:wk<4?2.5:5,site:SITES[wk%SITES.length],late:0});wk++}
+    if(S.rx&&d.getDay()===S.rx.day&&dk>=S.rx.start&&!last){S.apps.push({date:dk,dose:wk<4?2.5:5,site:SITES[wk%SITES.length],late:0,expectedDay:S.rx.day});wk++}
   }
   S.weights[S.weights.length-1].kg=79.4;
   S.com={likes:['c3'],votes:{p1:1},mine:[{id:'mk1',kind:'post',tag:'Tirzepatida',t:'Seis semanas de rotina',x:'Seis semanas marcando tudo no app. O que mais me ajudou foi preparar o resumo antes de cada consulta.',d:ymd(addDays(t,-5)),st:'ok',flags:[]},{id:'mk2',kind:'post',tag:'Sono',t:'Acordo no meio da noite',x:'Desde que comecei a rotina, acordo por volta das 3h e demoro para voltar a dormir. O que ajudou vocês?',d:ymd(addDays(t,-2)),st:'ok',flags:[],cm:[['be','Tirar o celular do quarto me ajudou muito. Quando acordo, não olho a hora.',-2,4],['pa','Jantar mais cedo e mais leve fez diferença para mim.',-1,2],['ju','Anotei no app quantas vezes eu acordava e levei para a consulta. Ajudou a entender o que mudar.',-1,6]]}],dec:{mk1:{st:'ok',at:ymd(addDays(t,-5))}},reps:[],blk:[],hid:[],removed:[]};
@@ -9387,7 +9436,7 @@ ${ACC&&!DEMO?'':`<button class="setr" id="rzRow"><span class="tic" style="color:
 ${DEMO?'':`<button class="setr" id="demoP"><span class="tic">${ic('play',18)}</span><span class="setr-t"><b>Ver o app com dados de exemplo</b><span class="sub">Não mexe nos seus registros</span></span>${ic('chev',16)}</button>`}
 <button class="setr" id="replan"><span class="tic">${ic('list',18)}</span><span class="setr-t"><b>Refazer o cadastro inicial</b><span class="sub">Atualiza objetivos e preferências; seu histórico não é apagado</span></span>${ic('chev',16)}</button>
 </section>
-<p class="demo">O Vyta apoia o acompanhamento e não substitui a orientação de profissionais de saúde.<br><span style="opacity:.72;font-size:12px">Versão vyta-v55</span></p>`;
+<p class="demo">O Vyta apoia o acompanhamento e não substitui a orientação de profissionais de saúde.<br><span style="opacity:.72;font-size:12px">Versão vyta-v56</span></p>`;
 };
 /* Perfil enxuto (21/12, refino): notificações e privacidade abrem em janelas, no estilo de Ajustes do iPhone. */
 function notifSheet(){
@@ -9600,7 +9649,27 @@ function reportText(sel){
       L.push('Hábitos marcados um por um (últimos 7 dias): '+S.habits.map(x=>{const [a,b]=habAdhR(x,7);return `${x.name}: ${a} de ${b} ${b===1?'dia':'dias'}`}).join('; '))}
     L.push('Conta só o que foi marcado no app; não mede o uso do tratamento.');
     const dr=dayRespTxt(7);if(dr)L.push(dr);
-    if(S.rx||apps.length)L.push(`Aplicações registradas: ${apps.length}${apps.length?' · no dia previsto: '+apps.filter(appOnExpectedDay).length+' de '+apps.length+' · '+apps.slice(-8).map(a=>fmtD(a.date)+(!S.rx&&a.med?' ('+a.med+')':'')+(D?' '+br(a.dose)+' mg':'')+(a.late?' (+'+a.late+'d)':!appOnExpectedDay(a)?' (outro dia)':'')).join('; '):''}`)}
+    const isAppSup=x=>!!x&&(injOf(x)||isPep(x)||(x.kind==='rx'&&viaOf(x)!=='oral'&&viaOf(x)!=='pele'));
+    const supApps=[],seenAppEv=new Set();
+    const addSupApp=(dk,mid,fromSite)=>{
+      const ek=dk+'|'+mid;
+      if(seenAppEv.has(ek))return;
+      const x=supOf(mid);
+      if(!fromSite&&!isAppSup(x))return;
+      seenAppEv.add(ek);
+      const baseId=String(mid).split('@')[0],timePart=String(mid).split('@')[1]||'';
+      const sn=(S.siteNames&&(S.siteNames[mid]||S.siteNames[baseId]))||'';
+      supApps.push({date:dk,t:timePart,med:x?x.name:(sn||'Aplicação'),doseTxt:x?amtOf(x):'',late:0,onDay:x?itemOn(x,dk):true,fromRx:false});
+    };
+    Object.entries(S.supLog||{}).forEach(([dk,ids])=>{(Array.isArray(ids)?ids:[]).forEach(mid=>addSupApp(dk,mid,false))});
+    Object.entries(S.siteLog||{}).forEach(([dk,o])=>{Object.keys(o||{}).forEach(mid=>addSupApp(dk,mid,true))});
+    const allApps=[
+      ...apps.map(a=>({date:a.date,t:'',med:a.med||(S.rx?S.rx.med:''),doseTxt:a.dose?br(a.dose)+' mg':'',late:a.late||0,onDay:appOnExpectedDay(a),fromRx:true})),
+      ...supApps
+    ].sort((a,b)=>(a.date+a.t)<(b.date+b.t)?-1:(a.date+a.t)>(b.date+b.t)?1:0);
+    const hasAppTreat=!!S.rx||allApps.length>0||(S.sups||[]).some(isAppSup);
+    const multiMed=allApps.some(a=>!a.fromRx)||(!S.rx&&allApps.some(a=>a.med));
+    if(hasAppTreat)L.push(`Aplicações registradas: ${allApps.length}${allApps.length?' · no dia previsto: '+allApps.filter(a=>a.onDay).length+' de '+allApps.length+' · '+allApps.slice(-8).map(a=>fmtD(a.date)+((multiMed||!a.fromRx)&&a.med?' ('+a.med+')':'')+(D&&a.doseTxt?' '+a.doseTxt:'')+(a.late?' (+'+a.late+'d)':!a.onDay?' (outro dia)':'')).join('; '):''}`)}
   if(sel.peso)L.push('','PESO',ws.length?ws.map(w=>`${fmtD(w.date)}: ${br(w.kg,1)} kg`).join('; '):'Sem registro.');
   const ciT=ciTxt(),fT=feelTxt();if(sel.sint&&(fT||ciT))L.push('','COMO ME SENTI',...[fT,ciT].filter(Boolean));
   if(sel.sint)L.push(...(fT||ciT?[]:['','COMO ME SENTI']),...(S.symptoms.length?S.symptoms.slice().sort((a,b)=>a.date<b.date?-1:1).map(x=>`${fmtD(x.date)}: ${x.what} (${String(x.level).toLowerCase()})${x.note?' · '+x.note:''}`):['Nenhum sintoma registrado.']));
@@ -10795,11 +10864,11 @@ async function accSignOut(swap){const id=ACC&&ACC.id,legacy=!!(SYNC_META&&SYNC_M
     const mrecPref=id?'vyta.mrec.'+id+'.':'';
     for(let i=0;i<localStorage.length;i++){
       const k=localStorage.key(i);
-      if(!k)continue;
-      if((mrecPref&&k.startsWith(mrecPref))||k.startsWith('vyta.mrec.local.'))dynKeys.push(k);
+      if(k===null)continue;
+      if(k===''||(mrecPref&&k.startsWith(mrecPref))||k.startsWith('vyta.mrec.local.'))dynKeys.push(k);
     }
   }catch(e){}
-  const lsKeys=[...new Set([...(id?['vyta_state_'+id,'vyta_sync_'+id,'vyta_prev_'+id]:[]),LEGACY,'vyta.v1','vyta.acc','vyta.hoje.dia','vyta.abertura.dia',...dynKeys].filter(Boolean))];
+  const lsKeys=[...new Set([...(id?['vyta_state_'+id,'vyta_sync_'+id,'vyta_prev_'+id]:[]),LEGACY,'vyta.v1','vyta.acc','vyta.hoje.dia','vyta.abertura.dia','', ...dynKeys].filter(k=>typeof k==='string'))];
   try{
     for(const k of lsKeys){
       localStorage.removeItem(k);
