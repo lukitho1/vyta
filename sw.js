@@ -5,7 +5,7 @@
    - Conta e nuvem (Supabase): os pedidos vão sempre direto pela rede, nunca pelo cache.
    - A biblioteca do Supabase (versão fixa no jsDelivr) fica guardada, para o app abrir sem internet.
    Ao mudar a lista abaixo, troque o número da versão para o celular baixar de novo. */
-const CACHE = 'vyta-v54';
+const CACHE = 'vyta-v55';
 const SB_JS = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png?v=3', './icon-512.png?v=3',
   './icon-maskable-512.png?v=3', './apple-touch-icon.png?v=3', './favicon-32.png?v=3',
@@ -13,11 +13,47 @@ const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png?v=
   './assets/bg-topo-amanhecer.jpg', './assets/bg-topo-tarde.jpg', './assets/bg-topo-noite.jpg', SB_JS];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => Promise.all(CORE.map(u => c.add(u).catch(() => null)))).then(() => self.skipWaiting()));
+  e.waitUntil((async () => {
+    const c = await caches.open(CACHE);
+    const localCore = CORE.filter(u => u !== SB_JS);
+    await Promise.all(localCore.map(async u => {
+      const res = await fetch(new Request(u, { cache: 'reload' }));
+      if (!res || !res.ok) throw new Error('Falha ao baixar recurso essencial: ' + u);
+      await c.put(u, res);
+    }));
+    try {
+      const sbRes = await fetch(SB_JS);
+      if (sbRes && sbRes.ok) {
+        await c.put(SB_JS, sbRes);
+      } else {
+        const cachedSb = await caches.match(SB_JS);
+        if (cachedSb) await c.put(SB_JS, cachedSb.clone());
+        else throw new Error('Falha ao baixar biblioteca Supabase');
+      }
+    } catch (err) {
+      const cachedSb = await caches.match(SB_JS);
+      if (cachedSb) await c.put(SB_JS, cachedSb.clone());
+      else throw err;
+    }
+    const indexOk = await c.match('./index.html');
+    if (!indexOk) throw new Error('index.html ausente no cache novo');
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil((async () => {
+    const hasNew = await caches.has(CACHE);
+    if (hasNew) {
+      const c = await caches.open(CACHE);
+      const indexOk = await c.match('./index.html');
+      if (indexOk) {
+        const ks = await caches.keys();
+        await Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)));
+      }
+    }
+    await self.clients.claim();
+  })());
 });
 
 self.addEventListener('fetch', e => {
