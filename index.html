@@ -1127,6 +1127,9 @@ details.lesson{background:var(--card);border:1px solid var(--line)}
 .bio-more::after{content:"Ver mais"}
 details.lesson[open] .bio-more::after{content:"Recolher"}
 details.lesson[open]>summary>svg:last-child{transform:rotate(90deg)}
+#ivbox>summary>svg:last-child{transform:rotate(90deg);transition:transform .2s ease}
+#ivbox[open]>summary>svg:last-child{transform:rotate(-90deg)}
+.chip.on-out{background:rgba(201,232,121,.12);border-color:#C9E879;color:#C9E879}
 .badge{background:var(--card);border:1px solid var(--line)}
 /* Subabas underline (Itens | Hábitos | Trilhas | Exames e Evolução | Aprender) */
 .segnav{background:transparent;border-radius:0;padding:0;gap:4px;border-bottom:1px solid var(--line);margin:-2px 0 2px}
@@ -4080,7 +4083,7 @@ function siteSheet(){const dm=d=>pad(parse(d).getDate())+'/'+pad(parse(d).getMon
       H.sort((a,b)=>(a.d+a.t)<(b.d+b.t)?1:-1);const top=H.slice(0,12);
       box.innerHTML=`<h2 style="font-size:20px">Rodízio de locais</h2><div class="sub">Trocar o local a cada aplicação ajuda a evitar nódulos e irritação na pele. O Vyta sugere o local usado há mais tempo, somando todas as suas injeções.</div>
 <div class="grid2">${SITES.map(s=>`<div class="site ${s===ns?'on':''}"><b>${siteLbl(s)}</b><span>${s===ns?'próximo':m[s]?dm(m[s]):'-'}</span></div>`).join('')}</div>
-<div class="lbl" style="color:var(--mut)">Últimas aplicações</div><div class="list">${top.map((h,idx)=>`<button type="button" class="between" data-sri="${idx}" style="font-size:14px;width:100%;border:0;background:none;padding:6px 0;min-height:44px;color:var(--ink);text-align:left;gap:8px"><span>${fmtD(h.d)}${h.t?' · '+h.t:''} · ${esc(h.n)}</span><span style="font-weight:700;display:inline-flex;align-items:center;gap:6px;flex:none">${esc(h.s?siteLbl(h.s):'Local em branco')}${ic('pen',14)}</span></button>`).join('')||'<div class="sub">Nenhuma aplicação com local registrado ainda.</div>'}</div>
+<div class="lbl" style="color:var(--mut)">Últimas aplicações</div><div class="list">${top.map((h,idx)=>`<button type="button" class="between" data-sri="${idx}" style="font-size:14px;width:100%;border:0;background:none;padding:6px 0;min-height:44px;color:var(--ink);text-align:left;gap:10px;align-items:center"><span style="display:flex;flex-direction:column;gap:2px;min-width:0;flex:1"><b style="font-size:14px;line-height:1.28;overflow-wrap:anywhere">${escCode(h.n)}</b><span class="sub" style="font-size:12.5px"><span class="nobr">${fmtD(h.d)}</span>${h.t?` <span class="nobr">·&nbsp;${h.t}</span>`:''}</span></span><span style="font-weight:700;display:inline-flex;align-items:center;gap:6px;flex:none;text-align:right">${esc(h.s?siteLbl(h.s):'Local em branco')}${ic('pen',14)}</span></button>`).join('')||'<div class="sub">Nenhuma aplicação com local registrado ainda.</div>'}</div>
 ${top.length?'<div class="sub">Registrou errado? Toque em uma aplicação para editar o local ou apagar.</div>':''}
 <div class="sub">Se o local ficar vermelho, quente ou dolorido por mais de alguns dias, fale com quem prescreveu.</div><button class="btn b3" data-close style="flex:none">Fechar</button>`;
       box.querySelectorAll('[data-sri]').forEach(b=>b.onclick=()=>{const h=top[+b.dataset.sri];if(!h)return;if(h.kind==='rx')appEditSheet(h.i,draw);else pepSiteEditSheet(h,draw)})};
@@ -4194,7 +4197,7 @@ ${vialCard()}
 <section class="card"><div class="between"><h2 style="font-size:17px">Rodízio de locais</h2><span class="sub">evita nódulos na pele</span></div>
 <div class="grid2">${SITES.map(s=>`<div class="site ${s===ns?'on':''}"><b>${siteLbl(s)}</b><span>${s===ns?'próxima':m[s]?pad(parse(m[s]).getDate())+'/'+pad(parse(m[s]).getMonth()+1):'-'}</span></div>`).join('')}</div></section>
 <section class="card"><div class="between"><h2 style="font-size:17px">Aplicações</h2><button class="btn b2" style="flex:none;min-height:40px;font-size:14px" id="reg2">${ic('plus',18)}Registrar</button></div>
-<div class="list">${apps.map(a=>`<button class="between" data-appi="${a._i}" style="font-size:14px;width:100%;border:0;background:none;padding:6px 0;min-height:44px;color:var(--ink);text-align:left;gap:8px"><span>${fmtD(a.date)} · ${esc(siteLbl(a.site))}</span><span style="font-weight:600;display:flex;align-items:center;gap:6px;color:${a.late?'var(--acc)':'var(--pri)'}">${br(a.dose)} mg · ${a.late?a.late+(a.late===1?' dia depois':' dias depois'):'no dia'}${ic('pen',14)}</span></button>`).join('')||'<div class="sub">Nenhuma aplicação registrada ainda.</div>'}</div>${apps.length?'<div class="sub">Registrou errado? Toque no registro para corrigir a data e o local ou para apagar.</div>':''}</section>`;
+<div class="list">${apps.map(a=>`<button class="between" data-appi="${a._i}" style="font-size:14px;width:100%;border:0;background:none;padding:6px 0;min-height:44px;color:var(--ink);text-align:left;gap:8px"><span><span class="nobr">${fmtD(a.date)}</span> <span class="nobr">·&nbsp;${esc(siteLbl(a.site))}</span></span><span style="font-weight:600;display:flex;align-items:center;gap:6px;color:${a.late?'var(--acc)':'var(--pri)'};flex:none"><span class="nobr">${br(a.dose)} mg</span> <span class="nobr">·&nbsp;${a.late?a.late+(a.late===1?' dia depois':' dias depois'):'no dia'}</span>${ic('pen',14)}</span></button>`).join('')||'<div class="sub">Nenhuma aplicação registrada ainda.</div>'}</div>${apps.length?'<div class="sub">Registrou errado? Toque no registro para corrigir a data e o local ou para apagar.</div>':''}</section>`;
 };
 function appEditSheet(i,onDone){const a=S.apps[i];if(!a)return;let site=a.site;
   sheet(`<h2 style="font-size:20px">Corrigir aplicação</h2><div class="card"><div class="between"><span>Data</span><input class="in" type="date" id="ad" value="${a.date}" max="${tday()}" style="max-width:180px"></div><div class="between"><span>Dose registrada</span><b>${br(a.dose)} mg</b></div></div>
@@ -4625,12 +4628,12 @@ M.biohacking=()=>{
 R.rotulo=()=>{const av=S.interest&&S.interest.rotulo;
   return `${header('Aprender','Artigos, suplementos e consulta educativa')}${pepNav('rotulo')}
 <section class="hero" style="gap:6px"><div class="lbl">Guia de compra</div><b style="font-size:21px;font-family:Manrope,sans-serif;line-height:1.22">Antes de comprar, leia o verso</b><div style="color:var(--hero-mut);font-size:14px;line-height:1.45">4 coisas no rótulo que mostram se você está levando o que paga ou só o número grande da frente.</div></section>
-<section class="card rot-pro"><span class="pill">Em breve no Vyta Pro</span><b>Leitor de rótulo por foto</b><div class="sub">Fotografe o verso do pote e a Vyta AI destaca esses 4 pontos para você na hora de comprar.</div><button class="btn ${av?'b2':'b1'}" id="rotAv" ${av?'disabled':''}>${av?'Você será avisado':'Quero ser avisado'}</button></section>
 <section class="card rot"><div class="rot-h"><span class="rot-n">1</span><b>Magnésio: peso do composto ou elementar?</b></div>
 <div class="rot-lbl" aria-label="Comparação entre a frente e o verso do rótulo"><div class="rot-front"><div class="rot-lt"><small>Na frente do pote</small><span>Magnésio bisglicinato (peso total)</span></div><b class="rot-big">500 mg</b></div><div class="rot-back"><div class="rot-lt"><small>Na tabela do verso · o que importa</small><span>Magnésio elementar</span></div><b class="rot-real">~70 mg</b></div></div>
 <p>O número grande da frente mostra o peso do composto inteiro. O que o corpo aproveita é o <b>magnésio elementar</b> (a parte de magnésio puro que realmente entra na conta), listado na tabela nutricional.</p>
 <div class="rot-ex"><div><span>500 mg de bisglicinato</span><b>entrega cerca de 70 mg reais</b></div><div><span>500 mg de citrato ou malato</span><b>entrega cerca de 70 a 80 mg reais</b></div><div><span>500 mg de óxido</span><b>tem cerca de 300 mg, mas absorve mal</b></div></div>
 <div class="rot-act">${ic('check',15)}<span>Na loja, procure "magnésio elementar" na tabela e compare esse número entre as marcas.</span></div></section>
+<section class="card rot-pro"><span class="pill">Em breve no Vyta Pro</span><b>Leitor de rótulo por foto</b><div class="sub">Fotografe o verso do pote e a Vyta AI destaca esses 4 pontos para você na hora de comprar.</div><button class="btn ${av?'b2':'b1'}" id="rotAv" ${av?'disabled':''}>${av?'Você será avisado':'Quero ser avisado'}</button></section>
 <section class="card rot"><div class="rot-h"><span class="rot-n">2</span><b>Ômega 3: forma TG, EPA + DHA e selo IFOS</b></div>
 <div class="rot-ch"><span class="ok">${ic('check',14)}TG ou rTG (melhor absorção)</span><span>EE (absorção menor)</span></div>
 <p>Na forma <b>TG</b> (triglicerídeo, a forma natural do óleo de peixe) ou <b>rTG</b>, o corpo absorve melhor do que na forma <b>EE</b> (etil éster, mais barata e dependente de comida gordurosa).</p>
@@ -5965,11 +5968,59 @@ M.peptideos=()=>{
   pq.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();pepQ=pq.value;pl.innerHTML=pepListH();pq.blur()}});
   document.getElementById('pcat').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(b){pepCat=b.dataset.cat;route()}});
 };
-const pepCareExtra=slug=>{
-  if(slug==='azul-de-metileno')return 'Nunca combine com antidepressivos ou outros remédios que atuam na serotonina sem liberação médica, pelo risco de síndrome serotoninérgica. Quem tem deficiência de G6PD não deve usar.';
-  if(slug==='tirzepatida'||slug==='retatrutida'||slug==='cagrilintide')return 'Dor abdominal intensa e persistente, vômitos que não param ou sinais de desidratação pedem avaliação médica imediata. Avise o médico se usa anticoncepcional oral ou remédios para diabetes.';
-  if(slug==='melanotan-2'||slug==='melanotan-1')return 'Qualquer pinta nova ou que mude de cor, forma ou tamanho precisa ser avaliada por um dermatologista.';
-  return 'Antes de iniciar qualquer substância, revise interações com outros remédios, gravidez, amamentação e quais exames acompanhar com o médico.';
+const pepCareInfo=slug=>{
+  if(slug==='ghk-cu')return {
+    stop:'irritação persistente, vermelhidão, ardência, coceira ou descamação na pele em uso frequente, ou sinais de alergia (inchaço no rosto, boca ou garganta, falta de ar).',
+    extra:'Nos estudos em pessoas, o GHK-Cu aparece em cremes e séruns de uso tópico. Evite combinar na mesma rotina com ácidos fortes ou vitamina C pura sem orientação dermatológica, pois isso pode aumentar a irritação na pele, e lembre que a via injetável não tem segurança comprovada em humanos.'
+  };
+  if(slug==='ahk-cu')return {
+    stop:'irritação, vermelhidão, coceira ou ardência persistente no couro cabeludo ou na pele, ou sinais de alergia (inchaço no rosto, boca ou garganta, falta de ar).',
+    extra:'Os dados disponíveis vêm de pesquisa em laboratório para uso tópico na pele e no couro cabeludo. Observe a sensibilidade da região e converse com um dermatologista; não há base clínica de segurança para uso injetável.'
+  };
+  if(slug==='azul-de-metileno')return {
+    stop:'sinais de alergia (inchaço no rosto, boca ou garganta, falta de ar), agitação intensa, tremores, sudorese, febre, confusão mental ou coração disparado.',
+    extra:'Nunca combine com antidepressivos ou outros remédios que atuam na serotonina sem liberação médica, pelo risco de síndrome serotoninérgica. Quem tem deficiência de G6PD não deve usar.'
+  };
+  if(slug==='5-amino-1mq'||slug==='aod-9604')return {
+    stop:'sinais de alergia (inchaço no rosto, boca ou garganta, falta de ar), mal-estar intenso, tontura forte, palpitações, dor no peito ou sintomas digestivos persistentes.',
+    extra:'Em substâncias estudadas por via oral e ainda sem aprovação regulatória, a absorção e a qualidade do produto variam muito. Revise com o médico possíveis interações com remédios contínuos, exames de fígado e rins e contraindicações na gravidez e amamentação.'
+  };
+  if(['semax','n-acetyl-semax','selank','n-acetyl-selank','illumineuro'].includes(slug))return {
+    stop:'sinais de alergia (inchaço no rosto, boca ou garganta, falta de ar), dor de cabeça intensa, agitação forte, tontura, sangramento ou irritação persistente no nariz.',
+    extra:'Substâncias de uso nasal com ação no sistema nervoso podem interferir no sono, no humor e em medicamentos psiquiátricos ou neurológicos. Não substitua tratamento médico para ansiedade ou foco e evite uso na gravidez ou amamentação.'
+  };
+  if(slug==='dsip')return {
+    stop:'sinais de alergia (inchaço no rosto, boca ou garganta, falta de ar), sonolência excessiva no dia seguinte, confusão mental, dor forte ou vermelhidão e calor que pioram no local da aplicação.',
+    extra:'Por atuar na regulação do sono e ter poucos dados de uso contínuo, evite dirigir ou operar máquinas se houver sonolência residual e converse com o médico sobre interações com calmantes ou indutores de sono.'
+  };
+  if(['tirzepatida','retatrutida','cagrilintide','eloralintide'].includes(slug))return {
+    stop:'sinais de alergia (inchaço no rosto, boca ou garganta, falta de ar), dor abdominal forte e persistente, vômitos contínuos, febre ou vermelhidão e calor que pioram no local da aplicação.',
+    extra:'Dor abdominal intensa e persistente, vômitos que não param ou sinais de desidratação pedem avaliação médica imediata. Avise o médico se usa anticoncepcional oral ou remédios para diabetes.'
+  };
+  if(slug==='melanotan-2'||slug==='melanotan-1')return {
+    stop:'sinais de alergia (inchaço no rosto, boca ou garganta, falta de ar), náusea forte, tontura intensa, febre ou vermelhidão e calor que pioram no local da aplicação.',
+    extra:'Qualquer pinta nova ou que mude de cor, forma ou tamanho precisa ser avaliada por um dermatologista.'
+  };
+  if(slug==='tesamorelin'||slug==='ipamorelin-cjc')return {
+    stop:'sinais de alergia (inchaço no rosto, boca ou garganta, falta de ar), inchaço importante, dor articular persistente, febre ou vermelhidão e calor que pioram no local da aplicação.',
+    extra:'Peptídeos ligados ao eixo do hormônio do crescimento (GH e IGF-1) pedem cautela especial com glicemia, retenção de líquidos e histórico pessoal ou familiar de tumores. Exigem acompanhamento médico e exames periódicos, e são proibidos em competições esportivas.'
+  };
+  if(['pt-141','oxytocin','kisspeptin'].includes(slug))return {
+    stop:'sinais de alergia (inchaço no rosto, boca ou garganta, falta de ar), dor de cabeça muito forte, aumento importante da pressão arterial, dor no peito, tontura ou reação que piora no local da aplicação.',
+    extra:'Substâncias que atuam em pressão arterial, contrações ou eixo hormonal reprodutivo oferecem risco fora de indicação médica. Pessoas com hipertensão, cardiopatias, gravidez ou amamentação não devem usar sem liberação médica.'
+  };
+  if(['bpc-tb','glow','klow'].includes(slug))return {
+    stop:'sinais de alergia (inchaço no rosto, boca ou garganta, falta de ar), dor forte, febre ou vermelhidão e calor que pioram no local da aplicação.',
+    extra:'Misturas de pesquisa combinam múltiplos compostos sem estudos clínicos de segurança nem garantia farmacêutica de pureza e esterilidade. Em caso de reação, fica difícil identificar qual componente causou o efeito; evite uso sem acompanhamento médico e na gravidez ou amamentação.'
+  };
+  if(['nad','mots-c','ss-31','epitalon','glutationa'].includes(slug))return {
+    stop:'sinais de alergia (inchaço no rosto, boca ou garganta, falta de ar), rubor intenso, queda de pressão, falta de ar, febre ou ardência e inchaço que pioram no local da aplicação.',
+    extra:'Formulações injetáveis voltadas a energia celular ou antioxidantes podem causar rubor, mal-estar ou desconforto local. Revise exames de base, uso de outros medicamentos e contraindicações na gravidez e amamentação com seu médico.'
+  };
+  return {
+    stop:'sinais de alergia (inchaço no rosto, boca ou garganta, falta de ar), dor forte, febre ou vermelhidão e calor que pioram no local da aplicação.',
+    extra:'Em peptídeos injetáveis sem registro sanitário, os maiores riscos envolvem contaminação, impurezas do frasco e falta de dados de longo prazo em pessoas. Quem tem doenças autoimunes, histórico oncológico, gravidez ou amamentação precisa de avaliação médica rigorosa.'
+  };
 };
 R.pep=arg=>{
   const [slug,origem]=String(arg).split('?trilha=');
@@ -5985,7 +6036,8 @@ R.pep=arg=>{
   if(f&&f.resumo&&f.resumo.length)moreParts.push(f.resumo.map(([a,b])=>`<div><div class="lbl" style="color:var(--mut);margin-bottom:2px">${esc(a)}</div><div>${b}</div></div>`).join(''));
   if(comoSec)moreParts.push(`<div><div class="lbl" style="color:var(--mut);margin-bottom:4px">Como funciona</div><div class="art">${comoSec[1]}</div></div>`);
   const hasMore=moreParts.length>0;
-  const careBox=`<div class="pep-care" role="note"><div class="pep-care-h">${ic('shield',15)}<span>Cuidados importantes</span></div><div><b>Quando interromper e procurar atendimento:</b> sinais de alergia (inchaço no rosto, boca ou garganta, falta de ar), dor forte, febre ou vermelhidão e calor que pioram no local da aplicação.</div><div>${esc(pepCareExtra(p.slug))}</div><div style="font-size:13px;opacity:.88">Conteúdo educativo, sem indicação de uso. Converse sempre com quem acompanha você.</div></div>`;
+  const care=pepCareInfo(p.slug);
+  const careBox=`<div class="pep-care" role="note"><div class="pep-care-h">${ic('shield',15)}<span>Cuidados importantes</span></div><div><b>Quando interromper e procurar atendimento:</b> ${esc(care.stop)}</div><div>${esc(care.extra)}</div><div style="font-size:13px;opacity:.88">Conteúdo educativo, sem indicação de uso. Converse sempre com quem acompanha você.</div></div>`;
   const benBlock=benSec?`<details class="lesson art" open><summary><span class="num">1</span><span style="flex:1">${esc(benSec[0])}</span>${ic('chev',18)}</summary><div style="padding-bottom:14px">${benSec[1]}${careBox}</div></details>`
     :`<details class="lesson art" open><summary><span class="num">1</span><span style="flex:1">Benefícios e efeitos colaterais</span>${ic('chev',18)}</summary><div style="padding-bottom:14px"><p>${esc(q4.sci)}</p>${careBox}</div></details>`;
   const techBlock=(p.estrutura||p.classe)?`<details class="lesson pep-tech"><summary><span class="tic" aria-hidden="true">${ic('flask',16)}</span><span style="flex:1;min-width:0">Dados técnicos<span class="sub" style="display:block;font-weight:400">Sequência de aminoácidos e classe</span></span>${ic('chev',18)}</summary><div style="display:flex;flex-direction:column;gap:10px;padding-bottom:14px;font-size:14px">${p.classe?`<div><div class="lbl" style="color:var(--mut);margin-bottom:3px">Classe</div><div>${esc(p.classe)}</div></div>`:''}${p.estrutura?`<div><div class="lbl" style="color:var(--mut);margin-bottom:4px">Sequência de aminoácidos</div><div class="pep-seq">${esc(p.estrutura)}</div></div>`:''}</div></details>`:'';
@@ -6156,6 +6208,7 @@ let calc={dose:null,cap:100,conc:null,mode:null,vmg:0,vml:0,unit:'mg',done:false
 const calcSanitize=s=>{let out='',sep=false;for(const ch of String(s||'')){if(ch>='0'&&ch<='9')out+=ch;else if((ch===','||ch==='.')&&!sep){out+=ch;sep=true}}return out};
 const calcNum=s=>{const c=calcSanitize(s).replace(',','.');if(!c||c==='.')return 0;const n=parseFloat(c);return isFinite(n)&&n>0?n:0};
 const calcFmt=n=>{if(!(n>0))return '';const s=Math.abs(n)<1e-4?n.toFixed(8).replace(/0+$/,'').replace(/\.$/,''):String(Number(n.toPrecision(12)));return s.replace('.',',')};
+const brMil=(n,d=1)=>{const f=Math.pow(10,d),v=Math.round(n*f)/f;return v.toLocaleString('pt-BR',{maximumFractionDigits:d})};
 const calcVal=k=>calc.raw&&calc.raw[k]!=null?calc.raw[k]:(calc[k]>0?calcFmt(calc[k]):'');
 const CRES_EMPTY=`<div class="lbl">Resultado na seringa U-100</div><div class="apd" style="opacity:.55">-- UI</div><div style="font-size:14px;color:var(--hero-mut)">Preencha os campos e toque em Calcular.</div>`;
 R.calculadora=()=>{
@@ -6180,23 +6233,23 @@ ${fills.length||rx?`<div class="sub" style="padding:8px 0 6px">Preencher com o q
 ${rec?crow('vmg','Quantidade no frasco','conforme o rótulo',calcVal('vmg'),'Ex.: 5','mg')+crow('vml','Diluente','quanto você colocou',calcVal('vml'),'Ex.: 2','mL'):crow('cconc','Concentração','está no rótulo ou na receita',calcVal('conc'),'Ex.: 10','mg/mL')}
 <div class="crow" style="flex-wrap:wrap"><span><b>Dose prescrita para você</b><span class="sub">como está na prescrição</span></span><span class="cin cin-dose"><input class="in" id="dd" data-testid="calc-dose" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="${esc(calcVal('dose'))}" placeholder="${calc.unit==='mcg'?'Ex.: 250':'Ex.: 2,5'}" aria-label="Dose prescrita, em ${calc.unit}"><span class="seg" role="group" aria-label="Unidade da dose"><button class="${calc.unit==='mcg'?'on':''}" data-unit="mcg" data-testid="calc-unit-mcg">mcg</button><button class="${calc.unit==='mg'?'on':''}" data-unit="mg" data-testid="calc-unit-mg">mg</button></span></span></div>
 ${calc.convMsg?`<div class="warn" id="cconv" role="status" style="font-size:13px;margin:6px 0">${esc(calc.convMsg)}</div>`:''}
-<div class="crow" style="flex-wrap:wrap"><span><b>Seringa de insulina</b><span class="sub">U-100</span></span><span class="chips" style="gap:6px">${[[30,'30 UI'],[50,'50 UI'],[100,'100 UI']].map(([c,l])=>`<button class="chip ${c===calc.cap?'on':''}" data-c="${c}" data-testid="calc-cap-${c}" aria-pressed="${c===calc.cap}" style="min-height:44px;padding:0 12px">${l}</button>`).join('')}</span></div>
+<div class="crow" style="flex-wrap:wrap"><span><b>Seringa de insulina</b><span class="sub">U-100</span></span><span class="chips" style="gap:6px">${[[30,'30 UI'],[50,'50 UI'],[100,'100 UI']].map(([c,l])=>`<button class="chip ${c===calc.cap?(showSwapMcg?'on-out':'on'):''}" data-c="${c}" data-testid="calc-cap-${c}" aria-pressed="${c===calc.cap}" style="min-height:44px;padding:0 12px">${l}</button>`).join('')}</span></div>
 <button class="btn ${showSwapMcg?'b3':'b1'}" id="ccalc" data-testid="btn-calcular" style="flex:none;margin-top:12px">${ic('calc',18)}Calcular</button>
 <button class="link" id="cmode" data-testid="btn-calc-modo" style="align-self:center;margin-top:6px">${rec?'Já sei a concentração (mg/mL)':'Tenho o pó e o diluente'}</button></section>
-<section class="hero" id="cres" aria-live="polite">${!ok?CRES_EMPTY:over?`<div class="lbl">Não cabe nesta seringa</div><p style="margin:0">${showSwapMcg?`A dose digitada (${calcFmt(calc.dose)} mg) é maior que o frasco inteiro (${calcFmt(calc.vmg)} mg). Se ela está em mcg, troque direto abaixo sem multiplicar o número.`:`A conta dá ${br(u,1)} UI e esta seringa vai até ${calc.cap}. ${calc.cap<100?'Escolha uma seringa maior acima ou confira os valores.':'Confira os valores digitados.'}`}</p>${showSwapMcg?`<button type="button" class="btn bl" id="cswapMcg" style="flex:none;margin-top:8px;min-height:42px;font-size:14px">Trocar para ${calcFmt(calc.dose)} mcg (manter o número)</button>`:''}`:`<div class="lbl">Resultado na seringa U-100</div>
-<div class="between" style="align-items:flex-end"><div class="apd">${br(u,1)} UI</div><span style="color:var(--hero-mut)">= ${mlTxt} mL</span></div>
-<div class="syr" role="img" aria-label="Seringa de ${calc.cap} unidades preenchida até ${br(u,1)}"><span style="width:10px;height:14px;background:#DCE7D8;border-radius:2px"></span><div class="body"><div class="fill" style="width:${u/calc.cap*100}%"></div><div class="ticks">${ticks}</div></div><span style="width:26px;height:22px;background:#DCE7D8;border-radius:3px"></span></div>
+<section class="hero" id="cres" aria-live="polite">${!ok?CRES_EMPTY:over?`<div class="lbl">Não cabe nesta seringa</div><p style="margin:0">${showSwapMcg?`A dose digitada (${calcFmt(calc.dose)} mg) é maior que o frasco inteiro (${calcFmt(calc.vmg)} mg). Se ela está em mcg, troque direto abaixo sem multiplicar o número.`:`A conta dá ${brMil(u,1)} UI e esta seringa vai até ${calc.cap}. ${calc.cap<100?'Escolha uma seringa maior acima ou confira os valores.':'Confira os valores digitados.'}`}</p>${showSwapMcg?`<button type="button" class="btn bl" id="cswapMcg" style="flex:none;margin-top:8px;min-height:42px;font-size:14px">Trocar para ${calcFmt(calc.dose)} mcg</button>`:''}`:`<div class="lbl">Resultado na seringa U-100</div>
+<div class="between" style="align-items:flex-end"><div class="apd">${brMil(u,1)} UI</div><span style="color:var(--hero-mut)">= ${mlTxt} mL</span></div>
+<div class="syr" role="img" aria-label="Seringa de ${calc.cap} unidades preenchida até ${brMil(u,1)}"><span style="width:10px;height:14px;background:#DCE7D8;border-radius:2px"></span><div class="body"><div class="fill" style="width:${u/calc.cap*100}%"></div><div class="ticks">${ticks}</div></div><span style="width:26px;height:22px;background:#DCE7D8;border-radius:3px"></span></div>
 <div class="between" style="font-size:12px;color:var(--hero-mut);padding:0 30px 0 10px"><span>0</span><span>${calc.cap/2}</span><span>${calc.cap}</span></div>
-${tooLow?`<div class="warn" role="status" style="font-size:13px;line-height:1.45;margin-top:4px">O volume calculado (${mlTxt} mL) é baixo demais para medir com precisão na seringa de ${calc.cap} UI escolhida. Confira os valores e a unidade (${calc.unit==='mcg'?'mcg ou mg':'mg ou mcg'}) informados.</div>`:''}${per!=null?`<div style="font-size:14px;color:var(--hero-mut)">O frasco rende cerca de <b style="color:#fff">${per} dose${per===1?'':'s'}</b> dessa quantidade.</div>`:''}${!tooLow&&u<1&&calc.unit==='mcg'?'<div style="font-size:14px;color:var(--hero-mut)">Resultado muito pequeno. A dose está em mg? Toque em mg acima.</div>':''}`}</section>
+${tooLow?`<div class="warn" role="status" style="font-size:13px;line-height:1.45;margin-top:4px">O volume calculado (${mlTxt} mL) é baixo demais para medir com precisão na seringa de ${calc.cap} UI escolhida. Confira os valores e a unidade (${calc.unit==='mcg'?'mcg ou mg':'mg ou mcg'}) informados.</div>`:''}${per!=null?`<div style="font-size:14px;color:var(--hero-mut)">O frasco rende cerca de <b style="color:#fff">${per.toLocaleString('pt-BR')} dose${per===1?'':'s'}</b> dessa quantidade.</div>`:''}${!tooLow&&u<1&&calc.unit==='mcg'?'<div style="font-size:14px;color:var(--hero-mut)">Resultado muito pequeno. A dose está em mg? Toque em mg acima.</div>':''}`}</section>
 ${ok?`<section class="card" id="chow"><h2 style="font-size:17px">Como chegamos nesse número</h2>
-${[...(rec?[`${calcFmt(calc.vmg)} mg ÷ ${calcFmt(calc.vml)} mL = <b>${br(conc,2)} mg/mL</b>`]:[]),...(calc.unit==='mcg'?[`${calcFmt(calc.dose)} mcg = <b>${dmTxt} mg</b>`]:[]),`${dmTxt} mg ÷ ${br(conc,2)} mg/mL = <b>${mlTxt} mL</b>`,`Na seringa U‑100, 1 mL = 100 unidades: <b>${br(u,1)} unidades</b>`].map((s,idx)=>`<div class="row" style="align-items:flex-start"><span class="num">${idx+1}</span><span>${s}</span></div>`).join('')}</section>`:''}
+${[...(rec?[`${calcFmt(calc.vmg)} mg ÷ ${calcFmt(calc.vml)} mL = <b>${br(conc,2)} mg/mL</b>`]:[]),...(calc.unit==='mcg'?[`${calcFmt(calc.dose)} mcg = <b>${dmTxt} mg</b>`]:[]),`${dmTxt} mg ÷ ${br(conc,2)} mg/mL = <b>${mlTxt} mL</b>`,`Na seringa U‑100, 1 mL = 100 unidades: <b>${brMil(u,1)} unidades</b>`].map((s,idx)=>`<div class="row" style="align-items:flex-start"><span class="num">${idx+1}</span><span>${s}</span></div>`).join('')}</section>`:''}
 ${diff?`<p class="sub" style="margin:0;text-align:center">Diferente da dose anotada no seu protocolo (${br(S.rx.dose)} mg).</p>`:''}
 <a href="#art-reconstituicao" class="link" style="text-align:center;text-decoration:none">Passo a passo da reconstituição segura</a>
 ${inj?'<button class="btn b3" id="creg" style="flex:none">Registrar aplicação</button>':''}
 <p class="demo">Registro pessoal. O Vyta organiza sua rotina e não prescreve doses.</p>`;
 };
 M.calculadora=()=>{
-  const stale=()=>{if(!calc.done)return;calc.done=false;const r=document.getElementById('cres');if(r)r.innerHTML=CRES_EMPTY;const h=document.getElementById('chow');if(h)h.remove();const cb=document.getElementById('ccalc');if(cb){cb.classList.remove('b3');cb.classList.add('b1')}};
+  const stale=()=>{if(!calc.done)return;calc.done=false;const r=document.getElementById('cres');if(r)r.innerHTML=CRES_EMPTY;const h=document.getElementById('chow');if(h)h.remove();const cb=document.getElementById('ccalc');if(cb){cb.classList.remove('b3');cb.classList.add('b1')}V.querySelectorAll('[data-c].on-out').forEach(b=>{b.classList.remove('on-out');b.classList.add('on')})};
   const syncCalc=()=>{[['vmg','vmg'],['vml','vml'],['cconc','conc'],['dd','dose']].forEach(([id,k])=>{const e=document.getElementById(id);if(e){const clean=calcSanitize(e.value);if(clean!==e.value)e.value=clean;if(!calc.raw)calc.raw={};calc.raw[k]=clean;calc[k]=calcNum(clean)}})};
   [['vmg','vmg'],['vml','vml'],['cconc','conc'],['dd','dose']].forEach(([id,k])=>{const e=document.getElementById(id);if(e)e.addEventListener('input',()=>{const clean=calcSanitize(e.value);if(clean!==e.value){const pos=e.selectionStart,diffL=e.value.length-clean.length;e.value=clean;if(pos!=null)try{e.setSelectionRange(Math.max(0,pos-diffL),Math.max(0,pos-diffL))}catch{}}if(!calc.raw)calc.raw={};calc.raw[k]=clean;calc[k]=calcNum(clean);if(k==='dose'){calc.convMsg='';const cv=document.getElementById('cconv');if(cv)cv.remove()}stale()})});
   V.querySelectorAll('[data-unit]').forEach(b=>b.addEventListener('click',()=>{syncCalc();const u=b.dataset.unit;if(u!==calc.unit){const prevD=calc.dose,prevU=calc.unit;const overVial=calc.done&&calc.mode==='rec'&&prevU==='mg'&&u==='mcg'&&calc.vmg>0&&prevD>calc.vmg;if(overVial){calc.unit='mcg';calc.raw.dose=calcFmt(prevD);calc.convMsg=`Unidade trocada para mcg mantendo o número ${calcFmt(prevD)}.`;calc.done=true}else{calc.dose=u==='mcg'?Math.round(calc.dose*1e6)/1000:calc.dose/1000;calc.unit=u;if(!calc.raw)calc.raw={};calc.raw.dose=calc.dose>0?calcFmt(calc.dose):'';calc.convMsg=prevD>0?`Valor convertido de ${calcFmt(prevD)} ${prevU} para ${calcFmt(calc.dose)} ${u}. Se queria manter o número e trocar só a unidade, ajuste acima.`:'';calc.done=false}}route()}));
@@ -8606,7 +8659,7 @@ ${ACC&&!DEMO?'':`<button class="setr" id="rzRow"><span class="tic" style="color:
 ${DEMO?'':`<button class="setr" id="demoP"><span class="tic">${ic('play',18)}</span><span class="setr-t"><b>Ver o app com dados de exemplo</b><span class="sub">Não mexe nos seus registros</span></span>${ic('chev',16)}</button>`}
 <button class="setr" id="replan"><span class="tic">${ic('list',18)}</span><span class="setr-t"><b>Refazer o cadastro inicial</b><span class="sub">Atualiza objetivos e preferências; seu histórico não é apagado</span></span>${ic('chev',16)}</button>
 </section>
-<p class="demo">O Vyta apoia o acompanhamento e não substitui a orientação de profissionais de saúde.<br><span style="opacity:.72;font-size:12px">Versão vyta-v43</span></p>`;
+<p class="demo">O Vyta apoia o acompanhamento e não substitui a orientação de profissionais de saúde.<br><span style="opacity:.72;font-size:12px">Versão vyta-v44</span></p>`;
 };
 /* Perfil enxuto (21/12, refino): notificações e privacidade abrem em janelas, no estilo de Ajustes do iPhone. */
 function notifSheet(){
