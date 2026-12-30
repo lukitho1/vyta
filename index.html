@@ -1453,7 +1453,7 @@ const LEGACY='vyta.v1';
 let ACC=(()=>{try{const a=JSON.parse(localStorage.getItem('vyta.acc'));return a&&a.id?a:null}catch(e){return null}})();
 let KEY=DEMO?'vyta.exemplo':ACC?'vyta_state_'+ACC.id:'',SYNC_K=ACC?'vyta_sync_'+ACC.id:'';
 const STORE=DEMO?sessionStorage:localStorage;
-let SYNC_META=null,LAST_JS='',APP_ON=0,STATE_RECOVERED=false;const SYNC={t:0,mt:0,busy:0,again:0,err:'',late:0,miss:0,fail:0,mFail:0,hid:0};
+let SYNC_META=null,LAST_JS='',APP_ON=0,STATE_RECOVERED=false,RECOV_NOTICE=0,AUTH_GEN=0;const SYNC={t:0,mt:0,busy:0,again:0,err:'',late:0,miss:0,fail:0,mFail:0,hid:0};
 const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const parse=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
@@ -1578,7 +1578,7 @@ const ic=(n,s=22)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="${
 
 function fresh(){return {v:2,sdMig:1,soundOff:false,stage:'welcome',step:0,name:'',
   ob:{goals:[],devs:[],sups:[],phase:'',med:'',form:'',conc:'',dose:null,day:null,hour:20,diff:'',sex:'',birth:'',hcm:null,kg:null,start:'',startKg:null,goal:null,pace:0.5,act:'',why:[],notif:false,units:'m',main:'',sleepIssue:[],bed:23,wake:7,enerWhen:'',enerCause:[],ativDays:3,ativKind:[],marks:[],habits:[]},
-  plan:null,sub:null,rx:null,apps:[],weights:[],water:{},meals:{},workouts:{},symptoms:[],lessons:{},measures:[],photos:[],plateau:{},consent:{terms:false,health:false,news:false,date:''},sups:[],supLog:{},habits:[],habLog:{},habHist:{},siteNames:{},deletedExams:{},syncLog:{hab:{},sup:{},water:{}},reports:[],ch:[],follow:[],saved:[],liked:[],hidden:[],blocked:[],myPosts:[],role:'user',verif:null,ref:null,bio:{sono:{},fc:{},passos:{},hrv:{}},chat:[],log:[],questions:[],aiContext:{text:'',updatedAt:''},day1:null,meu:{titulo:'',objetivo:'',desde:''},exams:[],pros:[],theme:'auto'}}
+  plan:null,sub:null,rx:null,apps:[],weights:[],water:{},meals:{},workouts:{},symptoms:[],lessons:{},measures:[],photos:[],plateau:{},consent:{terms:false,health:false,news:false,date:''},sups:[],supLog:{},habits:[],habLog:{},habHist:{},siteNames:{},deletedExams:{},syncLog:{hab:{},sup:{},water:{},dayReset:{}},reports:[],ch:[],follow:[],saved:[],liked:[],hidden:[],blocked:[],myPosts:[],role:'user',verif:null,ref:null,bio:{sono:{},fc:{},passos:{},hrv:{}},chat:[],log:[],questions:[],aiContext:{text:'',updatedAt:''},day1:null,meu:{titulo:'',objetivo:'',desde:''},exams:[],pros:[],theme:'auto'}}
 let S=null;
 {
   let raw='';
@@ -1619,7 +1619,7 @@ S.measures=S.measures||[];S.photos=S.photos||[];S.plateau=S.plateau||{};
 /* Histórico da Vyta AI: tudo o que a pessoa conta fica guardado para o resumo da consulta (não é apagado com "Limpar conversa"). */
 S.log=S.log||[];S.questions=S.questions||[];S.aiContext=S.aiContext&&typeof S.aiContext==='object'?{text:String(S.aiContext.text||''),updatedAt:String(S.aiContext.updatedAt||'')}:{text:'',updatedAt:''};
 S.day1=S.day1&&typeof S.day1==='object'&&S.day1.d?{d:String(S.day1.d),choice:String(S.day1.choice||'')}:null;
-S.meu=S.meu||{titulo:'',objetivo:'',desde:''};S.exams=S.exams||[];S.habits=S.habits||[];S.habLog=S.habLog||{};S.habHist=S.habHist||{};S.siteNames=S.siteNames||{};S.deletedExams=S.deletedExams&&typeof S.deletedExams==='object'?S.deletedExams:{};S.syncLog=S.syncLog&&typeof S.syncLog==='object'?{hab:S.syncLog.hab&&typeof S.syncLog.hab==='object'?S.syncLog.hab:{},sup:S.syncLog.sup&&typeof S.syncLog.sup==='object'?S.syncLog.sup:{},water:S.syncLog.water&&typeof S.syncLog.water==='object'?S.syncLog.water:{}}:{hab:{},sup:{},water:{}};S.removedSups=S.removedSups||[];S.removedHabs=S.removedHabs||[];S.reports=S.reports||[];S.ch=S.ch||[];S.follow=S.follow||[];S.saved=S.saved||[];S.liked=S.liked||[];S.hidden=S.hidden||[];S.blocked=S.blocked||[];S.myPosts=S.myPosts||[];S.role=S.role||'user';S.clubs=S.clubs||[];S.myClub=S.myClub||{on:0,price:5.9,sim:100};S.inv=S.inv||{friends:[],founder:true};S.inv.friends=S.inv.friends||[];S.duo=S.duo||{};S.dayLog=S.dayLog||{};S.track=S.track||'itens';
+S.meu=S.meu||{titulo:'',objetivo:'',desde:''};S.exams=S.exams||[];S.habits=S.habits||[];S.habLog=S.habLog||{};S.habHist=S.habHist||{};S.siteNames=S.siteNames||{};S.deletedExams=S.deletedExams&&typeof S.deletedExams==='object'?S.deletedExams:{};S.syncLog=S.syncLog&&typeof S.syncLog==='object'?{hab:S.syncLog.hab&&typeof S.syncLog.hab==='object'?S.syncLog.hab:{},sup:S.syncLog.sup&&typeof S.syncLog.sup==='object'?S.syncLog.sup:{},water:S.syncLog.water&&typeof S.syncLog.water==='object'?S.syncLog.water:{},dayReset:S.syncLog.dayReset&&typeof S.syncLog.dayReset==='object'?S.syncLog.dayReset:{}}:{hab:{},sup:{},water:{},dayReset:{}};S.removedSups=S.removedSups||[];S.removedHabs=S.removedHabs||[];S.reports=S.reports||[];S.ch=S.ch||[];S.follow=S.follow||[];S.saved=S.saved||[];S.liked=S.liked||[];S.hidden=S.hidden||[];S.blocked=S.blocked||[];S.myPosts=S.myPosts||[];S.role=S.role||'user';S.clubs=S.clubs||[];S.myClub=S.myClub||{on:0,price:5.9,sim:100};S.inv=S.inv||{friends:[],founder:true};S.inv.friends=S.inv.friends||[];S.duo=S.duo||{};S.dayLog=S.dayLog||{};S.track=S.track||'itens';
 S.siteLog=S.siteLog||{};S.checkin=S.checkin||{};S.tone=S.tone==='leve'?'leve':'firme';S.com=S.com||{likes:[],votes:{},mine:[],dec:{},reps:[],blk:[],hid:[],removed:[]};(S.com.mine||[]).forEach(m=>{if(m.st==='analise')m.st='ok'});S.snooze=Object.fromEntries(Object.entries(S.snooze||{}).filter(([k,v])=>v&&v.d>=ymd(new Date())));
 (S.habits||[]).forEach(h=>{if(!h)return;const hr=+String(h.time||'08:00').slice(0,2);if(h.hid==='e_sol'&&hr>=12&&h.name==='Banho de sol pela manhã')h.name='Banho de sol ao acordar';if(h.hid==='s_sol'&&hr>=12&&h.name==='Luz do sol pela manhã')h.name='Luz do sol ao acordar'});
 }
@@ -1775,7 +1775,7 @@ function idbDeleteUnused(vals){
     });
   });
 }
-function ensureSyncLog(st){st=st||S;if(!st.syncLog||typeof st.syncLog!=='object')st.syncLog={hab:{},sup:{},water:{}};if(!st.syncLog.hab||typeof st.syncLog.hab!=='object')st.syncLog.hab={};if(!st.syncLog.sup||typeof st.syncLog.sup!=='object')st.syncLog.sup={};if(!st.syncLog.water||typeof st.syncLog.water!=='object')st.syncLog.water={};if(!st.deletedExams||typeof st.deletedExams!=='object')st.deletedExams={};return st.syncLog}
+function ensureSyncLog(st){st=st||S;if(!st.syncLog||typeof st.syncLog!=='object')st.syncLog={hab:{},sup:{},water:{},dayReset:{}};if(!st.syncLog.hab||typeof st.syncLog.hab!=='object')st.syncLog.hab={};if(!st.syncLog.sup||typeof st.syncLog.sup!=='object')st.syncLog.sup={};if(!st.syncLog.water||typeof st.syncLog.water!=='object')st.syncLog.water={};if(!st.syncLog.dayReset||typeof st.syncLog.dayReset!=='object')st.syncLog.dayReset={};if(!st.deletedExams||typeof st.deletedExams!=='object')st.deletedExams={};return st.syncLog}
 function markHabTs(dk,id,on,ts){if(!dk||!id)return;const sl=ensureSyncLog(S);sl.hab[dk]=sl.hab[dk]||{};sl.hab[dk][id]={v:on?1:0,t:ts||Date.now()}}
 function markSupTs(dk,id,on,ts){if(!dk||!id)return;const sl=ensureSyncLog(S);sl.sup[dk]=sl.sup[dk]||{};sl.sup[dk][id]={v:on?1:0,t:ts||Date.now()}}
 function setWater(dk,val,ts){if(!dk)return;const v=Math.max(0,Number(val)||0);S.water=S.water||{};S.water[dk]=v;const sl=ensureSyncLog(S);sl.water[dk]={v,t:ts||Date.now()}}
@@ -1938,17 +1938,20 @@ const save=()=>{
       idbQuotaWarn('Armazenamento local indisponível: não foi possível salvar a foto neste aparelho.');
       return false;
     }
+    const gen=AUTH_GEN,key0=KEY;
     dehydrateMedia(S).then(asyncJs=>{
-      if(!KEY||asyncJs===LAST_JS)return;
+      if(gen!==AUTH_GEN||!KEY||KEY!==key0||asyncJs===LAST_JS)return;
       try{
         if(mergeWithDiskBeforeSave()){
           const reJs=dehydrateMediaSync(S);
           if(reJs!==null)asyncJs=reJs;
         }
+        if(gen!==AUTH_GEN||!KEY||KEY!==key0)return;
         STORE.setItem(KEY,asyncJs);LAST_JS=asyncJs;syncMark();
       }
-      catch(err){syncMark();idbQuotaWarn()}
+      catch(err){if(gen===AUTH_GEN&&KEY&&KEY===key0){syncMark();idbQuotaWarn()}}
     }).catch(err=>{
+      if(gen!==AUTH_GEN||!KEY||KEY!==key0)return;
       if(err&&err.code==='IDB_UNAVAILABLE')idbQuotaWarn('Armazenamento local indisponível: não foi possível salvar a foto neste aparelho.');
       else idbQuotaWarn('Não foi possível salvar a foto no armazenamento local deste aparelho.');
     });
@@ -1960,6 +1963,7 @@ const save=()=>{
 };
 async function saveAsync(){
   if(!KEY)return false;
+  const gen=AUTH_GEN,key0=KEY;
   mergeWithDiskBeforeSave();
   try{sanitizeState(S)}catch(e){}
   try{
@@ -1975,11 +1979,13 @@ async function saveAsync(){
         return false;
       }
       js=await dehydrateMedia(S);
+      if(gen!==AUTH_GEN||!KEY||KEY!==key0)return false;
       if(mergeWithDiskBeforeSave()){
         const reJs=dehydrateMediaSync(S);
         if(reJs!==null)js=reJs;
       }
     }
+    if(gen!==AUTH_GEN||!KEY||KEY!==key0)return false;
     if(js===LAST_JS)return true;
     STORE.setItem(KEY,js);LAST_JS=js;syncMark();return true;
   }catch(e){
@@ -2998,7 +3004,15 @@ function resetRoutine(){const dk=tday(),o=O();
   (S.sups||[]).forEach(x=>{if(x&&x.id&&x.name)S.siteNames[x.id]=x.name});
   Object.values(S.siteLog||{}).forEach(dayMap=>Object.keys(dayMap||{}).forEach(mid=>{const it=supOf(mid);if(it&&it.name){S.siteNames[mid]=it.name;S.siteNames[String(mid).split('@')[0]]=it.name}}));
   (S.habits||[]).forEach(h=>{if(!h||!h.hid)return;const prev=S.habHist[h.hid],sc=h.since||h.start_date||dk;S.habHist[h.hid]={id:(prev&&prev.id)||h.id,since:prev&&prev.since&&prev.since<sc?prev.since:sc}});
-  const rev=Date.now();S.sups=[];S.habits=[];S.rx=null;S.pendRot=null;S.snooze={};S.notified=null;S.removedSups=[];S.removedHabs=[];S.routineRev=rev;S.habitsRev=rev;S.rxRev=rev;
+  const rev=Date.now();
+  const sl=ensureSyncLog(S);
+  const habIds=new Set([...(Array.isArray(S.habLog&&S.habLog[dk])?S.habLog[dk]:[]),...Object.keys((sl.hab&&sl.hab[dk])||{}),...(S.habits||[]).map(h=>h&&h.id).filter(Boolean)]);
+  habIds.forEach(id=>markHabTs(dk,id,false,rev));
+  const supIds=new Set([...(Array.isArray(S.supLog&&S.supLog[dk])?S.supLog[dk]:[]),...Object.keys((sl.sup&&sl.sup[dk])||{})]);
+  (S.sups||[]).forEach(x=>{if(!x||!x.id)return;supIds.add(x.id);if(Array.isArray(x.times))x.times.forEach(t=>supIds.add(x.id+'@'+t))});
+  supIds.forEach(id=>markSupTs(dk,id,false,rev));
+  sl.dayReset[dk]=rev;
+  S.sups=[];S.habits=[];S.rx=null;S.pendRot=null;S.snooze={};S.notified=null;S.removedSups=[];S.removedHabs=[];S.routineRev=rev;S.habitsRev=rev;S.rxRev=rev;
   [S.supLog,S.habLog,S.dayLog,S.siteLog,S.checkin].forEach(L=>{if(L&&typeof L==='object')delete L[dk]});
   Object.assign(o,{main:'',goals:[],obj:'',objs:[],objMore:0,uses:[],imp:0,impPep:0,impRx:0,usoLater:0,supQ:[],supX:[],supNone:false,dif:'',habOff:[],kgT:0,goalT:0,goalX:null,pepQ:'',pepAll:0,refOpen:0,sups:[],supT:{},supAt:{},peps:[],pepOther:'',pepCfg:{},habSel:null,habG:'',habAll:0,marks:[],med:'',phase:'',form:'',conc:'',dose:null,day:null,freq:'',days:[]});
   S.meu=Object.assign(S.meu||{},{titulo:'',objetivo:'',desde:''});save()}
@@ -6770,7 +6784,7 @@ const IMP_DW=/(aplicar|aplique|aplica|dose|doses|usar|use|tomar|tome|injetar|inj
 const IMP_DA=/^\s*(por dia|ao dia|\/\s*dia|por semana|na semana|\/\s*sem|semanal|semanais|diari|por aplicac|em cada aplicac|cada aplicac|por noite|a noite|ao deitar|antes de dormir|\d\s*x\b|\d\s*vezes|uma vez|duas vezes|tres vezes)/;
 const IMP_VIAL_LINE=/\b(frasco|vial|ampola|caneta|diluente|agua bac|ml)\b/;
 const IMP_POS_REM=/^\s*(?:[-•*\u2013]\s*|\d+[.)\-]\s*)*(?:(?:atencao|aviso|obs|observacao|importante|cuidado|alerta|maxima\s+atencao)\s*:\s*)?(?:nao\s+(?:esquecer|esqueca|deixar\s+de|deixe\s+de|pular|pule|faltar|falte|perder|perca))\b/;
-const IMP_NEG_PHRASE=/(?:^|[\s,;:(\-\u2013/])(?:(?:nao|nunca|jamais)\s+(?:(?:deve|deva|deveria|pode|possa|precisa|tente|tentar|volte\s+a|voltar\s+a|e\s+(?:para|pra)|vai|va|convem)\s+)?(?:tomar|tome|usar|use|aplicar|aplique|injetar|injete|utilizar|consumir|ingerir|misturar|combinar|fazer\s+uso|reutilizar|administrar|ultrapassar|ultrapasse|exceder|exceda|passar\s+de|passe\s+de|repetir|repita|dobrar|dobre)\b|(?:nao|nunca|jamais)\s+mais\s+(?:que|de)\b|evit(?:ar|e)\b|proibid[oa]s?\b|contraindicad[oa]s?\b|contra[- ]?indicac\w*\b|sem\s+usar\b|(?:ate\s+)?no\s+maxim[oa]\b|(?:dose|limite|quantidade|total|consumo)\s+maxim[oa]\b|limite\s+(?:maxim[oa]\s*)?(?:de|:)\b|maxim[oa](?:\s*:\s*\d|\s+(?:de\b|\d))|ate\s+\d+(?:[.,]\d+)?\s*(?:mg|mcg|ug|g|ui|iu|ml|unidades?|unid|u|caps|capsulas?|comprimidos?|cps|gotas?|scoops?|medidas?|doses?)\b)/;
+const IMP_NEG_PHRASE=/(?:^|[\s,;:(\-\u2013/])(?:(?:nao|nunca|jamais)\s+(?:(?:deve|deva|deveria|pode|possa|precisa|tente|tentar|volte\s+a|voltar\s+a|e\s+(?:para|pra)|vai|va|convem)\s+)?(?:ser\s+)?(?:tomar|tome|tomad[oa]s?|usar|use|usad[oa]s?|aplicar|aplique|aplicad[oa]s?|injetar|injete|injetad[oa]s?|utilizar|utilizad[oa]s?|consumir|consumid[oa]s?|ingerir|ingerid[oa]s?|misturar|misturad[oa]s?|combinar|combinad[oa]s?|fazer\s+uso|reutilizar|reutilizad[oa]s?|administrar|administrad[oa]s?|ultrapassar|ultrapasse|ultrapassad[oa]s?|exceder|exceda|excedid[oa]s?|passar\s+de|passe\s+de|repetir|repita|repetid[oa]s?|dobrar|dobre|dobrad[oa]s?)\b|(?:nunca|jamais)\s*:?\s*\d+(?:[.,]\d+)?\s*(?:mg|mcg|ug|g|ui|iu|ml|unidades?|unid|u|caps|capsulas?|comprimidos?|cps|gotas?|scoops?|medidas?|doses?)\b|(?:nao|nunca|jamais)\s+mais\s+(?:que|de)\b|evit(?:ar|e)\b|proibid[oa]s?\b|contraindicad[oa]s?\b|contra[- ]?indicac\w*\b|sem\s+usar\b|(?:ate\s+)?no\s+maxim[oa]\b|(?:dose|limite|quantidade|total|consumo)\s+maxim[oa]\b|limite(?:\s+(?:maxim[oa]|diari[oa]|semanal|mensal|por\s+dia|ao\s+dia|por\s+semana|na\s+semana))?(?:\s*:\s*\d|\s+(?:de\b|\d))|maxim[oa](?:\s+(?:diari[oa]|semanal|mensal|por\s+dia|ao\s+dia|por\s+semana|na\s+semana|por\s+aplicac\w*|permitid[oa]|recomendad[oa]|aceitavel))?(?:\s*:\s*\d|\s+(?:de\b|\d))|ate\s+\d+(?:[.,]\d+)?\s*(?:mg|mcg|ug|g|ui|iu|ml|unidades?|unid|u|caps|capsulas?|comprimidos?|cps|gotas?|scoops?|medidas?|doses?)\b)/;
 const IMP_NEG_FLAG='Uma orientação de proibição ou limite foi ignorada na leitura automática: confira a dose no protocolo original';
 const IMP_OTHER_SUB=/\b(outr[ao]s?\s+substancias?|outro\s+medicamento|outro\s+item|outro\s+suplemento)\b/;
 const IMP_STRAY_DAY=/^(dom(ingo)?|seg(unda)?|ter(ca)?|qua(rta)?|qui(nta)?|sex(ta)?|sab(ado)?)(\s*-?\s*feira)?\.?$/;
@@ -9097,7 +9111,7 @@ ${ACC&&!DEMO?'':`<button class="setr" id="rzRow"><span class="tic" style="color:
 ${DEMO?'':`<button class="setr" id="demoP"><span class="tic">${ic('play',18)}</span><span class="setr-t"><b>Ver o app com dados de exemplo</b><span class="sub">Não mexe nos seus registros</span></span>${ic('chev',16)}</button>`}
 <button class="setr" id="replan"><span class="tic">${ic('list',18)}</span><span class="setr-t"><b>Refazer o cadastro inicial</b><span class="sub">Atualiza objetivos e preferências; seu histórico não é apagado</span></span>${ic('chev',16)}</button>
 </section>
-<p class="demo">O Vyta apoia o acompanhamento e não substitui a orientação de profissionais de saúde.<br><span style="opacity:.72;font-size:12px">Versão vyta-v50</span></p>`;
+<p class="demo">O Vyta apoia o acompanhamento e não substitui a orientação de profissionais de saúde.<br><span style="opacity:.72;font-size:12px">Versão vyta-v51</span></p>`;
 };
 /* Perfil enxuto (21/12, refino): notificações e privacidade abrem em janelas, no estilo de Ajustes do iPhone. */
 function notifSheet(){
@@ -9710,36 +9724,71 @@ function calFile(){
   const tz=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||'America/Sao_Paulo'}catch(e){return 'America/Sao_Paulo'}})();
   const tzOff=m=>{const sg=m<=0?'+':'-',a=Math.abs(m);return sg+pad(Math.floor(a/60))+pad(a%60)};
   const buildVtz=()=>{
-    const yr=z.getFullYear(),oJan=new Date(yr,0,1).getTimezoneOffset(),oJul=new Date(yr,6,1).getTimezoneOffset();
-    if(oJan===oJul){
-      const oStr=tzOff(oJan);
+    const yr=z.getFullYear();
+    const scanYear=y=>{
+      const list=[],offs=[];
+      let prevO=new Date(y,0,1,0,0,0).getTimezoneOffset();
+      offs.push(prevO);
+      for(let day=1;day<=367;day++){
+        const d0=new Date(y,0,day,0,0,0),past=d0.getFullYear()>y;
+        const curO=d0.getTimezoneOffset();
+        if(curO!==prevO){
+          let lo=new Date(y,0,day-1,0,0,0).getTime(),hi=d0.getTime();
+          while(hi-lo>60000){const mid=Math.floor((lo+hi)/2);if(new Date(mid).getTimezoneOffset()===prevO)lo=mid;else hi=mid}
+          const loc=new Date(hi-prevO*60000);
+          if(loc.getUTCFullYear()===y){
+            offs.push(curO);
+            const mo=loc.getUTCMonth()+1,dt=loc.getUTCDate(),wd=WD[loc.getUTCDay()];
+            const daysInMo=new Date(Date.UTC(y,mo,0)).getUTCDate();
+            const nth=dt+7>daysInMo?-1:Math.ceil(dt/7);
+            const dtStr=y+pad(mo)+pad(dt)+'T'+pad(loc.getUTCHours())+pad(loc.getUTCMinutes())+'00';
+            list.push({prevO,curO,from:tzOff(prevO),to:tzOff(curO),dt:dtStr,mo,nth,wd,rrule:'FREQ=YEARLY;BYMONTH='+mo+';BYDAY='+nth+wd});
+          }
+          prevO=curO;
+        }
+        if(past)break;
+      }
+      return {list,offs};
+    };
+    const y0=scanYear(yr);
+    if(!y0.list.length){
+      const oStr=tzOff(y0.offs[0]);
       return {useTz:true,lines:['BEGIN:VTIMEZONE','TZID:'+tz,'BEGIN:STANDARD','DTSTART:19700101T000000','TZOFFSETFROM:'+oStr,'TZOFFSETTO:'+oStr,'END:STANDARD','END:VTIMEZONE']};
     }
-    const stdOff=Math.max(oJan,oJul),dstOff=Math.min(oJan,oJul);
-    const trans=[];let prevO=new Date(yr,0,1,0,0,0).getTimezoneOffset();
-    for(let day=1;day<=366;day++){
-      const d0=new Date(yr,0,day,0,0,0);if(d0.getFullYear()>yr)break;
-      const curO=d0.getTimezoneOffset();
-      if(curO!==prevO){
-        let lo=new Date(yr,0,day-1,0,0,0).getTime(),hi=d0.getTime();
-        while(hi-lo>60000){const mid=Math.floor((lo+hi)/2);if(new Date(mid).getTimezoneOffset()===prevO)lo=mid;else hi=mid}
-        const loc=new Date(hi-prevO*60000);
-        const mo=loc.getUTCMonth()+1,dt=loc.getUTCDate(),wd=WD[loc.getUTCDay()];
-        const daysInMo=new Date(Date.UTC(yr,mo,0)).getUTCDate();
-        const nth=dt+7>daysInMo?-1:Math.ceil(dt/7);
-        const dtStr=yr+pad(mo)+pad(dt)+'T'+pad(loc.getUTCHours())+pad(loc.getUTCMinutes())+'00';
-        trans.push({kind:curO===dstOff?'DAYLIGHT':'STANDARD',from:tzOff(prevO),to:tzOff(curO),dt:dtStr,rrule:'FREQ=YEARLY;BYMONTH='+mo+';BYDAY='+nth+wd});
-        prevO=curO;
-      }
-    }
-    const tStd=trans.find(x=>x.kind==='STANDARD'),tDst=trans.find(x=>x.kind==='DAYLIGHT');
-    if(tStd&&tDst){
+    const y1=scanYear(yr+1);
+    const dstOff=Math.min(...y0.offs,...y1.offs);
+    const tag=tr=>Object.assign({},tr,{kind:tr.curO===dstOff?'DAYLIGHT':'STANDARD'});
+    const t0=y0.list.map(tag),t1=y1.list.map(tag);
+    const t0Std=t0.find(x=>x.kind==='STANDARD'),t0Dst=t0.find(x=>x.kind==='DAYLIGHT');
+    const t1Std=t1.find(x=>x.kind==='STANDARD'),t1Dst=t1.find(x=>x.kind==='DAYLIGHT');
+    const sameAnnual=t0.length===2&&t1.length===2&&t0Std&&t0Dst&&t1Std&&t1Dst
+      &&t0Std.mo===t1Std.mo&&t0Std.nth===t1Std.nth&&t0Std.wd===t1Std.wd
+      &&t0Dst.mo===t1Dst.mo&&t0Dst.nth===t1Dst.nth&&t0Dst.wd===t1Dst.wd;
+    if(sameAnnual){
       return {useTz:true,lines:[
         'BEGIN:VTIMEZONE','TZID:'+tz,
-        'BEGIN:DAYLIGHT','DTSTART:'+tDst.dt,'TZOFFSETFROM:'+tDst.from,'TZOFFSETTO:'+tDst.to,'RRULE:'+tDst.rrule,'END:DAYLIGHT',
-        'BEGIN:STANDARD','DTSTART:'+tStd.dt,'TZOFFSETFROM:'+tStd.from,'TZOFFSETTO:'+tStd.to,'RRULE:'+tStd.rrule,'END:STANDARD',
+        'BEGIN:DAYLIGHT','DTSTART:'+t0Dst.dt,'TZOFFSETFROM:'+t0Dst.from,'TZOFFSETTO:'+t0Dst.to,'RRULE:'+t0Dst.rrule,'END:DAYLIGHT',
+        'BEGIN:STANDARD','DTSTART:'+t0Std.dt,'TZOFFSETFROM:'+t0Std.from,'TZOFFSETTO:'+t0Std.to,'RRULE:'+t0Std.rrule,'END:STANDARD',
         'END:VTIMEZONE'
       ]};
+    }
+    const y2=scanYear(yr+2);
+    const allT=[...t0,...t1,...y2.list.map(tag)];
+    const groups=new Map();
+    allT.forEach(tr=>{
+      const gk=tr.kind+'|'+tr.from+'|'+tr.to;
+      if(!groups.has(gk))groups.set(gk,{kind:tr.kind,from:tr.from,to:tr.to,dts:[]});
+      groups.get(gk).dts.push(tr.dt);
+    });
+    if(groups.size){
+      const lines=['BEGIN:VTIMEZONE','TZID:'+tz];
+      groups.forEach(g=>{
+        lines.push('BEGIN:'+g.kind,'DTSTART:'+g.dts[0],'TZOFFSETFROM:'+g.from,'TZOFFSETTO:'+g.to);
+        g.dts.slice(1).forEach(dt=>lines.push('RDATE:'+dt));
+        lines.push('END:'+g.kind);
+      });
+      lines.push('END:VTIMEZONE');
+      return {useTz:true,lines};
     }
     return {useTz:false,lines:[]};
   };
@@ -9938,11 +9987,17 @@ function mergeStates(remote,local,preferLocal){
     const tUp=+(x.updatedAt)||0;
     return tUp<=tDel;
   };
-  /* Hábitos e itens marcados: respeita timestamp mais recente de cada item por dia (evita ressuscitar item desmarcado). */
+  /* Hábitos e itens marcados: respeita timestamp mais recente de cada item por dia e marcação de rotina zerada (dayReset). */
+  const drA=bSL.dayReset||{},drB=oSL.dayReset||{},dayResetM={};
+  new Set([...Object.keys(drA),...Object.keys(drB)]).forEach(d=>{
+    const tM=Math.max(+(drA[d])||0,+(drB[d])||0);if(tM>0)dayResetM[d]=tM;
+  });
+  bSL.dayReset=dayResetM;
   const mDayLog=(k,sk)=>{
     const a=base[k]&&typeof base[k]==='object'?base[k]:{},b=other[k]&&typeof other[k]==='object'?other[k]:{};
     const lA=bSL[sk]||{},lB=oSL[sk]||{},out={},outL={};
     new Set([...Object.keys(a),...Object.keys(b),...Object.keys(lA),...Object.keys(lB)]).forEach(d=>{
+      const clearTs=dayResetM[d]||0;
       const setA=new Set(Array.isArray(a[d])?a[d]:[]),setB=new Set(Array.isArray(b[d])?b[d]:[]);
       const mapA=lA[d]&&typeof lA[d]==='object'?lA[d]:{},mapB=lB[d]&&typeof lB[d]==='object'?lB[d]:{};
       const ids=new Set([...setA,...setB,...Object.keys(mapA),...Object.keys(mapB)]);
@@ -9950,15 +10005,18 @@ function mergeStates(remote,local,preferLocal){
       ids.forEach(id=>{
         const eA=mapA[id],eB=mapB[id];
         if(eA&&eB){
-          const w=eA.t>=eB.t?eA:eB;
+          let w=eA.t>=eB.t?eA:eB;
+          if(clearTs>0&&w.t<=clearTs)w={v:0,t:clearTs};
           dayLog[id]=w;
           if(w.v)kept.push(id);
         }else if(eA||eB){
-          const w=eA||eB;
+          let w=eA||eB;
+          if(clearTs>0&&w.t<=clearTs)w={v:0,t:clearTs};
           dayLog[id]=w;
           if(w.v)kept.push(id);
         }else if(setA.has(id)||setB.has(id)){
-          kept.push(id);
+          if(clearTs>0){dayLog[id]={v:0,t:clearTs}}
+          else kept.push(id);
         }
       });
       if(kept.length)out[d]=kept;
@@ -9989,9 +10047,9 @@ function mergeStates(remote,local,preferLocal){
     base.water=out;
     bSL.water=outL;
   }
-  {const a=base.checkin||{},b=other.checkin||{},out={};new Set([...Object.keys(a),...Object.keys(b)]).forEach(d=>{out[d]=Object.assign({},b[d]||{},a[d]||{})});base.checkin=out}
-  {const a=base.siteLog||{},b=other.siteLog||{},out={};new Set([...Object.keys(a),...Object.keys(b)]).forEach(d=>{out[d]=Object.assign({},b[d]||{},a[d]||{})});base.siteLog=out}
-  {const a=base.dayLog||{},b=other.dayLog||{},out={};new Set([...Object.keys(a),...Object.keys(b)]).forEach(d=>{out[d]=a[d]||b[d]});base.dayLog=out}
+  {const a=base.checkin||{},b=other.checkin||{},out={};new Set([...Object.keys(a),...Object.keys(b)]).forEach(d=>{const rA=+(drA[d])||0,rB=+(drB[d])||0;const v=rA>rB?(a[d]||null):rB>rA?(b[d]||null):Object.assign({},b[d]||{},a[d]||{});if(v&&Object.keys(v).length)out[d]=v});base.checkin=out}
+  {const a=base.siteLog||{},b=other.siteLog||{},out={};new Set([...Object.keys(a),...Object.keys(b)]).forEach(d=>{const rA=+(drA[d])||0,rB=+(drB[d])||0;const v=rA>rB?(a[d]||null):rB>rA?(b[d]||null):Object.assign({},b[d]||{},a[d]||{});if(v&&Object.keys(v).length)out[d]=v});base.siteLog=out}
+  {const a=base.dayLog||{},b=other.dayLog||{},out={};new Set([...Object.keys(a),...Object.keys(b)]).forEach(d=>{const rA=+(drA[d])||0,rB=+(drB[d])||0;const v=rA>rB?a[d]:rB>rA?b[d]:(a[d]||b[d]);if(v)out[d]=v});base.dayLog=out}
   base.feel=Object.assign({},other.feel||{},base.feel||{});
   base.lessons=Object.assign({},other.lessons||{},base.lessons||{});
   base.alOk=Object.assign({},other.alOk||{},base.alOk||{});
@@ -10079,87 +10137,114 @@ function queuePendingMedia(vals){
   m.ok=0;SYNC.err='Falha ao limpar anexos locais';
   syncPut();syncBadge();scheduleMediaRetry();
 }
+const syncAlive=(gen,accId,key)=>!DEMO&&!AU.leaving&&gen===AUTH_GEN&&!!ACC&&ACC.id===accId&&!!KEY&&KEY===key;
+const RECOV_RESTORE_MSG='Versão da nuvem restaurada para proteger seu histórico. Alterações feitas antes da sincronização não foram mantidas.';
 function syncMeta(){if(!SYNC_META){try{SYNC_META=JSON.parse(localStorage.getItem(SYNC_K))||{}}catch(e){SYNC_META={}}}return SYNC_META}
 function syncPut(){try{if(SYNC_K)localStorage.setItem(SYNC_K,JSON.stringify(SYNC_META||{}))}catch(e){}}
-function syncDirty(){if(!ACC||DEMO)return;const m=syncMeta();if(STATE_RECOVERED||m.recovered){if(!m.pulled||!S||S.stage!=='app')return;STATE_RECOVERED=false;delete m.recovered}m.dirty=1;m.mod=Date.now();syncPut()}
+function syncDirty(){if(!ACC||DEMO)return;const m=syncMeta();if(STATE_RECOVERED||m.recovered){m.recovEdited=1;syncPut();return}m.dirty=1;m.mod=Date.now();syncPut()}
 /* save() grava na hora no aparelho; 1,5 s depois da última mudança, a rotina vai para a nuvem. */
-function syncMark(){if(!ACC||DEMO)return;const m=syncMeta();if((STATE_RECOVERED||m.recovered)&&(!m.pulled||!S||S.stage!=='app'))return;syncDirty();clearTimeout(SYNC.t);SYNC.t=setTimeout(syncPush,1500);syncBadge()}
+function syncMark(){if(!ACC||DEMO)return;const m=syncMeta();if(STATE_RECOVERED||m.recovered){m.recovEdited=1;syncPut();if(navigator.onLine!==false&&!SYNC.busy&&!SYNC.late){clearTimeout(SYNC.t);SYNC.t=setTimeout(syncPull,1500)}syncBadge();return}syncDirty();clearTimeout(SYNC.t);SYNC.t=setTimeout(syncPush,1500);syncBadge()}
 async function syncPush(){
-  if(!ACC||DEMO||!sb||SYNC.late)return;const m=syncMeta();
+  if(!ACC||DEMO||!sb||SYNC.late||AU.leaving||!KEY)return;
+  const gen=AUTH_GEN,accId=ACC.id,key=KEY,m=syncMeta();
+  if(STATE_RECOVERED||m.recovered){await syncPull();return}
   if(m.prevPending&&S&&S.deletedExams){if(applyDeletedExamsToPrev(S.deletedExams)){delete m.prevPending;if(!hasMediaPending(m)&&!m.dirty){SYNC.err='';m.ok=Date.now()}syncPut();syncBadge()}}
   if(hasMediaPending(m)){
-    try{await idbDeleteUnused(m.mediaPending);delete m.mediaPending;SYNC.mFail=0;clearTimeout(SYNC.mt);if(!m.prevPending&&!m.dirty){SYNC.err='';m.ok=Date.now()}syncPut();syncBadge()}
-    catch(err){console.warn('Vyta: falha ao tentar novamente limpar anexos órfãos',err);SYNC.mFail=(SYNC.mFail||0)+1;m.ok=0;SYNC.err='Falha ao limpar anexos locais';syncPut();syncBadge();scheduleMediaRetry()}
+    try{await idbDeleteUnused(m.mediaPending);if(!syncAlive(gen,accId,key))return;delete m.mediaPending;SYNC.mFail=0;clearTimeout(SYNC.mt);if(!m.prevPending&&!m.dirty){SYNC.err='';m.ok=Date.now()}syncPut();syncBadge()}
+    catch(err){if(!syncAlive(gen,accId,key))return;console.warn('Vyta: falha ao tentar novamente limpar anexos órfãos',err);SYNC.mFail=(SYNC.mFail||0)+1;m.ok=0;SYNC.err='Falha ao limpar anexos locais';syncPut();syncBadge();scheduleMediaRetry()}
   }
   if(!m.dirty)return;
   if(!m.pulled){await syncPull();return}
   if(SYNC.busy){SYNC.again=1;return}
-  if(mergeWithDiskBeforeSave()){try{const mj=dehydrateMediaSync(S);if(mj!==null){STORE.setItem(KEY,mj);LAST_JS=mj}}catch(e){}}
+  if(mergeWithDiskBeforeSave()){try{const mj=dehydrateMediaSync(S);if(mj!==null&&syncAlive(gen,accId,key)){STORE.setItem(KEY,mj);LAST_JS=mj}}catch(e){}}
   const cs=cloudOut(S),h=fnv(cs),mod0=m.mod;
   if(h===m.h&&!m.prevPending&&!(Array.isArray(m.mediaPending)&&m.mediaPending.length)){m.dirty=0;syncPut();syncBadge();return}
   SYNC.busy=1;syncBadge();let again=0,fail=0;
   try{const body={state_json:JSON.parse(cs),updated_at:new Date().toISOString()};
     /* Com a linha já na nuvem, só grava se ela não mudou desde a última leitura (outro aparelho); senão lê de novo e decide. */
-    const q=m.at&&SYNC.miss<3?await sb.from('user_states').update(body).eq('user_id',ACC.id).eq('updated_at',m.at).select('updated_at')
-      :await sb.from('user_states').upsert(Object.assign({user_id:ACC.id},body),{onConflict:'user_id'}).select('updated_at');
+    const q=m.at&&SYNC.miss<3?await sb.from('user_states').update(body).eq('user_id',accId).eq('updated_at',m.at).select('updated_at')
+      :await sb.from('user_states').upsert(Object.assign({user_id:accId},body),{onConflict:'user_id'}).select('updated_at');
+    if(!syncAlive(gen,accId,key)){SYNC.busy=0;return}
     if(q.error)throw q.error;
     const r=(q.data||[])[0];
     if(!r){SYNC.miss++;again=1}
     else{SYNC.miss=0;SYNC.fail=0;SYNC.err='';m.at=r.updated_at;m.h=h;const hasPend=!!(m.prevPending||(Array.isArray(m.mediaPending)&&m.mediaPending.length));m.ok=hasPend?0:Date.now();if(m.mod===mod0)m.dirty=0;
       if(m.legacy){try{localStorage.removeItem(LEGACY)}catch(e){}delete m.legacy}
       syncPut();profTouch()}
-  }catch(e){fail=1;SYNC.fail++;SYNC.err=String(e&&(e.code||e.message)||'erro');console.warn('Vyta · nuvem',e)}
+  }catch(e){if(!syncAlive(gen,accId,key)){SYNC.busy=0;return}fail=1;SYNC.fail++;SYNC.err=String(e&&(e.code||e.message)||'erro');console.warn('Vyta · nuvem',e)}
   SYNC.busy=0;syncBadge();
+  if(!syncAlive(gen,accId,key))return;
   if(again){await syncPull();return}
   if(fail){clearTimeout(SYNC.t);SYNC.t=setTimeout(syncPush,Math.min(6e5,15e3*Math.pow(2,SYNC.fail)));return}
   if(SYNC.again||syncMeta().dirty){SYNC.again=0;clearTimeout(SYNC.t);SYNC.t=setTimeout(syncPush,1500)}}
 async function syncPull(){
-  if(!ACC||DEMO||!sb)return '';
-  let q;try{q=await sb.from('user_states').select('state_json,updated_at').eq('user_id',ACC.id).maybeSingle()}catch(e){q={error:e}}
+  if(!ACC||DEMO||!sb||AU.leaving||!KEY)return '';
+  const gen=AUTH_GEN,accId=ACC.id,key=KEY;
+  let q;try{q=await sb.from('user_states').select('state_json,updated_at').eq('user_id',accId).maybeSingle()}catch(e){q={error:e}}
+  if(!syncAlive(gen,accId,key))return '';
   if(q.error){SYNC.err=String(q.error.code||q.error.message||'erro');console.warn('Vyta · nuvem',q.error);syncBadge();return 'err'}
-  const m=syncMeta(),row=q.data,recov=!!(STATE_RECOVERED||m.recovered),has=!!LAST_JS&&!recov,a=syncDecide(row,has?S:null,m);m.pulled=1;SYNC.err='';
+  const m=syncMeta(),row=q.data,recov=!!(STATE_RECOVERED||m.recovered),hadRecovEdit=!!(recov&&m.recovEdited),has=!!LAST_JS&&!recov,a=syncDecide(row,has?S:null,m);SYNC.err='';
   const mediaKeysOf=list=>[...new Set((list||[]).map(idbKeyFor).filter(Boolean))];
   if(a==='take'){const st=cloudIn(row.state_json,(has||recov)&&S&&S.stage==='app'?S:null),nm={at:row.updated_at,pulled:1,h:fnv(cloudOut(st)),ok:Date.now()};
     const keptExKeys=new Set((st.exams||[]).map(examKeyOf).filter(Boolean));
     const removedExamMedia=has&&S&&Array.isArray(S.exams)?S.exams.filter(e=>e&&!keptExKeys.has(examKeyOf(e))).flatMap(e=>[e.photo,...((e.attachments||[]).map(x=>x&&x.photo))].filter(Boolean)):[];
     const pendingMedia=[...new Set([...(Array.isArray(m.mediaPending)?m.mediaPending:[]),...mediaKeysOf(removedExamMedia)])];
     if(APP_ON){ /* o app já está aberto: substitui o estado em memória e re-renderiza a tela limpa se nada estiver em andamento; senão, avisa no topo */
-      if((!recov&&m.dirty)||shOpen()||isField(document.activeElement)){SYNC.late=1;syncPut();syncLate();return a}
-      S=st;STATE_RECOVERED=false;prepS();try{sanitizeState(S)}catch(e){}applyTheme();hydrateMedia(S);
-      let js='';try{js=DEMO?JSON.stringify(S):await dehydrateMedia(S);STORE.setItem(KEY,js);LAST_JS=js}catch(e){SYNC.late=1;syncPut();syncLate();return a}
+      if((!recov&&m.dirty)||shOpen()||isField(document.activeElement)){
+        if(recov){m.pulled=0;m.recovered=1;STATE_RECOVERED=true}else{m.pulled=1}
+        SYNC.late=1;syncPut();syncLate();return a;
+      }
+      let js='';
+      try{
+        const staged=st;
+        js=DEMO?JSON.stringify(staged):await dehydrateMedia(staged);
+        if(!syncAlive(gen,accId,key))return '';
+        STORE.setItem(KEY,js);LAST_JS=js;
+        S=staged;STATE_RECOVERED=false;prepS();try{sanitizeState(S)}catch(e){}applyTheme();hydrateMedia(S);
+      }catch(e){
+        if(!syncAlive(gen,accId,key))return '';
+        if(recov){m.pulled=0;m.recovered=1;STATE_RECOVERED=true}else{m.pulled=1}
+        SYNC.late=1;syncPut();syncLate();return a;
+      }
       if(pendingMedia.length){
-        try{await idbDeleteUnused(pendingMedia);SYNC.mFail=0;clearTimeout(SYNC.mt)}
-        catch(err){console.warn('Vyta: falha ao limpar anexos de exame removido remotamente',err);SYNC.mFail=(SYNC.mFail||0)+1;nm.mediaPending=pendingMedia;nm.ok=0;SYNC.err='Falha ao limpar anexos locais'}
+        try{await idbDeleteUnused(pendingMedia);if(!syncAlive(gen,accId,key))return '';SYNC.mFail=0;clearTimeout(SYNC.mt)}
+        catch(err){if(!syncAlive(gen,accId,key))return '';console.warn('Vyta: falha ao limpar anexos de exame removido remotamente',err);SYNC.mFail=(SYNC.mFail||0)+1;nm.mediaPending=pendingMedia;nm.ok=0;SYNC.err='Falha ao limpar anexos locais'}
       }
       if(!applyDeletedExamsToPrev(S.deletedExams)){nm.prevPending=1;nm.ok=0;SYNC.err='Falha ao limpar cópia anterior local'}
       SYNC_META=nm;syncPut();syncBadge();if(hasMediaPending(nm)||nm.prevPending)scheduleMediaRetry();
       if(S.stage!=='app')render();else route();
+      if(hadRecovEdit)toast(RECOV_RESTORE_MSG);
       return a}
-    if(has&&m.dirty)keepPrev(ACC.id,LAST_JS);
-    S=st;STATE_RECOVERED=false;prepS();try{sanitizeState(S)}catch(e){}applyTheme();hydrateMedia(S);const js=JSON.stringify(S);try{STORE.setItem(KEY,js);LAST_JS=js}catch(e){}
+    if(!syncAlive(gen,accId,key))return '';
+    if(has&&m.dirty)keepPrev(accId,LAST_JS);
+    S=st;STATE_RECOVERED=false;prepS();try{sanitizeState(S)}catch(e){}applyTheme();hydrateMedia(S);const js=JSON.stringify(S);if(syncAlive(gen,accId,key)){try{STORE.setItem(KEY,js);LAST_JS=js}catch(e){}}
     if(pendingMedia.length){
-      try{await idbDeleteUnused(pendingMedia);SYNC.mFail=0;clearTimeout(SYNC.mt)}
-      catch(err){console.warn('Vyta: falha ao limpar anexos de exame removido remotamente',err);SYNC.mFail=(SYNC.mFail||0)+1;nm.mediaPending=pendingMedia;nm.ok=0;SYNC.err='Falha ao limpar anexos locais'}
+      try{await idbDeleteUnused(pendingMedia);if(!syncAlive(gen,accId,key))return '';SYNC.mFail=0;clearTimeout(SYNC.mt)}
+      catch(err){if(!syncAlive(gen,accId,key))return '';console.warn('Vyta: falha ao limpar anexos de exame removido remotamente',err);SYNC.mFail=(SYNC.mFail||0)+1;nm.mediaPending=pendingMedia;nm.ok=0;SYNC.err='Falha ao limpar anexos locais'}
     }
     if(!applyDeletedExamsToPrev(S.deletedExams)){nm.prevPending=1;nm.ok=0;SYNC.err='Falha ao limpar cópia anterior local'}
-    SYNC_META=nm;syncPut();if(hasMediaPending(nm)||nm.prevPending)scheduleMediaRetry();return a}
+    SYNC_META=nm;syncPut();if(hasMediaPending(nm)||nm.prevPending)scheduleMediaRetry();
+    if(hadRecovEdit)RECOV_NOTICE=1;
+    return a}
+  m.pulled=1;
   if(a==='merge'){
     const oldExams=Array.isArray(S&&S.exams)?S.exams.slice():[];
     const preferLocal=(m.mod||0)>=cloudT(row.updated_at);
     const merged=mergeStates(row.state_json,S,preferLocal);
-    keepPrev(ACC.id,row.state_json);
-    S=merged;STATE_RECOVERED=false;delete m.recovered;prepS();try{sanitizeState(S)}catch(e){}applyTheme();hydrateMedia(S);
+    keepPrev(accId,row.state_json);
+    S=merged;STATE_RECOVERED=false;delete m.recovered;delete m.recovEdited;prepS();try{sanitizeState(S)}catch(e){}applyTheme();hydrateMedia(S);
     const keptExKeys=new Set((S.exams||[]).map(examKeyOf).filter(Boolean));
     const removedExamMedia=oldExams.filter(e=>e&&!keptExKeys.has(examKeyOf(e))).flatMap(e=>[e.photo,...((e.attachments||[]).map(x=>x&&x.photo))].filter(Boolean));
     const pendingMedia=[...new Set([...(Array.isArray(m.mediaPending)?m.mediaPending:[]),...mediaKeysOf(removedExamMedia)])];
     if(pendingMedia.length){
-      try{await idbDeleteUnused(pendingMedia);delete m.mediaPending;SYNC.mFail=0;clearTimeout(SYNC.mt)}
-      catch(err){console.warn('Vyta: falha ao limpar anexos órfãos no merge',err);SYNC.mFail=(SYNC.mFail||0)+1;m.mediaPending=pendingMedia;m.ok=0;SYNC.err='Falha ao limpar anexos locais'}
+      try{await idbDeleteUnused(pendingMedia);if(!syncAlive(gen,accId,key))return '';delete m.mediaPending;SYNC.mFail=0;clearTimeout(SYNC.mt)}
+      catch(err){if(!syncAlive(gen,accId,key))return '';console.warn('Vyta: falha ao limpar anexos órfãos no merge',err);SYNC.mFail=(SYNC.mFail||0)+1;m.mediaPending=pendingMedia;m.ok=0;SYNC.err='Falha ao limpar anexos locais'}
     }
     const prevOk=applyDeletedExamsToPrev(S.deletedExams);
     if(!prevOk){m.prevPending=1;m.ok=0;SYNC.err='Falha ao limpar cópia anterior local'}
     else delete m.prevPending;
-    try{const js=DEMO?JSON.stringify(S):await dehydrateMedia(S);STORE.setItem(KEY,js);LAST_JS=js}catch(e){}
+    try{const js=DEMO?JSON.stringify(S):await dehydrateMedia(S);if(!syncAlive(gen,accId,key))return '';STORE.setItem(KEY,js);LAST_JS=js}catch(e){}
+    if(!syncAlive(gen,accId,key))return '';
     m.at=row.updated_at;m.dirty=1;m.mod=Date.now();m.h='';
     syncPut();syncBadge();if(hasMediaPending(m)||m.prevPending)scheduleMediaRetry();
     if(APP_ON&&!shOpen()&&!isField(document.activeElement))route();
@@ -10171,15 +10256,18 @@ async function syncPull(){
     else{m.ok=0;SYNC.err='Falha ao limpar cópia anterior local'}
   }
   if(hasMediaPending(m)){
-    try{await idbDeleteUnused(m.mediaPending);delete m.mediaPending;SYNC.mFail=0;clearTimeout(SYNC.mt)}
-    catch(err){console.warn('Vyta: falha ao limpar anexos pendentes',err);SYNC.mFail=(SYNC.mFail||0)+1;m.ok=0;SYNC.err='Falha ao limpar anexos locais'}
+    try{await idbDeleteUnused(m.mediaPending);if(!syncAlive(gen,accId,key))return '';delete m.mediaPending;SYNC.mFail=0;clearTimeout(SYNC.mt)}
+    catch(err){if(!syncAlive(gen,accId,key))return '';console.warn('Vyta: falha ao limpar anexos pendentes',err);SYNC.mFail=(SYNC.mFail||0)+1;m.ok=0;SYNC.err='Falha ao limpar anexos locais'}
   }
-  if(a==='empty'&&recov){STATE_RECOVERED=false;delete m.recovered}
-  if(a==='keep')keepPrev(ACC.id,row.state_json);
+  if(a==='empty'&&recov){
+    STATE_RECOVERED=false;delete m.recovered;delete m.recovEdited;
+    if(hadRecovEdit){m.dirty=1;m.mod=Date.now();m.h=''}
+  }
+  if(a==='keep')keepPrev(accId,row.state_json);
   if(a==='keep'||a==='none')m.at=row.updated_at;
   if(a==='none'&&!m.prevPending&&!hasMediaPending(m))m.ok=Date.now();
   syncPut();syncBadge();if(hasMediaPending(m)||m.prevPending)scheduleMediaRetry();
-  if(a==='push'||a==='keep')await syncPush();
+  if(a==='push'||a==='keep'||(a==='empty'&&hadRecovEdit))await syncPush();
   return a}
 /* Perfil na nuvem: modo de acompanhar e último acesso, no máximo a cada 5 minutos (ou quando o modo muda). */
 function profTouch(){if(!ACC||DEMO||!sb)return;const m=syncMeta(),t=S.track||null;if(m.pt===t&&Date.now()-(m.ps||0)<3e5)return;m.pt=t;m.ps=Date.now();syncPut();
@@ -10242,13 +10330,15 @@ async function sbEnsureSession(){
   return {user:null,netErr:navigator.onLine===false};
 }
 addEventListener('online',async()=>{syncBadge();syncOfflineBar();if(sb&&sb.auth&&sb.auth.startAutoRefresh)try{sb.auth.startAutoRefresh()}catch(e){}
-  if(ACC&&!DEMO){await sbEnsureSession();if(hasSyncPending(syncMeta())){clearTimeout(SYNC.t);clearTimeout(SYNC.mt);SYNC.t=setTimeout(syncPush,800)}}});
+  if(ACC&&!DEMO){await sbEnsureSession();const sm=syncMeta();if(STATE_RECOVERED||sm.recovered){clearTimeout(SYNC.t);SYNC.t=setTimeout(syncPull,800)}else if(hasSyncPending(sm)){clearTimeout(SYNC.t);clearTimeout(SYNC.mt);SYNC.t=setTimeout(syncPush,800)}}});
 addEventListener('offline',()=>{syncBadge();syncOfflineBar()});
 document.addEventListener('visibilitychange',async()=>{if(!ACC||DEMO||!APP_ON)return;
   if(document.visibilityState==='hidden'){SYNC.hid=Date.now();if(sb&&sb.auth&&sb.auth.stopAutoRefresh)try{sb.auth.stopAutoRefresh()}catch(e){}if(hasSyncPending(syncMeta())){clearTimeout(SYNC.t);syncPush()}}
   else{
     if(sb&&sb.auth&&sb.auth.startAutoRefresh)try{sb.auth.startAutoRefresh()}catch(e){}
-    if(hasMediaPending(syncMeta())||syncMeta().prevPending){clearTimeout(SYNC.mt);SYNC.mt=setTimeout(syncPush,800)}
+    const sm=syncMeta();
+    if(hasMediaPending(sm)||sm.prevPending){clearTimeout(SYNC.mt);SYNC.mt=setTimeout(syncPush,800)}
+    if(STATE_RECOVERED||sm.recovered){await sbEnsureSession();if(!SYNC.busy&&!SYNC.late)syncPull();return}
     if(SYNC.hid&&Date.now()-SYNC.hid>6e4){await sbEnsureSession();if(!syncMeta().dirty&&!SYNC.busy&&!SYNC.late)syncPull()}
   }});
 
@@ -10318,7 +10408,7 @@ function accOutSheet(kind){if(!ACC)return;const swap=kind==='trocar',ph=(S.photo
         go.disabled=false;go.textContent=swap?'Sair e entrar com outra conta':'Sair da conta';
         msg.innerHTML=`<div class="au-msg err" role="alert">${esc((res&&res.err)||'Não foi possível concluir a saída com segurança agora. Tente novamente.')}</div>`;
       }}})}
-async function accSignOut(swap){const id=ACC&&ACC.id,legacy=!!(SYNC_META&&SYNC_META.legacy);AU.leaving=1;clearTimeout(SYNC.t);clearTimeout(SYNC.mt);
+async function accSignOut(swap){const id=ACC&&ACC.id,legacy=!!(SYNC_META&&SYNC_META.legacy);AUTH_GEN++;AU.leaving=1;clearTimeout(SYNC.t);clearTimeout(SYNC.mt);
   if(sb){
     try{
       const r=await sb.auth.signOut({scope:'local'});
@@ -10436,6 +10526,7 @@ async function auResend(){if(AU.busy||!sb)return;AU.err='';AU.ok='';auBusy('Envi
    recarrega a página, para o app abrir só com os dados dessa conta. Conta nova sem nada na nuvem leva a rotina de antes do
    login (vyta.v1), com o nome do cadastro; a cópia antiga só sai do aparelho depois de chegar à nuvem. */
 async function enterAccount(user,o){o=o||{};
+  AUTH_GEN++;clearTimeout(SYNC.t);clearTimeout(SYNC.mt);
   const id=user.id,md=user.user_metadata||{},name=nmFix(String(o.name||md.name||'')),email=user.email||'',key='vyta_state_'+id,mk='vyta_sync_'+id;
   let m={},local=null,row=null,ok=false;
   try{m=JSON.parse(localStorage.getItem(mk))||{}}catch(e){}
@@ -10445,12 +10536,12 @@ async function enterAccount(user,o){o=o||{};
   if(!local||localCorrupt){m.dirty=0;m.mod=0;m.h='';m.at=null;m.pulled=0;if(localCorrupt)m.recovered=1}
   try{const q=await sb.from('user_states').select('state_json,updated_at').eq('user_id',id).maybeSingle();if(q.error)console.warn('Vyta · nuvem',q.error);else{ok=true;row=q.data}}catch(e){console.warn('Vyta · nuvem',e)}
   let st=local;
-  if(ok){const a=syncDecide(row,local,m);m.pulled=1;
-    if(a==='take'){if(local&&m.dirty)keepPrev(id,local);st=cloudIn(row.state_json,local);m={at:row.updated_at,pulled:1,h:fnv(cloudOut(st)),ok:Date.now()}}
-    else if(a==='merge'){keepPrev(id,row.state_json);st=mergeStates(row.state_json,local,(m.mod||0)>=cloudT(row.updated_at));m.at=row.updated_at;m.dirty=1;m.mod=Date.now();m.h='';delete m.recovered}
-    else if(a==='keep'){keepPrev(id,row.state_json);m.at=row.updated_at;delete m.recovered}
-    else if(a==='none'){m.at=row.updated_at;delete m.recovered}
-    else if(a==='empty'){delete m.recovered}}
+  if(ok){const a=syncDecide(row,local,m),hadRecovEdit=!!(m.recovered&&m.recovEdited);m.pulled=1;
+    if(a==='take'){if(local&&m.dirty)keepPrev(id,local);st=cloudIn(row.state_json,local);m={at:row.updated_at,pulled:1,h:fnv(cloudOut(st)),ok:Date.now()};if(hadRecovEdit)try{sessionStorage.setItem('vyta.recovNotice','1')}catch(e){}}
+    else if(a==='merge'){keepPrev(id,row.state_json);st=mergeStates(row.state_json,local,(m.mod||0)>=cloudT(row.updated_at));m.at=row.updated_at;m.dirty=1;m.mod=Date.now();m.h='';delete m.recovered;delete m.recovEdited}
+    else if(a==='keep'){keepPrev(id,row.state_json);m.at=row.updated_at;delete m.recovered;delete m.recovEdited}
+    else if(a==='none'){m.at=row.updated_at;delete m.recovered;delete m.recovEdited}
+    else if(a==='empty'){delete m.recovered;delete m.recovEdited}}
   else if(!local&&o.signup)m.pulled=1;
   const lg=legacyState();
   if(lg&&(!st||lg.stage==='app'&&st.stage!=='app')){if(st)keepPrev(id,st);st=lg;m.legacy=1;if(name)st.name=name;m.dirty=1;m.mod=ok||o.signup?Date.now():0;m.h=''}
@@ -10504,6 +10595,7 @@ try{if(!STATE_RECOVERED&&(sanitizeState(S)||(!DEMO&&LAST_JS&&LAST_JS.includes('d
 (function(){try{const u=new URLSearchParams(location.search),q=u.get('c'),d=u.get('d'),r=u.get('r');if(q)applyCode(q);if(d&&Object.prototype.hasOwnProperty.call(CHALLENGES,d))S.duoJoin=d;if(r)S.pendRot=r.split('.').filter(h=>HABS.some(x=>x.id===h)).slice(0,12);if(q||d||r||!STATE_RECOVERED)save();if(S.stage==='app')applyPending();if(q||d||r){u.delete('c');u.delete('d');u.delete('r');const qs=u.toString();history.replaceState(null,'',location.pathname+(qs?'?'+qs:'')+location.hash)}}catch(e){}})();
 render();
 if(FORCE_RESUMO){clearBootBg();VY_BOOT=0;setTimeout(maybeShowMonthRecap,120)}else vyOpening();
+{let showRecov=!!RECOV_NOTICE;RECOV_NOTICE=0;try{if(sessionStorage.getItem('vyta.recovNotice')==='1'){showRecov=true;sessionStorage.removeItem('vyta.recovNotice')}}catch(e){}if(showRecov)setTimeout(()=>toast(RECOV_RESTORE_MSG),600)}
 if(ACC&&!DEMO){setTimeout(profTouch,2000);if(hasMediaPending(syncMeta())||syncMeta().prevPending)scheduleMediaRetry()}}
 authBoot();
 }
