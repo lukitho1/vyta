@@ -1049,8 +1049,10 @@ select.in option{background:#0E2620;color:#F2F5F1}
 .site.on{background:#C9E879;color:#0B1F1B;border-color:#C9E879}
 .warn{background:rgba(242,188,92,.12);color:#F5D499;border:1px solid rgba(242,188,92,.24)}
 .toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));bottom:auto;transform:translateX(-50%);background:rgba(16,44,36,.96);color:#F7F5EF;border:1px solid rgba(201,232,121,.4);box-shadow:0 10px 28px rgba(0,0,0,.45);padding:10px 16px;border-radius:14px;font-size:13.5px;font-weight:600;z-index:60;max-width:min(90vw,396px);text-align:center;pointer-events:none;line-height:1.35}
-.toast.has-act{pointer-events:auto;display:inline-flex;align-items:center;justify-content:space-between;gap:12px;padding:7px 8px 7px 16px;text-align:left}
-.toast-u{min-height:36px;padding:0 12px;border-radius:10px;border:1px solid rgba(201,232,121,.42);background:rgba(201,232,121,.16);color:#C9E879;font-size:13px;font-weight:700;white-space:nowrap;flex:none}
+.toast.has-act{top:auto;bottom:calc(88px + env(safe-area-inset-bottom));pointer-events:auto;display:inline-flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 7px 6px 14px;text-align:left;width:max-content;max-width:calc(100vw - 24px);white-space:nowrap}
+.toast.has-act>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(min-width:600px){.toast.has-act{bottom:108px}}
+.toast-u{min-height:34px;padding:0 12px;border-radius:10px;border:1px solid rgba(201,232,121,.42);background:rgba(201,232,121,.16);color:#C9E879;font-size:13px;font-weight:700;white-space:nowrap;flex:none}
 .ck.part{border:0;background:transparent;padding:0;position:relative}
 .ck.part svg.ck-ring{width:30px;height:30px;display:block}
 .part-b{display:inline-flex;align-items:center;padding:1px 7px;border-radius:999px;background:rgba(201,232,121,.14);border:1px solid rgba(201,232,121,.34);color:#C9E879;font-size:11.5px;font-weight:700;font-variant-numeric:tabular-nums;margin-left:6px;vertical-align:middle}
@@ -1485,20 +1487,62 @@ function idbLoadScope(){
   });
 }
 function idbClearAcc(accId){
-  if(!accId)return;
+  if(!accId)return Promise.resolve();
   const pref='idb:'+accId+':';
   Object.keys(MEDIA_MEM).forEach(k=>{if(k.startsWith(pref))delete MEDIA_MEM[k]});
-  idbOpen().then(db=>{
+  return idbOpen().then(db=>{
     if(!db)return;
-    try{
-      const tx=db.transaction(IDB_STORE,'readwrite'),st=tx.objectStore(IDB_STORE);
-      const cur=st.openCursor();
-      cur.onsuccess=e=>{
-        const c=e.target.result;if(!c)return;
-        if(typeof c.key==='string'&&c.key.startsWith(pref))c.delete();
-        c.continue();
-      };
-    }catch(e){}
+    return new Promise(res=>{
+      try{
+        const tx=db.transaction(IDB_STORE,'readwrite'),st=tx.objectStore(IDB_STORE);
+        const cur=st.openCursor();
+        cur.onsuccess=e=>{
+          const c=e.target.result;
+          if(!c){return}
+          if(typeof c.key==='string'&&c.key.startsWith(pref))c.delete();
+          c.continue();
+        };
+        tx.oncomplete=()=>res();
+        tx.onerror=()=>res();
+        tx.onabort=()=>res();
+      }catch(e){res()}
+    });
+  });
+}
+const imgReady=v=>typeof v==='string'&&v.length>0&&v.slice(0,4)!=='idb:';
+function idbKeyFor(v){
+  if(typeof v!=='string'||!v)return '';
+  if(v.slice(0,4)==='idb:')return v;
+  if(v.slice(0,11)==='data:image/')return 'idb:'+mediaScope()+':'+mediaHash(v);
+  return '';
+}
+function idbUsedKeys(obj){
+  const used=new Set();
+  if(!obj||typeof obj!=='object')return used;
+  const add=v=>{const k=idbKeyFor(v);if(k)used.add(k)};
+  add(obj.avatar);
+  (obj.photos||[]).forEach(p=>p&&add(p.src));
+  Object.values(obj.meals||{}).forEach(L=>(L||[]).forEach(m=>m&&add(m.photo)));
+  (obj.exams||[]).forEach(e=>{if(!e)return;add(e.photo);(e.attachments||[]).forEach(a=>a&&add(a.photo))});
+  return used;
+}
+function idbDeleteUnused(vals){
+  if(DEMO||!Array.isArray(vals)||!vals.length)return Promise.resolve();
+  const used=idbUsedKeys(S);
+  const del=[...new Set(vals.map(idbKeyFor).filter(k=>k&&!used.has(k)))];
+  if(!del.length)return Promise.resolve();
+  del.forEach(k=>{delete MEDIA_MEM[k]});
+  return idbOpen().then(db=>{
+    if(!db)return;
+    return new Promise(res=>{
+      try{
+        const tx=db.transaction(IDB_STORE,'readwrite'),st=tx.objectStore(IDB_STORE);
+        del.forEach(k=>{try{st.delete(k)}catch(e){}});
+        tx.oncomplete=()=>res();
+        tx.onerror=()=>res();
+        tx.onabort=()=>res();
+      }catch(e){res()}
+    });
   });
 }
 function dehydrateMedia(obj){
@@ -1513,8 +1557,9 @@ function dehydrateMedia(obj){
   });
 }
 function hydrateMedia(obj){
-  if(!obj||typeof obj!=='object')return;
-  const res=v=>typeof v==='string'&&v.slice(0,4)==='idb:'?(MEDIA_MEM[v]||''):v;
+  if(!obj||typeof obj!=='object')return false;
+  let pending=false;
+  const res=v=>{if(typeof v==='string'&&v.slice(0,4)==='idb:'){if(MEDIA_MEM[v])return MEDIA_MEM[v];pending=true;return v}return v};
   if(obj.avatar)obj.avatar=res(obj.avatar);
   (obj.photos||[]).forEach(p=>{if(p&&p.src)p.src=res(p.src)});
   Object.values(obj.meals||{}).forEach(L=>(L||[]).forEach(m=>{if(m&&m.photo)m.photo=res(m.photo)}));
@@ -1523,6 +1568,7 @@ function hydrateMedia(obj){
     if(e.photo)e.photo=res(e.photo);
     (e.attachments||[]).forEach(a=>{if(a&&a.photo)a.photo=res(a.photo)});
   });
+  return pending;
 }
 const save=()=>{if(!KEY)return false;try{sanitizeState(S)}catch(e){}try{const js=DEMO?JSON.stringify(S):dehydrateMedia(S);if(js===LAST_JS)return true;STORE.setItem(KEY,js);LAST_JS=js;if(!DEMO)syncMark();return true}catch(e){if(!DEMO)syncMark();idbQuotaWarn();return false}};
 const V=document.getElementById('view');
@@ -1588,7 +1634,7 @@ const O=()=>S.ob;
 const dayRollMin=()=>{const o=S&&S.ob?S.ob:{},w=(o.wake!=null?o.wake:7)*60,b=(o.bed!=null?o.bed:23)*60;
   return b>0&&b<w&&b<=720?Math.min(w,b+Math.round((w-b)/2)):0};
 const today=()=>{const d=new Date(),rm=dayRollMin();if(rm>0&&d.getHours()*60+d.getMinutes()<rm)d.setDate(d.getDate()-1);d.setHours(0,0,0,0);return d};
-const cycAnchor=()=>{const rm=dayRollMin();if(rm>0)return rm;const b=(S&&S.ob&&S.ob.bed!=null)?S.ob.bed:23;return (b>=4&&b<12?b+1:4)*60};
+const cycAnchor=()=>dayRollMin();
 const cycMin=hhmm=>{const p=String(hhmm||'08:00').split(':'),m=(+p[0]||0)*60+(+p[1]||0),a=cycAnchor();return m<a?m+1440:m};
 const hasPesoGoal=()=>{const o=O()||{},gl=(o.goals||[]).concat(o.main?[o.main]:[],o.obj?[o.obj]:[],o.objs||[]);return gl.some(k=>['peso','meta'].includes(k))||!!o.goalOn};
 const hasPepOrRx=()=>{const o=O()||{};return !!S.rx||(S.sups||[]).some(x=>isPep(x)||isRx(x)||injOf(x))||(o.uses||[]).some(u=>u==='pep'||u==='trat')||o.main==='pep'||o.main==='trat'};
@@ -2435,14 +2481,22 @@ const itemOn=(x,dk)=>{if(x.every>1){const d=dayDiff(parse(x.since||dk),parse(dk)
 /* Mesmo item: nome igual, ou o primeiro nome igual ao outro inteiro ("SS-31 100mg" e "SS-31"). Evita item repetido. */
 const firstTok=t=>String(t||'').trim().split(/\s+/)[0];
 const baseName=t=>String(t||'').replace(/\s+\d[\d.,]*\s*(mg|mcg|µg|μg|ug|g|ui|iu|ml|unidades|u)(?![a-zà-ú]).*$/i,'').trim();
-const sameItem=(a,b)=>{const x=normN(baseName(a)),y=normN(baseName(b));return !!x&&!!y&&x===y};
+const CANON_ITEM={vitd:'vitaminad',vitd3:'vitaminad',vitaminad3:'vitaminad',d3:'vitaminad',colecalciferol:'vitaminad',vitc:'vitaminac',acidoascorbico:'vitaminac',vitb12:'vitaminab12',b12:'vitaminab12',metilcobalamina:'vitaminab12',vitb6:'vitaminab6p5p',p5p:'vitaminab6p5p',vitk2:'vitaminak2',mk7:'vitaminak2',mag:'magnesio',omega3:'omega3',oleodepeixe:'omega3',coq10:'coenzimaq10',bpc:'bpc157',tb:'tb500',ghk:'ghkcu'};
+const canonItemKey=t=>{const k=normN(baseName(t));return CANON_ITEM[k]||k};
+const sameItem=(a,b)=>{const x=canonItemKey(a),y=canonItemKey(b);return !!x&&!!y&&x===y};
 const findItem=n=>(S.sups||[]).find(x=>sameItem(x.name,n));
+function sameDose(a,b){
+  const parseD=s=>{const t=nrm(String(s||'')).replace(/[µμ]/g,'u').replace(/(\d)\.(\d{3})(?=\D|$)/g,'$1$2').replace(',','.').trim();const m=t.match(/^(\d+(?:\.\d+)?)\s*([a-z]+)?$/);if(!m)return null;let u=m[2]||'';if(u==='ug')u='mcg';if(u==='iu')u='ui';return {v:parseFloat(m[1]),u}};
+  const da=parseD(a),db=parseD(b);
+  if(da&&db)return Math.abs(da.v-db.v)<1e-6&&da.u===db.u;
+  return normN(a)===normN(b);
+}
 /* Itens repetidos (teste real de 21/12: "Biotina, Biotina, Whey protein, Whey protein"). Repetido = mesmo nome (sem a dose
    do fim, sem acento e sem maiúscula) no mesmo turno, ou nos mesmos horários, e nos mesmos dias. sanitizeState junta os
    repetidos, leva as marcações do que sai para o que fica e mantém a cafeína só de manhã. Roda ao abrir o app, ao chegar
    uma rotina de fora e a cada save(); nada do histórico se perde. */
 const CAFE=x=>/cafein|caffein/.test(normN(x&&x.name));
-const dupKey=x=>normN(baseName(x.name))+'|'+(x.times&&x.times.length>1?x.times.slice().sort().join(','):itTurno(x))+'|'+(x.every?'e'+x.every:(x.days||[0,1,2,3,4,5,6]).slice().sort().join(''));
+const dupKey=x=>canonItemKey(x.name)+'|'+(x.times&&x.times.length>1?x.times.slice().sort().join(','):itTurno(x))+'|'+(x.every?'e'+x.every:(x.days||[0,1,2,3,4,5,6]).slice().sort().join(''));
 const dupOf=(x,skip)=>(S.sups||[]).find(y=>y&&y.id!==skip&&dupKey(y)===dupKey(x));
 /* Cafeína só de manhã (regra dos donos): à tarde e à noite ela pode atrapalhar o sono. Devolve 1 se mudou algo. */
 function cafFix(x){if(!x||!CAFE(x))return 0;let mv=0;
@@ -3159,17 +3213,12 @@ function day1MarkPast(ev){
       const L=S.supLog[dk]=S.supLog[dk]||[];
       (x.ids||[]).forEach(id=>{if(!L.includes(id)){L.push(id);protoAdd=true}});
     }else if(x.k==='sup'){
-      const L=S.supLog[dk]=S.supLog[dk]||[],q=supOf(x.id);
+      const L=S.supLog[dk]=S.supLog[dk]||[];
       if(!L.includes(x.id)){
         L.push(x.id);protoAdd=true;
-        if(q&&injOf(q)){
-          const ns=nextSite();
-          (S.siteLog[dk]=S.siteLog[dk]||{})[x.id]=ns;
-          S.siteNames=S.siteNames||{};S.siteNames[x.id]=q.name;S.siteNames[String(x.id).split('@')[0]]=q.name;
-        }
       }
     }else if(x.k==='dose'&&S.rx&&!S.apps.some(a=>a.date===dk)){
-      S.apps.push({date:dk,dose:S.rx.dose||0,site:nextSite(),late:0,med:S.rx.med,...(S.rx.vial&&dk>=S.rx.vial.since?{vialId:S.rx.vial.id}:{})});
+      S.apps.push({date:dk,dose:S.rx.dose||0,site:'',late:0,med:S.rx.med,...(S.rx.vial&&dk>=S.rx.vial.since?{vialId:S.rx.vial.id}:{})});
       protoAdd=true;
     }
   });
@@ -3183,7 +3232,7 @@ const isCoreTl=x=>x.k==='hab'||x.k==='sup'||x.k==='supg'||x.k==='dose';
 const lateNote=tl=>{const now=nowHM(),{B}=sleepWin();if(cycMin(now)<cycMin(hm(B-180)))return '';const L=toneOf()==='leve',on=activeDays().has(tday()),r=runDays(on?tday():ymd(addDays(today(),-1)));
   const core0=tl.filter(isCoreTl),base=core0.length?core0:tl;
   if(S.track==='dia'){if(S.dayLog[tday()]||!base.length)return '';return `<div class="rnote">${ic('clock',14)}<span>${L?'Ainda dá tempo de registrar como foi o seu dia, com calma.':r>=2?`Ainda dá tempo de registrar seu dia e proteger seus ${r} dias de disciplina.`:'Ainda dá tempo de registrar o seu dia.'}</span></div>`}
-  const p=base.filter(i=>!i.done&&i.k!=='dose'&&!(i.k==='sup'&&(q=>q&&(isPep(q)||isRx(q)))(supOf(i.id)))).length;if(!p)return '';
+  const p=base.filter(i=>!i.done).length;if(!p)return '';
   const n=p===1?'falta 1 item':'faltam '+p+' itens';
   return `<div class="rnote">${ic('clock',14)}<span>${!on&&r>=2?(L?`Ainda dá tempo de cuidar de você hoje e manter o seu ritmo de ${r} dias, com calma.`:`Ainda dá tempo de fechar seu dia e proteger seus ${r} dias de disciplina.`):(L?`Ainda dá tempo de fechar o dia com calma: ${n}.`:`Ainda dá tempo de fechar seu dia: ${n}.`)}</span></div>`};
 R.inicio=()=>{
@@ -3764,7 +3813,7 @@ function siteSheet(){const dm=d=>pad(parse(d).getDate())+'/'+pad(parse(d).getMon
       H.sort((a,b)=>(a.d+a.t)<(b.d+b.t)?1:-1);const top=H.slice(0,12);
       box.innerHTML=`<h2 style="font-size:20px">Rodízio de locais</h2><div class="sub">Trocar o local a cada aplicação ajuda a evitar nódulos e irritação na pele. O Vyta sugere o local usado há mais tempo, somando todas as suas injeções.</div>
 <div class="grid3">${SITES.map(s=>`<div class="site ${s===ns?'on':''}"><b>${s}</b><span>${s===ns?'próximo':m[s]?dm(m[s]):'-'}</span></div>`).join('')}</div>
-<div class="lbl" style="color:var(--mut)">Últimas aplicações</div><div class="list">${top.map((h,idx)=>`<button type="button" class="between" data-sri="${idx}" style="font-size:14px;width:100%;border:0;background:none;padding:6px 0;min-height:44px;color:var(--ink);text-align:left;gap:8px"><span>${fmtD(h.d)}${h.t?' · '+h.t:''} · ${esc(h.n)}</span><span style="font-weight:700;display:inline-flex;align-items:center;gap:6px;flex:none">${esc(h.s)}${ic('pen',14)}</span></button>`).join('')||'<div class="sub">Nenhuma aplicação com local registrado ainda.</div>'}</div>
+<div class="lbl" style="color:var(--mut)">Últimas aplicações</div><div class="list">${top.map((h,idx)=>`<button type="button" class="between" data-sri="${idx}" style="font-size:14px;width:100%;border:0;background:none;padding:6px 0;min-height:44px;color:var(--ink);text-align:left;gap:8px"><span>${fmtD(h.d)}${h.t?' · '+h.t:''} · ${esc(h.n)}</span><span style="font-weight:700;display:inline-flex;align-items:center;gap:6px;flex:none">${esc(h.s||'Local em branco')}${ic('pen',14)}</span></button>`).join('')||'<div class="sub">Nenhuma aplicação com local registrado ainda.</div>'}</div>
 ${top.length?'<div class="sub">Registrou errado? Toque em uma aplicação para editar o local ou apagar.</div>':''}
 <div class="sub">Se o local ficar vermelho, quente ou dolorido por mais de alguns dias, fale com quem prescreveu.</div><button class="btn b3" data-close style="flex:none">Fechar</button>`;
       box.querySelectorAll('[data-sri]').forEach(b=>b.onclick=()=>{const h=top[+b.dataset.sri];if(!h)return;if(h.kind==='rx')appEditSheet(h.i,draw);else pepSiteEditSheet(h,draw)})};
@@ -5085,12 +5134,19 @@ async function examExtractViaEdge(attachments){
   if(error)throw error;
   return data;
 }
+function examMediaVals(e){
+  if(!e)return [];
+  const out=[];
+  if(e.photo)out.push(e.photo);
+  (e.attachments||[]).forEach(a=>{if(a&&a.photo)out.push(a.photo)});
+  return out;
+}
 function examAttachView(e){
   const atts=examAtts(e);
   sheet(`<h2 style="font-size:20px">${esc(e.title||'Anexos do exame')}</h2>
 <div class="sub">${fmtD(e.date)}${e.lab?' · '+esc(e.lab):''} · ${atts.length} ${atts.length===1?'anexo':'anexos'}</div>
-<div style="display:flex;flex-direction:column;gap:12px">${atts.map(a=>`<div class="card" style="gap:8px;padding:12px"><div class="sub" style="color:#DDF2A4;font-weight:600;overflow-wrap:anywhere">${ic('doc',14)} ${esc(a.name||'Anexo')}</div>${a.photo?`<img src="${a.photo}" alt="Anexo do exame" style="width:100%;max-height:52vh;object-fit:contain;border-radius:12px;background:rgba(9,26,22,.8);border:1px solid var(--line)">`:'<div class="sub">O Vyta guarda os valores extraídos e a prévia ou foto no aparelho, mas não armazena o arquivo PDF completo ('+esc(a.name||'laudo')+'). Mantenha o PDF original guardado com você.</div>'}</div>`).join('')||'<div class="card sub">Nenhum anexo salvo neste aparelho.</div>'}</div>
-<div class="ex-priv">${ic('shield',15)}<span>Salvo apenas neste aparelho. Ao usar a leitura automática por IA, a foto ou o PDF é enviado temporariamente apenas para extrair os números e não fica salvo na nuvem.</span></div>
+<div style="display:flex;flex-direction:column;gap:12px">${atts.map(a=>`<div class="card" style="gap:8px;padding:12px"><div class="sub" style="color:#DDF2A4;font-weight:600;overflow-wrap:anywhere">${ic('doc',14)} ${esc(a.name||'Anexo')}</div>${imgReady(a.photo)?`<img src="${a.photo}" alt="Anexo do exame" style="width:100%;max-height:52vh;object-fit:contain;border-radius:12px;background:rgba(9,26,22,.8);border:1px solid var(--line)">`:'<div class="sub">O Vyta guarda os valores extraídos e a prévia ou foto no aparelho, mas não armazena o arquivo PDF completo ('+esc(a.name||'laudo')+'). Mantenha o PDF original guardado com você.</div>'}</div>`).join('')||'<div class="card sub">Nenhum anexo salvo neste aparelho.</div>'}</div>
+<div class="ex-priv">${ic('shield',15)}<span>Salvo apenas neste aparelho. Ao tocar em Ler números com IA, a foto ou o PDF é enviado temporariamente apenas para extrair os números e não fica salvo na nuvem.</span></div>
 <p class="ex-comp">${EX_COMP}</p>
 <button class="btn b3" data-close style="flex:none">Fechar</button>`);
 }
@@ -5171,7 +5227,7 @@ M.exames=()=>{
       const nAtt=examAtts(e).length;
       const attMsg=nAtt?` e ${nAtt===1?'o anexo salvo':'os '+nAtt+' anexos salvos'} neste aparelho`:' (junto com eventuais anexos salvos neste aparelho)';
       sheet(`<h2 style="font-size:20px">Excluir este exame?</h2><div class="sub"><b>${esc(e.title||'Exame laboratorial')}</b> (${fmtD(e.date)}), seus ${(e.items||[]).length} marcadores${attMsg} serão removidos ${ACC&&!DEMO?'deste aparelho e da sua conta sincronizada na nuvem':'deste aparelho'}.</div><button class="btn b1" id="exDelOk" style="flex:none;background:#F29B8E;color:#0B1F1B">Excluir exame</button><button class="btn b3" data-close style="flex:none">Cancelar</button>`,(se,sclose)=>{
-        se.querySelector('#exDelOk').onclick=()=>{S.exams=S.exams.filter(x=>x.id!==e.id);save();sclose();route();toast('Exame excluído')};
+        se.querySelector('#exDelOk').onclick=()=>{const oldVals=examMediaVals(e);S.exams=S.exams.filter(x=>x.id!==e.id);save();idbDeleteUnused(oldVals);sclose();route();toast('Exame excluído')};
       })});
     const clr=box.querySelector('#exClr');if(clr)clr.onclick=()=>{exQ='';exFlt='';exYear='';route()};
   };
@@ -5183,8 +5239,9 @@ M.exames=()=>{
 function examSheet(orig){
   const isEdit=!!(orig&&orig.id);
   const mkAid=()=>'a'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
-  const d=isEdit?{id:orig.id,title:orig.title||'',date:orig.date||tday(),lab:orig.lab||'',note:orig.note||'',attachments:examAtts(orig).map(a=>Object.assign({_aid:mkAid()},a)),items:(orig.items||[]).map(i=>Object.assign({},i)),pasteOpen:false,pasteTxt:'',aiBusy:false,aiUsed:false,aiUnread:[],aiErr:''}
-    :{title:'',date:tday(),lab:'',note:'',attachments:[],items:[],pasteOpen:false,pasteTxt:'',aiBusy:false,aiUsed:false,aiUnread:[],aiErr:''};
+  const removedMedia=[];
+  const d=isEdit?{id:orig.id,title:orig.title||'',date:orig.date||tday(),lab:orig.lab||'',note:orig.note||'',attachments:examAtts(orig).map(a=>Object.assign({_aid:mkAid()},a)),items:(orig.items||[]).map(i=>Object.assign({},i)),pasteOpen:false,pasteTxt:'',pasteMsg:'',aiBusy:false,aiUsed:false,aiUnread:[],aiErr:''}
+    :{title:'',date:tday(),lab:'',note:'',attachments:[],items:[],pasteOpen:false,pasteTxt:'',pasteMsg:'',aiBusy:false,aiUsed:false,aiUnread:[],aiErr:''};
   const num=v=>{const x=decParse(v);return isFinite(x)?x:null};
   const addParsedItems=(items,srcAid)=>{
     let added=0,dup=0;
@@ -5202,7 +5259,7 @@ function examSheet(orig){
     });
     return {added,dup};
   };
-  const hasImgAtt=()=>d.attachments.some(a=>a.type==='image'||a.photo);
+  const hasAiAtt=()=>d.attachments.some(a=>a&&(imgReady(a.photo)||a._pdfUrl));
   const atLimit=()=>d.attachments.length>=8;
   const draw=()=>`<h2 style="font-size:21px">${isEdit?'Editar exame':'Adicionar exame'}</h2>
 <div class="sub">Anote os valores exatamente como estão no seu laudo para acompanhar seu histórico e levar à consulta.</div>
@@ -5216,9 +5273,9 @@ function examSheet(orig){
   ${d.aiUsed?'<div class="warn" role="status" style="font-size:13px;line-height:1.45"><b>Confira antes de salvar:</b> a leitura automática por IA pode errar nomes, unidades ou números. Compare cada marcador abaixo com o seu laudo original.</div>':''}
   ${d.aiUnread.length?`<div class="warn" role="status" style="font-size:13px;line-height:1.45"><b>Itens do laudo sem leitura numérica automática:</b> ${esc(d.aiUnread.join(', '))}. Confira no laudo e adicione manualmente se quiser.</div>`:''}
   ${d.aiErr?`<div class="warn" role="status" style="font-size:13px;line-height:1.45">${esc(d.aiErr)}</div>`:''}
-  ${d.attachments.length?`<div class="card" style="gap:8px;padding:10px 12px"><div class="between" style="gap:8px"><span class="lbl" style="color:var(--mut)">Arquivos anexados (${d.attachments.length}/8)</span></div><div class="ex-attlist">${d.attachments.map((a,idx)=>`<div class="ex-attrow">${a.photo?`<img class="ex-attth" src="${a.photo}" alt="Prévia de ${esc(a.name||'anexo')}">`:`<span class="ex-attth" aria-hidden="true">${ic('doc',18)}</span>`}<div style="min-width:0;flex:1"><b style="display:block;font-size:13.5px;overflow-wrap:anywhere">${esc(a.name||'Anexo')}</b><span class="sub" style="font-size:12px">${a.type==='pdf'?'PDF não armazenado na nuvem · valores extraídos sincronizam com a conta':'Foto ou print · salvo só neste aparelho'}</span></div><button type="button" class="link" data-rmatt="${idx}" style="color:#F29B8E;min-height:36px;font-size:13px;padding:0 4px">Remover</button></div>`).join('')}</div>${hasImgAtt()&&EXAM_AI_EDGE.enabled&&sb&&ACC&&!DEMO&&!d.aiBusy?'<button type="button" class="btn b2" id="exAiRun" style="flex:none;min-height:42px;font-size:13.5px">'+ic('spark',15)+'Ler imagens anexadas com IA</button>':''}</div>`:''}
-  ${d.pasteOpen?`<div class="card" style="gap:8px;padding:12px"><label class="f">Cole o texto copiado do laudo (opcional)<textarea class="in" id="exPaste" rows="4" style="min-height:92px;padding-top:10px" placeholder="Ex.: Vitamina D 42 ng/mL&#10;Ferritina 88 ng/mL">${esc(d.pasteTxt)}</textarea></label><button type="button" class="btn b2" id="exParseGo" style="flex:none;min-height:42px;font-size:14px">Preencher marcadores do texto</button></div>`:''}
-  <div class="ex-priv">${ic('shield',15)}<span><b>Privacidade:</b> Você pode anexar até 8 prints, fotos ou PDFs por exame. Suas fotos ficam salvas apenas neste aparelho. Ao usar a leitura automática por IA, a foto ou o PDF é enviado temporariamente para a IA apenas para extrair os números e não fica salvo na nuvem. Os valores numéricos e anotações salvos sincronizam com a sua conta.</span></div>
+  ${d.attachments.length?`<div class="card" style="gap:8px;padding:10px 12px"><div class="between" style="gap:8px"><span class="lbl" style="color:var(--mut)">Arquivos anexados (${d.attachments.length}/8)</span></div><div class="ex-attlist">${d.attachments.map((a,idx)=>`<div class="ex-attrow">${imgReady(a.photo)?`<img class="ex-attth" src="${a.photo}" alt="Prévia de ${esc(a.name||'anexo')}">`:`<span class="ex-attth" aria-hidden="true">${ic('doc',18)}</span>`}<div style="min-width:0;flex:1"><b style="display:block;font-size:13.5px;overflow-wrap:anywhere">${esc(a.name||'Anexo')}</b><span class="sub" style="font-size:12px">${a.type==='pdf'?'PDF local · não é enviado automaticamente':'Foto ou print · salvo só neste aparelho'}</span></div><button type="button" class="link" data-rmatt="${idx}" style="color:#F29B8E;min-height:36px;font-size:13px;padding:0 4px">Remover</button></div>`).join('')}</div>${hasAiAtt()&&EXAM_AI_EDGE.enabled&&sb&&ACC&&!DEMO&&!d.aiBusy?'<button type="button" class="btn b2" id="exAiRun" style="flex:none;min-height:42px;font-size:13.5px">'+ic('spark',15)+'Ler números com IA</button><div class="sub" style="font-size:12px;line-height:1.4">Ao tocar acima, o arquivo será enviado temporariamente para extração e não ficará salvo na nuvem.</div>':''}</div>`:''}
+  ${d.pasteOpen?`<div class="card" style="gap:8px;padding:12px"><label class="f">Cole o texto copiado do laudo (opcional)<textarea class="in" id="exPaste" rows="4" style="min-height:92px;padding-top:10px" placeholder="Ex.: Vitamina D 42 ng/mL&#10;Ferritina 88 ng/mL">${esc(d.pasteTxt)}</textarea></label>${d.pasteMsg?`<div class="warn" id="exPasteWarn" role="status" style="font-size:13px;line-height:1.45">${esc(d.pasteMsg)}</div>`:''}<button type="button" class="btn b2" id="exParseGo" style="flex:none;min-height:42px;font-size:14px">Preencher marcadores do texto</button></div>`:''}
+  <div class="ex-priv">${ic('shield',15)}<span><b>Privacidade:</b> Você pode anexar até 8 prints, fotos ou PDFs por exame. Suas fotos ficam salvas apenas neste aparelho e nada é enviado automaticamente. Se você tocar em Ler números com IA, o arquivo é enviado temporariamente apenas para extrair os números e não fica salvo na nuvem. Os valores numéricos e anotações salvos sincronizam com a sua conta.</span></div>
   <div class="sub" style="font-size:12px;line-height:1.4">Mantenha os arquivos originais dos laudos guardados com você.</div>
 </div>
 <div class="card" style="gap:0;padding:10px 14px"><div class="between" style="margin-bottom:6px"><span class="lbl" style="color:var(--mut)">Marcadores anotados (${d.items.length})</span></div><div class="list">${d.items.map((i,k)=>`<div style="display:flex;flex-direction:column;gap:6px;padding:8px 0"><div class="between" style="gap:8px"><span style="display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap"><b style="font-size:14.5px">${esc(mName(i))}</b>${i.cmp?`<span class="pill" style="font-size:11px;padding:1px 7px">${esc(exValDisp(i))}</span>`:''}</span><button type="button" class="link" data-rm="${k}" style="color:#F29B8E;min-height:30px;font-size:13px">Remover</button></div><div class="grid2"><label class="f" style="font-size:12px">Valor${i.cmp?' ('+esc(i.cmp)+')':''}<input class="in" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" data-dec="signed" data-k="${k}" data-f="v" value="${esc(decFmt(i.v))}"></label><label class="f" style="font-size:12px">Unidade<input class="in" data-k="${k}" data-f="u" value="${esc(i.u||'')}"></label></div>${refTxt(i)?`<div class="sub" style="font-size:12px">Ref. do laudo: ${esc(refTxt(i))}${i.u?' '+esc(i.u):''}</div>`:''}${i.warn?`<div class="sub" style="font-size:12px;color:#F5D499">${esc(Array.isArray(i.warn)?i.warn.join(' '):i.warn)}</div>`:''}</div>`).join('')||'<div class="sub" style="padding:6px 0">Adicione os marcadores do seu exame abaixo.</div>'}</div></div>
@@ -5234,8 +5291,8 @@ ${isEdit?`<button type="button" class="btn b3" id="exDelEd" data-testid="modal-a
 <button type="button" class="btn b3" data-close style="flex:none">Cancelar</button>`;
   const badExVal=v=>v==null||!isFinite(v)||v<0||v>1000000000;
   /* Faixas amplas apenas para detectar possíveis erros de digitação (nunca diagnóstico nem classificação clínica). */
-  const EX_PLAUS={glicose:[20,800],hba1c:[2,20],insulina:[0.5,300],colt:[40,600],hdl:[10,180],ldl:[10,450],trig:[15,3000],tgo:[1,2000],tgp:[1,2000],ggt:[1,2000],creat:[0.1,20],ureia:[3,300],tsh:[0.005,100],t4l:[0.1,10],vitd:[2,250],b12:[30,5000],ferritina:[1,5000],ferro:[5,500],hb:[3,25],leuco:[500,100000],plaq:[10000,1500000],pcr:[0,400],urico:[0.5,20],lipase:[1,2000],amilase:[1,2000],testo:[1,3000],testol:[0.1,500],estradiol:[1,2000],cortisol:[0.5,100],prolactina:[0.5,500],igf1:[10,1500],homocist:[1,150],zinco:[10,400],sodio:[100,180],potassio:[1.5,9],magnesio:[0.5,10]};
-  const unusualItem=it=>{const p=it.m&&EX_PLAUS[it.m];if(p)return it.v<p[0]||it.v>p[1];return it.v===0||it.v>20000};
+  const EX_PLAUS={glicose:[20,800],hba1c:[2,20],insulina:[0.5,300],colt:[40,600],hdl:[10,180],ldl:[10,450],trig:[15,3000],tgo:[1,2000],tgp:[1,2000],ggt:[1,2000],creat:[0.1,20],ureia:[3,300],tsh:[0.005,100],t4l:[0.1,10],vitd:[2,250],b12:[30,5000],ferritina:[1,5000],ferro:[5,500],hb:[3,25],leuco:[500,100000],plaq:[20000,700000],pcr:[0,400],urico:[0.5,20],lipase:[1,2000],amilase:[1,2000],testo:[1,3000],testol:[0.1,500],estradiol:[1,2000],cortisol:[0.5,100],prolactina:[0.5,500],igf1:[10,1500],homocist:[1,150],zinco:[10,400],sodio:[100,180],potassio:[1.5,9],magnesio:[0.5,10]};
+  const unusualItem=it=>{if(it.m==='plaq'&&/\bmil\b/i.test(it.u||''))return it.v<20||it.v>700;const p=it.m&&EX_PLAUS[it.m];if(p)return it.v<p[0]||it.v>p[1];return it.v===0||it.v>20000};
   sheet(draw(),function mount(el,close){
     const keep=()=>{
       const ti=el.querySelector('#exTitle'),dt=el.querySelector('#exd'),lb=el.querySelector('#exl'),nt=el.querySelector('#exNote'),pt=el.querySelector('#exPaste');
@@ -5265,6 +5322,7 @@ ${isEdit?`<button type="button" class="btn b3" id="exDelEd" data-testid="modal-a
     el.querySelectorAll('[data-rmatt]').forEach(b=>b.onclick=()=>{
       keep();
       const idx=+b.dataset.rmatt,rem=d.attachments.splice(idx,1)[0];
+      if(rem&&rem.photo)removedMedia.push(rem.photo);
       let rmItems=0;
       if(rem&&rem._aid){
         d.items=d.items.filter(it=>{
@@ -5277,15 +5335,15 @@ ${isEdit?`<button type="button" class="btn b3" id="exDelEd" data-testid="modal-a
       el.innerHTML=draw();mount(el,close);
       if(rmItems)toast(`Arquivo e ${rmItems} ${rmItems===1?'marcador extraído dele foram removidos':'marcadores extraídos dele foram removidos'}.`);
     });
-    el.querySelector('#exPasteTog').onclick=()=>{keep();d.pasteOpen=!d.pasteOpen;el.innerHTML=draw();mount(el,close)};
+    el.querySelector('#exPasteTog').onclick=()=>{keep();d.pasteOpen=!d.pasteOpen;if(!d.pasteOpen)d.pasteMsg='';el.innerHTML=draw();mount(el,close)};
     const pgo=el.querySelector('#exParseGo');if(pgo)pgo.onclick=()=>{
-      keep();if(!d.pasteTxt.trim()){toast('Cole o texto do laudo primeiro');return}
+      keep();if(!d.pasteTxt.trim()){d.pasteMsg='Cole o texto do laudo primeiro para extrair os marcadores.';el.innerHTML=draw();mount(el,close);toast('Cole o texto do laudo primeiro');return}
       const r=exParse(d.pasteTxt,O().sex);
       if(r.date&&!isEdit)d.date=r.date;
       const {added,dup}=addParsedItems(r.items,null);
-      if(!added&&dup){toast(`${dup} ${dup===1?'marcador duplicado foi ignorado':'marcadores duplicados foram ignorados'} por já estar na lista.`);return}
-      if(!added){toast('Não identifiquei novos marcadores conhecidos. Adicione manualmente abaixo.');return}
-      d.pasteOpen=false;el.innerHTML=draw();mount(el,close);
+      if(!added&&dup){d.pasteMsg=`${dup} ${dup===1?'marcador encontrado já estava na lista':'marcadores encontrados já estavam na lista'}.`;el.innerHTML=draw();mount(el,close);toast(d.pasteMsg);return}
+      if(!added){d.pasteMsg='Nenhum marcador foi reconhecido nesse texto. Confira se há nome e valor numérico do exame, ou adicione os marcadores manualmente abaixo.';el.innerHTML=draw();mount(el,close);toast('Nenhum marcador foi reconhecido nesse texto.');return}
+      d.pasteMsg='';d.pasteOpen=false;el.innerHTML=draw();mount(el,close);
       toast(`${added} ${added===1?'marcador preenchido':'marcadores preenchidos'}${dup?` (${dup} ${dup===1?'duplicado ignorado':'duplicados ignorados'})`:''}. Confira antes de salvar.`);
     };
     const runAiExtract=async(queue)=>{
@@ -5322,25 +5380,24 @@ ${isEdit?`<button type="button" class="btn b3" id="exDelEd" data-testid="modal-a
       }
     };
     const aiBtn=el.querySelector('#exAiRun');
-    if(aiBtn)aiBtn.onclick=()=>{keep();const q=d.attachments.filter(a=>a&&a.photo).map(a=>({aid:a._aid,name:a.name,type:a.type==='pdf'?'image':a.type,dataUrl:a.photo}));if(q.length)runAiExtract(q)};
+    if(aiBtn)aiBtn.onclick=()=>{keep();const q=d.attachments.filter(a=>a&&(imgReady(a.photo)||a._pdfUrl)).map(a=>({aid:a._aid,name:a.name,type:a._pdfUrl?'pdf':(a.type==='pdf'?'image':a.type),dataUrl:a._pdfUrl||a.photo}));if(q.length)runAiExtract(q)};
     const fi=el.querySelector('#exFile');if(fi)fi.onchange=async e=>{
       const files=[...(e.target.files||[])];e.target.value='';if(!files.length)return;keep();
       const slots=Math.max(0,8-d.attachments.length);
       if(!slots){el.innerHTML=draw();mount(el,close);toast('Limite de 8 anexos por exame atingido.');return}
       const batch=files.slice(0,slots);
       let imgCount=0,pdfCount=0,parsedCount=0,dupCount=0;
-      const aiQueue=[];
       if(batch.some(f=>/pdf$/i.test(f.type)||/\.pdf$/i.test(f.name)))toast('Lendo arquivos neste aparelho…');
       for(const f of batch){
         const isPdf=/pdf$/i.test(f.type)||/\.pdf$/i.test(f.name);
         const nm=String(f.name||'Arquivo').slice(0,60),aid=mkAid();
         if(!isPdf){
-          try{const ph=await readPhoto(f,1200,false);d.attachments.push({_aid:aid,name:nm,type:'image',photo:ph});imgCount++;aiQueue.push({aid,name:nm,type:'image',dataUrl:ph})}
+          try{const ph=await readPhoto(f,1200,false);d.attachments.push({_aid:aid,name:nm,type:'image',photo:ph});imgCount++}
           catch(err){toast(err.message||'Não consegui ler uma das fotos.')}
           continue;
         }
         pdfCount++;
-        let ph='',sentPdf=false;
+        let ph='',pdfUrl='';
         try{
           const txt=await pdfText(f);
           if(txt.trim()){
@@ -5350,28 +5407,22 @@ ${isEdit?`<button type="button" class="btn b3" id="exDelEd" data-testid="modal-a
             parsedCount+=res.added;dupCount+=res.dup;
           }else{
             try{ph=await pdfPreview(f)}catch(err){}
-            if(EXAM_AI_EDGE.enabled&&sb&&ACC&&!DEMO){
-              if(f.size<=3900000){
-                try{const pdfUrl=await fileToDataUrl(f);aiQueue.push({aid,name:nm,type:'pdf',dataUrl:pdfUrl});sentPdf=true}catch(err){}
-              }
-              if(!sentPdf&&ph)aiQueue.push({aid,name:nm,type:'image',dataUrl:ph});
-            }
+            if(f.size<=3900000){try{pdfUrl=await fileToDataUrl(f)}catch(err){}}
           }
         }catch(err){}
-        d.attachments.push({_aid:aid,name:nm,type:'pdf',photo:ph});
+        d.attachments.push({_aid:aid,name:nm,type:'pdf',photo:ph,_pdfUrl:pdfUrl});
       }
       el.innerHTML=draw();mount(el,close);
       if(parsedCount)toast(`${parsedCount} ${parsedCount===1?'marcador lido':'marcadores lidos'} de ${batch.length} ${batch.length===1?'arquivo':'arquivos'}${dupCount?` (${dupCount} ${dupCount===1?'duplicado ignorado':'duplicados ignorados'})`:''}. Confira os valores antes de salvar.`);
       else if(dupCount)toast(`${dupCount} ${dupCount===1?'marcador duplicado foi ignorado':'marcadores duplicados foram ignorados'} por já estar na lista.`);
-      else if((imgCount||pdfCount)&&!aiQueue.length)toast(`${imgCount+pdfCount} ${imgCount+pdfCount===1?'arquivo anexado':'arquivos anexados'} neste aparelho.`);
+      else if(imgCount||pdfCount)toast(`${imgCount+pdfCount} ${imgCount+pdfCount===1?'arquivo anexado':'arquivos anexados'} localmente neste aparelho.`);
       if(files.length>slots)toast('Limite de 8 anexos: apenas os primeiros arquivos foram mantidos.');
-      if(aiQueue.length&&EXAM_AI_EDGE.enabled&&sb&&ACC&&!DEMO)await runAiExtract(aiQueue);
     };
     const delEd=el.querySelector('#exDelEd');if(delEd)delEd.onclick=()=>{
       const nAtt=d.attachments.length;
       const attMsg=nAtt?` e ${nAtt===1?'o anexo salvo':'os '+nAtt+' anexos salvos'} neste aparelho`:' (junto com eventuais anexos salvos neste aparelho)';
       sheet(`<h2 style="font-size:20px">Excluir este exame?</h2><div class="sub"><b>${esc(d.title||'Exame laboratorial')}</b> (${fmtD(d.date)}), seus ${(d.items||[]).length} marcadores${attMsg} serão removidos ${ACC&&!DEMO?'deste aparelho e da sua conta sincronizada na nuvem':'deste aparelho'}.</div><button class="btn b1" id="exDelOk2" style="flex:none;background:#F29B8E;color:#0B1F1B">Excluir exame</button><button class="btn b3" data-close style="flex:none">Cancelar</button>`,(se,sclose)=>{
-        se.querySelector('#exDelOk2').onclick=()=>{S.exams=S.exams.filter(x=>x.id!==d.id);save();sclose();close();route();toast('Exame excluído')};
+        se.querySelector('#exDelOk2').onclick=()=>{const oldVals=[...examMediaVals(orig),...d.attachments.map(a=>a&&a.photo).filter(Boolean),...removedMedia];S.exams=S.exams.filter(x=>x.id!==d.id);save();idbDeleteUnused(oldVals);sclose();close();route();toast('Exame excluído')};
       });
     };
     el.querySelector('#exok').onclick=()=>{
@@ -5393,9 +5444,10 @@ ${isEdit?`<button type="button" class="btn b3" id="exDelEd" data-testid="modal-a
         else S.exams.push(clean);
         if(!save()){clean.photo='';clean.attachments=atts.map(a=>({name:a.name,type:a.type,photo:''}));save();toast('Exame salvo sem as fotos (espaço cheio no aparelho)')}
         else toast(isEdit?'Exame atualizado':'Exame salvo');
+        if(removedMedia.length)idbDeleteUnused(removedMedia);
         close();location.hash='exames';route();
       };
-      const yr=+exDate.slice(0,4),oldDate=yr<1970,weird=valid.filter(unusualItem);
+      const yr=+exDate.slice(0,4),oldDate=yr<2000,weird=valid.filter(unusualItem);
       if(oldDate||weird.length){
         const warns=[];
         if(oldDate)warns.push(`Data muito antiga: ${fmtD(exDate)} (${yr}).`);
@@ -5929,15 +5981,19 @@ function impClass(line,found,dm0,info){
   const hasSched=!!(info&&(info.days||info.times||info.turn))||/\b(tod[ao]s?|semanal|diari|seg(unda)?|ter(ca)?|qua(rta)?|qui(nta)?|sex(ta)?|sab(ado)?|dom(ingo)?|\d\s*x|\d\s*vezes|manha|tarde|noite)\b/.test(n);
   const lineHasVial=IMP_VIAL_LINE.test(n);
   const L=dm0.map(m=>{const k=owner(m.i),f=found[k]||{kind:'sup'},e=m.i+m.s.length,pre=n.slice(Math.max(0,m.i-24),m.i),post=n.slice(e,e+26),u=nrm(m.s).replace(/[\d.,\s]/g,'');
-    const isVial=/^\s*\/\s*m?l\b/.test(post)||IMP_VW.test(pre)||IMP_VA.test(post)||u==='ml';
-    const c=isVial?'vial':IMP_DW.test(pre)||IMP_DA.test(post)?'dose':f.kind==='sup'?'ok':/^(mcg|ug|µg|μg|ui|iu|u|unidades|unid)$/.test(u)?'ok':(!lineHasVial&&hasSched)?'chk':'vial';
+    const isVialWord=/^\s*\/\s*m?l\b/.test(post)||IMP_VW.test(pre)||IMP_VA.test(post);
+    const isMlOnly=!isVialWord&&u==='ml';
+    const c=isVialWord?'vial':isMlOnly?'ml':IMP_DW.test(pre)||IMP_DA.test(post)?'dose':f.kind==='sup'?'ok':/^(mcg|ug|µg|μg|ui|iu|u|unidades|unid)$/.test(u)?'ok':(!lineHasVial&&hasSched)?'chk':'vial';
     return {s:m.s,i:m.i,k,c}});
-  const vial=new Set(),chk=new Set(),out=[];
-  found.forEach((f,k)=>{const mine=L.filter(m=>m.k===k),good=mine.filter(m=>m.c==='dose'),use=good.length?good:mine.filter(m=>m.c==='ok'||m.c==='chk');if(!use.length&&mine.length)vial.add(k);if(use.some(m=>m.c==='chk'))chk.add(k);out.push(...use)});
-  return {dm:out.sort((a,b)=>a.i-b.i).map(m=>({s:m.s,i:m.i})),vial,chk}}
+  const vial=new Set(),mlOnly=new Set(),chk=new Set(),out=[];
+  found.forEach((f,k)=>{const mine=L.filter(m=>m.k===k),good=mine.filter(m=>m.c==='dose'),use=good.length?good:mine.filter(m=>m.c==='ok'||m.c==='chk');if(!use.length&&mine.length){if(mine.some(m=>m.c==='vial'))vial.add(k);else if(mine.some(m=>m.c==='ml'))mlOnly.add(k)}if(use.some(m=>m.c==='chk'))chk.add(k);out.push(...use)});
+  return {dm:out.sort((a,b)=>a.i-b.i).map(m=>({s:m.s,i:m.i})),vial,mlOnly,chk}}
 /* Itens que a importação cria a partir de uma linha (um por turno nos suplementos) e as chaves de repetido. */
 function impMake(d){const base={name:d.name,amount:d.amount,days:d.days.slice(),freq:daysTxt(d.days),note:d.note,kind:d.kind};
-  if(d.kind==='sup')return [...new Set(d.times.map(turnoOf))].map(tu=>{const ts=d.times.filter(t=>turnoOf(t)===tu);return Object.assign({time:tu},base,d.exact?{at:ts[0]}:{},d.exact&&ts.length>1?{note:[d.note,'também às '+ts.slice(1).join(' e ')].filter(Boolean).join(' · ')}:{})});
+  if(d.kind==='sup'){
+    if(!d.exact&&d.turns&&d.turns.length)return [...new Set(d.turns)].map(tu=>Object.assign({time:tu},base));
+    return [...new Set(d.times.map(turnoOf))].map(tu=>{const ts=d.times.filter(t=>turnoOf(t)===tu);return Object.assign({time:tu},base,d.exact?{at:ts[0]}:{},d.exact&&ts.length>1?{note:[d.note,'também às '+ts.slice(1).join(' e ')].filter(Boolean).join(' · ')}:{})});
+  }
   return [Object.assign({time:turnoOf(d.times[0]),times:[...new Set(d.times)].sort()},base)]}
 const impKeys=d=>impMake(d).map(dupKey);
 function impParse(text){
@@ -5945,17 +6001,17 @@ function impParse(text){
   let ctx={},ctxLine='',prevCont=false;const raw=[],unk=[];
   const mergeInto=(prev,cur)=>{
     prev.src=prev.src+'\n'+cur.src;
-    if(!prev.amount&&cur.amount){prev.amount=cur.amount;prev.flags=prev.flags.filter(f=>!/Dose não encontrada|tamanho do frasco/i.test(f))}
+    if(!prev.amount&&cur.amount){prev.amount=cur.amount;prev.flags=prev.flags.filter(f=>!/Dose não encontrada|tamanho do frasco|apenas o volume em mL/i.test(f))}
     if(cur._hasTurns&&(!prev._hasTurns||prev._timesApp||cur._turns.length>prev._turns.length)){
-      prev._turns=cur._turns.slice();prev._hasTurns=true;
-      const nt=[...new Set(cur._turns.map(tu=>supDefaultAt(tu,prev.name)))].sort();
+      prev._turns=cur._turns.slice();prev.turns=cur._turns.slice();prev._hasTurns=true;
+      const nt=[...new Set(cur._turns.map(tu=>{const dt=supDefaultAt(tu,prev.name);return turnoOf(dt)===tu?dt:(SUP_T[tu]||dt)}))].sort();
       prev.times=nt;prev.exact=false;prev._timesApp=false;
       prev.flags=prev.flags.filter(f=>!/Horário não encontrado|Horários escolhidos pelo app/i.test(f));
     }else if(cur.exact&&!prev.exact){
-      prev.times=cur.times.slice();prev.exact=true;prev._timesApp=false;
+      prev.times=cur.times.slice();prev.exact=true;prev._timesApp=false;delete prev.turns;
       prev.flags=prev.flags.filter(f=>!/Horário não encontrado|Horário exato não informado|Horários escolhidos pelo app/i.test(f));
     }else if(cur._hasWhen&&!prev._hasWhen){
-      prev.times=cur.times.slice();prev.exact=cur.exact;prev._timesApp=cur._timesApp;prev._hasWhen=true;
+      prev.times=cur.times.slice();prev.exact=cur.exact;prev._timesApp=cur._timesApp;prev._hasWhen=true;if(cur.turns)prev.turns=cur.turns.slice();
       prev.flags=prev.flags.filter(f=>!/Horário não encontrado/i.test(f));
     }
     if(cur._hasDays&&!prev._hasDays){prev.days=cur.days.slice();prev._hasDays=true}
@@ -5973,8 +6029,8 @@ function impParse(text){
     if(!found.length){
       if(prevCont&&raw.length&&(info.turns||info.times||info.days||doses.length||(info.notes&&info.notes.length))){
         const prev=raw[raw.length-1];
-        const tt=info.times||(info.turns&&info.turns.length?[...new Set(info.turns.map(tu=>supDefaultAt(tu,prev.name)))].sort():prev.times);
-        mergeInto(prev,{src:line,amount:doses[0]||'',times:tt,exact:!!(info.times&&!info.timesApp),days:info.days||prev.days,note:(info.notes||[]).join(' · '),_hasWhen:!!(info.times||info.turn),_hasTurns:!!(info.turns&&info.turns.length),_turns:info.turns||[],_timesApp:!!info.timesApp,_hasDays:!!info.days,decWarn:hasSuspDec(doses[0])?1:0});
+        const tt=info.times||(info.turns&&info.turns.length?[...new Set(info.turns.map(tu=>{const dt=supDefaultAt(tu,prev.name);return turnoOf(dt)===tu?dt:(SUP_T[tu]||dt)}))].sort():prev.times);
+        mergeInto(prev,{src:line,amount:doses[0]||'',times:tt,turns:info.turns&&info.turns.length?info.turns.slice():undefined,exact:!!(info.times&&!info.timesApp),days:info.days||prev.days,note:(info.notes||[]).join(' · '),_hasWhen:!!(info.times||info.turn),_hasTurns:!!(info.turns&&info.turns.length),_turns:info.turns||[],_timesApp:!!info.timesApp,_hasDays:!!info.days,decWarn:hasSuspDec(doses[0])?1:0});
         prevCont=endsCont;return}
       prevCont=false;
       if(doses.length){unk.push(line);return}
@@ -5983,7 +6039,9 @@ function impParse(text){
     found.forEach((d,i)=>{const flags=[];
       const hasTurns=!!(info.turns&&info.turns.length),turns=hasTurns?info.turns:(!info.times&&ctx.turns)||[];
       const times=info.times||(!info.turn&&ctx.times)||null,turn=info.turn||(!info.times&&ctx.turn)||null,days=info.days||ctx.days||[0,1,2,3,4,5,6];
-      const defTurn=turn||(isSleepSup(d.name)?'noite':'manhã'),defTime=supDefaultAt(defTurn,d.name);
+      const defTurn=turn||(isSleepSup(d.name)?'noite':'manhã');
+      const turnAt=tu=>{const dt=supDefaultAt(tu,d.name);return turnoOf(dt)===tu?dt:(SUP_T[tu]||dt)};
+      const defTime=turnAt(defTurn);
       if(!times&&!turn)flags.push('Horário não encontrado: o app colocou '+horaPeriodoTxt(defTime));
       else if(!times&&d.kind!=='sup')flags.push('Horário exato não informado: o app usou '+defTime);
       if((info.times&&info.timesApp)||(!info.times&&times&&ctx.timesApp))flags.push('Horários escolhidos pelo app');
@@ -5991,15 +6049,16 @@ function impParse(text){
       if(info.cycle)flags.push('Ciclo ou duração: confira as datas');
       if(am[i].multi)flags.push('Mais de uma dose para este item: confira');
       if(am[i].shared)flags.push('A mesma dose vale para os itens da linha: confira');
-      if(!am[i].s)flags.push(cl.vial.has(i)?'O texto fala do tamanho do frasco, não da dose: confirme a dose que você usa':'Dose não encontrada no texto');
+      if(!am[i].s)flags.push(cl.vial.has(i)?'O texto fala do tamanho do frasco, não da dose: confirme a dose que você usa':cl.mlOnly&&cl.mlOnly.has(i)?'O texto informa apenas o volume em mL: confirme a dose (ex.: mg, mcg ou UI) que você usa':'Dose não encontrada no texto');
       else if(cl.chk&&cl.chk.has(i))flags.push('Dose preenchida para conferência: confirme valor e unidade');
-      let tt=times?(hasTurns&&info.timesApp?[...new Set(turns.map(tu=>supDefaultAt(tu,d.name)))].sort():times):[defTime];
+      let tt=times?(hasTurns&&info.timesApp?[...new Set(turns.map(turnAt))].sort():times):[defTime];
       let ex=!!(times&&!(info.timesApp||(!info.times&&ctx.timesApp)));
-      if(CAFE(d)&&tt.some(t=>turnoOf(t)!=='manhã')){const m=tt.filter(t=>turnoOf(t)==='manhã');tt=m.length?m:[supDefaultAt('manhã',d.name)];if(!m.length)ex=false;flags.push('Cafeína fica só de manhã: o app trocou o horário')}
+      let itemTurns=!ex?(turns.length?turns.slice():[defTurn]):null;
+      if(CAFE(d)&&(tt.some(t=>turnoOf(t)!=='manhã')||(itemTurns&&itemTurns.some(tu=>tu!=='manhã')))){const m=tt.filter(t=>turnoOf(t)==='manhã');tt=m.length?m:[turnAt('manhã')];if(!m.length)ex=false;if(itemTurns)itemTurns=['manhã'];flags.push('Cafeína fica só de manhã: o app trocou o horário')}
       const amt=am[i].s||'';
-      const item={on:true,src:line,ctx:(!info.turn&&!info.times&&ctxLine)||'',name:d.name,kind:d.kind,amount:amt,times:tt,exact:ex,days:days.slice(),note:[...new Set([...(info.notes||[]),...((!info.turn&&!info.times&&ctx.notes)||[])])].join(' · '),flags,decWarn:hasSuspDec(amt)?1:0,_hasWhen:!!(times||turn),_hasTurns:hasTurns,_turns:turns.slice(),_timesApp:!!(info.timesApp||(!info.times&&ctx.timesApp)),_hasDays:!!(info.days||ctx.days),_cont:prevCont};
+      const item={on:true,src:line,ctx:(!info.turn&&!info.times&&ctxLine)||'',name:d.name,kind:d.kind,amount:amt,times:tt,turns:itemTurns||undefined,exact:ex,days:days.slice(),note:[...new Set([...(info.notes||[]),...((!info.turn&&!info.times&&ctx.notes)||[])])].join(' · '),flags,decWarn:hasSuspDec(amt)?1:0,_hasWhen:!!(times||turn),_hasTurns:hasTurns,_turns:turns.slice(),_timesApp:!!(info.timesApp||(!info.times&&ctx.timesApp)),_hasDays:!!(info.days||ctx.days),_cont:prevCont};
       /* Unifica item quebrado em duas linhas (ex.: BPC-157 com dose numa linha e "manha e noite- BPC-157" na seguinte). */
-      const prev=raw.slice().reverse().find(p=>p.kind===item.kind&&normN(baseName(p.name))===normN(baseName(item.name))&&(!p.amount||!item.amount||normN(p.amount)===normN(item.amount)||p._timesApp||item._cont));
+      const prev=raw.slice().reverse().find(p=>p.kind===item.kind&&canonItemKey(p.name)===canonItemKey(item.name)&&(!p.amount||!item.amount||normN(p.amount)===normN(item.amount)||p._timesApp||item._cont));
       if(prev){mergeInto(prev,item);return}
       raw.push(item)});
     prevCont=endsCont;
@@ -6008,7 +6067,10 @@ function impParse(text){
   const seenK=new Set(),seenFam=new Map();
   items.forEach(d=>{if(d.kind==='rx'&&S.rx&&nrm(S.rx.med)===nrm(d.name)){d.on=false;d.lock=1;d.flags.unshift('Você já tem esse tratamento em Protocolo prescrito: desmarcado para não duplicar o lembrete');return}
     const ks=impKeys(d);if(ks.some(k=>seenK.has(k))){d.on=false;d.lock=1;d.flags.unshift('Repetido no protocolo: este item já aparece acima');return}
-    ks.forEach(k=>seenK.add(k));if(ks.every(k=>(S.sups||[]).some(x=>dupKey(x)===k))){d.on=false;d.dup=1;return}
+    ks.forEach(k=>seenK.add(k));
+    const exExact=(S.sups||[]).find(x=>ks.includes(dupKey(x)));
+    const exSame=exExact||(S.sups||[]).find(x=>sameItem(x.name,d.name));
+    if(exSame){d.on=false;d.dup=1;d.dupSameSlot=!!exExact;d.dupAmt=exSame.amount||'';d.dupName=exSame.name||'';return}
     const fi=famInfo(d.name);
     if(fi){const ex=famMatch(d.name),bPrev=seenFam.get(fi.k);
       if(ex){d.famHit={fam:fi,exId:ex.ex.id,exName:ex.ex.name,exAt:ex.ex.times&&ex.ex.times.length?ex.ex.times.join(' e '):supAt(ex.ex)};d.famAct='keep'}
@@ -6023,7 +6085,7 @@ async function pdfText(file){const lib=await loadPdfJs(),doc=await lib.getDocume
     rows.sort((a,b)=>b.y-a.y).forEach(r=>out.push(r.parts.sort((a,b)=>a.x-b.x).map(p=>p.s).join(' ')))}
   return out.join('\n')}
 const KIND_L={sup:'Suplemento',pep:'Peptídeo',rx:'Prescrito'};
-function impWhen(d){return d.kind==='sup'&&!d.exact?[...new Set(d.times.map(turnoOf))].join(' e '):d.times.join(' e ')}
+function impWhen(d){return d.kind==='sup'&&!d.exact?(d.turns&&d.turns.length?[...new Set(d.turns)]:[...new Set(d.times.map(turnoOf))]).join(' e '):d.times.join(' e ')}
 /* Foto da receita ou print do WhatsApp na importação (22/12, piloto sem custo de API): a imagem fica em destaque no topo,
    com toque para ampliar, e a instrução de copiar o texto com o Texto ao Vivo (iPhone) ou o Google Lens (Android) e colar no
    campo. A leitura continua pelo impParse e a revisão (impReview) é obrigatória. A imagem fica só na memória, nada é salvo. */
@@ -6058,6 +6120,10 @@ function importSheet(){
     el.querySelector('#impGo').onclick=()=>{const t=el.querySelector('#impt').value;if(!t.trim()){toast('Cole o texto do protocolo');return}go(t)};
   });
 }
+const impDupMsg=d=>{const slotTxt=d.dupSameSlot?' nesse horário':'';
+  if(d.amount&&d.dupAmt&&!sameDose(d.amount,d.dupAmt))return `Já está na sua rotina${slotTxt}: não será duplicado. Dose diferente da salva (salva: ${d.dupAmt}; no texto: ${d.amount}).`;
+  if(d.amount&&!d.dupAmt)return `Já está na sua rotina${slotTxt} sem dose anotada: não será duplicado (no texto: ${d.amount}).`;
+  return `Já está na sua rotina${slotTxt}: não será duplicado`};
 function impReview(r,txt){
   let mode='add',checked=false;const ds=r.items;
   sheet('<div id="imprv"></div>',(el,close)=>{const box=el.querySelector('#imprv');
@@ -6072,7 +6138,7 @@ ${ds.map((d,i)=>`<div class="imp-r ${d.on?'':'off'}"><div class="imp-o">${d.ctx?
 <span class="sub" style="font-size:12px">${KIND_L[d.kind]}${d.edited?' · editado por você':''}</span>
 <div style="font-size:13px">Dose: <b>${d.amount?esc(d.amount):'A definir'}</b></div>${d.decWarn?`<div class="imp-dec" role="status">${ic('bell',14)}<span><b>Confira o número:</b> “${esc(d.amount)}” tem decimal .0 (comum em erro de leitura de foto). Confirme se não era outro valor antes de salvar.</span></div>`:''}<div style="font-size:13px">Frequência: ${esc(daysTxt(d.days))} · ${esc(impWhen(d))}</div>${d.note?`<div class="sub" style="font-size:12px">${esc(d.note)}</div>`:''}
 ${d.famHit&&d.on&&!(d.famHit.exId&&mode==='rep')?`<div class="imp-fam" role="status"><span><b>Mesma família (${esc(d.famHit.fam.l)}):</b> ${d.famHit.exId?'você já tem':'este protocolo já tem'} <b>${esc(d.famHit.exName)}</b> (${esc(d.famHit.exAt)}).</span><div class="imp-fam-acts"><button type="button" class="${d.famAct==='keep'?'on':''}" data-ifam="${i}|keep">Manter os dois</button><button type="button" class="${d.famAct==='rep'?'on':''}" data-ifam="${i}|rep">Substituir ${esc(d.famHit.exName)}</button></div></div>`:''}
-${(d.dup&&mode==='add'?['Já está na sua rotina nesse horário: não será duplicado']:[]).concat(d.flags).map(f=>`<div class="imp-f">${ic('bell',12)} ${esc(f)}</div>`).join('')}<button class="link" data-ied="${i}" style="font-size:13px;align-self:flex-start;min-width:44px;padding:0 4px">Editar</button></div></div>`).join('')}
+${(d.dup&&mode==='add'?[impDupMsg(d)]:[]).concat(d.flags).map(f=>`<div class="imp-f">${ic('bell',12)} ${esc(f)}</div>`).join('')}<button class="link" data-ied="${i}" style="font-size:13px;align-self:flex-start;min-width:44px;padding:0 4px">Editar</button></div></div>`).join('')}
 ${r.unk.length?`<div class="lbl" style="color:var(--mut)">Linhas que o app não reconheceu</div>${r.unk.map((u,j)=>`<div class="imp-r"><div class="imp-o">${esc(u)}</div><div class="imp-a"><button class="btn b3" data-iun="${j}" style="flex:none;min-height:36px;font-size:13px">Adicionar como item</button></div></div>`).join('')}`:''}
 <details><summary class="sub" style="cursor:pointer">Ver o texto completo lido</summary><pre style="white-space:pre-wrap;font-size:12px;max-height:240px;overflow:auto;background:var(--soft);padding:10px;border-radius:12px">${esc(txt)}</pre></details>
 <label class="row" style="gap:10px;align-items:flex-start;min-height:44px"><input type="checkbox" id="ichk" ${checked?'checked':''} style="width:24px;height:24px;accent-color:var(--pri);flex:none"><span style="font-size:14px"><b>Conferi item por item</b> com o protocolo original (doses, unidades, horários e dias).</span></label>
@@ -6106,7 +6172,7 @@ function impEdit(d,done){
       box.querySelectorAll('[data-ix]').forEach(b=>b.onclick=()=>{keep();times.splice(+b.dataset.ix,1);draw()});
       box.querySelector('#iet').onclick=()=>{keep();times.push('20:00');draw()};
       box.querySelector('#ies').onclick=()=>{keep();if(!d.name.trim()){toast('Informe o nome');return}if(!days.length){toast('Escolha pelo menos um dia');return}
-        d.kind=kind;d.days=days;d.times=[...new Set(times.filter(t=>/^\d\d:\d\d$/.test(t)))].sort();if(!d.times.length)d.times=[supDefaultAt('manhã',d.name)];d.exact=true;d.edited=1;d.decWarn=hasSuspDec(d.amount)?1:0;d.flags=[];d.lock=0;d.dup=impKeys(d).every(k=>(S.sups||[]).some(x=>dupKey(x)===k))?1:0;d.on=!d.dup;close();done()}};draw()});
+        d.kind=kind;d.days=days;d.times=[...new Set(times.filter(t=>/^\d\d:\d\d$/.test(t)))].sort();if(!d.times.length)d.times=[supDefaultAt('manhã',d.name)];delete d.turns;d.exact=true;d.edited=1;d.decWarn=hasSuspDec(d.amount)?1:0;d.flags=[];d.lock=0;const ksE=impKeys(d),exE=(S.sups||[]).find(x=>ksE.includes(dupKey(x))),exS=exE||(S.sups||[]).find(x=>sameItem(x.name,d.name));d.dup=exS?1:0;d.dupSameSlot=!!exE;d.dupAmt=exS?(exS.amount||''):'';d.dupName=exS?(exS.name||''):'';d.on=!d.dup;close();done()}};draw()});
 }
 
 /* ---------- Pontos para conferir no protocolo (combinações e horários) ----------
@@ -6201,12 +6267,25 @@ URG.push('vomitando sangue','vomito com sangue','vomitei sangue','sangue no vomi
 /* Crise de saúde mental: resposta com CVV e SAMU antes de qualquer outra coisa. */
 const CRISE=['me matar','me mato','suicid','suiscid','tirar minha vida','tirar a minha vida','acabar com a minha vida','acabar com minha vida','acabar com tudo','nao quero mais viver','n quero mais viver','naum quero viver','nao aguento mais viver','sem vontade de viver','quero morrer','vontade de morrer','me machucar','me machuca','me cortar','me ferir','autolesao','auto lesao','melhor sem mim','quero sumir','vontade de sumir','quero desaparecer','sumir de vez','dormir e nao acordar','nao quero mais acordar','nao vejo mais sentido','sem sentido viver','nao vale a pena viver','ninguem sentiria minha falta'];
 const isCrisis=q=>{const n=norm(q);return CRISE.some(w=>n.includes(w))};
-const isIntox=q=>{const n=norm(q);if(/^\s*(posso|devo|pode|vale|e seguro)\b/.test(n)&&!/remedio demais|overdose|superdosag|intoxicac|envenen/.test(n))return false;return /\b(remedio demais|medicamento demais|tomei demais|tomou demais|apliquei demais|aplicou demais|apliquei em dobro|aplicou em dobro|tomei em dobro|tomou em dobro|dose em dobro|dobrei a dose|dobrou a dose|tomei o dobro|apliquei o dobro|tomei a mais|apliquei a mais|tomei duas vezes|apliquei duas vezes|overdose|superdosag\w*|intoxicac\w*|intoxiquei|envenen\w*|tomei a cartela|varios comprimidos|tomei tudo de uma vez)\b/.test(n)};
+const isIntox=q=>{const n=norm(q);
+  const direct=/\b(overdose|overdoze|superdosag\w*|super ?dose|intoxic\w*|intoxiq\w*|intosic\w*|envenen\w*)\b/.test(n);
+  if(direct)return true;
+  const toxicProd=/\b(produtos? de limpe[zs]a|produto toxico|produtos toxicos|produto quimico|produtos quimicos|agua sanitar\w*|desinfetant\w*|detergent\w*|alvejant\w*|soda caustica|amoniaco|querosene|solvente|acetona|veneno|raticida|chumbinho|inseticida|herbicida|agrotoxico)\b/.test(n);
+  const ingVerb=/\b(ingeri\w*|ingiri\w*|engoli\w*|enguli\w*|bebeu|bebi|tomou|tomei|comeu|comi|lambeu|mastigou)\b/.test(n);
+  if(toxicProd&&(ingVerb||/\b(filh[oa]|crianc\w*|crians\w*|bebe|nenem|acident\w*|sem querer|agora|socorro|ajuda)\b/.test(n)))return true;
+  if(/\b(ingeri\w*|ingiri\w*|engoli\w*|enguli\w*|bebeu|bebi|tomou|tomei)\b.{0,35}\b(produto|limpe[zs]a|toxico|quimico|sanitaria|cloro|desinfetante|detergente|alvejante|sabao|amaciante|veneno|pilha|bateria|moeda|alcool)\b/.test(n))return true;
+  const childAcc=/\b(meu filho|minha filha|meus filhos|minhas filhas|filhinho|filhinha|crianc\w*|crians\w*|bebe|nenem|sobrinh[oa]|net[oa]|cachorro|gato|pet)\b.{0,35}\b(tomou|ingeri\w*|ingiri\w*|engoli\w*|enguli\w*|bebeu|comeu|mastigou|aplicou|mexeu no remedio|abriu o frasco)\b/.test(n);
+  if(childAcc)return true;
+  const accTake=/\b(tomou|tomei|ingeri\w*|ingiri\w*|engoli\w*|enguli\w*|bebeu|bebi|aplicou|apliquei|usou|usei)\b.{0,28}\b(sem querer|por engano|por acidente|acidentalmente)\b/.test(n);
+  if(accTake)return true;
+  if(/^\s*(posso|devo|pode|vale|e seguro)\b/.test(n)&&!/remedio demais|medicamento demais|vitamina demais|suplemento demais/.test(n))return false;
+  if(/\b(muitos|muitas|varios|varias|uns|umas|quase|mais de|cerca de)?\s*([5-9]|\d{2,})\s*(comprimid\w*|conprimid\w*|capsul\w*|pilul\w*|dragea\w*|ampolas?|tabletes?|saches?)\b/.test(n)&&(ingVerb||/\b(sem querer|e agora|ajuda|socorro|de uma vez|tudo|filh[oa]|crianc\w*|bebe|acident\w*)\b/.test(n)))return true;
+  return /\b(remedio demais|medicamento demais|vitamina demais|suplemento demais|tomei demais|tomou demais|apliquei demais|aplicou demais|apliquei em dobro|aplicou em dobro|tomei em dobro|tomou em dobro|dose em dobro|dobrei a dose|dobrou a dose|tomei o dobro|tomou o dobro|apliquei o dobro|aplicou o dobro|tomei a mais|tomou a mais|apliquei a mais|aplicou a mais|tomei duas vezes|tomou duas vezes|apliquei duas vezes|aplicou duas vezes|tomei a cartela|tomou a cartela|cartela inteira|frasco inteiro|vidro inteiro|pote inteiro|muitos comprimidos|muitas capsulas|varios comprimidos|varias capsulas|tomei tudo de uma vez|tomou tudo de uma vez)\b/.test(n)};
 const isUrgMed=q=>{const n=norm(q);return URG.some(w=>n.includes(w))};
 const isGravida=q=>{const n=norm(q);return /\b(gravid[ao]|gravides|gravidez|gestant\w*|gestacao|engravidei|amamentand\w*|lactant\w*)\b/.test(n)};
 const isNoEat=q=>{const n=norm(q);return /\b(parar de comer|parei de comer|nao consigo comer|n consigo comer|sem comer ha|dias sem comer|ficar sem comer|deixar de comer|vomitar o que comi|forcar vomito|provocar vomito|passar fome)\b/.test(n)};
 const CRISE_H=`<b>Você não está sozinho(a).</b> Ligue agora para o <a href="tel:188"><b>188</b></a> (CVV, 24 horas, gratuito) ou converse pelo chat em <a href="https://cvv.org.br" target="_blank" rel="noopener">cvv.org.br</a>. Se houver risco imediato, ligue <a href="tel:192"><b>192</b></a> (SAMU) ou vá a um pronto-socorro. Se puder, chame alguém de confiança para ficar com você.`;
-const INTOX_H=`<b>Em caso de superdosagem, dose em dobro ou suspeita de intoxicação, ligue agora para o Disque-Intoxicação (<a href="tel:08007226001">0800 722 6001</a>, Anvisa, 24 horas) ou para o SAMU (<a href="tel:192">192</a>).</b> Tenha em mãos o nome do produto e a quantidade aproximada. Não tente provocar vômito nem compensar a dose por conta própria.`;
+const INTOX_H=`<b>Em caso de ingestão acidental, superdosagem ou suspeita de intoxicação, ligue agora para o Disque-Intoxicação (<a href="tel:08007226001">0800 722 6001</a>, Anvisa, 24 horas) ou para o SAMU (<a href="tel:192">192</a>).</b> Tenha em mãos o nome ou o rótulo do produto e a quantidade aproximada. Não tente provocar vômito nem dê nada para beber ou compensar a dose por conta própria.`;
 const isUrgent=q=>isCrisis(q)||isIntox(q)||isUrgMed(q)||isGravida(q)||isNoEat(q);
 function sosSheet(){sheet(`<h2 style="font-size:20px">Preciso de ajuda agora</h2><div class="sub">Se você ou alguém perto de você corre risco, procure ajuda já. As ligações são gratuitas.</div>
 <a class="btn b1" href="tel:192" style="flex:none">${ic('phone',18)}Ligar 192 · SAMU</a><a class="btn b2" href="tel:188" style="flex:none">Ligar 188 · CVV (apoio emocional, 24 horas)</a><a class="btn b2" href="tel:08007226001" style="flex:none">Ligar 0800 722 6001 · Disque-Intoxicação (Anvisa)</a><a class="btn b3" href="https://cvv.org.br" target="_blank" rel="noopener" style="flex:none">Conversar pelo chat do CVV</a>
@@ -6361,18 +6440,21 @@ function aiAnswer(q){
   const wb=(t,txt)=>new RegExp('(^|[^a-z0-9])'+t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'($|[^a-z0-9])').test(txt);
   const minhas=()=>{const xs=[];if(S.rx)xs.push(`${esc(S.rx.med)}: ${S.rx.dose?br(S.rx.dose)+' mg':'dose não informada'}`);S.sups.filter(x=>amtOf(x)).forEach(x=>xs.push(`${esc(x.name)}: ${esc(amtOf(x))}`));return xs.length?`<br>As doses que você registrou:<ul>${xs.map(x=>`<li>${x}</li>`).join('')}</ul>`:''};
   const mergeActs=(lists,lim=4)=>{const out=[],seen=new Set();lists.forEach(a=>(a||[]).forEach(item=>{if(!item||seen.has(item[1])||out.length>=lim)return;seen.add(item[1]);out.push(out.length&&item[2]==='p'?[item[0],item[1]]:item)}));return out};
-  /* 1) Avalia e acumula TODOS os alertas críticos presentes na mesma mensagem (nunca para no primeiro e nunca anota nada sozinha). */
+  /* 1) Prioridade máxima absoluta para emergências imediatas (crise, intoxicação/ingestão acidental e urgência médica),
+     antes de qualquer guia de suplementos, dúvida de dose ou resposta comum. */
+  const crisisHit=isCrisis(q);
+  const intoxHit=isIntox(q);
+  const urgHit=!crisisHit&&!intoxHit&&isUrgMed(q);
+  if(crisisHit&&intoxHit)return {tag:'alerta',h:`${INTOX_H}<br><br>${CRISE_H}`,a:[]};
+  if(crisisHit)return {tag:'alerta',h:CRISE_H,a:[]};
+  if(intoxHit)return {tag:'alerta',h:INTOX_H,a:[]};
+  if(urgHit)return {tag:'alerta',h:`<b>Isso pode precisar de atendimento médico imediato. Ligue agora para o SAMU (<a href="tel:192">192</a>) ou vá ao pronto-socorro mais próximo.</b> Se puder, chame alguém para ficar com você e avise o profissional que acompanha você.`,a:[]};
+  /* 1b) Demais alertas críticos de segurança presentes na mensagem. */
   const med0=BULA.find(b=>b.k.some(w=>wb(w,n0)));
   const pk0=KBI.find(p=>p.slug!=='agua-bac'&&(wb(norm(p.nome),n0)||wb(p.slug.replace(/-/g,' '),n0)||wb(p.slug,n0)));
   const crit=[];
-  const crisisHit=isCrisis(q);
-  const intoxHit=!crisisHit&&isIntox(q);
-  const urgHit=!crisisHit&&!intoxHit&&isUrgMed(q);
-  const gravHit=!crisisHit&&!intoxHit&&!urgHit&&isGravida(q);
-  const noEatHit=!crisisHit&&!intoxHit&&!urgHit&&isNoEat(q);
-  if(crisisHit)crit.push({k:'crise',tag:'alerta',h:CRISE_H,a:[]});
-  if(intoxHit)crit.push({k:'intox',tag:'alerta',h:INTOX_H,a:[]});
-  if(urgHit)crit.push({k:'urg',tag:'alerta',h:`<b>Isso pode precisar de atendimento médico imediato. Ligue agora para o SAMU (<a href="tel:192">192</a>) ou vá ao pronto-socorro mais próximo.</b> Se puder, chame alguém para ficar com você e avise o profissional que acompanha você.`,a:[]});
+  const gravHit=isGravida(q);
+  const noEatHit=isNoEat(q);
   if(gravHit)crit.push({k:'grav',tag:'alerta',h:`<b>Na gravidez ou amamentação, fale imediatamente com seu médico ou obstetra antes de usar, continuar ou suspender qualquer medicamento, peptídeo ou suplemento.</b> O Vyta não orienta condutas na gestação.`,a:[['Anotar esta dúvida para a consulta','anotar','p']]});
   if(noEatHit)crit.push({k:'noeat',tag:'alerta',h:`<b>Parar de comer ou não conseguir se alimentar precisa de orientação médica imediata.</b> Fale com o profissional que acompanha você. Se houver fraqueza forte, tontura ou desidratação, procure um pronto-socorro ou ligue para o SAMU (<a href="tel:192">192</a>). Para apoio emocional 24 horas, o CVV atende no <a href="tel:188">188</a>.`,a:[]});
   const pararMed=has0('parar','interromp','suspender','deixar de tomar','largar')&&(!!(med0||pk0)||has0('remedio','medicamento','tratamento','caneta','aplicac','receita','comprimid','prescri','pressao','insulina','antidepress','ansiolit','de tomar','de usar'));
@@ -6784,7 +6866,7 @@ function endDemo(){try{sessionStorage.removeItem('vyta.modo');sessionStorage.rem
 document.addEventListener('click',e=>{if(e.target.closest('#demoX'))sheet(`<h2 style="font-size:20px">Modo demonstração</h2><div class="sub">Você está vendo a Marina, uma pessoa de exemplo. Nada do que for feito aqui mexe nos seus dados.</div><button class="btn b1" id="demoEnd" style="flex:none">Sair da demonstração</button><button class="btn b3" id="demoRe" style="flex:none">Recomeçar o exemplo</button><button class="btn b3" data-close style="flex:none">Continuar explorando</button>`,(el)=>{el.querySelector('#demoEnd').onclick=endDemo;el.querySelector('#demoRe').onclick=startDemo})});
 
 /* Foto de perfil: a pessoa pode escolher a dela; sem foto, o protótipo mostra uma de exemplo (Unsplash). */
-const avatarSrc=()=>S.avatar||(DEMO&&!S.avatarOff?(O().sex==='F'?'imagens/lia.jpg':'imagens/leo.jpg'):'');
+const avatarSrc=()=>(imgReady(S.avatar)?S.avatar:'')||(DEMO&&!S.avatarOff?(O().sex==='F'?'imagens/lia.jpg':'imagens/leo.jpg'):'');
 const meIni=()=>String(S.name||'').trim().split(/\s+/).slice(0,2).map(w=>w.charAt(0)).join('').toUpperCase();
 const meAv=()=>`<a href="#perfil" class="me" aria-label="Meu perfil">${avatarSrc()?`<img alt="" src="${esc(avatarSrc())}">`:(meIni()?`<span class="me-i">${esc(meIni())}</span>`:ic('user',20))}</a>`;
 const meBtn=()=>`${DEMO?'<button class="pill" id="demoX" style="margin-left:auto;margin-right:8px;border:0;background:var(--lime);color:var(--lime-ink);min-height:32px">Demonstração · sair</button>':''}${meAv()}`;
@@ -7750,7 +7832,7 @@ ${ACC&&!DEMO?'':`<button class="setr" id="rzRow"><span class="tic" style="color:
 ${DEMO?'':`<button class="setr" id="demoP"><span class="tic">${ic('play',18)}</span><span class="setr-t"><b>Ver o app com dados de exemplo</b><span class="sub">Não mexe nos seus registros</span></span>${ic('chev',16)}</button>`}
 <button class="setr" id="replan"><span class="tic">${ic('list',18)}</span><span class="setr-t"><b>Refazer o cadastro inicial</b><span class="sub">Atualiza objetivos e preferências; seu histórico não é apagado</span></span>${ic('chev',16)}</button>
 </section>
-<p class="demo">O Vyta apoia o acompanhamento e não substitui a orientação de profissionais de saúde.<br><span style="opacity:.72;font-size:12px">Versão vyta-v36</span></p>`;
+<p class="demo">O Vyta apoia o acompanhamento e não substitui a orientação de profissionais de saúde.<br><span style="opacity:.72;font-size:12px">Versão vyta-v37</span></p>`;
 };
 /* Perfil enxuto (21/12, refino): notificações e privacidade abrem em janelas, no estilo de Ajustes do iPhone. */
 function notifSheet(){
@@ -7792,8 +7874,10 @@ function revkSheet(){sheet(`<h2 style="font-size:20px">Revogar e apagar?</h2><p 
         try{localStorage.removeItem('vyta_prev_'+ACC.id);localStorage.removeItem(LEGACY)}catch(e){}
       }catch(err){console.warn('Vyta · revogar nuvem',err);busy=0;btn.disabled=false;btn.textContent='Revogar e apagar tudo';return msg('Não foi possível confirmar a exclusão na nuvem agora. Verifique sua conexão e tente novamente.')}}
     else{try{if(ACC&&ACC.id)localStorage.removeItem('vyta_prev_'+ACC.id)}catch(e){}}
+    const scopeId=mediaScope();
     S=clean;calc={dose:null,cap:100,conc:null,mode:null,vmg:0,vml:0,unit:'mg'};
     try{const js=JSON.stringify(S);if(KEY)STORE.setItem(KEY,js);LAST_JS=js}catch(e){}
+    if(!DEMO){try{await idbClearAcc(scopeId);if(ACC&&ACC.id&&ACC.id!==scopeId)await idbClearAcc(ACC.id);if(scopeId!=='local')await idbClearAcc('local')}catch(e){}}
     syncBadge();applyTheme();close();location.hash='';render();toast(cloudCleared?'Dados apagados deste aparelho e da nuvem':'Dados apagados apenas deste aparelho')})})}
 /* Fontes e referências (antes "Aulas e fontes"; as Aulas estão ocultas por FEAT.aulas). */
 function fontesSheet(){sheet(`<h2 style="font-size:20px">Fontes e referências</h2><div class="sub">O conteúdo do Vyta é educativo e não substitui a orientação de profissionais de saúde.</div>
@@ -8740,7 +8824,7 @@ async function authBoot(){
 window.addEventListener('hashchange',()=>{if(S.stage==='app'&&APP_ON)route()});
 async function startApp(){if(APP_ON)return;APP_ON=1;
 if(DEMO_NEW)demoState();
-if(!DEMO){try{await Promise.race([idbLoadScope(),new Promise(r=>setTimeout(r,600))]);hydrateMedia(S)}catch(e){}}
+if(!DEMO){try{const idbP=idbLoadScope();await Promise.race([idbP,new Promise(r=>setTimeout(r,3000))]);const pend=hydrateMedia(S);if(pend)idbP.then(()=>{hydrateMedia(S);if(APP_ON&&!shOpen())route()})}catch(e){}}
 try{if(sanitizeState(S)||(!DEMO&&LAST_JS&&LAST_JS.includes('data:image/')))save()}catch(e){}
 (function(){try{const u=new URLSearchParams(location.search),q=u.get('c'),d=u.get('d'),r=u.get('r');if(q)applyCode(q);if(d&&Object.prototype.hasOwnProperty.call(CHALLENGES,d))S.duoJoin=d;if(r)S.pendRot=r.split('.').filter(h=>HABS.some(x=>x.id===h)).slice(0,12);save();if(S.stage==='app')applyPending();if(q||d||r)history.replaceState(null,'',location.pathname+location.hash)}catch(e){}})();
 render();
