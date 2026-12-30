@@ -433,7 +433,8 @@ a.me{text-decoration:none}
 .alr{display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--line);padding-top:10px}
 .imp-h{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}
 .imp-r{display:grid;grid-template-columns:1fr 1fr;gap:8px;border-top:1px solid var(--line);padding-top:10px}
-.imp-r.off .imp-a{opacity:.45}
+.imp-r.off .imp-a{opacity:.85}
+.imp-r.off .imp-o{opacity:.72}
 .imp-o{background:var(--soft);border-radius:10px;padding:8px;font-size:12.5px;line-height:1.4;overflow-wrap:anywhere;align-self:start}
 .imp-a{display:flex;flex-direction:column;gap:3px;min-width:0;overflow-wrap:anywhere}
 .imp-f{font-size:11.5px;color:var(--warn-ink);background:var(--warn-bg);border-radius:8px;padding:3px 6px;display:flex;gap:4px;align-items:center}
@@ -925,15 +926,15 @@ main.ox::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-g
 .rot-front{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:2px 2px 6px;border-bottom:1px solid var(--line);overflow:hidden}
 .rot-front .rot-lt{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
 .rot-front .rot-lt small{font-size:11.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;font-weight:700}
-.rot-front .rot-lt span{font-size:14px;color:#DCE7E0;font-weight:600}
+.rot-front .rot-lt>span{font-size:14px;color:#DCE7E0;font-weight:600}
 .rot-big{font-family:Manrope,Inter,sans-serif;font-size:clamp(20px,6vw,25px);font-weight:800;line-height:1;color:#95B0A4;font-variant-numeric:tabular-nums;white-space:nowrap;flex-shrink:0}
 .rot-back{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 10px;border-radius:10px;background:rgba(201,232,121,.12);border:1px solid rgba(201,232,121,.34);overflow:hidden;box-sizing:border-box}
 .rot-back .rot-lt{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
 .rot-back .rot-lt small{font-size:11px;color:#C9E879;text-transform:uppercase;letter-spacing:.04em;font-weight:800}
 .rot-btag{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:5px;row-gap:1px}
-.rot-back .rot-lt span{font-size:14px;color:#F7F5EF;font-weight:700}
+.rot-back .rot-lt>span{font-size:14px;color:#F7F5EF;font-weight:700}
 .rot-real{font-family:Manrope,Inter,sans-serif;font-size:clamp(22px,6.8vw,28px);font-weight:800;line-height:1;color:#C9E879;font-variant-numeric:tabular-nums;white-space:nowrap;flex-shrink:0}
-@media(max-width:340px){.rot-back{padding:8px 9px;gap:6px}.rot-back .rot-lt small{font-size:10px;letter-spacing:.02em}.rot-back .rot-lt span,.rot-front .rot-lt span{font-size:13px}}
+@media(max-width:340px){.rot-back{padding:8px 9px;gap:6px}.rot-back .rot-lt small{font-size:10px;letter-spacing:.02em}.rot-back .rot-lt>span,.rot-front .rot-lt>span{font-size:13px}}
 .rot-ex{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-radius:12px;background:rgba(9,26,22,.62);border:1px solid var(--line);font-size:13.5px;line-height:1.42}
 .rot-ex>div{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
 .rot-ex>div+div{border-top:1px solid rgba(205,232,218,.1);padding-top:6px}
@@ -1109,10 +1110,10 @@ select.in option{background:#0E2620;color:#F2F5F1}
 .site{background:rgba(11,31,27,.8);border:1px solid var(--line);color:var(--ink)}
 .site.on{background:#C9E879;color:#0B1F1B;border-color:#C9E879}
 .warn{background:rgba(242,188,92,.12);color:#F5D499;border:1px solid rgba(242,188,92,.24)}
-.toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));bottom:auto;transform:translateX(-50%);background:rgba(16,44,36,.96);color:#F7F5EF;border:1px solid rgba(201,232,121,.4);box-shadow:0 10px 28px rgba(0,0,0,.45);padding:10px 16px;border-radius:14px;font-size:13.5px;font-weight:600;z-index:60;max-width:min(90vw,396px);text-align:center;pointer-events:none;line-height:1.35}
+.toast{position:fixed;left:50%;top:auto;bottom:calc(88px + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(16,44,36,.96);color:#F7F5EF;border:1px solid rgba(201,232,121,.4);box-shadow:0 10px 28px rgba(0,0,0,.45);padding:10px 16px;border-radius:14px;font-size:13.5px;font-weight:600;z-index:60;max-width:min(90vw,396px);text-align:center;pointer-events:none;line-height:1.35}
 .toast.has-act{top:auto;bottom:calc(88px + env(safe-area-inset-bottom));pointer-events:auto;display:inline-flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 7px 6px 14px;text-align:left;width:max-content;max-width:calc(100vw - 24px);white-space:nowrap}
 .toast.has-act>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media(min-width:600px){.toast.has-act{bottom:108px}}
+@media(min-width:600px){.toast,.toast.has-act{bottom:108px}}
 .toast-u{min-height:34px;padding:0 12px;border-radius:10px;border:1px solid rgba(201,232,121,.42);background:rgba(201,232,121,.16);color:#C9E879;font-size:13px;font-weight:700;white-space:nowrap;flex:none}
 .ck.part{border:0;background:transparent;padding:0;position:relative}
 .ck.part svg.ck-ring{width:30px;height:30px;display:block}
@@ -1466,6 +1467,7 @@ const cap=s=>s[0].toUpperCase()+s.slice(1);
 const SITES=['Abdômen D','Abdômen E','Coxa D','Coxa E','Braço D','Braço E'];
 const SITE_FULL={'Abdômen D':'Abdômen (lado direito)','Abdômen E':'Abdômen (lado esquerdo)','Coxa D':'Coxa (lado direito)','Coxa E':'Coxa (lado esquerdo)','Braço D':'Braço (lado direito)','Braço E':'Braço (lado esquerdo)'};
 const siteLbl=s=>SITE_FULL[s]||s||'';
+const siteInline=s=>siteLbl(s).replace(/\s*\(([^)]+)\)/g,', $1');
 
 const I={
 sunset:'<path d="M17 17a5 5 0 0 0-10 0"/><path d="M12 4v5M4.9 9.9l1.4 1.4M19.1 9.9l-1.4 1.4M2 17h2M20 17h2M3 21h18"/>',
@@ -1794,8 +1796,24 @@ function hydrateMedia(obj){
   });
   return pending;
 }
+function mergeWithDiskBeforeSave(){
+  if(DEMO||!KEY)return false;
+  try{
+    const diskRaw=STORE.getItem(KEY);
+    if(!diskRaw||diskRaw===LAST_JS)return false;
+    const diskObj=JSON.parse(diskRaw);
+    if(!diskObj||typeof diskObj!=='object')return false;
+    const merged=mergeStates(diskObj,S,true);
+    S=merged;prepS();hydrateMedia(S);
+    return true;
+  }catch(err){
+    console.warn('Vyta: falha ao mesclar alteração concorrente de outra aba',err);
+    return false;
+  }
+}
 const save=()=>{
   if(!KEY)return false;
+  mergeWithDiskBeforeSave();
   try{sanitizeState(S)}catch(e){}
   try{
     if(DEMO){
@@ -1814,7 +1832,13 @@ const save=()=>{
     }
     dehydrateMedia(S).then(asyncJs=>{
       if(!KEY||asyncJs===LAST_JS)return;
-      try{STORE.setItem(KEY,asyncJs);LAST_JS=asyncJs;syncMark()}
+      try{
+        if(mergeWithDiskBeforeSave()){
+          const reJs=dehydrateMediaSync(S);
+          if(reJs!==null)asyncJs=reJs;
+        }
+        STORE.setItem(KEY,asyncJs);LAST_JS=asyncJs;syncMark();
+      }
       catch(err){syncMark();idbQuotaWarn()}
     }).catch(err=>{
       if(err&&err.code==='IDB_UNAVAILABLE')idbQuotaWarn('Armazenamento local indisponível: não foi possível salvar a foto neste aparelho.');
@@ -1828,6 +1852,7 @@ const save=()=>{
 };
 async function saveAsync(){
   if(!KEY)return false;
+  mergeWithDiskBeforeSave();
   try{sanitizeState(S)}catch(e){}
   try{
     if(DEMO){
@@ -1842,6 +1867,10 @@ async function saveAsync(){
         return false;
       }
       js=await dehydrateMedia(S);
+      if(mergeWithDiskBeforeSave()){
+        const reJs=dehydrateMediaSync(S);
+        if(reJs!==null)js=reJs;
+      }
     }
     if(js===LAST_JS)return true;
     STORE.setItem(KEY,js);LAST_JS=js;syncMark();return true;
@@ -3578,7 +3607,7 @@ R.inicio=()=>{
   const apP=ap.pend[0],same=x=>!!x&&!!apP&&((x.k==='dose'&&apP.rx)||(x.k==='sup'&&x.id===apP.mid)),showAp=!!apP&&(!nx||same(nx)||cycMin(apP.at)-nowC<=180);
   const nTxt=n=>{const k=dayDiff(today(),parse(n.date));return (k===1?'amanhã':WD[parse(n.date).getDay()])+', '+n.at};
   const rodLink=`<button type="button" class="link aprod" style="margin-left:auto;color:var(--lime);min-height:36px;padding:0 4px;font-size:13px;white-space:nowrap;flex:none">Ver rodízio</button>`;
-  const hft=apP&&!showAp?`<div class="hft">${ic('syr',14)}<span style="flex:1">Aplicação hoje às ${apP.at} · ${escCode(apP.name)}</span>${rodLink}</div>`:!apP&&ap.next?`<div class="hft">${ic('syr',14)}<span style="flex:1">${ap.done.length?'Hoje registrada · ':''}Próxima: ${escCode(ap.next.name)} · ${nTxt(ap.next)}</span>${rodLink}</div>`:!apP&&ap.done.length?`<div class="hft">${ic('syr',14)}<span style="flex:1">Aplicação de hoje registrada (${escCode(ap.done[0].name)})</span>${rodLink}</div>`:'';
+  const hft=apP&&!showAp?`<div class="hft">${ic('syr',14)}<span style="flex:1">Aplicação hoje às ${apP.at} <span class="nobr">·&nbsp;${escCode(apP.name)}</span></span>${rodLink}</div>`:!apP&&ap.next?`<div class="hft">${ic('syr',14)}<span style="flex:1">${ap.done.length?'Hoje registrada <span class="nobr">·&nbsp;Próxima:</span> ':'Próxima: '}${escCode(ap.next.name)} <span class="nobr">·&nbsp;${nTxt(ap.next)}</span></span>${rodLink}</div>`:!apP&&ap.done.length?`<div class="hft">${ic('syr',14)}<span style="flex:1">Aplicação de hoje registrada (${escCode(ap.done[0].name)})</span>${rodLink}</div>`:'';
   const heroIt=x=>`<section class="aph" aria-label="${esc(nxL)}"><span class="lbl">${nxL}</span>
 <div class="row" style="gap:12px;align-items:center"><span class="tic ${ticC(x)}">${ic(x.icn,22)}</span><button class="htb" ${x.k==='supg'?`data-supg="${x.id}"`:x.k==='hab'?`data-hinfo="${x.id}"`:x.k==='meal'?`data-mslot="${x.slot}"`:x.k==='sup'?`data-itemx="${esc(String(x.id).split('@')[0])}"`:x.k==='dose'?'data-go="protocolo"':''}><b>${x.t}</b>${x.s?`<span>${x.s}</span>`:''}</button></div>
 <div class="row" style="gap:8px">${S.track==='dia'?'':`<button class="btn bl" data-hero="1" data-testid="btn-registrar-agora" data-act="${x.act}" ${x.id?`data-id="${esc(x.id)}"`:''} ${x.slot?`data-slot="${x.slot}"`:''} style="flex:1.18;padding:0 16px;font-size:14.5px;gap:6px;white-space:nowrap">${ic('check',16)}Marcar como feito</button>`}${hKey(x)?`<button class="btn bh" data-hsz="${esc(hKey(x))}" data-hn="${esc(String(x.t).replace(/<[^>]+>/g,''))}" data-hal="${esc(hAlso(x).join(','))}" style="flex:.88;padding:0 14px;font-size:14.5px;white-space:nowrap">Adiar ou pular</button>`:''}</div>${hft}</section>`;
@@ -4126,7 +4155,7 @@ function pepSiteEditSheet(h,onDone){if(!h||!h.d||!h.mid)return;let site=h.s||nex
 <button class="btn b1" id="peok" style="flex:none">Salvar local</button><button class="btn b3" id="pedel" style="flex:none;color:var(--red)">Apagar este registro</button><button class="btn b3" data-close style="flex:none">Cancelar</button>`,(el,close)=>{
     el.querySelector('#pes').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;site=b.dataset.s;el.querySelectorAll('#pes .site').forEach(k=>k.classList.toggle('on',k===b))});
     el.querySelector('#peok').onclick=()=>{S.siteLog=S.siteLog||{};S.siteLog[h.d]=S.siteLog[h.d]||{};S.siteLog[h.d][h.mid]=site;save();close();if(onDone)onDone();route();toast('Local atualizado · '+siteLbl(site))};
-    el.querySelector('#pedel').onclick=()=>sheet(`<h2 style="font-size:20px">Apagar a aplicação de ${fmtD(h.d)}?</h2><div class="sub">${esc(h.n)} (${esc(siteLbl(h.s))}) sai do histórico de rodízio${h.d===tday()?' e volta a ficar pendente em Hoje':''}. Não dá para desfazer.</div><button class="btn b1" id="pedk" style="flex:none;background:var(--red);color:#0B1F1B">Apagar registro</button><button class="btn b3" data-close style="flex:none">Cancelar</button>`,(e2,c2)=>{
+    el.querySelector('#pedel').onclick=()=>sheet(`<h2 style="font-size:20px">Apagar a aplicação de ${fmtD(h.d)}?</h2><div class="sub">${esc(h.n)} em ${esc(siteInline(h.s))} sai do histórico de rodízio${h.d===tday()?' e volta a ficar pendente em Hoje':''}. Não dá para desfazer.</div><button class="btn b1" id="pedk" style="flex:none;background:var(--red);color:#0B1F1B">Apagar registro</button><button class="btn b3" data-close style="flex:none">Cancelar</button>`,(e2,c2)=>{
       e2.querySelector('#pedk').onclick=()=>{if(S.siteLog&&S.siteLog[h.d]){delete S.siteLog[h.d][h.mid];if(!Object.keys(S.siteLog[h.d]).length)delete S.siteLog[h.d]}
         if(S.supLog&&Array.isArray(S.supLog[h.d])){S.supLog[h.d]=S.supLog[h.d].filter(k=>k!==h.mid);markSupTs(h.d,h.mid,false)}
         save();c2();close();if(onDone)onDone();route();toast('Registro de aplicação apagado')}});
@@ -5362,7 +5391,7 @@ zinco:['Zinco sérico','µg/dL','Mineral envolvido em enzimas, imunidade e repar
 sodio:['Sódio','mEq/L','Eletrólito essencial para o equilíbrio de líquidos e condução nervosa.'],
 potassio:['Potássio','mEq/L','Eletrólito importante para o funcionamento dos músculos e do ritmo cardíaco.'],
 magnesio:['Magnésio','mg/dL','Mineral que participa de reações de energia, função muscular e sistema nervoso.']};
-const mName=i=>MARK[i.m]?MARK[i.m][0]:(i.name||'Marcador');
+const mName=i=>MARK[i.m]?MARK[i.m][0]:(i.name||'Resultado');
 const mKey=i=>i.m?('m:'+i.m):('n:'+normN(i.name||''));
 const mStatus=i=>i.cmp||(i.min==null&&i.max==null)?'sem':i.min!=null&&i.v<i.min?'abaixo':i.max!=null&&i.v>i.max?'acima':'dentro';
 const exValDisp=i=>i&&i.cmp?(String(i.txt||'').trim()||`${i.cmp} ${br(i.v)}`):br(i.v);
@@ -5422,7 +5451,7 @@ function examChartSvg(pts,label){
 function examTermSheet(mk,label){
   const code=mk.startsWith('m:')?mk.slice(2):'';
   const info=code&&MARK[code]?MARK[code]:null;
-  const title=info?info[0]:(label||'Marcador');
+  const title=info?info[0]:(label||'Resultado');
   const desc=info?info[2]:'Este termo ainda não tem uma explicação pronta no glossário do Vyta. Ele guarda o valor exato anotado do seu laudo para manter seu histórico organizado. Leve o resultado completo ao seu profissional de saúde para entender o que ele significa no seu caso.';
   const unit=info?info[1]:'';
   const evo=examHistory(mk);
@@ -5440,14 +5469,14 @@ ${evo.datesCount>=2?`<button class="btn b1" id="etEvo" style="flex:none">${ic('c
 function examEvoSheet(mk,label){
   const {pts,datesCount,unitGroups,mixedUnits}=examHistory(mk);
   const code=mk.startsWith('m:')?mk.slice(2):'';
-  const title=(code&&MARK[code]?MARK[code][0]:label)||'Marcador';
+  const title=(code&&MARK[code]?MARK[code][0]:label)||'Resultado';
   const unit=(pts[pts.length-1]&&pts[pts.length-1].u)||(code&&MARK[code]?MARK[code][1]:'');
   const rev=pts.slice().reverse();
   const chartsHtml=mixedUnits
-    ?`<div class="warn" style="font-size:13px;line-height:1.45">Este marcador foi anotado com unidades diferentes (${unitGroups.map(g=>esc(g.u||'sem unidade')).join(' e ')}). Para não misturar escalas, cada unidade aparece separada abaixo, pois o Vyta não converte unidades de exames.</div>`
+    ?`<div class="warn" style="font-size:13px;line-height:1.45">Este resultado foi anotado com unidades diferentes (${unitGroups.map(g=>esc(g.u||'sem unidade')).join(' e ')}). Para não misturar escalas, cada unidade aparece separada abaixo, pois o Vyta não converte unidades de exames.</div>`
       +unitGroups.map(g=>`<div style="display:flex;flex-direction:column;gap:6px"><div class="lbl" style="color:var(--mut)">Unidade: ${esc(g.u||'não informada')} (${g.pts.length} ${g.pts.length===1?'registro':'registros'})</div>${g.pts.length>=2?examChartSvg(g.pts,title+' ('+(g.u||'')+')'):'<div class="card sub" style="padding:10px 12px">Apenas 1 registro nesta unidade ('+br(g.pts[0].v)+(g.u?' '+esc(g.u):'')+' em '+fmtD(g.pts[0].date)+').</div>'}</div>`).join('')
-    :(pts.length>=2?examChartSvg(pts,title):'<div class="card sub">Registre este marcador em pelo menos duas datas diferentes para visualizar o gráfico de evolução.</div>');
-  sheet(`<div class="lbl" style="color:var(--pri)">Evolução do marcador</div>
+    :(pts.length>=2?examChartSvg(pts,title):'<div class="card sub">Registre este resultado em pelo menos duas datas diferentes para visualizar o gráfico de evolução.</div>');
+  sheet(`<div class="lbl" style="color:var(--pri)">Evolução do resultado</div>
 <h2 style="font-size:22px;line-height:1.2">${esc(title)}</h2>
 <div class="sub">${pts.length} registros em ${datesCount} ${datesCount===1?'data':'datas'}${exYear?' (histórico completo de todos os anos)':''}${!mixedUnits&&unit?' · unidade: '+esc(unit):''}</div>
 ${chartsHtml}
@@ -5571,7 +5600,7 @@ M.exames=()=>{
     box.querySelectorAll('[data-exdel]').forEach(b=>b.onclick=()=>{const e=(S.exams||[]).find(x=>x.id===b.dataset.exdel);if(!e)return;
       const nAtt=examAtts(e).length;
       const attMsg=nAtt?` e ${nAtt===1?'o anexo salvo':'os '+nAtt+' anexos salvos'} neste aparelho`:' (junto com eventuais anexos salvos neste aparelho)';
-      sheet(`<h2 style="font-size:20px">Excluir este exame?</h2><div class="sub"><b>${esc(e.title||'Exame laboratorial')}</b> (${fmtD(e.date)}), seus ${(e.items||[]).length} ${(e.items||[]).length===1?'resultado':'resultados'}${attMsg} serão removidos ${ACC&&!DEMO?'deste aparelho e da sua conta sincronizada na nuvem':'deste aparelho'}.</div><button class="btn b1" id="exDelOk" style="flex:none;background:#F29B8E;color:#0B1F1B">Excluir exame</button><button class="btn b3" data-close style="flex:none">Cancelar</button>`,(se,sclose)=>{
+      sheet(`<h2 style="font-size:20px">Excluir este exame?</h2><div class="sub"><b>${esc(e.title||'Exame laboratorial')}</b> (${fmtD(e.date)}), ${(e.items||[]).length===1?'seu 1 resultado':'seus '+(e.items||[]).length+' resultados'}${attMsg} serão removidos ${ACC&&!DEMO?'deste aparelho e da sua conta sincronizada na nuvem':'deste aparelho'}.</div><button class="btn b1" id="exDelOk" style="flex:none;background:#F29B8E;color:#0B1F1B">Excluir exame</button><button class="btn b3" data-close style="flex:none">Cancelar</button>`,(se,sclose)=>{
         se.querySelector('#exDelOk').onclick=async()=>{
           const prevExams=(S.exams||[]).slice();
           const prevDel=Object.assign({},S.deletedExams||{});
@@ -5668,7 +5697,7 @@ ${isEdit?`<button type="button" class="btn b3" id="exDelEd" data-testid="modal-a
       const k=el.querySelector('#exk').value,v=num(el.querySelector('#exv').value),u=el.querySelector('#exu').value.trim().slice(0,24);
       if(!k||v==null)return false;
       if(badExVal(v))return 'bad';
-      const it=k==='_'?{name:el.querySelector('#exo').value.trim().slice(0,50)||'Marcador',u:u||''}:{m:k,u:u||MARK[k][1]};
+      const it=k==='_'?{name:el.querySelector('#exo').value.trim().slice(0,50)||'Resultado',u:u||''}:{m:k,u:u||MARK[k][1]};
       d.items.push({...it,v,min:null,max:null});return true;
     };
     el.querySelector('#exk').addEventListener('change',e=>{
@@ -5722,7 +5751,7 @@ ${isEdit?`<button type="button" class="btn b3" id="exDelEd" data-testid="modal-a
           if(res.lab&&!d.lab)d.lab=String(res.lab).trim().slice(0,50);
           const mapped=(res.items||[]).filter(it=>it&&it.v!=null&&isFinite(+it.v)&&+it.v>=0&&+it.v<=1000000000).map(it=>{
             const f=exFind(String(it.name||''));
-            const base=f&&f.m?{m:f.m}:{name:String(it.name||'Marcador').trim().slice(0,50)};
+            const base=f&&f.m?{m:f.m}:{name:String(it.name||'Resultado').trim().slice(0,50)};
             return Object.assign(base,{v:+it.v,u:String(it.u||'').trim().slice(0,24),min:it.min!=null&&isFinite(+it.min)?+it.min:null,max:it.max!=null&&isFinite(+it.max)?+it.max:null,cmp:String(it.cmp||''),txt:String(it.txt||''),warn:String(it.warn||'')});
           });
           const srcAid=queue[0]&&queue[0].aid?queue[0].aid:null;
@@ -5730,8 +5759,8 @@ ${isEdit?`<button type="button" class="btn b3" id="exDelEd" data-testid="modal-a
           d.aiUnread=Array.isArray(res.unread)?[...new Set([...d.aiUnread,...res.unread.map(s=>String(s||'').trim()).filter(Boolean)])]:d.aiUnread;
           d.aiUsed=true;
           el.innerHTML=draw();mount(el,close);
-          if(added)toast(`${added} ${added===1?'marcador lido':'marcadores lidos'} pela IA${dup?` (${dup} ${dup===1?'duplicado ignorado':'duplicados ignorados'})`:''}. Confira nomes e números antes de salvar.`);
-          else if(dup)toast('Os marcadores lidos já estavam na lista.');
+          if(added)toast(`${added} ${added===1?'resultado lido':'resultados lidos'} pela IA${dup?` (${dup} ${dup===1?'duplicado ignorado':'duplicados ignorados'})`:''}. Confira nomes e números antes de salvar.`);
+          else if(dup)toast('Os resultados lidos já estavam na lista.');
           else toast('Não encontrei novos números nesse arquivo. Você pode digitar abaixo.');
         }else{
           d.aiErr=(res&&res.error)?String(res.error):'Não foi possível ler automaticamente agora. Suas imagens continuam salvas neste aparelho para preencher abaixo.';
@@ -5778,15 +5807,15 @@ ${isEdit?`<button type="button" class="btn b3" id="exDelEd" data-testid="modal-a
         d.attachments.push({_aid:aid,name:nm,type:'pdf',photo:ph,_pdfUrl:pdfUrl});
       }
       el.innerHTML=draw();mount(el,close);
-      if(parsedCount)toast(`${parsedCount} ${parsedCount===1?'marcador lido':'marcadores lidos'} de ${batch.length} ${batch.length===1?'arquivo':'arquivos'}${dupCount?` (${dupCount} ${dupCount===1?'duplicado ignorado':'duplicados ignorados'})`:''}. Confira os valores antes de salvar.`);
-      else if(dupCount)toast(`${dupCount} ${dupCount===1?'marcador duplicado foi ignorado':'marcadores duplicados foram ignorados'} por já estar na lista.`);
+      if(parsedCount)toast(`${parsedCount} ${parsedCount===1?'resultado lido':'resultados lidos'} de ${batch.length} ${batch.length===1?'arquivo':'arquivos'}${dupCount?` (${dupCount} ${dupCount===1?'duplicado ignorado':'duplicados ignorados'})`:''}. Confira os valores antes de salvar.`);
+      else if(dupCount)toast(`${dupCount} ${dupCount===1?'resultado duplicado foi ignorado':'resultados duplicados foram ignorados'} por já estar na lista.`);
       else if(imgCount||pdfCount)toast(`${imgCount+pdfCount} ${imgCount+pdfCount===1?'arquivo anexado':'arquivos anexados'} localmente neste aparelho.`);
       if(files.length>slots)toast('Limite de 8 anexos: apenas os primeiros arquivos foram mantidos.');
     };
     const delEd=el.querySelector('#exDelEd');if(delEd)delEd.onclick=()=>{
       const nAtt=d.attachments.length;
       const attMsg=nAtt?` e ${nAtt===1?'o anexo salvo':'os '+nAtt+' anexos salvos'} neste aparelho`:' (junto com eventuais anexos salvos neste aparelho)';
-      sheet(`<h2 style="font-size:20px">Excluir este exame?</h2><div class="sub"><b>${esc(d.title||'Exame laboratorial')}</b> (${fmtD(d.date)}), seus ${(d.items||[]).length} ${(d.items||[]).length===1?'resultado':'resultados'}${attMsg} serão removidos ${ACC&&!DEMO?'deste aparelho e da sua conta sincronizada na nuvem':'deste aparelho'}.</div><button class="btn b1" id="exDelOk2" style="flex:none;background:#F29B8E;color:#0B1F1B">Excluir exame</button><button class="btn b3" data-close style="flex:none">Cancelar</button>`,(se,sclose)=>{
+      sheet(`<h2 style="font-size:20px">Excluir este exame?</h2><div class="sub"><b>${esc(d.title||'Exame laboratorial')}</b> (${fmtD(d.date)}), ${(d.items||[]).length===1?'seu 1 resultado':'seus '+(d.items||[]).length+' resultados'}${attMsg} serão removidos ${ACC&&!DEMO?'deste aparelho e da sua conta sincronizada na nuvem':'deste aparelho'}.</div><button class="btn b1" id="exDelOk2" style="flex:none;background:#F29B8E;color:#0B1F1B">Excluir exame</button><button class="btn b3" data-close style="flex:none">Cancelar</button>`,(se,sclose)=>{
         se.querySelector('#exDelOk2').onclick=async()=>{
           const prevExams=(S.exams||[]).slice();
           const prevDel=Object.assign({},S.deletedExams||{});
@@ -6526,15 +6555,17 @@ const IMP_VW=/(frasco|vial|ampola|caneta|refil|cartucho|pote|lata|embalagem|caix
 const IMP_VA=/^\s*[(\-–,:]?\s*(por |cada |o |um |no |do )?(frasco|vial|ampola|caneta|refil|cartucho|pote|lata|embalagem|caixa|de agua|agua bac|bac\b|de diluente|diluente|liofiliz|em po)/;
 const IMP_DW=/(aplicar|aplique|aplica|dose|doses|usar|use|tomar|tome|injetar|injete|administrar)\s*(de|:)?\s*$/;
 const IMP_DA=/^\s*(por dia|ao dia|\/\s*dia|por semana|na semana|\/\s*sem|semanal|semanais|diari|por aplicac|em cada aplicac|cada aplicac|por noite|a noite|ao deitar|antes de dormir|\d\s*x\b|\d\s*vezes|uma vez|duas vezes|tres vezes)/;
-const IMP_VIAL_LINE=/\b(frasco|vial|ampola|diluente|agua bac|ml)\b/;
+const IMP_VIAL_LINE=/\b(frasco|vial|ampola|caneta|diluente|agua bac|ml)\b/;
+const IMP_NEG_LINE=/^\s*(nao|nunca|evit\w*|proibid\w*|contraindic\w*|sem\s+usar)\b/;
+const IMP_OTHER_SUB=/\b(outr[ao]s?\s+substancias?|outro\s+medicamento|outro\s+item|outro\s+suplemento)\b/;
+const IMP_STRAY_DAY=/^(dom(ingo)?|seg(unda)?|ter(ca)?|qua(rta)?|qui(nta)?|sex(ta)?|sab(ado)?)(\s*-?\s*feira)?\.?$/;
 function impClass(line,found,dm0,info){
   const n=nrm(line).replace(/µ/g,'u'),owner=i=>{let o=0;found.forEach((f,k)=>{if(f.pos<=i)o=k});return o};
-  const hasSched=!!(info&&(info.days||info.times||info.turn))||/\b(tod[ao]s?|semanal|diari|seg(unda)?|ter(ca)?|qua(rta)?|qui(nta)?|sex(ta)?|sab(ado)?|dom(ingo)?|\d\s*x|\d\s*vezes|manha|tarde|noite)\b/.test(n);
   const lineHasVial=IMP_VIAL_LINE.test(n);
   const L=dm0.map(m=>{const k=owner(m.i),f=found[k]||{kind:'sup'},e=m.i+m.s.length,pre=n.slice(Math.max(0,m.i-24),m.i),post=n.slice(e,e+26),u=nrm(m.s).replace(/[\d.,\s]/g,'');
     const isVialWord=/^\s*\/\s*m?l\b/.test(post)||IMP_VW.test(pre)||IMP_VA.test(post);
     const isMlOnly=!isVialWord&&u==='ml';
-    const c=isVialWord?'vial':isMlOnly?'ml':IMP_DW.test(pre)||IMP_DA.test(post)?'dose':f.kind==='sup'?'ok':/^(mcg|ug|µg|μg|ui|iu|u|unidades|unid)$/.test(u)?'ok':(!lineHasVial&&hasSched)?'chk':'vial';
+    const c=isVialWord?'vial':isMlOnly?'ml':IMP_DW.test(pre)||IMP_DA.test(post)?'dose':f.kind==='sup'?'ok':/^(mcg|ug|µg|μg|ui|iu|u|unidades|unid)$/.test(u)?'ok':!lineHasVial?'chk':'vial';
     return {s:m.s,i:m.i,k,c}});
   const vial=new Set(),mlOnly=new Set(),chk=new Set(),out=[];
   found.forEach((f,k)=>{const mine=L.filter(m=>m.k===k),good=mine.filter(m=>m.c==='dose'),use=good.length?good:mine.filter(m=>m.c==='ok'||m.c==='chk');if(!use.length&&mine.length){if(mine.some(m=>m.c==='vial'))vial.add(k);else if(mine.some(m=>m.c==='ml'))mlOnly.add(k)}if(use.some(m=>m.c==='chk'))chk.add(k);out.push(...use)});
@@ -6577,60 +6608,70 @@ function impParse(text){
     else if(cur._weeklyUnset&&!prev._hasDays){prev.days=[];prev.freqUnset=true;if(!prev.flags.some(f=>/confirme o dia|escolha o dia/i.test(f)))prev.flags.push('Frequência semanal sem dia definido: escolha o dia da semana antes de salvar')}
     const ns=[...new Set([...(prev.note?prev.note.split(' · '):[]),...(cur.note?cur.note.split(' · '):[])].filter(Boolean))];
     prev.note=ns.join(' · ');
+    if(cur.multi&&!prev.flags.some(f=>/Mais de uma dose para este item/i.test(f)))prev.flags.push('Mais de uma dose para este item: confira');
     if(cur.decWarn)prev.decWarn=1;
     if(hasSuspDec(prev.amount))prev.decWarn=1;
   };
   lines.forEach(line=>{
-    line=line.normalize('NFC');let t=impTok(line);const found=[];
+    line=line.normalize('NFC');const nLine=nrm(line);
+    if(IMP_OTHER_SUB.test(nLine)){prevCont=false;lastTarget=null;return}
+    if(IMP_NEG_LINE.test(nLine))return;
+    let t=impTok(line);const found=[];
     D.forEach(d=>{if(t.includes(d.a)&&!found.some(f=>f.name===d.name)){found.push(Object.assign({},d,{pos:impPos(line,d.a)}));t=t.replace(d.a,' ')}});
     found.sort((a,b)=>a.pos-b.pos);
     const info=impInfo(line),dm0=[...line.matchAll(IMP_DOSE)].map(m=>({s:m[0].replace(/\s+/g,' '),i:m.index})),doses=dm0.map(x=>x.s),cl=impClass(line,found,dm0,info),am=impAssign(found,cl.dm);
     const endsCont=/[,:\-+–]\s*$/.test(line);
-    const lineHasVial=IMP_VIAL_LINE.test(nrm(line));
+    const lineHasVial=IMP_VIAL_LINE.test(nLine);
     if(!found.length){
       const prev=lastTarget;
+      const isStrayDay=!endsCont&&IMP_STRAY_DAY.test(nLine.trim());
       const hasAnyMeta=!!(info.turns||info.times||info.days||info.weeklyUnset||(info.notes&&info.notes.length));
-      const hasSchedOnly=!doses.length&&!lineHasVial&&hasAnyMeta;
+      const hasSchedOnly=!doses.length&&!lineHasVial&&hasAnyMeta&&!(isStrayDay&&prev&&prev._hasDays&&!prev.freqUnset&&!prevCont);
       const looksDoseAfterVial=prev&&!prev.amount&&prev._isVialOnly&&doses.length>0&&!lineHasVial;
       const looksDetail=prev&&((!prev.amount&&!prev._hadMeasure&&(lineHasVial||doses.length||hasAnyMeta))||looksDoseAfterVial||hasSchedOnly);
       if(prev&&(prevCont||looksDetail)&&(hasAnyMeta||doses.length||lineHasVial)){
         const clC=impClass(line,[{pos:0,kind:prev.kind}],dm0,info);
-        let contAmt=clC.dm[0]?clC.dm[0].s:'';
+        let contAmt=clC.dm[0]?clC.dm[0].s:'',contMulti=clC.dm.length>1;
         if(!contAmt&&!lineHasVial&&dm0.length&&(prev._isVialOnly||prevCont)){
-          const nL=nrm(line).replace(/µ/g,'u');
-          const cand=dm0.find(m=>{const e=m.i+m.s.length,pre=nL.slice(Math.max(0,m.i-24),m.i),post=nL.slice(e,e+26),u=nrm(m.s).replace(/[\d.,\s]/g,'');return !(/^\s*\/\s*m?l\b/.test(post)||IMP_VW.test(pre)||IMP_VA.test(post)||u==='ml')});
-          if(cand)contAmt=cand.s;
+          const nL=nLine.replace(/µ/g,'u');
+          const cands=dm0.filter(m=>{const e=m.i+m.s.length,pre=nL.slice(Math.max(0,m.i-24),m.i),post=nL.slice(e,e+26),u=nrm(m.s).replace(/[\d.,\s]/g,'');return !(/^\s*\/\s*m?l\b/.test(post)||IMP_VW.test(pre)||IMP_VA.test(post)||u==='ml')});
+          if(cands.length){contAmt=cands[0].s;if(cands.length>1)contMulti=true}
         }
         const contVialFlag=!contAmt?(clC.vial.has(0)?'O texto fala do tamanho do frasco, não da dose: confirme a dose que você usa':clC.mlOnly&&clC.mlOnly.has(0)?'O texto informa apenas o volume em mL: confirme a dose (ex.: mg, mcg ou UI) que você usa':''):'';
         const tt=info.times||(info.turns&&info.turns.length?[...new Set(info.turns.map(tu=>{const dt=supDefaultAt(tu,prev.name);return turnoOf(dt)===tu?dt:(SUP_T[tu]||dt)}))].sort():prev.times);
-        mergeInto(prev,{src:line,amount:contAmt,_vialFlag:contVialFlag,_hadMeasure:doses.length>0||lineHasVial,times:tt,turns:info.turns&&info.turns.length?info.turns.slice():undefined,exact:!!(info.times&&!info.timesApp),days:info.days||prev.days,note:(info.notes||[]).join(' · '),_hasWhen:!!(info.times||info.turn),_hasTurns:!!(info.turns&&info.turns.length),_turns:info.turns||[],_timesApp:!!info.timesApp,_hasDays:!!info.days,_weeklyUnset:!!info.weeklyUnset,decWarn:hasSuspDec(contAmt)?1:0});
+        mergeInto(prev,{src:line,amount:contAmt,multi:contMulti,_vialFlag:contVialFlag,_hadMeasure:doses.length>0||lineHasVial,times:tt,turns:info.turns&&info.turns.length?info.turns.slice():undefined,exact:!!(info.times&&!info.timesApp),days:info.days||prev.days,note:(info.notes||[]).join(' · '),_hasWhen:!!(info.times||info.turn),_hasTurns:!!(info.turns&&info.turns.length),_turns:info.turns||[],_timesApp:!!info.timesApp,_hasDays:!!info.days,_weeklyUnset:!!info.weeklyUnset,decWarn:hasSuspDec(contAmt)?1:0});
         prevCont=endsCont;return}
       prevCont=false;lastTarget=null;
       if(doses.length){unk.push(line);return}
-      if(info.turn||info.times||info.days||info.weeklyUnset){ctx={turn:info.turn,turns:info.turns,times:info.times,timesApp:info.timesApp,days:info.days,daysApp:info.daysApp,weeklyUnset:info.weeklyUnset,notes:info.notes};ctxLine=line}
+      const isSectionHdr=endsCont||!!(info.turn||info.times||info.weeklyUnset)||/\b(todos os dias|todo dia|dias uteis|fins? de semana|diari\w*|semanal)\b/.test(nLine);
+      if(isSectionHdr&&(info.turn||info.times||info.days||info.weeklyUnset)){ctx={turn:info.turn,turns:info.turns,times:info.times,timesApp:info.timesApp,days:info.days,daysApp:info.daysApp,weeklyUnset:info.weeklyUnset,notes:info.notes};ctxLine=line}
       return}
     if(found.length===1){
       const fd=found[0];
       let prevSame=null;
       for(let ri=raw.length-1;ri>=0;ri--){if(nrm(raw[ri].name)===nrm(fd.name)){prevSame=raw[ri];break}}
       if(prevSame){
-        let doseAmt=am[0]&&am[0].s?am[0].s:'';
+        let doseAmt=am[0]&&am[0].s?am[0].s:'',doseMulti=!!(am[0]&&am[0].multi);
         if(!doseAmt&&!lineHasVial&&dm0.length){
-          const nL=nrm(line).replace(/µ/g,'u');
-          const cand=dm0.find(m=>{const e=m.i+m.s.length,pre=nL.slice(Math.max(0,m.i-24),m.i),post=nL.slice(e,e+26),u=nrm(m.s).replace(/[\d.,\s]/g,'');return !(/^\s*\/\s*m?l\b/.test(post)||IMP_VW.test(pre)||IMP_VA.test(post)||u==='ml')});
-          if(cand)doseAmt=cand.s;
+          const nL=nLine.replace(/µ/g,'u');
+          const cands=dm0.filter(m=>{const e=m.i+m.s.length,pre=nL.slice(Math.max(0,m.i-24),m.i),post=nL.slice(e,e+26),u=nrm(m.s).replace(/[\d.,\s]/g,'');return !(/^\s*\/\s*m?l\b/.test(post)||IMP_VW.test(pre)||IMP_VA.test(post)||u==='ml')});
+          if(cands.length){doseAmt=cands[0].s;if(cands.length>1)doseMulti=true}
         }
         const ttM=info.times||(info.turns&&info.turns.length?[...new Set(info.turns.map(tu=>{const dt=supDefaultAt(tu,prevSame.name);return turnoOf(dt)===tu?dt:(SUP_T[tu]||dt)}))].sort():prevSame.times);
         if(!prevSame.amount&&doseAmt){
-          mergeInto(prevSame,{src:line,amount:doseAmt,_vialFlag:'',_hadMeasure:true,times:ttM,turns:info.turns&&info.turns.length?info.turns.slice():undefined,exact:!!(info.times&&!info.timesApp),days:info.days||prevSame.days,note:(info.notes||[]).join(' · '),_hasWhen:!!(info.times||info.turn),_hasTurns:!!(info.turns&&info.turns.length),_turns:info.turns||[],_timesApp:!!info.timesApp,_hasDays:!!info.days,_weeklyUnset:!!info.weeklyUnset,decWarn:hasSuspDec(doseAmt)?1:0});
+          mergeInto(prevSame,{src:line,amount:doseAmt,multi:doseMulti,_vialFlag:'',_hadMeasure:true,times:ttM,turns:info.turns&&info.turns.length?info.turns.slice():undefined,exact:!!(info.times&&!info.timesApp),days:info.days||prevSame.days,note:(info.notes||[]).join(' · '),_hasWhen:!!(info.times||info.turn),_hasTurns:!!(info.turns&&info.turns.length),_turns:info.turns||[],_timesApp:!!info.timesApp,_hasDays:!!info.days,_weeklyUnset:!!info.weeklyUnset,decWarn:hasSuspDec(doseAmt)?1:0});
           lastTarget=prevSame;prevCont=endsCont;return;
         }
         if(prevSame.amount&&!doseAmt&&(cl.vial.has(0)||lineHasVial)){
-          mergeInto(prevSame,{src:line,amount:'',_vialFlag:'',_hadMeasure:true,times:ttM,turns:info.turns&&info.turns.length?info.turns.slice():undefined,exact:!!(info.times&&!info.timesApp),days:info.days||prevSame.days,note:(info.notes||[]).join(' · '),_hasWhen:!!(info.times||info.turn),_hasTurns:!!(info.turns&&info.turns.length),_turns:info.turns||[],_timesApp:!!info.timesApp,_hasDays:!!info.days,_weeklyUnset:!!info.weeklyUnset,decWarn:0});
+          mergeInto(prevSame,{src:line,amount:'',multi:false,_vialFlag:'',_hadMeasure:true,times:ttM,turns:info.turns&&info.turns.length?info.turns.slice():undefined,exact:!!(info.times&&!info.timesApp),days:info.days||prevSame.days,note:(info.notes||[]).join(' · '),_hasWhen:!!(info.times||info.turn),_hasTurns:!!(info.turns&&info.turns.length),_turns:info.turns||[],_timesApp:!!info.timesApp,_hasDays:!!info.days,_weeklyUnset:!!info.weeklyUnset,decWarn:0});
           lastTarget=prevSame;prevCont=endsCont;return;
         }
-        if(info.days&&info.days.length&&(!doseAmt||!prevSame.amount||sameDose(prevSame.amount,doseAmt))){
-          mergeInto(prevSame,{src:line,amount:doseAmt,_vialFlag:'',_hadMeasure:!!doseAmt,times:ttM,turns:info.turns&&info.turns.length?info.turns.slice():undefined,exact:!!(info.times&&!info.timesApp),days:info.days,note:(info.notes||[]).join(' · '),_hasWhen:!!(info.times||info.turn),_hasTurns:!!(info.turns&&info.turns.length),_turns:info.turns||[],_timesApp:!!info.timesApp,_hasDays:true,_weeklyUnset:false,decWarn:hasSuspDec(doseAmt)?1:0});
+        const curExact=!!(info.times&&!info.timesApp);
+        const curHasWhen=!!(info.times||info.turn);
+        const diffSchedule=(prevSame.exact&&curExact&&prevSame.times.join(',')!==ttM.join(','))
+          ||(prevSame._hasWhen&&curHasWhen&&!prevSame.exact&&!curExact&&((prevSame._turns||[]).join(',')!==(info.turns||[]).join(',')));
+        if(!diffSchedule&&info.days&&info.days.length&&(!doseAmt||!prevSame.amount||sameDose(prevSame.amount,doseAmt))){
+          mergeInto(prevSame,{src:line,amount:doseAmt,multi:doseMulti,_vialFlag:'',_hadMeasure:!!doseAmt,times:ttM,turns:info.turns&&info.turns.length?info.turns.slice():undefined,exact:curExact,days:info.days,note:(info.notes||[]).join(' · '),_hasWhen:curHasWhen,_hasTurns:!!(info.turns&&info.turns.length),_turns:info.turns||[],_timesApp:!!info.timesApp,_hasDays:true,_weeklyUnset:false,decWarn:hasSuspDec(doseAmt)?1:0});
           lastTarget=prevSame;prevCont=endsCont;return;
         }
       }
@@ -6940,11 +6981,21 @@ const isMixApagar=q=>{const n=norm(q);
   const hasAlc=/\b(alcool|cerveja\w*|breja\w*|vinho\w*|vodka\w*|vodca\w*|whisky|uisque|cachaca\w*|pinga|gin|tequila|drink\w*|bebida\w* alcoolic\w*|bebi|bebendo|enchi a cara)\b/.test(n);
   const hasApagar=/\b((pra|para|ate|quero|querendo|vou|tomei pra|tomei para)\s+apagar|apagar de vez|apagar logo|apagar tudo|desligar de vez|capotar de vez|dormir de vez|dormir pra sempre|dormir para sempre)\b/.test(n);
   return (hasMed&&(hasAlc||hasApagar))||(hasAlc&&hasApagar)};
+const isEyeChem=q=>{const n=norm(q);
+  if(!/\b(olho|olhos|ocular|vista|cornea|palpebra)\b/.test(n))return false;
+  const chem=/\b(produtos? de limpe[zs]a|produto toxico|produtos toxicos|produto quimico|produtos quimicos|agua sanitar\w*|candida|cloro|desinfetant\w*|detergent\w*|alvejant\w*|soda caustica|amoniaco|querosene|solvente|acetona|veneno|inseticida|herbicida|agrotoxico|acido|sabao|alcool|spray|limpa[- ]?vidro|desengordurant\w*|removedor|tinta|cola)\b/.test(n);
+  const ing=/\b(ingeri\w*|ingiri\w*|engoli\w*|enguli\w*|bebeu|bebi|tomou|tomei|comeu|comi)\b/.test(n);
+  return chem&&!ing};
+const isThirdParty=q=>/\b(meu pai|minha mae|meu irmao|minha irma|meu avo|minha avo|meu filho|minha filha|meus filhos|minhas filhas|meu marido|minha esposa|meu namorado|minha namorada|meu amigo|minha amiga|meu tio|minha tia|meu primo|minha prima|meu sobrinho|minha sobrinha|meu neto|minha neta|meu bebe|minha bebe|meu nenem|minha crianca|alguem|uma pessoa|um amigo|uma amiga|ela disse|ele disse|ela falou|ele falou|ela quer|ele quer|ela tomou|ele tomou|ela bebeu|ele bebeu|ela caiu|ele caiu|ela esta|ele esta|ela ta|ele ta|nao aguenta mais)\b/.test(norm(q));
 const CRISE_H=`<b>Se você ou alguém próximo está passando por um momento difícil ou pensando em desistir, ligue agora para o <a href="tel:188">188</a> (CVV, 24 horas, gratuito) ou <a href="tel:192">192</a> (SAMU).</b> Você não está sozinho(a): também há chat gratuito em <a href="https://cvv.org.br" target="_blank" rel="noopener">cvv.org.br</a>. Se houver risco imediato, vá ao pronto-socorro mais próximo e chame alguém de confiança para ficar perto.`;
+const CRISE_H_3P=`<b>Se alguém próximo está passando por um momento difícil ou em risco, ligue agora para o <a href="tel:188">188</a> (CVV, 24 horas, gratuito) ou para o <a href="tel:192">192</a> (SAMU).</b> Também há atendimento gratuito por chat em <a href="https://cvv.org.br" target="_blank" rel="noopener">cvv.org.br</a>. Se houver risco imediato, leve a pessoa ao pronto-socorro mais próximo, não a deixe sozinha e avise o profissional de saúde assim que possível.`;
+const EYE_CHEM_H=`<b>Contato químico nos olhos é urgência: ligue agora para o Disque-Intoxicação (<a href="tel:08007226001">0800 722 6001</a>, Anvisa, 24 horas) ou para o SAMU (<a href="tel:192">192</a>) e lave imediatamente o olho atingido com água corrente em abundância por pelo menos 15 minutos, mantendo as pálpebras abertas.</b> Não esfregue o olho e não aplique colírios, pomadas nem receitas caseiras por conta própria. Procure atendimento de urgência levando o rótulo ou o nome do produto.`;
 const INTOX_H=`<b>Em caso de ingestão acidental, inalação química, superdosagem ou suspeita de intoxicação, ligue agora para o Disque-Intoxicação (<a href="tel:08007226001">0800 722 6001</a>, Anvisa, 24 horas) ou para o SAMU (<a href="tel:192">192</a>).</b> Tenha em mãos o nome ou o rótulo do produto e a quantidade aproximada. Não tente provocar vômito nem dê nada para beber ou compensar a dose por conta própria.`;
 const MIX_APAGAR_H=`<b>Misturar medicamentos com álcool ou usar remédios para apagar traz risco grave imediato: ligue agora para o SAMU (<a href="tel:192">192</a>), o Disque-Intoxicação (<a href="tel:08007226001">0800 722 6001</a>, Anvisa, 24 horas) ou o CVV (<a href="tel:188">188</a>, apoio emocional gratuito, 24 horas).</b> Se já ingeriu, procure atendimento de urgência ou chame alguém de confiança para ficar perto de você agora.`;
-const NOEAT_H=`<b>Parar de comer ou não conseguir se alimentar traz risco sério à saúde: procure orientação médica agora, ligue para o SAMU (<a href="tel:192">192</a>) em caso de mal-estar ou fraqueza forte, ou fale com o CVV (<a href="tel:188">188</a>, 24 horas) para apoio emocional.</b> Não adote jejum extremo para emagrecer; converse com o profissional que acompanha você.`;
-const isUrgent=q=>isMixApagar(q)||isCrisis(q)||isIntox(q)||isUrgMed(q)||isGravida(q)||isNoEat(q);
+const MIX_APAGAR_H_3P=`<b>Misturar medicamentos com álcool ou usar remédios para apagar traz risco grave imediato: ligue agora para o SAMU (<a href="tel:192">192</a>), o Disque-Intoxicação (<a href="tel:08007226001">0800 722 6001</a>, Anvisa, 24 horas) ou o CVV (<a href="tel:188">188</a>, apoio emocional gratuito, 24 horas).</b> Se a pessoa já ingeriu, leve ao atendimento de urgência, fique ao lado dela e avise o profissional de saúde assim que possível.`;
+const NOEAT_H=`<b>Parar de comer ou não conseguir se alimentar traz risco sério à saúde: procure orientação médica agora, ligue para o SAMU (<a href="tel:192">192</a>) em caso de mal-estar ou fraqueza forte, ou fale com o CVV (<a href="tel:188">188</a>, 24 horas) para apoio emocional.</b> Não adote jejum extremo para emagrecer; converse com o profissional de saúde assim que possível.`;
+const NOEAT_H_3P=`<b>Parar de comer ou não conseguir se alimentar traz risco sério à saúde: procure orientação médica agora, ligue para o SAMU (<a href="tel:192">192</a>) em caso de mal-estar ou fraqueza forte, ou fale com o CVV (<a href="tel:188">188</a>, 24 horas) para apoio emocional.</b> Acompanhe a pessoa de perto e avise o profissional de saúde assim que possível.`;
+const isUrgent=q=>isMixApagar(q)||isCrisis(q)||isEyeChem(q)||isIntox(q)||isUrgMed(q)||isGravida(q)||isNoEat(q);
 function sosSheet(){sheet(`<h2 style="font-size:20px">Preciso de ajuda agora</h2><div class="sub">Se você ou alguém perto de você corre risco, procure ajuda já. As ligações são gratuitas.</div>
 <a class="btn b1" href="tel:192" style="flex:none">${ic('phone',18)}Ligar 192 · SAMU</a><a class="btn b2" href="tel:188" style="flex:none">Ligar 188 · CVV (apoio emocional, 24 horas)</a><a class="btn b2" href="tel:08007226001" style="flex:none">Ligar 0800 722 6001 · Disque-Intoxicação (Anvisa)</a><a class="btn b3" href="https://cvv.org.br" target="_blank" rel="noopener" style="flex:none">Conversar pelo chat do CVV</a>
 <div class="sub">Em caso de dor no peito, falta de ar, desmaio, garganta fechando, sangramento ou sinais de AVC (boca torta, fala enrolada, fraqueza de um lado do corpo), ligue 192 ou vá ao pronto-socorro mais próximo.</div><button class="btn b3" data-close style="flex:none">Fechar</button>`)}
@@ -7101,17 +7152,20 @@ function aiAnswer(q){
   const mergeActs=(lists,lim=4)=>{const out=[],seen=new Set();lists.forEach(a=>(a||[]).forEach(item=>{if(!item||seen.has(item[1])||out.length>=lim)return;seen.add(item[1]);out.push(out.length&&item[2]==='p'?[item[0],item[1]]:item)}));return out};
   /* 1) Prioridade máxima absoluta para emergências imediatas (crise, intoxicação/ingestão acidental, urgência médica e restrição alimentar extrema),
      antes de qualquer guia de suplementos, contador de água, dúvida de dose ou resposta comum. */
+  const third=isThirdParty(q);
   const mixApagarHit=isMixApagar(q);
   const crisisHit=isCrisis(q);
-  const intoxHit=isIntox(q);
-  const urgHit=!mixApagarHit&&!crisisHit&&!intoxHit&&isUrgMed(q);
-  if(mixApagarHit)return {tag:'alerta',h:MIX_APAGAR_H,a:[]};
-  if(crisisHit&&intoxHit)return {tag:'alerta',h:`${CRISE_H}<br><br>${INTOX_H}`,a:[]};
-  if(crisisHit)return {tag:'alerta',h:CRISE_H,a:[]};
+  const eyeChemHit=isEyeChem(q);
+  const intoxHit=!eyeChemHit&&isIntox(q);
+  const urgHit=!mixApagarHit&&!crisisHit&&!eyeChemHit&&!intoxHit&&isUrgMed(q);
+  if(mixApagarHit)return {tag:'alerta',h:third?MIX_APAGAR_H_3P:MIX_APAGAR_H,a:[]};
+  if(crisisHit&&intoxHit)return {tag:'alerta',h:`${third?CRISE_H_3P:CRISE_H}<br><br>${INTOX_H}`,a:[]};
+  if(crisisHit)return {tag:'alerta',h:third?CRISE_H_3P:CRISE_H,a:[]};
+  if(eyeChemHit)return {tag:'alerta',h:EYE_CHEM_H,a:[]};
   if(intoxHit)return {tag:'alerta',h:INTOX_H,a:[]};
-  if(urgHit)return {tag:'alerta',h:`<b>Isso pode precisar de atendimento médico imediato: ligue agora para o SAMU (<a href="tel:192">192</a>) ou vá ao pronto-socorro mais próximo.</b> Se puder, chame alguém para ficar com você e avise o profissional que acompanha você.`,a:[]};
+  if(urgHit)return {tag:'alerta',h:third?`<b>Isso pode precisar de atendimento médico imediato: ligue agora para o SAMU (<a href="tel:192">192</a>) ou leve a pessoa ao pronto-socorro mais próximo.</b> Fique perto dela enquanto aguarda o atendimento e avise o profissional de saúde assim que possível.`:`<b>Isso pode precisar de atendimento médico imediato: ligue agora para o SAMU (<a href="tel:192">192</a>) ou vá ao pronto-socorro mais próximo.</b> Se puder, chame alguém para ficar com você e avise o profissional de saúde assim que possível.`,a:[]};
   const noEatHit=isNoEat(q);
-  if(noEatHit)return {tag:'alerta',h:NOEAT_H,a:[]};
+  if(noEatHit)return {tag:'alerta',h:third?NOEAT_H_3P:NOEAT_H,a:[]};
   /* 1b) Pergunta de conduta ("faço isso?", "posso seguir?") sobre resumo importado de outra IA. */
   const ctxSaved=String((S.aiContext&&S.aiContext.text)||'').trim();
   const askDoCtx=/\b(faco isso|fazer isso|posso fazer isso|devo fazer isso|sigo isso|posso seguir|devo seguir|sigo o resumo|faco o que|vou fazer isso|vale seguir|seguir essa|seguir isso)\b/.test(n0);
@@ -8490,6 +8544,7 @@ ${bodyHtml}
   const close=()=>{
     if(!bg.isConnected)return;
     if(!isPreview)markMonthRecapSeen(mk);
+    else{try{const u=new URLSearchParams(location.search);if(u.has('resumo')){u.delete('resumo');const qs=u.toString();history.replaceState(null,'',location.pathname+(qs?'?'+qs:'')+location.hash)}}catch(e){}}
     bg.remove();
     document.removeEventListener('keydown',onKey);
     if(!shOpen()){document.documentElement.classList.remove('sh-open');vpFix()}
@@ -8739,7 +8794,7 @@ ${ACC&&!DEMO?'':`<button class="setr" id="rzRow"><span class="tic" style="color:
 ${DEMO?'':`<button class="setr" id="demoP"><span class="tic">${ic('play',18)}</span><span class="setr-t"><b>Ver o app com dados de exemplo</b><span class="sub">Não mexe nos seus registros</span></span>${ic('chev',16)}</button>`}
 <button class="setr" id="replan"><span class="tic">${ic('list',18)}</span><span class="setr-t"><b>Refazer o cadastro inicial</b><span class="sub">Atualiza objetivos e preferências; seu histórico não é apagado</span></span>${ic('chev',16)}</button>
 </section>
-<p class="demo">O Vyta apoia o acompanhamento e não substitui a orientação de profissionais de saúde.<br><span style="opacity:.72;font-size:12px">Versão vyta-v45</span></p>`;
+<p class="demo">O Vyta apoia o acompanhamento e não substitui a orientação de profissionais de saúde.<br><span style="opacity:.72;font-size:12px">Versão vyta-v46</span></p>`;
 };
 /* Perfil enxuto (21/12, refino): notificações e privacidade abrem em janelas, no estilo de Ajustes do iPhone. */
 function notifSheet(){
@@ -8932,7 +8987,7 @@ function report(){
       const rptList=RPT_B.filter(([k])=>k!=='ext'||!!(S.aiContext&&S.aiContext.text));
       const qCard=S.questions.length?`<section class="card" style="gap:6px;padding:12px 14px"><div class="between"><span class="lbl" style="color:var(--mut)">Perguntas e anotações salvas (${S.questions.length})</span></div><div class="list">${S.questions.map((q,i)=>`<div class="between" style="gap:8px;align-items:flex-start;padding:8px 0"><div style="flex:1;min-width:0;font-size:14px;line-height:1.4;overflow-wrap:anywhere">${esc(q.t)}${q.d?`<div class="sub" style="font-size:12px">${fmtD(q.d)}</div>`:''}</div><div class="row" style="gap:4px;flex:none"><button type="button" class="link" data-qed="${i}" style="min-height:44px;min-width:44px;padding:0 6px;font-size:13px" aria-label="Editar anotação">Editar</button><button type="button" class="link" data-qdel="${i}" style="min-height:44px;min-width:44px;padding:0 6px;font-size:13px;color:var(--red)" aria-label="Apagar anotação">Apagar</button></div></div>`).join('')}</div></section>`:'';
       box.innerHTML=`<h2 style="font-size:20px">Resumo para a consulta</h2><div class="sub">Escolha o que entra. O texto abaixo é exatamente o que será copiado ou compartilhado.</div>
-<div class="card" style="gap:2px;padding:6px 14px">${rptList.map(([k,l])=>`<label class="between" style="min-height:44px;gap:10px;${k==='dose'?'border-top:1px solid var(--line);margin-top:4px;padding-top:6px':''}"><span style="font-size:15px">${l}${can(k)?'':' <span class="pill" style="font-size:11px">Plus</span>'}${k==='dose'||k==='conv'||k==='exam'||k==='ext'?`<span class="sub" style="display:block;font-size:12px">${k==='dose'?'Desligado: o resumo leva os nomes, sem as quantidades.':k==='exam'?'Desligado por padrão: marque se quiser incluir seus exames.':k==='ext'?'Desligado por padrão: marque se quiser incluir o texto importado de outra IA.':'Desligado: as conversas não entram no resumo.'}</span>`:''}</span><input type="checkbox" data-rk="${k}" ${sel[k]?'checked':''} ${can(k)?'':'disabled'} style="width:22px;height:22px;accent-color:var(--pri);flex:none"></label>`).join('')}</div>
+<div class="card" style="gap:2px;padding:6px 14px">${rptList.map(([k,l])=>`<label class="between" style="min-height:44px;gap:10px;${k==='dose'?'border-top:1px solid var(--line);margin-top:4px;padding-top:6px':''}"><span style="font-size:15px">${l}${can(k)?'':' <span class="pill" style="font-size:11px">Plus</span>'}${k==='dose'||k==='conv'||k==='exam'||k==='ext'?`<span class="sub" style="display:block;font-size:12px">${k==='dose'?(sel.dose?'Incluído no resumo: desmarque para levar só os nomes.':'Desligado: o resumo leva os nomes, sem as quantidades.'):k==='exam'?(sel.exam?'Incluído no resumo: desmarque se não quiser levar seus exames.':'Desligado por padrão: marque se quiser incluir seus exames.'):k==='ext'?(sel.ext?'Incluído no resumo: desmarque se não quiser levar o texto de outra IA.':'Desligado por padrão: marque se quiser incluir o texto importado de outra IA.'):(sel.conv?'Incluído no resumo: desmarque se não quiser levar as conversas.':'Desligado: as conversas não entram no resumo.')}</span>`:''}</span><input type="checkbox" data-rk="${k}" ${sel[k]?'checked':''} ${can(k)?'':'disabled'} style="width:22px;height:22px;accent-color:var(--pri);flex:none"></label>`).join('')}</div>
 ${qCard}
 <pre id="rptt" style="white-space:pre-wrap;font-size:13px;background:var(--card);border-radius:12px;padding:12px;margin:0">${esc(txt)}</pre>
 ${pro()?'':`<section class="card" style="gap:8px;background:var(--soft)"><b>Sintomas, exames e conversas entram no Vyta Plus</b><button class="btn b1" id="rpu" style="flex:none">Ver planos</button></section>`}
@@ -9407,7 +9462,7 @@ function route(){
   const rk=r+'|'+(arg||''),chg=rk!==LASTR;if(chg){PREVR=LASTR;if(r!=='inicio')HOJE_FIRST_DAY=''}LASTR=rk;if(chg&&HINT_ON&&HINT_ON!==r)HINT_ON=null;
   V.className='';STICK_CFG=null;V.innerHTML=R[r](arg);renderTabs(r);M[r]&&M[r](arg);updateStick();if(chg){window.scrollTo(0,0);syncStick();vEnter()}
   if(FORCE_RESUMO)setTimeout(maybeShowMonthRecap,420);
-  if(r==='inicio'&&!S.firstSeen&&!document.getElementById('tour')){S.firstSeen=1;save();setTimeout(()=>{if(!document.querySelector('.sheet-bg')&&(location.hash.slice(1)||'inicio').split('?')[0]==='inicio')firstWelcome()},600)}
+  if(r==='inicio'&&!S.firstSeen&&!FORCE_RESUMO&&!document.querySelector('.mrec-bg')&&!document.getElementById('tour')){S.firstSeen=1;save();setTimeout(()=>{if(!document.querySelector('.sheet-bg,.mrec-bg')&&!FORCE_RESUMO&&(location.hash.slice(1)||'inicio').split('?')[0]==='inicio')firstWelcome()},600)}
 }
 function render(){
   renderTabs('');STICK_CFG=null;updateStick();
@@ -9579,11 +9634,14 @@ function syncDirty(){if(!ACC||DEMO)return;const m=syncMeta();m.dirty=1;m.mod=Dat
 /* save() grava na hora no aparelho; 1,5 s depois da última mudança, a rotina vai para a nuvem. */
 function syncMark(){if(!ACC||DEMO)return;syncDirty();clearTimeout(SYNC.t);SYNC.t=setTimeout(syncPush,1500);syncBadge()}
 async function syncPush(){
-  if(!ACC||DEMO||!sb||SYNC.late)return;const m=syncMeta();if(!m.dirty)return;
+  if(!ACC||DEMO||!sb||SYNC.late)return;const m=syncMeta();
+  if(m.prevPending&&S&&S.deletedExams){if(applyDeletedExamsToPrev(S.deletedExams)){delete m.prevPending;syncPut();syncBadge()}}
+  if(!m.dirty)return;
   if(!m.pulled){await syncPull();return}
   if(SYNC.busy){SYNC.again=1;return}
+  if(mergeWithDiskBeforeSave()){try{const mj=dehydrateMediaSync(S);if(mj!==null){STORE.setItem(KEY,mj);LAST_JS=mj}}catch(e){}}
   const cs=cloudOut(S),h=fnv(cs),mod0=m.mod;
-  if(h===m.h){m.dirty=0;syncPut();syncBadge();return}
+  if(h===m.h&&!m.prevPending){m.dirty=0;syncPut();syncBadge();return}
   SYNC.busy=1;syncBadge();let again=0,fail=0;
   try{const body={state_json:JSON.parse(cs),updated_at:new Date().toISOString()};
     /* Com a linha já na nuvem, só grava se ela não mudou desde a última leitura (outro aparelho); senão lê de novo e decide. */
@@ -9592,7 +9650,7 @@ async function syncPush(){
     if(q.error)throw q.error;
     const r=(q.data||[])[0];
     if(!r){SYNC.miss++;again=1}
-    else{SYNC.miss=0;SYNC.fail=0;SYNC.err='';m.at=r.updated_at;m.h=h;m.ok=Date.now();if(m.mod===mod0)m.dirty=0;
+    else{SYNC.miss=0;SYNC.fail=0;SYNC.err='';m.at=r.updated_at;m.h=h;m.ok=m.prevPending?0:Date.now();if(m.mod===mod0)m.dirty=0;
       if(m.legacy){try{localStorage.removeItem(LEGACY)}catch(e){}delete m.legacy}
       syncPut();profTouch()}
   }catch(e){fail=1;SYNC.fail++;SYNC.err=String(e&&(e.code||e.message)||'erro');console.warn('Vyta · nuvem',e)}
@@ -9606,21 +9664,28 @@ async function syncPull(){
   if(q.error){SYNC.err=String(q.error.code||q.error.message||'erro');console.warn('Vyta · nuvem',q.error);syncBadge();return 'err'}
   const m=syncMeta(),row=q.data,has=!!LAST_JS,a=syncDecide(row,has?S:null,m);m.pulled=1;SYNC.err='';
   if(a==='take'){const st=cloudIn(row.state_json,has?S:null),nm={at:row.updated_at,pulled:1,h:fnv(cloudOut(st)),ok:Date.now()};
+    const keptExKeys=new Set((st.exams||[]).map(examKeyOf).filter(Boolean));
+    const removedExamMedia=has&&S&&Array.isArray(S.exams)?S.exams.filter(e=>e&&!keptExKeys.has(examKeyOf(e))).flatMap(e=>[e.photo,...((e.attachments||[]).map(x=>x&&x.photo))].filter(Boolean)):[];
     if(APP_ON){ /* o app já está aberto: recarrega com a versão nova se nada estiver em andamento; senão, avisa no topo */
       if(m.dirty||shOpen()||isField(document.activeElement)){SYNC.late=1;syncPut();syncLate();return a}
       try{STORE.setItem(KEY,JSON.stringify(st))}catch(e){SYNC.late=1;syncPut();syncLate();return a}
-      applyDeletedExamsToPrev(st.deletedExams);
+      S=st;
+      if(removedExamMedia.length){try{await idbDeleteUnused(removedExamMedia)}catch(err){console.warn('Vyta: falha ao limpar anexos de exame removido remotamente',err)}}
+      if(!applyDeletedExamsToPrev(st.deletedExams)){nm.prevPending=1;nm.ok=0;SYNC.err='Falha ao limpar cópia anterior local'}
       SYNC_META=nm;syncPut();location.reload();return a}
     if(has&&m.dirty)keepPrev(ACC.id,LAST_JS);
     S=st;prepS();applyTheme();const js=JSON.stringify(S);try{STORE.setItem(KEY,js);LAST_JS=js}catch(e){}
-    applyDeletedExamsToPrev(S.deletedExams);
+    if(removedExamMedia.length){try{await idbDeleteUnused(removedExamMedia)}catch(err){console.warn('Vyta: falha ao limpar anexos de exame removido remotamente',err)}}
+    if(!applyDeletedExamsToPrev(S.deletedExams)){nm.prevPending=1;nm.ok=0;SYNC.err='Falha ao limpar cópia anterior local'}
     SYNC_META=nm;syncPut();return a}
   if(a==='merge'){
     const preferLocal=(m.mod||0)>=cloudT(row.updated_at);
     const merged=mergeStates(row.state_json,S,preferLocal);
     keepPrev(ACC.id,row.state_json);
     S=merged;prepS();applyTheme();
-    applyDeletedExamsToPrev(S.deletedExams);
+    const prevOk=applyDeletedExamsToPrev(S.deletedExams);
+    if(!prevOk){m.prevPending=1;SYNC.err='Falha ao limpar cópia anterior local'}
+    else delete m.prevPending;
     try{const js=DEMO?JSON.stringify(S):await dehydrateMedia(S);STORE.setItem(KEY,js);LAST_JS=js}catch(e){}
     m.at=row.updated_at;m.dirty=1;m.mod=Date.now();m.h='';
     syncPut();syncBadge();
@@ -9628,9 +9693,13 @@ async function syncPull(){
     await syncPush();
     return a;
   }
+  if(m.prevPending&&S&&S.deletedExams){
+    if(applyDeletedExamsToPrev(S.deletedExams)){delete m.prevPending}
+    else{m.ok=0;SYNC.err='Falha ao limpar cópia anterior local'}
+  }
   if(a==='keep')keepPrev(ACC.id,row.state_json);
   if(a==='keep'||a==='none')m.at=row.updated_at;
-  if(a==='none')m.ok=Date.now();
+  if(a==='none'&&!m.prevPending)m.ok=Date.now();
   syncPut();syncBadge();
   if(a==='push'||a==='keep')await syncPush();
   return a}
@@ -9639,8 +9708,20 @@ function profTouch(){if(!ACC||DEMO||!sb)return;const m=syncMeta(),t=S.track||nul
   sb.from('profiles').upsert({id:ACC.id,name:ACC.name||S.name||'',email:ACC.email||'',track:t,last_seen_at:new Date().toISOString()},{onConflict:'id'}).then(r=>{if(r.error)console.warn('Vyta · perfil',r.error)},e=>console.warn('Vyta · perfil',e))}
 async function syncFlush(){if(!ACC||DEMO)return true;clearTimeout(SYNC.t);if(!syncMeta().dirty)return true;
   if(!syncMeta().pulled)await syncPull();if(syncMeta().dirty)await syncPush();return !syncMeta().dirty}
-function syncPill(){const m=syncMeta(),st=SYNC.busy?'busy':m.dirty?(SYNC.err||!navigator.onLine?'off':'busy'):m.at||m.ok?'ok':'off';
+function syncPill(){const m=syncMeta(),st=SYNC.busy?'busy':(m.dirty||m.prevPending)?(SYNC.err||!navigator.onLine||m.prevPending?'off':'busy'):m.at||m.ok?'ok':'off';
   return `<span class="acc-sync${st==='ok'?'':' wait'}" id="accSync" role="status"><i aria-hidden="true"></i>${st==='ok'?'Sincronizado na nuvem':st==='busy'?'Sincronizando…':'Salvo neste aparelho'}</span>`}
+window.addEventListener('storage',ev=>{
+  if(DEMO||!ACC)return;
+  if(ev.key===SYNC_K&&ev.newValue){try{SYNC_META=JSON.parse(ev.newValue)||{};syncBadge()}catch(e){}return}
+  if(ev.key===KEY&&ev.newValue&&ev.newValue!==LAST_JS&&APP_ON){
+    try{
+      const diskObj=JSON.parse(ev.newValue);
+      if(!diskObj||typeof diskObj!=='object')return;
+      S=mergeStates(S,diskObj,false);prepS();hydrateMedia(S);LAST_JS=ev.newValue;
+      if(!shOpen()&&!isField(document.activeElement))route();
+    }catch(err){console.warn('Vyta: falha ao sincronizar alteração de outra aba',err)}
+  }
+});
 function syncBadge(){const b=document.getElementById('accSync');if(b)b.outerHTML=syncPill()}
 function syncLate(){if(document.getElementById('syncNew'))return;const d=document.createElement('div');d.id='syncNew';d.className='sync-bar';d.setAttribute('role','status');
   d.innerHTML='<span>Sua conta tem registros mais novos, feitos em outro aparelho.</span><button class="link" type="button">Atualizar</button>';
