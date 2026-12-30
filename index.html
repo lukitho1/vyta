@@ -1593,21 +1593,20 @@ let S=null;
           if(prevRaw){
             const prevObj=JSON.parse(prevRaw);
             if(prevObj&&prevObj.v===2){
-              S=prevObj;LAST_JS=prevRaw;
+              S=prevObj;
               try{STORE.setItem(KEY,prevRaw)}catch(e2){}
             }
           }
         }catch(e){}
       }
-      if(!S){
-        S=fresh();LAST_JS='';STATE_RECOVERED=true;
-        if(!DEMO&&SYNC_K){
-          try{
-            const cm=JSON.parse(localStorage.getItem(SYNC_K)||'{}')||{};
-            cm.dirty=0;cm.mod=0;cm.h='';cm.at=null;cm.recovered=1;
-            localStorage.setItem(SYNC_K,JSON.stringify(cm));
-          }catch(e){}
-        }
+      if(!S)S=fresh();
+      LAST_JS='';STATE_RECOVERED=true;
+      if(!DEMO&&SYNC_K){
+        try{
+          const cm=JSON.parse(localStorage.getItem(SYNC_K)||'{}')||{};
+          cm.dirty=0;cm.mod=0;cm.h='';cm.at=null;cm.pulled=0;cm.recovered=1;
+          localStorage.setItem(SYNC_K,JSON.stringify(cm));
+        }catch(e){}
       }
     }
   }
@@ -6771,7 +6770,7 @@ const IMP_DW=/(aplicar|aplique|aplica|dose|doses|usar|use|tomar|tome|injetar|inj
 const IMP_DA=/^\s*(por dia|ao dia|\/\s*dia|por semana|na semana|\/\s*sem|semanal|semanais|diari|por aplicac|em cada aplicac|cada aplicac|por noite|a noite|ao deitar|antes de dormir|\d\s*x\b|\d\s*vezes|uma vez|duas vezes|tres vezes)/;
 const IMP_VIAL_LINE=/\b(frasco|vial|ampola|caneta|diluente|agua bac|ml)\b/;
 const IMP_POS_REM=/^\s*(?:[-•*\u2013]\s*|\d+[.)\-]\s*)*(?:(?:atencao|aviso|obs|observacao|importante|cuidado|alerta|maxima\s+atencao)\s*:\s*)?(?:nao\s+(?:esquecer|esqueca|deixar\s+de|deixe\s+de|pular|pule|faltar|falte|perder|perca))\b/;
-const IMP_NEG_PHRASE=/(?:^|[\s,;:(\-\u2013/])(?:(?:nao|nunca|jamais)\s+(?:(?:deve|deva|pode|possa|precisa|tente|tentar|volte\s+a|voltar\s+a)\s+)?(?:tomar|tome|usar|use|aplicar|aplique|injetar|injete|utilizar|consumir|ingerir|misturar|combinar|fazer\s+uso|reutilizar|administrar|ultrapassar|ultrapasse|exceder|exceda|passar\s+de|passe\s+de|repetir|repita|dobrar|dobre)\b|(?:nao|nunca|jamais)\s+mais\s+(?:que|de)\b|evit(?:ar|e)\b|proibid[oa]s?\b|contraindicad[oa]s?\b|contra[- ]?indicac\w*\b|sem\s+usar\b|(?:ate\s+)?no\s+maxim[oa]\b|(?:dose|limite|quantidade|total|consumo)\s+maxim[oa]\b|limite\s+(?:maxim[oa]\s*)?(?:de|:)\b|maxim[oa]\s+(?:de\b|:\s*\d|\d))/;
+const IMP_NEG_PHRASE=/(?:^|[\s,;:(\-\u2013/])(?:(?:nao|nunca|jamais)\s+(?:(?:deve|deva|deveria|pode|possa|precisa|tente|tentar|volte\s+a|voltar\s+a|e\s+(?:para|pra)|vai|va|convem)\s+)?(?:tomar|tome|usar|use|aplicar|aplique|injetar|injete|utilizar|consumir|ingerir|misturar|combinar|fazer\s+uso|reutilizar|administrar|ultrapassar|ultrapasse|exceder|exceda|passar\s+de|passe\s+de|repetir|repita|dobrar|dobre)\b|(?:nao|nunca|jamais)\s+mais\s+(?:que|de)\b|evit(?:ar|e)\b|proibid[oa]s?\b|contraindicad[oa]s?\b|contra[- ]?indicac\w*\b|sem\s+usar\b|(?:ate\s+)?no\s+maxim[oa]\b|(?:dose|limite|quantidade|total|consumo)\s+maxim[oa]\b|limite\s+(?:maxim[oa]\s*)?(?:de|:)\b|maxim[oa](?:\s*:\s*\d|\s+(?:de\b|\d))|ate\s+\d+(?:[.,]\d+)?\s*(?:mg|mcg|ug|g|ui|iu|ml|unidades?|unid|u|caps|capsulas?|comprimidos?|cps|gotas?|scoops?|medidas?|doses?)\b)/;
 const IMP_NEG_FLAG='Uma orientação de proibição ou limite foi ignorada na leitura automática: confira a dose no protocolo original';
 const IMP_OTHER_SUB=/\b(outr[ao]s?\s+substancias?|outro\s+medicamento|outro\s+item|outro\s+suplemento)\b/;
 const IMP_STRAY_DAY=/^(dom(ingo)?|seg(unda)?|ter(ca)?|qua(rta)?|qui(nta)?|sex(ta)?|sab(ado)?)(\s*-?\s*feira)?\.?$/;
@@ -7778,7 +7777,7 @@ R.ia=()=>{
   const left=pro()?null:Math.max(0,5-aiCount());
   const aiN=aiLogs().length;
   return `${heroHeader('Vyta <span class="ed-i">AI</span>','Explica, organiza e resume',{ai:true})}${tabHint('ia')}<div id="offSlot" data-offctx="ia">${offlineBar('ia')}</div>
-<section class="card ai-info"><div class="ai-info-top"><span class="ai-badge">${ic('spark',13)} Google Gemini</span><button class="ai-sos" id="sos">${ic('shield',14)}Preciso de ajuda agora</button></div><p class="ai-info-tx">Para responder aqui, enviamos ao Google Gemini apenas a sua mensagem atual e até 6 mensagens recentes da conversa, junto com primeiro nome, objetivo, progresso do dia, nomes dos itens ativos (sem doses) e até 480 caracteres de eventual resumo trazido de outra IA, sem anexos de exames. Não diagnostica nem indica doses.${aiN?` Histórico sincronizado na sua conta: ${aiN} ${aiN===1?'pergunta salva':'perguntas salvas'} (apenas as últimas 6 mensagens recentes vão para o Google Gemini a cada envio; só entra no resumo se você escolher).`:' O histórico fica sincronizado na sua conta (apenas as últimas 6 mensagens recentes vão para o Google Gemini a cada envio; só entra no resumo se você escolher).'}</p></section>
+<section class="card ai-info"><div class="ai-info-top"><span class="ai-badge">${ic('spark',13)} Google Gemini</span><button class="ai-sos" id="sos">${ic('shield',14)}Preciso de ajuda agora</button></div><p class="ai-info-tx">Para responder aqui, enviamos ao Google Gemini apenas a sua mensagem atual e até 6 mensagens anteriores da conversa, junto com primeiro nome, objetivo, progresso do dia, nomes dos itens ativos (sem doses) e até 480 caracteres de eventual resumo trazido de outra IA, sem anexos de exames. Não diagnostica nem indica doses.${aiN?` Histórico sincronizado na sua conta: ${aiN} ${aiN===1?'pergunta salva':'perguntas salvas'} (a cada envio, vão ao Google Gemini apenas a mensagem atual e até 6 anteriores; só entra no resumo se você escolher).`:' O histórico fica sincronizado na sua conta (a cada envio, vão ao Google Gemini apenas a mensagem atual e até 6 anteriores; só entra no resumo se você escolher).'}</p></section>
 <section class="card ai-ctx"><div class="ai-ctx-b"><div class="ai-ctx-h"><b style="font-size:14.5px">Contexto de outra IA</b>${ctx?`<span class="pill" style="font-size:11px;padding:2px 8px">Salvo</span>`:''}</div>${ctx?'<div class="ai-ctx-disc">Você trouxe isto de outra IA. Mudança de dose ou de remédio é com quem prescreveu.</div>':''}<div class="ai-ctx-s">${ctx?esc(ctxCut):'Traga um resumo objetivo do ChatGPT ou Claude.'}</div></div><button type="button" class="btn b3 ai-ctx-btn" id="aiCtxBtn">${ic('doc',14)}${ctx?'Ver / editar':'Trazer'}</button></section>
 <div class="chat" id="chat" aria-live="polite">
 <div class="msg-row">${orb}<div class="msg ai">${dn?`${S.name?esc(S.name.split(' ')[0])+', você':'Você'} já fez <b style="color:#C9E879">${dn} de ${it.length} itens</b> hoje. Bom ritmo! Posso organizar o resto do dia ou preparar o resumo para a consulta.`:`Oi${S.name?', '+esc(S.name.split(' ')[0]):''}! Tire dúvidas sobre ${hasPepOrRx()?'peptídeos, ':''}suplementos e a sua rotina. Eu não indico doses: quando quiser levar uma dúvida à consulta, você escolhe se deseja anotar.`}</div></div>
@@ -9098,7 +9097,7 @@ ${ACC&&!DEMO?'':`<button class="setr" id="rzRow"><span class="tic" style="color:
 ${DEMO?'':`<button class="setr" id="demoP"><span class="tic">${ic('play',18)}</span><span class="setr-t"><b>Ver o app com dados de exemplo</b><span class="sub">Não mexe nos seus registros</span></span>${ic('chev',16)}</button>`}
 <button class="setr" id="replan"><span class="tic">${ic('list',18)}</span><span class="setr-t"><b>Refazer o cadastro inicial</b><span class="sub">Atualiza objetivos e preferências; seu histórico não é apagado</span></span>${ic('chev',16)}</button>
 </section>
-<p class="demo">O Vyta apoia o acompanhamento e não substitui a orientação de profissionais de saúde.<br><span style="opacity:.72;font-size:12px">Versão vyta-v49</span></p>`;
+<p class="demo">O Vyta apoia o acompanhamento e não substitui a orientação de profissionais de saúde.<br><span style="opacity:.72;font-size:12px">Versão vyta-v50</span></p>`;
 };
 /* Perfil enxuto (21/12, refino): notificações e privacidade abrem em janelas, no estilo de Ajustes do iPhone. */
 function notifSheet(){
@@ -9910,7 +9909,7 @@ function keepPrev(id,st){
    aparelho; se mudou em outro aparelho, vale a mudança mais nova. A versão que perde fica guardada em vyta_prev_<id>. */
 function syncDecide(row,local,m){
   const recov=!!(STATE_RECOVERED||(m&&m.recovered));
-  if(recov&&(!local||local.stage!=='app')){
+  if(recov){
     if(row&&row.state_json)return 'take';
     m.at=null;m.dirty=0;return 'empty';
   }
@@ -10082,9 +10081,9 @@ function queuePendingMedia(vals){
 }
 function syncMeta(){if(!SYNC_META){try{SYNC_META=JSON.parse(localStorage.getItem(SYNC_K))||{}}catch(e){SYNC_META={}}}return SYNC_META}
 function syncPut(){try{if(SYNC_K)localStorage.setItem(SYNC_K,JSON.stringify(SYNC_META||{}))}catch(e){}}
-function syncDirty(){if(!ACC||DEMO)return;const m=syncMeta();if(STATE_RECOVERED||m.recovered){if(!S||S.stage!=='app')return;STATE_RECOVERED=false;delete m.recovered}m.dirty=1;m.mod=Date.now();syncPut()}
+function syncDirty(){if(!ACC||DEMO)return;const m=syncMeta();if(STATE_RECOVERED||m.recovered){if(!m.pulled||!S||S.stage!=='app')return;STATE_RECOVERED=false;delete m.recovered}m.dirty=1;m.mod=Date.now();syncPut()}
 /* save() grava na hora no aparelho; 1,5 s depois da última mudança, a rotina vai para a nuvem. */
-function syncMark(){if(!ACC||DEMO)return;const m=syncMeta();if((STATE_RECOVERED||m.recovered)&&(!S||S.stage!=='app'))return;syncDirty();clearTimeout(SYNC.t);SYNC.t=setTimeout(syncPush,1500);syncBadge()}
+function syncMark(){if(!ACC||DEMO)return;const m=syncMeta();if((STATE_RECOVERED||m.recovered)&&(!m.pulled||!S||S.stage!=='app'))return;syncDirty();clearTimeout(SYNC.t);SYNC.t=setTimeout(syncPush,1500);syncBadge()}
 async function syncPush(){
   if(!ACC||DEMO||!sb||SYNC.late)return;const m=syncMeta();
   if(m.prevPending&&S&&S.deletedExams){if(applyDeletedExamsToPrev(S.deletedExams)){delete m.prevPending;if(!hasMediaPending(m)&&!m.dirty){SYNC.err='';m.ok=Date.now()}syncPut();syncBadge()}}
@@ -10118,14 +10117,14 @@ async function syncPull(){
   if(!ACC||DEMO||!sb)return '';
   let q;try{q=await sb.from('user_states').select('state_json,updated_at').eq('user_id',ACC.id).maybeSingle()}catch(e){q={error:e}}
   if(q.error){SYNC.err=String(q.error.code||q.error.message||'erro');console.warn('Vyta · nuvem',q.error);syncBadge();return 'err'}
-  const m=syncMeta(),row=q.data,has=!!LAST_JS&&!STATE_RECOVERED&&!m.recovered,a=syncDecide(row,has?S:null,m);m.pulled=1;SYNC.err='';
+  const m=syncMeta(),row=q.data,recov=!!(STATE_RECOVERED||m.recovered),has=!!LAST_JS&&!recov,a=syncDecide(row,has?S:null,m);m.pulled=1;SYNC.err='';
   const mediaKeysOf=list=>[...new Set((list||[]).map(idbKeyFor).filter(Boolean))];
-  if(a==='take'){const st=cloudIn(row.state_json,has?S:null),nm={at:row.updated_at,pulled:1,h:fnv(cloudOut(st)),ok:Date.now()};
+  if(a==='take'){const st=cloudIn(row.state_json,(has||recov)&&S&&S.stage==='app'?S:null),nm={at:row.updated_at,pulled:1,h:fnv(cloudOut(st)),ok:Date.now()};
     const keptExKeys=new Set((st.exams||[]).map(examKeyOf).filter(Boolean));
     const removedExamMedia=has&&S&&Array.isArray(S.exams)?S.exams.filter(e=>e&&!keptExKeys.has(examKeyOf(e))).flatMap(e=>[e.photo,...((e.attachments||[]).map(x=>x&&x.photo))].filter(Boolean)):[];
     const pendingMedia=[...new Set([...(Array.isArray(m.mediaPending)?m.mediaPending:[]),...mediaKeysOf(removedExamMedia)])];
     if(APP_ON){ /* o app já está aberto: substitui o estado em memória e re-renderiza a tela limpa se nada estiver em andamento; senão, avisa no topo */
-      if(m.dirty||shOpen()||isField(document.activeElement)){SYNC.late=1;syncPut();syncLate();return a}
+      if((!recov&&m.dirty)||shOpen()||isField(document.activeElement)){SYNC.late=1;syncPut();syncLate();return a}
       S=st;STATE_RECOVERED=false;prepS();try{sanitizeState(S)}catch(e){}applyTheme();hydrateMedia(S);
       let js='';try{js=DEMO?JSON.stringify(S):await dehydrateMedia(S);STORE.setItem(KEY,js);LAST_JS=js}catch(e){SYNC.late=1;syncPut();syncLate();return a}
       if(pendingMedia.length){
@@ -10175,6 +10174,7 @@ async function syncPull(){
     try{await idbDeleteUnused(m.mediaPending);delete m.mediaPending;SYNC.mFail=0;clearTimeout(SYNC.mt)}
     catch(err){console.warn('Vyta: falha ao limpar anexos pendentes',err);SYNC.mFail=(SYNC.mFail||0)+1;m.ok=0;SYNC.err='Falha ao limpar anexos locais'}
   }
+  if(a==='empty'&&recov){STATE_RECOVERED=false;delete m.recovered}
   if(a==='keep')keepPrev(ACC.id,row.state_json);
   if(a==='keep'||a==='none')m.at=row.updated_at;
   if(a==='none'&&!m.prevPending&&!hasMediaPending(m))m.ok=Date.now();
@@ -10439,16 +10439,18 @@ async function enterAccount(user,o){o=o||{};
   const id=user.id,md=user.user_metadata||{},name=nmFix(String(o.name||md.name||'')),email=user.email||'',key='vyta_state_'+id,mk='vyta_sync_'+id;
   let m={},local=null,row=null,ok=false;
   try{m=JSON.parse(localStorage.getItem(mk))||{}}catch(e){}
-  try{const rawL=localStorage.getItem(key);if(rawL){local=JSON.parse(rawL);if(!local||local.v!==2)local=null}}catch(e){local=null}
+  let localCorrupt=false;
+  try{const rawL=localStorage.getItem(key);if(rawL){local=JSON.parse(rawL);if(!local||local.v!==2){local=null;localCorrupt=true}}}catch(e){local=null;localCorrupt=true}
   if(!local){try{const pr=localStorage.getItem('vyta_prev_'+id);if(pr){const po=JSON.parse(pr);if(po&&po.v===2)local=po}}catch(e){}}
-  if(!local){m.dirty=0;m.mod=0;m.h='';m.at=null}
+  if(!local||localCorrupt){m.dirty=0;m.mod=0;m.h='';m.at=null;m.pulled=0;if(localCorrupt)m.recovered=1}
   try{const q=await sb.from('user_states').select('state_json,updated_at').eq('user_id',id).maybeSingle();if(q.error)console.warn('Vyta · nuvem',q.error);else{ok=true;row=q.data}}catch(e){console.warn('Vyta · nuvem',e)}
   let st=local;
   if(ok){const a=syncDecide(row,local,m);m.pulled=1;
     if(a==='take'){if(local&&m.dirty)keepPrev(id,local);st=cloudIn(row.state_json,local);m={at:row.updated_at,pulled:1,h:fnv(cloudOut(st)),ok:Date.now()}}
-    else if(a==='merge'){keepPrev(id,row.state_json);st=mergeStates(row.state_json,local,(m.mod||0)>=cloudT(row.updated_at));m.at=row.updated_at;m.dirty=1;m.mod=Date.now();m.h=''}
-    else if(a==='keep'){keepPrev(id,row.state_json);m.at=row.updated_at}
-    else if(a==='none')m.at=row.updated_at}
+    else if(a==='merge'){keepPrev(id,row.state_json);st=mergeStates(row.state_json,local,(m.mod||0)>=cloudT(row.updated_at));m.at=row.updated_at;m.dirty=1;m.mod=Date.now();m.h='';delete m.recovered}
+    else if(a==='keep'){keepPrev(id,row.state_json);m.at=row.updated_at;delete m.recovered}
+    else if(a==='none'){m.at=row.updated_at;delete m.recovered}
+    else if(a==='empty'){delete m.recovered}}
   else if(!local&&o.signup)m.pulled=1;
   const lg=legacyState();
   if(lg&&(!st||lg.stage==='app'&&st.stage!=='app')){if(st)keepPrev(id,st);st=lg;m.legacy=1;if(name)st.name=name;m.dirty=1;m.mod=ok||o.signup?Date.now():0;m.h=''}
