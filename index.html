@@ -1590,7 +1590,7 @@ const ic=(n,s=22)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="${
 
 function fresh(){return {v:2,sdMig:1,soundOff:false,stage:'welcome',step:0,name:'',
   ob:{goals:[],devs:[],sups:[],phase:'',med:'',form:'',conc:'',dose:null,day:null,hour:20,diff:'',sex:'',birth:'',hcm:null,kg:null,start:'',startKg:null,goal:null,pace:0.5,act:'',why:[],notif:false,units:'m',main:'',sleepIssue:[],bed:23,wake:7,enerWhen:'',enerCause:[],ativDays:3,ativKind:[],marks:[],habits:[]},
-  plan:null,sub:null,rx:null,apps:[],weights:[],water:{},meals:{},workouts:{},symptoms:[],lessons:{},measures:[],photos:[],plateau:{},consent:{terms:false,health:false,news:false,date:''},sups:[],supLog:{},habits:[],habLog:{},habHist:{},habNames:{},siteNames:{},deletedExams:{},syncLog:{hab:{},sup:{},water:{},dayReset:{}},reports:[],ch:[],follow:[],saved:[],liked:[],hidden:[],blocked:[],myPosts:[],role:'user',verif:null,ref:null,bio:{sono:{},fc:{},passos:{},hrv:{}},chat:[],log:[],questions:[],aiContext:{text:'',updatedAt:''},day1:null,meu:{titulo:'',objetivo:'',desde:''},exams:[],pros:[],theme:'auto'}}
+  plan:null,sub:null,rx:null,apps:[],weights:[],water:{},waterGoals:{},meals:{},workouts:{},symptoms:[],lessons:{},measures:[],photos:[],plateau:{},consent:{terms:false,health:false,news:false,date:''},sups:[],supLog:{},habits:[],habLog:{},habHist:{},habNames:{},siteNames:{},deletedExams:{},syncLog:{hab:{},sup:{},water:{},dayReset:{}},reports:[],ch:[],follow:[],saved:[],liked:[],hidden:[],blocked:[],myPosts:[],role:'user',verif:null,ref:null,bio:{sono:{},fc:{},passos:{},hrv:{}},chat:[],log:[],questions:[],aiContext:{text:'',updatedAt:''},day1:null,meu:{titulo:'',objetivo:'',desde:''},exams:[],pros:[],theme:'auto'}}
 function validateBackupState(st){
   const isObj=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
   if(!isObj(st))return false;
@@ -1632,7 +1632,7 @@ function validateBackupState(st){
     if(ex.items!=null&&(!Array.isArray(ex.items)||!ex.items.every(isObj)))return false;
     if(ex.attachments!=null&&(!Array.isArray(ex.attachments)||!ex.attachments.every(isObj)))return false;
   }
-  const optObj=['ob','water','meals','workouts','supLog','habLog','habHist','habNames','siteLog','dayLog','checkin','meu','consent','syncLog','deletedExams','com','aiContext','day1'];
+  const optObj=['ob','water','waterGoals','meals','workouts','supLog','habLog','habHist','habNames','siteLog','dayLog','checkin','meu','consent','syncLog','deletedExams','com','aiContext','day1'];
   for(const k of optObj){if(st[k]!=null&&!isObj(st[k]))return false}
   if(st.rx!=null&&!isObj(st.rx))return false;
   if(st.ob){
@@ -1690,7 +1690,7 @@ S.soundOff=S.soundOff===true;if(S.name)S.name=nmFix(S.name);
 S.ob=S.ob&&typeof S.ob==='object'&&!Array.isArray(S.ob)?S.ob:{};
 S.ob.goals=Array.isArray(S.ob.goals)?S.ob.goals:[];S.ob.devs=Array.isArray(S.ob.devs)?S.ob.devs:[];S.ob.sups=Array.isArray(S.ob.sups)?S.ob.sups:[];S.ob.why=Array.isArray(S.ob.why)?S.ob.why:[];
 if(!Array.isArray(S.pros))S.pros=[];if(!Array.isArray(S.apps))S.apps=[];if(!Array.isArray(S.weights))S.weights=[];if(!Array.isArray(S.symptoms))S.symptoms=[];if(!Array.isArray(S.sups))S.sups=[];
-S.water=S.water&&typeof S.water==='object'&&!Array.isArray(S.water)?S.water:{};S.meals=S.meals&&typeof S.meals==='object'&&!Array.isArray(S.meals)?S.meals:{};S.workouts=S.workouts&&typeof S.workouts==='object'&&!Array.isArray(S.workouts)?S.workouts:{};S.supLog=S.supLog&&typeof S.supLog==='object'&&!Array.isArray(S.supLog)?S.supLog:{};S.lessons=S.lessons&&typeof S.lessons==='object'&&!Array.isArray(S.lessons)?S.lessons:{};S.bio=S.bio&&typeof S.bio==='object'&&!Array.isArray(S.bio)?S.bio:{sono:{},fc:{},passos:{},hrv:{}};
+S.water=S.water&&typeof S.water==='object'&&!Array.isArray(S.water)?S.water:{};S.waterGoals=S.waterGoals&&typeof S.waterGoals==='object'&&!Array.isArray(S.waterGoals)?S.waterGoals:{};S.meals=S.meals&&typeof S.meals==='object'&&!Array.isArray(S.meals)?S.meals:{};S.workouts=S.workouts&&typeof S.workouts==='object'&&!Array.isArray(S.workouts)?S.workouts:{};S.supLog=S.supLog&&typeof S.supLog==='object'&&!Array.isArray(S.supLog)?S.supLog:{};S.lessons=S.lessons&&typeof S.lessons==='object'&&!Array.isArray(S.lessons)?S.lessons:{};S.bio=S.bio&&typeof S.bio==='object'&&!Array.isArray(S.bio)?S.bio:{sono:{},fc:{},passos:{},hrv:{}};
 S.consent=S.consent&&typeof S.consent==='object'&&!Array.isArray(S.consent)?Object.assign({terms:false,health:false,news:false,date:''},S.consent):{terms:false,health:false,news:false,date:''};
 S.measures=Array.isArray(S.measures)?S.measures:[];S.photos=Array.isArray(S.photos)?S.photos:[];S.plateau=S.plateau&&typeof S.plateau==='object'&&!Array.isArray(S.plateau)?S.plateau:{};
 /* Histórico da Vyta AI: tudo o que a pessoa conta fica guardado para o resumo da consulta (não é apagado com "Limpar conversa"). */
@@ -1721,6 +1721,7 @@ const IDB_NAME='vyta_media_v1',IDB_STORE='blobs';
 const MEDIA_MEM=Object.create(null);
 let IDB_P=null,IDB_WARN_AT=0,IDB_READY=null;
 const IDB_PERSISTED=new Set();
+const IDB_OPS=new Set();
 const mediaScope=()=>DEMO?'demo':(ACC&&ACC.id?ACC.id:'local');
 const mediaHash=s=>{let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)+'.'+s.length};
 function idbQuotaWarn(customMsg){
@@ -1742,7 +1743,7 @@ function idbOpen(){
 }
 function idbPutConfirm(k,val){
   if(DEMO){MEDIA_MEM[k]=val;IDB_PERSISTED.add(k);return Promise.resolve(k)}
-  return idbOpen().then(db=>{
+  const p=idbOpen().then(db=>{
     if(!db)return Promise.reject(new Error('Armazenamento local (IndexedDB) indisponível neste aparelho.'));
     return new Promise((res,rej)=>{
       try{
@@ -1754,13 +1755,36 @@ function idbPutConfirm(k,val){
       }catch(e){if(/Quota/i.test(String(e&&(e.name||e.message)||'')))idbQuotaWarn();rej(e)}
     });
   });
+  IDB_OPS.add(p);
+  const done=()=>{IDB_OPS.delete(p)};
+  p.then(done,done);
+  return p;
+}
+function idbDelKeys(keys){
+  const del=[...new Set((keys||[]).filter(Boolean))];
+  if(!del.length)return Promise.resolve();
+  del.forEach(k=>{delete MEDIA_MEM[k];IDB_PERSISTED.delete(k)});
+  if(DEMO)return Promise.resolve();
+  return idbOpen().then(db=>{
+    if(!db)return;
+    return new Promise(res=>{
+      try{
+        const tx=db.transaction(IDB_STORE,'readwrite'),st=tx.objectStore(IDB_STORE);
+        del.forEach(k=>st.delete(k));
+        tx.oncomplete=()=>{del.forEach(k=>{delete MEDIA_MEM[k];IDB_PERSISTED.delete(k)});res()};
+        tx.onerror=()=>res();tx.onabort=()=>res();
+      }catch(e){res()}
+    });
+  });
 }
 function idbPut(k,val){
   return idbPutConfirm(k,val);
 }
 async function idbPersistObj(obj){
   if(DEMO||!obj||typeof obj!=='object')return true;
-  const pref='idb:'+mediaScope()+':',jobs=[];
+  const gen0=AUTH_GEN,accId0=ACC&&ACC.id?ACC.id:'',key0=KEY,scopeId=accId0||mediaScope();
+  const sessOk=()=>!AU.leaving&&AUTH_GEN===gen0&&!!KEY&&KEY===key0&&(DEMO||(!!ACC&&ACC.id===accId0));
+  const pref='idb:'+scopeId+':',jobs=[],written=[];
   const seen=new Set();
   const scan=v=>{
     if(typeof v==='string'&&v.slice(0,11)==='data:image/'){
@@ -1772,7 +1796,20 @@ async function idbPersistObj(obj){
     else if(v&&typeof v==='object')Object.values(v).forEach(scan);
   };
   scan(obj);
-  for(const [mk,val] of jobs)await idbPutConfirm(mk,val);
+  const abortSess=async()=>{
+    if(written.length){try{await idbDelKeys(written)}catch(e){}}
+    if(!DEMO&&accId0&&(!ACC||ACC.id!==accId0||AU.leaving)){try{await idbClearAcc(accId0)}catch(e){}}
+    const err=new Error('Sessão encerrada durante gravação local.');
+    err.code='SESSION_ABORTED';
+    throw err;
+  };
+  for(const [mk,val] of jobs){
+    if(!sessOk())await abortSess();
+    written.push(mk);
+    try{await idbPutConfirm(mk,val)}
+    catch(err){if(written.length){try{await idbDelKeys(written)}catch(e2){}}throw err}
+    if(!sessOk())await abortSess();
+  }
   return true;
 }
 function idbLoadScope(){
@@ -1914,7 +1951,48 @@ function idbDeleteUnused(vals){
 function ensureSyncLog(st){st=st||S;if(!st.syncLog||typeof st.syncLog!=='object')st.syncLog={hab:{},sup:{},water:{},dayReset:{}};if(!st.syncLog.hab||typeof st.syncLog.hab!=='object')st.syncLog.hab={};if(!st.syncLog.sup||typeof st.syncLog.sup!=='object')st.syncLog.sup={};if(!st.syncLog.water||typeof st.syncLog.water!=='object')st.syncLog.water={};if(!st.syncLog.dayReset||typeof st.syncLog.dayReset!=='object')st.syncLog.dayReset={};if(!st.deletedExams||typeof st.deletedExams!=='object')st.deletedExams={};return st.syncLog}
 function markHabTs(dk,id,on,ts){if(!dk||!id)return;const sl=ensureSyncLog(S);sl.hab[dk]=sl.hab[dk]||{};sl.hab[dk][id]={v:on?1:0,t:ts||Date.now()}}
 function markSupTs(dk,id,on,ts){if(!dk||!id)return;const sl=ensureSyncLog(S);sl.sup[dk]=sl.sup[dk]||{};sl.sup[dk][id]={v:on?1:0,t:ts||Date.now()}}
-function setWater(dk,val,ts){if(!dk)return;const v=Math.max(0,Number(val)||0);S.water=S.water||{};S.water[dk]=v;const sl=ensureSyncLog(S);sl.water[dk]={v,t:ts||Date.now()}}
+function waterGoalOf(dk){
+  const g0=(S&&S.waterGoals&&dk&&S.waterGoals[dk]>0)?+S.waterGoals[dk]:0;
+  if(g0>0)return g0;
+  const p=S&&S.plan,cw=S&&S.ob&&S.ob.waterGoal>0?Math.round(+S.ob.waterGoal):0;
+  return cw||(p&&p.water>0?p.water:2000);
+}
+function freezeWaterGoals(prevGoal,newGoal){
+  if(!(prevGoal>0))return;
+  S.waterGoals=S.waterGoals||{};
+  const td=tday();
+  Object.keys(S.water||{}).forEach(dk=>{
+    const v=+S.water[dk]||0;
+    if(!(v>0))return;
+    if(dk<td){
+      if(!(S.waterGoals[dk]>0))S.waterGoals[dk]=prevGoal;
+    }else if(dk===td){
+      if(v>=prevGoal&&newGoal>prevGoal){
+        if(!(S.waterGoals[dk]>0))S.waterGoals[dk]=prevGoal;
+      }else if(newGoal>0){
+        S.waterGoals[dk]=newGoal;
+      }
+    }
+  });
+}
+function setWater(dk,val,ts){
+  if(!dk)return;
+  const v=Math.max(0,Number(val)||0);
+  S.water=S.water||{};S.water[dk]=v;
+  S.waterGoals=S.waterGoals||{};
+  const curG=G().water,td=tday();
+  if(v>0){
+    if(dk===td){
+      const prevG=S.waterGoals[dk]>0?+S.waterGoals[dk]:0;
+      if(!(prevG>0&&prevG<curG&&v>=prevG))S.waterGoals[dk]=curG;
+    }else if(!(S.waterGoals[dk]>0)){
+      S.waterGoals[dk]=curG;
+    }
+  }else if(dk===td){
+    delete S.waterGoals[dk];
+  }
+  const sl=ensureSyncLog(S);sl.water[dk]={v,t:ts||Date.now()};
+}
 const examFallbackKey=e=>e?((e.date||'')+'|'+(e.title||'')+'|'+(e.lab||'')):'';
 const examKeyOf=e=>e?(e.id||examFallbackKey(e)):'';
 function markExamDeleted(e,ts){if(!e)return;const t=ts||Date.now();ensureSyncLog(S);if(e.id){S.deletedExams[e.id]=t}else{const fk=examFallbackKey(e);if(fk&&fk!=='||')S.deletedExams[fk]=t}}
@@ -1999,10 +2077,24 @@ function dehydrateMediaSync(obj){
   });
   return pending?null:js;
 }
-async function dehydrateMedia(obj){
+async function dehydrateMedia(obj,opts){
   if(DEMO)return JSON.stringify(obj);
-  const pref='idb:'+mediaScope()+':';
+  const gen0=(opts&&opts.gen!=null)?opts.gen:AUTH_GEN;
+  const accId0=(opts&&opts.accId!=null)?opts.accId:(ACC&&ACC.id?ACC.id:'');
+  const key0=(opts&&opts.key!=null)?opts.key:KEY;
+  const scopeId=accId0||mediaScope();
+  const sessOk=(opts&&typeof opts.sessOk==='function')?opts.sessOk:(()=>!AU.leaving&&AUTH_GEN===gen0&&!!KEY&&KEY===key0&&(DEMO||(!!ACC&&ACC.id===accId0)));
+  const pref='idb:'+scopeId+':';
+  const written=[];
+  const abortSess=async()=>{
+    if(written.length){try{await idbDelKeys(written)}catch(e){}}
+    if(!DEMO&&accId0&&(!ACC||ACC.id!==accId0||AU.leaving)){try{await idbClearAcc(accId0)}catch(e){}}
+    const err=new Error('Sessão encerrada durante gravação local.');
+    err.code='SESSION_ABORTED';
+    throw err;
+  };
   for(let pass=0;pass<4;pass++){
+    if(!sessOk())await abortSess();
     const jobs=[],seen=new Set();
     const scan=v=>{
       if(typeof v==='string'&&v.slice(0,11)==='data:image/'){
@@ -2016,12 +2108,24 @@ async function dehydrateMedia(obj){
     scan(obj);
     if(jobs.length){
       if(IDB_READY===false||typeof indexedDB==='undefined'){
+        if(written.length){try{await idbDelKeys(written)}catch(e){}}
         const err=new Error('Armazenamento local indisponível para salvar fotos.');
         err.code='IDB_UNAVAILABLE';
         throw err;
       }
-      for(const [mk,val] of jobs)await idbPutConfirm(mk,val);
+      for(const [mk,val] of jobs){
+        if(!sessOk())await abortSess();
+        written.push(mk);
+        try{await idbPutConfirm(mk,val)}
+        catch(err){
+          if(written.length){try{await idbDelKeys(written)}catch(e2){}}
+          if(!sessOk())await abortSess();
+          throw err;
+        }
+        if(!sessOk())await abortSess();
+      }
     }
+    if(!sessOk())await abortSess();
     let missed=false;
     const out=JSON.stringify(obj,function(k,v){
       if(typeof v==='string'&&v.slice(0,11)==='data:image/'){
@@ -2033,6 +2137,7 @@ async function dehydrateMedia(obj){
     });
     if(!missed)return out;
   }
+  if(written.length){try{await idbDelKeys(written)}catch(e){}}
   throw new Error('Não foi possível confirmar todas as fotos no armazenamento local.');
 }
 function hydrateMedia(obj){
@@ -2083,8 +2188,8 @@ const save=()=>{
       idbQuotaWarn('Armazenamento local indisponível: não foi possível salvar a foto neste aparelho.');
       return false;
     }
-    const gen=AUTH_GEN,key0=KEY;
-    dehydrateMedia(S).then(asyncJs=>{
+    const gen=AUTH_GEN,key0=KEY,accId0=ACC&&ACC.id?ACC.id:'';
+    dehydrateMedia(S,{gen,accId:accId0,key:key0}).then(asyncJs=>{
       if(gen!==AUTH_GEN||!KEY||KEY!==key0||(!DEMO&&!ACC)||asyncJs===LAST_JS)return;
       try{
         if(mergeWithDiskBeforeSave()){
@@ -2096,7 +2201,7 @@ const save=()=>{
       }
       catch(err){if(gen===AUTH_GEN&&KEY&&KEY===key0&&(DEMO||ACC)){syncMark();idbQuotaWarn()}}
     }).catch(err=>{
-      if(gen!==AUTH_GEN||!KEY||KEY!==key0||(!DEMO&&!ACC))return;
+      if((err&&err.code==='SESSION_ABORTED')||gen!==AUTH_GEN||!KEY||KEY!==key0||(!DEMO&&!ACC))return;
       if(err&&err.code==='IDB_UNAVAILABLE')idbQuotaWarn('Armazenamento local indisponível: não foi possível salvar a foto neste aparelho.');
       else idbQuotaWarn('Não foi possível salvar a foto no armazenamento local deste aparelho.');
     });
@@ -2123,7 +2228,7 @@ async function saveAsync(){
         idbQuotaWarn('Armazenamento local indisponível: não foi possível salvar a foto neste aparelho.');
         return false;
       }
-      js=await dehydrateMedia(S);
+      js=await dehydrateMedia(S,{gen,accId:ACC&&ACC.id?ACC.id:'',key:key0});
       if(gen!==AUTH_GEN||!KEY||KEY!==key0)return false;
       if(mergeWithDiskBeforeSave()){
         const reJs=dehydrateMediaSync(S);
@@ -2134,6 +2239,7 @@ async function saveAsync(){
     if(js===LAST_JS)return true;
     STORE.setItem(KEY,js);LAST_JS=js;syncMark();return true;
   }catch(e){
+    if((e&&e.code==='SESSION_ABORTED')||gen!==AUTH_GEN||!KEY||KEY!==key0)return false;
     if(e&&e.code==='IDB_UNAVAILABLE')idbQuotaWarn('Armazenamento local indisponível: não foi possível salvar a foto neste aparelho.');
     else{if(!DEMO)syncMark();idbQuotaWarn()}
     return false;
@@ -3087,7 +3193,7 @@ function nextSite(){const m=siteUse();return SITES.slice().sort((a,b)=>(m[a]||'0
 const tday=()=>ymd(today());
 const mealsToday=()=>S.meals[tday()]||[];
 const sum=(a,k)=>a.reduce((s,x)=>s+(+x[k]||0),0);
-const G=()=>{const p=S.plan||(S.plan=makePlan()),cw=O()&&O().waterGoal>0?Math.round(+O().waterGoal):null;if(cw&&p.water!==cw)p.water=cw;return p};
+const G=()=>{const p=S.plan||(S.plan=makePlan()),cw=O()&&O().waterGoal>0?Math.round(+O().waterGoal):null;if(cw&&p.water!==cw){freezeWaterGoals(p.water,cw);p.water=cw}return p};
 const pro=()=>FEAT.piloto||(!!S.sub&&!(S.sub==='convite'&&S.plusAte&&S.plusAte<tday()));
 const toPay=()=>{if(FEAT.piloto){toast('No piloto, todas as funções estão liberadas.');return}S.stage='paywall';save();render()};
 
@@ -3268,14 +3374,67 @@ const mealsOn=()=>extraOn('meal');
 /* Peptídeo: escolhido na aba Peptídeos ou com o nome de um item da biblioteca. Fica na própria linha, fora do grupo de suplementos. */
 const normN=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
 let PEPN=null;const isPep=x=>{if(!x)return false;if(x.kind==='pep')return true;if(x.kind==='sup'||x.kind==='rx')return false;if(!PEPN)PEPN=new Set(KBI.filter(p=>p.cat!=='insumos'&&p.cat!=='outros').map(p=>normN(p.nome)));const n=normN(x.name);return PEPN.has(n)||PEPN.has(normN(String(x.name).split(/\s/)[0]))};
+const isAppSup=x=>!!x&&(injOf(x)||isPep(x)||(x.kind==='rx'&&viaOf(x)!=='oral'&&viaOf(x)!=='pele'));
 function routine(dk){
-  const d=parse(dk),it=[];
+  const d=parse(dk),it=[],isPast=dk<tday(),logD=S.supLog[dk]||[];
   if(S.rx){const done=S.apps.some(a=>a.date===dk);const due=d.getDay()===S.rx.day&&dk>=S.rx.start;
     if(done||due||(dk===tday()&&nextApp().days<0))it.push({k:'dose',t:'Aplicação · '+escCode(S.rx.med),s:pad(S.rx.hour)+'h · conforme a prescrição',done,act:'dose'})}
   (S.habits||[]).filter(x=>habOn(x,dk)).sort((a,b)=>a.time<b.time?-1:1).forEach(x=>it.push({k:'hab',id:x.id,t:escCode(x.name),s:x.time+(x.note?' · '+esc(x.note):''),done:(S.habLog[dk]||[]).includes(x.id),act:'hab'}));
-  (S.sups||[]).filter(x=>itemOn(x,dk)).forEach(x=>{const ts=soloItem(x)&&x.times&&x.times.length?x.times:null;if(ts)ts.forEach(t=>{const id=x.id+'@'+t;it.push({k:'sup',id,t:escCode(x.name),s:(amtOf(x)?esc(amtOf(x))+' · ':'')+t,done:(S.supLog[dk]||[]).includes(id),act:'sup'})});else it.push({k:'sup',id:x.id,t:escCode(x.name),s:(x.amount?esc(x.amount)+' · ':'')+'rotina da '+x.time,done:(S.supLog[dk]||[]).includes(x.id),act:'sup'})});
+  (S.sups||[]).filter(x=>itemOn(x,dk)).forEach(x=>{
+    const ts=soloItem(x)&&x.times&&x.times.length?x.times:null;
+    const xLogs=isPast?logD.filter(k=>k===x.id||String(k).startsWith(x.id+'@')):[];
+    const histEntry=isPast&&Array.isArray(x.slotHist)?x.slotHist.slice().sort((a,b)=>a.until<b.until?-1:1).find(h=>h&&h.until&&dk<=h.until):null;
+    const histN=histEntry&&histEntry.n>0?+histEntry.n:0;
+    if(isPast&&xLogs.length){
+      if(ts){
+        const curIds=ts.map(t=>x.id+'@'+t),curSet=new Set(curIds);
+        const orphanLogs=xLogs.filter(k=>!curSet.has(k));
+        if(orphanLogs.length){
+          if(orphanLogs.includes(x.id)&&(!histN||histN===1)){
+            it.push({k:'sup',id:x.id,t:escCode(x.name),s:(amtOf(x)?esc(amtOf(x))+' · ':'')+'rotina da '+x.time,done:true,act:'sup'});
+            return;
+          }
+          if(histN>0){
+            const doneN=Math.min(histN,xLogs.length);
+            for(let j=0;j<histN;j++){
+              const t=ts[j]||ts[0]||supAt(x);
+              it.push({k:'sup',id:x.id+'@'+t,t:escCode(x.name),s:(amtOf(x)?esc(amtOf(x))+' · ':'')+t,done:j<doneN,act:'sup'});
+            }
+            return;
+          }
+          let remOrph=orphanLogs.length;
+          ts.forEach(t=>{
+            const id=x.id+'@'+t;
+            let dn=logD.includes(id);
+            if(!dn&&remOrph>0){dn=true;remOrph--}
+            it.push({k:'sup',id,t:escCode(x.name),s:(amtOf(x)?esc(amtOf(x))+' · ':'')+t,done:dn,act:'sup'});
+          });
+          return;
+        }
+      }else{
+        if(histN>1){
+          const doneN=Math.min(histN,xLogs.length);
+          for(let j=0;j<histN;j++){
+            it.push({k:'sup',id:x.id+'#'+j,t:escCode(x.name),s:(x.amount?esc(x.amount)+' · ':'')+'rotina da '+x.time,done:j<doneN,act:'sup'});
+          }
+          return;
+        }
+        it.push({k:'sup',id:x.id,t:escCode(x.name),s:(x.amount?esc(x.amount)+' · ':'')+'rotina da '+x.time,done:true,act:'sup'});
+        return;
+      }
+    }
+    if(isPast&&!xLogs.length&&histN>0){
+      for(let j=0;j<histN;j++){
+        const t=ts?(ts[j]||ts[0]):'';
+        it.push({k:'sup',id:t?x.id+'@'+t:x.id,t:escCode(x.name),s:(amtOf(x)?esc(amtOf(x))+' · ':'')+(t||'rotina da '+x.time),done:false,act:'sup'});
+      }
+      return;
+    }
+    if(ts)ts.forEach(t=>{const id=x.id+'@'+t;it.push({k:'sup',id,t:escCode(x.name),s:(amtOf(x)?esc(amtOf(x))+' · ':'')+t,done:logD.includes(id),act:'sup'})});
+    else it.push({k:'sup',id:x.id,t:escCode(x.name),s:(x.amount?esc(x.amount)+' · ':'')+'rotina da '+x.time,done:logD.includes(x.id),act:'sup'});
+  });
   if(mealsOn())['Café da manhã','Almoço','Jantar'].forEach(n=>it.push({k:'meal',slot:n,t:n,s:'Nutrição',done:(S.meals[dk]||[]).some(m=>m.slot===n),act:'meal'}));
-  const w=S.water[dk]||0;if(extraOn('agua'))it.push({k:'agua',t:'Água',s:br(w/1000,2)+' de '+br(G().water/1000,1)+' L',done:w>=G().water,act:'agua'});
+  const w=S.water[dk]||0,wg=isPast?waterGoalOf(dk):G().water;if(extraOn('agua'))it.push({k:'agua',t:'Água',s:br(w/1000,2)+' de '+br(wg/1000,1)+' L',done:w>=wg,act:'agua'});
   if(extraOn('mov'))it.push({k:'mov',t:'Movimento',s:'Treino ou caminhada',done:(S.workouts[dk]||[]).length>0||(bioOf('passos',dk)||0)>=6000,act:'mov'});
   if(FEAT.sensores||(S.ob&&S.ob.goals.includes('sono')))it.push({k:'sono',t:'Registro de sono',s:bioOf('sono',dk)?fmtSleep(bioOf('sono',dk)):'Como foi a noite',done:!!bioOf('sono',dk),act:'sono'});
   return it;
@@ -3285,7 +3444,7 @@ function doRoutine(b,silent){
   const a=b.dataset.act;
   if(a==='supg'){const dk=tday(),[tu,at,gk]=String(b.dataset.id).split('|'),ids=S.sups.filter(x=>x.time===tu&&(!at||supAt(x)===at)&&grpItem(x)&&!!x.skin===(gk==='k')).map(x=>x.id),L=S.supLog[dk]=S.supLog[dk]||[],all=ids.every(i=>L.includes(i)),nowT=Date.now();S.supLog[dk]=all?L.filter(i=>!ids.includes(i)):[...new Set(L.concat(ids))];ids.forEach(id=>markSupTs(dk,id,!all,nowT));save();route();if(!all&&!silent)toast(ids.length+' itens marcados');return !all}
   if(a==='sup'){const dk=tday(),L=S.supLog[dk]=S.supLog[dk]||[],i=L.indexOf(b.dataset.id),q=supOf(b.dataset.id);if(i<0&&q&&injOf(q)){pepAppSheet(b.dataset.id);return false}
-    i<0?L.push(b.dataset.id):L.splice(i,1);markSupTs(dk,b.dataset.id,i<0);if(i>=0){syncVialPreIdsOnRemove(dk,b.dataset.id);if(S.siteLog&&S.siteLog[dk])delete S.siteLog[dk][b.dataset.id]}save();route();return i<0}
+    i<0?L.push(b.dataset.id):L.splice(i,1);markSupTs(dk,b.dataset.id,i<0);if(i<0&&q&&isAppSup(q)){S.siteNames=S.siteNames||{};S.siteNames[dk+'|'+b.dataset.id]=q.name;S.siteNames[b.dataset.id]=q.name;S.siteNames[String(b.dataset.id).split('@')[0]]=q.name}if(i>=0){syncVialPreIdsOnRemove(dk,b.dataset.id);if(S.siteLog&&S.siteLog[dk])delete S.siteLog[dk][b.dataset.id]}save();route();return i<0}
   if(a==='hab'){const dk=tday(),L=S.habLog[dk]=S.habLog[dk]||[],i=L.indexOf(b.dataset.id),hb=(S.habits||[]).find(h=>h.id===b.dataset.id);
     i<0?L.push(b.dataset.id):L.splice(i,1);markHabTs(dk,b.dataset.id,i<0);
     if(hb&&hb.id&&hb.name){S.habNames=S.habNames||{};S.habNames[hb.id]={n:hb.name,hid:hb.hid||'',cat:HAB_CAT[hb.hid]||'',time:hb.time||null}}
@@ -3936,6 +4095,7 @@ function day1MarkPast(ev){
       const L=S.supLog[dk]=S.supLog[dk]||[];
       if(!L.includes(x.id)){
         L.push(x.id);markSupTs(dk,x.id,true);protoAdd=true;
+        const q=supOf(x.id);if(isAppSup(q)){S.siteNames=S.siteNames||{};S.siteNames[dk+'|'+x.id]=q.name;S.siteNames[x.id]=q.name;S.siteNames[String(x.id).split('@')[0]]=q.name}
       }
     }else if(x.k==='dose'&&S.rx&&!S.apps.some(a=>a.date===dk)){
       S.apps.push({date:dk,dose:S.rx.dose||0,site:'',late:0,med:S.rx.med,...(S.rx.day!=null?{expectedDay:S.rx.day}:{}),...(S.rx.vial&&dk>=S.rx.vial.since?{vialId:S.rx.vial.id}:{})});
@@ -4118,11 +4278,11 @@ M.inicio=()=>{bindFs();V.querySelectorAll('[data-hv]').forEach(b=>b.addEventList
 /* ---------- Recompensas: pontos por constância, nunca por dose, remédio ou quilos ---------- */
 const LEVELS=[['Faísca',0],['Pulso',100],['Brilho',300],['Ritmo',700],['Fluxo',1500],['Plenitude',3000]];
 const wkKey=dk=>{const x=parse(dk);return ymd(addDays(x,-((x.getDay()+6)%7)))};
-function activeDays(){const s=new Set(),g=G().water;Object.keys(S.habLog||{}).forEach(d=>{if(S.habLog[d].length)s.add(d)});Object.keys(S.meals||{}).forEach(d=>{if((S.meals[d]||[]).length)s.add(d)});Object.keys(S.water||{}).forEach(d=>{if(S.water[d]>=g)s.add(d)});Object.keys(S.workouts||{}).forEach(d=>{if((S.workouts[d]||[]).length)s.add(d)});Object.keys(S.dayLog||{}).forEach(d=>{const a=S.dayLog[d].a;if(a==='tudo'||a==='parte')s.add(d)});Object.keys(S.supLog||{}).forEach(d=>{if((S.supLog[d]||[]).length)s.add(d)});(S.apps||[]).forEach(a=>s.add(a.date));Object.keys(S.feel||{}).forEach(d=>s.add(d));Object.keys(S.checkin||{}).forEach(d=>{if(Object.values(S.checkin[d]||{}).some(v=>v!=null))s.add(d)});return s}
-function points(f,t){const inR=d=>(!f||d>=f)&&(!t||d<=t);let p=0;const g=G().water;
+function activeDays(){const s=new Set();G();Object.keys(S.habLog||{}).forEach(d=>{if(S.habLog[d].length)s.add(d)});Object.keys(S.meals||{}).forEach(d=>{if((S.meals[d]||[]).length)s.add(d)});Object.keys(S.water||{}).forEach(d=>{if(S.water[d]>=waterGoalOf(d))s.add(d)});Object.keys(S.workouts||{}).forEach(d=>{if((S.workouts[d]||[]).length)s.add(d)});Object.keys(S.dayLog||{}).forEach(d=>{const a=S.dayLog[d].a;if(a==='tudo'||a==='parte')s.add(d)});Object.keys(S.supLog||{}).forEach(d=>{if((S.supLog[d]||[]).length)s.add(d)});(S.apps||[]).forEach(a=>s.add(a.date));Object.keys(S.feel||{}).forEach(d=>s.add(d));Object.keys(S.checkin||{}).forEach(d=>{if(Object.values(S.checkin[d]||{}).some(v=>v!=null))s.add(d)});return s}
+function points(f,t){const inR=d=>(!f||d>=f)&&(!t||d<=t);let p=0;G();
   Object.keys(S.habLog||{}).forEach(d=>{if(inR(d))p+=S.habLog[d].length*5});
   Object.keys(S.meals||{}).forEach(d=>{if(inR(d))p+=Math.min((S.meals[d]||[]).length,5)*5});
-  Object.keys(S.water||{}).forEach(d=>{if(inR(d)&&S.water[d]>=g)p+=5});
+  Object.keys(S.water||{}).forEach(d=>{if(inR(d)&&S.water[d]>=waterGoalOf(d))p+=5});
   Object.keys(S.workouts||{}).forEach(d=>{if(inR(d)&&(S.workouts[d]||[]).length)p+=10});
   p+=new Set((S.weights||[]).filter(w=>inR(w.date)).map(w=>wkKey(w.date))).size*10;
   {const exByDay={};(S.exams||[]).forEach(e=>{const dk=String(e&&e.date||'').slice(0,10);if(!dk||((f||t)&&!inR(dk)))return;exByDay[dk]=(exByDay[dk]||0)+1});Object.values(exByDay).forEach(n=>{p+=Math.min(n,3)*20})}
@@ -4151,9 +4311,54 @@ const visBadges=()=>BADGES.filter(b=>!BADGES_HIDE.has(b[0]));
 const badgesOn=()=>visBadges().filter(b=>{try{return !!b[4]()}catch(e){return false}}).map(b=>b[0]);
 /* Modo "Só lembretes" e "Como foi ontem?" (18/12). "Fiz tudo" marca os hábitos e itens do dia; trocar a resposta desfaz. */
 const DAY_A=[['tudo','Fiz tudo'],['parte','Fiz parte'],['nao','Não deu']];const dayL=a=>(DAY_A.find(x=>x[0]===a)||['',''])[1];
-function dayClear(dk){const prev=S.dayLog[dk];if(!prev)return;const nowT=Date.now();if(prev.h){S.habLog[dk]=(S.habLog[dk]||[]).filter(i=>!prev.h.includes(i));prev.h.forEach(i=>markHabTs(dk,i,false,nowT))}if(prev.s){S.supLog[dk]=(S.supLog[dk]||[]).filter(i=>!prev.s.includes(i));prev.s.forEach(i=>{markSupTs(dk,i,false,nowT);syncVialPreIdsOnRemove(dk,i)})}delete S.dayLog[dk]}
-function dayAnswer(dk,a){dayClear(dk);const e={a},nowT=Date.now();if(a==='tudo'){const it=routine(dk),hs=it.filter(x=>x.k==='hab'&&!x.done).map(x=>x.id),ss=it.filter(x=>x.k==='sup'&&!x.done).map(x=>x.id);S.habLog[dk]=(S.habLog[dk]||[]).concat(hs);S.supLog[dk]=(S.supLog[dk]||[]).concat(ss);hs.forEach(i=>markHabTs(dk,i,true,nowT));ss.forEach(i=>markSupTs(dk,i,true,nowT));e.h=hs;e.s=ss}S.dayLog[dk]=e;save()}
-const dayPct=dk=>{const d=S.dayLog&&S.dayLog[dk],p=rPct(routine(dk));return d&&d.a==='tudo'?100:p};
+function dayClear(dk){
+  const prev=S.dayLog[dk];if(!prev)return;const nowT=Date.now();
+  if(prev.h){S.habLog[dk]=(S.habLog[dk]||[]).filter(i=>!prev.h.includes(i));prev.h.forEach(i=>markHabTs(dk,i,false,nowT))}
+  if(prev.s){S.supLog[dk]=(S.supLog[dk]||[]).filter(i=>!prev.s.includes(i));prev.s.forEach(i=>{markSupTs(dk,i,false,nowT);syncVialPreIdsOnRemove(dk,i)})}
+  if(prev.rx&&Array.isArray(S.apps)){
+    const idx=S.apps.findIndex(a=>a&&a.date===dk&&a.fromDay);
+    if(idx>=0)S.apps.splice(idx,1);
+  }
+  delete S.dayLog[dk];
+}
+function dayAnswer(dk,a){
+  dayClear(dk);const e={a},nowT=Date.now();
+  if(a==='tudo'){
+    const it=routine(dk),hs=it.filter(x=>x.k==='hab'&&!x.done).map(x=>x.id),ss=it.filter(x=>x.k==='sup'&&!x.done).map(x=>x.id);
+    S.habLog[dk]=(S.habLog[dk]||[]).concat(hs);S.supLog[dk]=(S.supLog[dk]||[]).concat(ss);
+    hs.forEach(i=>markHabTs(dk,i,true,nowT));
+    const sa=[];
+    ss.forEach(i=>{
+      markSupTs(dk,i,true,nowT);
+      const q=supOf(i);
+      if(isAppSup(q)){
+        S.siteNames=S.siteNames||{};
+        S.siteNames[dk+'|'+i]=q.name;S.siteNames[i]=q.name;S.siteNames[String(i).split('@')[0]]=q.name;
+        sa.push({mid:i,name:q.name,doseTxt:amtOf(q),onDay:itemOn(q,dk)});
+      }
+    });
+    if(it.some(x=>x.k==='dose'&&!x.done)&&S.rx&&!S.apps.some(k=>k.date===dk)){
+      S.apps.push({date:dk,dose:S.rx.dose||0,site:'',late:0,med:S.rx.med,fromDay:1,...(S.rx.day!=null?{expectedDay:S.rx.day}:{}),...(S.rx.vial&&dk>=S.rx.vial.since?{vialId:S.rx.vial.id}:{})});
+      e.rx=1;
+    }
+    e.h=hs;e.s=ss;if(sa.length)e.sa=sa;
+  }
+  S.dayLog[dk]=e;save();
+}
+const dayPct=dk=>{
+  const d=S.dayLog&&S.dayLog[dk];
+  if(d&&d.a==='tudo')return 100;
+  const it=routine(dk);
+  let done=it.filter(x=>x.done).length,tot=it.length;
+  const curSupIds=new Set((S.sups||[]).map(x=>x&&x.id).filter(Boolean));
+  const curHabIds=new Set((S.habits||[]).map(x=>x&&x.id).filter(Boolean));
+  const orphanSup=(S.supLog&&Array.isArray(S.supLog[dk])?S.supLog[dk]:[]).filter(mid=>mid&&!curSupIds.has(String(mid).split('@')[0]));
+  const orphanHab=(S.habLog&&Array.isArray(S.habLog[dk])?S.habLog[dk]:[]).filter(hid=>hid&&!curHabIds.has(hid));
+  const orphanRx=!S.rx&&(S.apps||[]).some(a=>a&&a.date===dk)?1:0;
+  const extra=orphanSup.length+orphanHab.length+orphanRx;
+  done+=extra;tot+=extra;
+  return tot?Math.round(done/tot*100):0;
+};
 const dayBtns=(dk,noPri)=>`<div class="row" style="gap:8px;flex-wrap:wrap">${DAY_A.map(([k,l])=>`<button class="btn ${k==='tudo'&&!noPri?'b1':'b2'}" data-dka="${k}" data-dk="${dk}" style="flex:1;min-width:90px;min-height:44px;font-size:14px">${l}</button>`).join('')}</div>`;
 const dayCard=()=>{if(S.track!=='dia')return '';const d=S.dayLog[tday()];return d?`<section class="card" style="flex-direction:row;align-items:center;gap:12px"><span class="tic" style="${d.a!=='nao'?'background:var(--lime);color:var(--lime-ink)':''}">${ic(d.a==='nao'?'leaf':'check',18)}</span><div style="flex:1"><b>Hoje: ${dayL(d.a)}</b><div class="sub">${d.a==='nao'?'Tudo bem. Amanhã é outro dia.':'Registrado. Isso conta para a sua semana.'}</div></div><button class="link" data-dkc="${tday()}">Mudar</button></section>`:`<section class="card" style="gap:10px"><b>Como foi hoje?</b><div class="sub">Um toque e o dia está registrado. Não precisa marcar item por item.</div>${dayBtns(tday())}</section>`};
 /* Check-in de um toque nos dias entre as aplicações semanais (19/12): dá motivo para abrir o app e entra no resumo. */
@@ -4531,7 +4736,7 @@ ${emptyRes?`<div class="warn" style="display:flex;flex-direction:column;gap:8px;
 <button class="btn b1" id="pok" style="flex:none">Registrar aplicação</button><button class="btn b3" data-close style="flex:none">Cancelar</button>`,(el,close)=>{let site=was||ns;
     const openRes=el.querySelector('#pOpenRes');if(openRes)openRes.onclick=()=>{close();vialNewSheet(x.id)};
     el.querySelector('#ps').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;site=b.dataset.s;el.querySelectorAll('#ps .site').forEach(k=>k.classList.toggle('on',k===b))});
-    el.querySelector('#pok').onclick=e=>{const uSnap=undoSnap(),gSnap=vySnap(),dk=tday(),L=S.supLog[dk]=S.supLog[dk]||[];if(!L.includes(mid))L.push(mid);markSupTs(dk,mid,true);(S.siteLog[dk]=S.siteLog[dk]||{})[mid]=site;S.siteNames=S.siteNames||{};S.siteNames[mid]=x.name;S.siteNames[String(mid).split('@')[0]]=x.name;if(S.snooze)delete S.snooze[mid];save();close();route();vyAfterAction(e,gSnap,{proto:true});
+    el.querySelector('#pok').onclick=e=>{const uSnap=undoSnap(),gSnap=vySnap(),dk=tday(),L=S.supLog[dk]=S.supLog[dk]||[];if(!L.includes(mid))L.push(mid);markSupTs(dk,mid,true);(S.siteLog[dk]=S.siteLog[dk]||{})[mid]=site;S.siteNames=S.siteNames||{};S.siteNames[dk+'|'+mid]=x.name;S.siteNames[mid]=x.name;S.siteNames[String(mid).split('@')[0]]=x.name;if(S.snooze)delete S.snooze[mid];save();close();route();vyAfterAction(e,gSnap,{proto:true});
       const v=x.vial?pepVial(x):null;
       if(v&&!v.need&&v.doses===0&&(x.stock||0)>0)toast('Registrado · frasco chegou a 0%. Você tem '+x.stock+' na reserva.',{label:'Abrir frasco',fn:()=>vialNewSheet(x.id),ms:6000});
       else toast(v&&!v.need&&v.alert?'Registrado · confira o saldo do frasco':'Registrado · '+siteLbl(site),{label:'Desfazer',fn:()=>undoRestore(uSnap),ms:5000})}})}
@@ -4552,7 +4757,7 @@ function siteSheet(){const dm=d=>pad(parse(d).getDate())+'/'+pad(parse(d).getMon
   sheet('<div id="srotb" style="display:flex;flex-direction:column;gap:12px"></div>',(el)=>{const box=el.querySelector('#srotb');
     const draw=()=>{const m=siteUse(),ns=nextSite(),H=[];
       S.apps.forEach((a,i)=>H.push({kind:'rx',i,d:a.date,n:a.med||(S.rx?S.rx.med:'Aplicação'),s:a.site,t:''}));
-      Object.entries(S.siteLog||{}).forEach(([d,o])=>Object.entries(o||{}).forEach(([mid,s])=>{const x=supOf(mid),sn=(S.siteNames&&(S.siteNames[mid]||S.siteNames[String(mid).split('@')[0]]))||'';H.push({kind:'pep',d,mid,n:x?x.name:(sn||'Aplicação'),s,t:String(mid).split('@')[1]||''})}));
+      Object.entries(S.siteLog||{}).forEach(([d,o])=>Object.entries(o||{}).forEach(([mid,s])=>{const x=supOf(mid),snDay=(S.siteNames&&S.siteNames[d+'|'+mid])||'',sn=(S.siteNames&&(S.siteNames[mid]||S.siteNames[String(mid).split('@')[0]]))||'';H.push({kind:'pep',d,mid,n:snDay||(x?x.name:(sn||'Aplicação')),s,t:String(mid).split('@')[1]||''})}));
       H.sort((a,b)=>(a.d+a.t)<(b.d+b.t)?1:-1);const top=H.slice(0,12);
       box.innerHTML=`<h2 style="font-size:20px">Rodízio de locais</h2><div class="sub">Trocar o local a cada aplicação ajuda a evitar nódulos e irritação na pele. O Vyta sugere o local usado há mais tempo, somando todas as suas injeções.</div>
 <div class="sub" style="font-size:12.5px">Os locais abaixo são apenas sugestão. A escolha do local acontece ao tocar em <b>Registrar aplicação</b>.</div>
@@ -4650,9 +4855,11 @@ function rxRemoveSheet(onAfter){
   sheet(`<h2 style="font-size:20px">Remover ${esc(S.rx.med)}?</h2><div class="sub">Este tratamento semanal sai da sua rotina e dos lembretes. O histórico de aplicações anteriores continua salvo.</div><button class="btn b1" id="rxDelOk" style="flex:none;background:#F29B8E;color:#0B1F1B">Remover tratamento</button><button class="btn b3" data-close style="flex:none">Cancelar</button>`,(se,sclose)=>{
     se.querySelector('#rxDelOk').onclick=()=>{
       const rev=Date.now();
-      if(S.rx&&S.rx.day!=null){
+      if(S.rx){
         (S.apps||[]).forEach(a=>{
-          if(a&&a.expectedDay==null&&(!a.med||sameItem(a.med,S.rx.med)))a.expectedDay=S.rx.day;
+          if(!a)return;
+          if(!a.med&&S.rx.med)a.med=S.rx.med;
+          if(S.rx.day!=null&&a.expectedDay==null&&(!a.med||sameItem(a.med,S.rx.med)))a.expectedDay=S.rx.day;
         });
       }
       S.rx=null;S.rxRev=rev;
@@ -4683,6 +4890,7 @@ function rxSheet(){
       if(rawC&&!(conc>0)){toast('A concentração precisa ser maior que zero.');return}
       if(v('#xw')===''){toast('Escolha o dia da aplicação');return}
       const day=+v('#xw');let st=S.rx?S.rx.start:ymd(today());if(!S.rx){let f=today();while(f.getDay()!==day)f=addDays(f,1);st=ymd(f)}
+      if(S.rx&&S.rx.med&&S.rx.med!==med){(S.apps||[]).forEach(a=>{if(a&&!a.med)a.med=S.rx.med})}
       if(S.rx&&S.rx.vial&&!S.rx.vial.conc)S.rx.vial.conc=S.rx.conc;S.rx=Object.assign({},S.rx||{},{med,form,conc:conc>0?conc:0,dose:dose>0?dose:null,day,hour:+v('#xh'),start:st,updatedAt:Date.now()});calc.dose=null;calc.conc=null;save();close();route();toast('Protocolo salvo')});
   });
 }
@@ -5517,19 +5725,34 @@ ${rx?'':`<label class="row" style="gap:10px;align-items:center;min-height:44px">
       const cafMv=cafFix(d),twin=dupOf(Object.assign({},x,d),id);if(twin){toast(twin.name+' já está na sua rotina nesse horário');return}
       const commitItem=replaceEx=>{const _ak=alKeys();let nid=id;
         const oldTimes=id&&soloItem(x)&&x.times&&x.times.length?x.times.slice():null;
-        if(replaceEx){Object.assign(replaceEx,d);nid=replaceEx.id}
+        const oldSlotN=id?(oldTimes?oldTimes.length:1):0;
+        const freezeOldName=(target,newName)=>{
+          if(!target||!target.id||!target.name||target.name===newName)return;
+          S.siteNames=S.siteNames||{};
+          Object.entries(S.supLog||{}).forEach(([dkLog,ids])=>{(Array.isArray(ids)?ids:[]).forEach(mid=>{if(mid===target.id||String(mid).startsWith(target.id+'@')){if(!S.siteNames[dkLog+'|'+mid])S.siteNames[dkLog+'|'+mid]=target.name}})});
+          Object.entries(S.siteLog||{}).forEach(([dkLog,dayMap])=>{Object.keys(dayMap||{}).forEach(mid=>{if(mid===target.id||String(mid).startsWith(target.id+'@')){if(!S.siteNames[dkLog+'|'+mid])S.siteNames[dkLog+'|'+mid]=target.name}})});
+        };
+        if(replaceEx){freezeOldName(replaceEx,d.name);Object.assign(replaceEx,d);nid=replaceEx.id}
         else if(id){
+          freezeOldName(x,d.name);
           Object.assign(x,d);
+          const newTimes=soloItem(x)&&x.times&&x.times.length?x.times.slice():null;
+          const newSlotN=newTimes?newTimes.length:1;
+          if(oldSlotN>0&&oldSlotN!==newSlotN){
+            const yest=ymd(addDays(today(),-1));
+            x.slotHist=Array.isArray(x.slotHist)?x.slotHist.slice():[];
+            if(!x.slotHist.some(h=>h&&h.until>=yest))x.slotHist.push({until:yest,n:oldSlotN});
+          }
           /* Preserva o status de registrado no dia atual quando o horário do peptídeo/item é editado. */
           const dk=tday(),L=S.supLog&&S.supLog[dk];
           if(Array.isArray(L)&&L.length){
-            const newTimes=soloItem(x)&&x.times&&x.times.length?x.times.slice():null;
             const moveKey=(ok,nk)=>{
               if(!ok||!nk||ok===nk)return;
               const idx=L.indexOf(ok);if(idx<0)return;
               L.splice(idx,1);if(!L.includes(nk))L.push(nk);
               const nowT=Date.now();markSupTs(dk,ok,false,nowT);markSupTs(dk,nk,true,nowT);
               if(S.siteLog&&S.siteLog[dk]&&S.siteLog[dk][ok]){S.siteLog[dk][nk]=S.siteLog[dk][ok];delete S.siteLog[dk][ok]}
+              if(S.siteNames&&S.siteNames[dk+'|'+ok]){S.siteNames[dk+'|'+nk]=S.siteNames[dk+'|'+ok];delete S.siteNames[dk+'|'+ok]}
               if(S.snooze&&S.snooze[ok]){S.snooze[nk]=S.snooze[ok];delete S.snooze[ok]}
               if(x.vial){
                 const v=x.vial,ohk=dk+'|'+ok,nhk=dk+'|'+nk;
@@ -5561,7 +5784,14 @@ ${rx?'':`<label class="row" style="gap:10px;align-items:center;min-height:44px">
       commitItem(null)});
     const del=$('#idel');if(del)del.addEventListener('click',()=>{
       sheet(`<h2 style="font-size:20px">Remover ${esc(x.name)}?</h2><div class="sub">Este item sai da sua rotina e dos lembretes. Você pode adicioná-lo de novo quando quiser.</div><button class="btn b1" id="idDelOk" data-testid="modal-confirmar-apagar" style="flex:none;background:#F29B8E;color:#0B1F1B">Remover do protocolo</button><button class="btn b3" data-close style="flex:none">Cancelar</button>`,(se,sclose)=>{
-        se.querySelector('#idDelOk').onclick=()=>{S.sups=S.sups.filter(i=>i.id!==id);
+        se.querySelector('#idDelOk').onclick=()=>{
+          if(x&&x.id&&x.name){
+            S.siteNames=S.siteNames||{};
+            S.siteNames[x.id]=x.name;
+            Object.entries(S.supLog||{}).forEach(([dkLog,ids])=>{(Array.isArray(ids)?ids:[]).forEach(mid=>{if(mid===x.id||String(mid).startsWith(x.id+'@')){if(!S.siteNames[dkLog+'|'+mid])S.siteNames[dkLog+'|'+mid]=x.name}})});
+            Object.entries(S.siteLog||{}).forEach(([dkLog,dayMap])=>{Object.keys(dayMap||{}).forEach(mid=>{if(mid===x.id||String(mid).startsWith(x.id+'@')){if(!S.siteNames[dkLog+'|'+mid])S.siteNames[dkLog+'|'+mid]=x.name}})});
+          }
+          S.sups=S.sups.filter(i=>i.id!==id);
           const rn=normN(x.name),rnb=normN(baseName(x.name)),ob=O();S.removedSups=S.removedSups||[];
           if(!S.removedSups.includes(rn))S.removedSups.push(rn);
           if(rnb&&!S.removedSups.includes(rnb))S.removedSups.push(rnb);
@@ -6586,7 +6816,7 @@ let pepQ='',pepCat='';
 const pepListH=()=>{
   const q=norm(pepQ.trim());
   const xs=KBI.filter(p=>p.cat!=='insumos'&&(!pepCat||p.cat===pepCat)&&(!q||norm([p.nome,p.classe,p.resumo,p.kw||'',(p.atua||[]).join(' '),kbCat[p.cat].nome].join(' ')).includes(q)));
-  const card=p=>`<a href="#pep-${p.slug}" class="card" style="gap:6px;text-decoration:none;color:var(--ink)"><div class="between" style="align-items:flex-start;gap:8px;flex-wrap:wrap"><b style="font-size:16px">${escCode(p.nome)}</b>${evBadge(p)}</div><span class="sub">${esc(p.classe||'')}</span><span style="font-size:14px;line-height:1.42">${esc(p.resumo||'')}</span>${p.ficha?'<span class="pill" style="align-self:flex-start;margin-top:2px">Ficha completa</span>':''}</a>`;
+  const card=p=>{const inRot=p.cat!=='outros'&&p.slug!=='azul-de-metileno'&&(!!findItem(p.nome)||(!!S.rx&&sameItem(S.rx.med,p.nome)));return `<a href="#pep-${p.slug}" class="card" style="gap:6px;text-decoration:none;color:var(--ink)"><div class="between" style="align-items:flex-start;gap:8px;flex-wrap:wrap"><b style="font-size:16px">${escCode(p.nome)}</b>${evBadge(p)}</div><span class="sub">${esc(p.classe||'')}</span><span style="font-size:14px;line-height:1.42">${esc(p.resumo||'')}</span>${(p.ficha||inRot)?`<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:2px">${inRot?'<span class="pill" style="background:var(--soft);color:var(--lime)">Na sua rotina</span>':''}${p.ficha?'<span class="pill">Ficha completa</span>':''}</div>`:''}</a>`};
   const groups=KB.cats.filter(c=>xs.some(p=>p.cat===c.id));
   return groups.map(c=>`<section style="display:flex;flex-direction:column;gap:10px"><div><h2 style="font-size:18px">${esc(c.nome)}</h2><div class="sub">${esc(c.desc)}</div></div>${xs.filter(p=>p.cat===c.id).map(card).join('')}</section>`).join('')||'<div class="card sub">Nada encontrado para essa busca.</div>'};
 R.peptideos=()=>{
@@ -6702,7 +6932,7 @@ ${p.classe?`<div style="font-size:13.5px;color:var(--hero-mut)">${esc(p.classe)}
 ${benBlock}
 ${(()=>{const L=pepLit(p);return `<section class="card" style="gap:6px"><h2 style="font-size:17px">Doses descritas nos estudos</h2><p style="margin:0">${esc(L[0])}</p>${L[1]?`<div class="pep-src">Fonte: ${esc(L[1])}</div>`:''}<div class="sub" style="font-size:12.5px">Referência educativa da literatura. Não substitui avaliação ou prescrição individual.</div></section>`})()}
 ${restSecs.map(([t,h],i)=>`<details class="lesson art"><summary><span class="num">${i+2}</span><span style="flex:1">${esc(t)}</span>${ic('chev',18)}</summary><div style="padding-bottom:12px">${h}</div></details>`).join('')}
-${readOnlyItem?'':(()=>{const ex=findItem(p.nome),rxM=!ex&&S.rx&&sameItem(S.rx.med,p.nome)?S.rx:null,has=ex||rxM;const desc=ex?esc([amtOf(ex),soloItem(ex)&&ex.times&&ex.times.length?fmtList(ex.times):ex.time,freqOf(ex)].filter(Boolean).join(' · ')):rxM?esc([rxM.dose?br(rxM.dose)+' mg':'','1× por semana',WD[rxM.day]+', '+pad(rxM.hour)+'h'].filter(Boolean).join(' · ')):'Coloque na sua rotina com a dose que você usa, para lembrar do horário e da quantidade. O Vyta não indica doses.';return `<section class="card" style="border:1.5px solid var(--line)"><h2 style="font-size:17px">${has?'Está na sua rotina':'Você usa este item?'}</h2><p style="margin:0;font-size:14px">${desc}</p><button class="btn ${has?'b2':'b1'}" ${rxM?'data-editrx="1"':`data-addrot="${esc(p.nome)}" data-slug="${p.slug}"`} style="min-height:44px;font-size:14px;flex:none">${has?'Editar na minha rotina':'Adicionar à minha rotina'}</button></section>`})()}
+${readOnlyItem?'':(()=>{const ex=findItem(p.nome),rxM=!ex&&S.rx&&sameItem(S.rx.med,p.nome)?S.rx:null,has=ex||rxM;const desc=ex?esc([amtOf(ex),soloItem(ex)&&ex.times&&ex.times.length?fmtList(ex.times):ex.time,freqOf(ex)].filter(Boolean).join(' · ')):rxM?esc([rxM.dose?br(rxM.dose)+' mg':'','1× por semana',WD[rxM.day]+', '+pad(rxM.hour)+'h'].filter(Boolean).join(' · ')):'Coloque na sua rotina com a dose que você usa, para lembrar do horário e da quantidade. O Vyta não indica doses.';return `<section class="card" style="border:1.5px solid var(--line)"><h2 style="font-size:17px">${has?'Na sua rotina':'Você usa este item?'}</h2><p style="margin:0;font-size:14px">${desc}</p><button class="btn ${has?'b2':'b1'}" ${rxM?'data-editrx="1"':`data-addrot="${esc(p.nome)}" data-slug="${p.slug}"`} style="min-height:44px;font-size:14px;flex:none">${has?'Editar na minha rotina':'Adicionar à minha rotina'}</button></section>`})()}
 ${techBlock}
 <p class="demo">Uso educativo, sem indicação de uso. Não é orientação médica.</p>`;
 };
@@ -7160,7 +7390,8 @@ const IMP_DW=/(aplicar|aplique|aplica|dose|doses|usar|use|tomar|tome|injetar|inj
 const IMP_DA=/^\s*(por dia|ao dia|\/\s*dia|por semana|na semana|\/\s*sem|semanal|semanais|diari|por aplicac|em cada aplicac|cada aplicac|por noite|a noite|ao deitar|antes de dormir|\d\s*x\b|\d\s*vezes|uma vez|duas vezes|tres vezes)/;
 const IMP_VIAL_LINE=/\b(frasco|vial|ampola|caneta|diluente|agua bac|ml)\b/;
 const IMP_POS_REM=/^\s*(?:[-•*\u2013]\s*|\d+[.)\-]\s*)*(?:(?:atencao|aviso|obs|observacao|importante|cuidado|alerta|maxima\s+atencao)\s*:\s*)?(?:nao\s+(?:esquecer|esqueca|deixar\s+de|deixe\s+de|pular|pule|faltar|falte|perder|perca))\b/;
-const IMP_NEG_PHRASE=/(?:^|[\s,;:(\-\u2013/])(?:(?:nao|nunca|jamais)\s+(?:(?:deve|deva|deveria|pode|possa|precisa|tente|tentar|volte\s+a|voltar\s+a|e\s+(?:para|pra|necessario|preciso|recomendado|indicado)|vai|va|convem)\s+)?(?:ser\s+)?(?:tomar|tome|tomad[oa]s?|usar|use|usad[oa]s?|aplicar|aplique|aplicad[oa]s?|injetar|injete|injetad[oa]s?|utilizar|utilizad[oa]s?|consumir|consumid[oa]s?|ingerir|ingerid[oa]s?|misturar|misturad[oa]s?|combinar|combinad[oa]s?|fazer\s+uso|reutilizar|reutilizad[oa]s?|administrar|administrad[oa]s?|ultrapassar|ultrapasse|ultrapassad[oa]s?|exceder|exceda|excedid[oa]s?|passar\s+de|passe\s+de|ir\s+alem(?:\s+de)?|va\s+alem(?:\s+de)?|chegar\s+a|voltar(?:\s+(?:a|para|pra))?|volte(?:\s+(?:a|para|pra))?|retornar(?:\s+(?:a|para|pra))?|retorne(?:\s+(?:a|para|pra))?|regressar(?:\s+(?:a|para|pra))?|regresse(?:\s+(?:a|para|pra))?|regredir(?:\s+(?:a|para|pra))?|baixar(?:\s+(?:a|para|pra))?|baixe(?:\s+(?:a|para|pra))?|repetir|repita|repetid[oa]s?|dobrar|dobre|dobrad[oa]s?|aumentar|aumente|subir|suba|reduzir|reduza|diminuir|diminua|iniciar|inicie|comecar|comece|continuar|continue)\b|(?:nao|nunca|jamais)\s+(?:e\s+(?:para|pra|necessario|preciso|recomendado|indicado)|precisa(?:\s+de)?)\s*(?::\s*)?(?:(?:a|o)\s+)?(?:\d+(?:[.,]\d+)?\s*(?:mg|mcg|ug|g|ui|iu|ml|unidades?|unid|u|caps|capsulas?|comprimidos?|cps|gotas?|scoops?|medidas?|doses?)|dose\b|aplicac\w*\b)|(?:nunca|jamais)\s*:?\s*\d+(?:[.,]\d+)?\s*(?:mg|mcg|ug|g|ui|iu|ml|unidades?|unid|u|caps|capsulas?|comprimidos?|cps|gotas?|scoops?|medidas?|doses?)\b|(?:nao|nunca|jamais)\s+mais\s+(?:que|de)\b|(?:suspender|suspenda|interromper|interrompa|descontinuar|descontinue|cancelar|cancele)\b|(?:parar|pare|pausar|pause)\s+(?:de\s+(?:tomar|usar|aplicar|injetar|utilizar|consumir)|(?:ao|se|quando|caso|assim\s+que|apos)\s+(?:passar|passe|chegar|chegue|atingir|atinja|ultrapassar|ultrapasse|exceder|exceda)|(?:em|aos?|nos?|nas?)\s+(?:\d|(?:(?:a|o)\s+)?(?:dose|aplicac\w*)\b)|(?:a|o|com\s+(?:a|o)?)\s+(?:dose|aplicac\w*)\b|com\b|\d)|sem\s+(?:tomar|usar|aplicar|injetar|utilizar|consumir|passar(?:\s+de)?|ultrapassar|exceder|ir\s+alem(?:\s+de)?|chegar(?:\s+(?:a|em|nos?|nas?))?|atingir)\b|evit(?:ar|e)\b|proibid[oa]s?\b|contraindicad[oa]s?\b|contra[- ]?indicac\w*\b|(?:ate\s+)?no\s+maxim[oa]\b|(?:dose|limite|quantidade|total|consumo)\s+maxim[oa]\b|(?:limite|teto)(?:\s+(?:maxim[oa]|diari[oa]|semanal|mensal|por\s+dia|ao\s+dia|por\s+semana|na\s+semana))?(?:\s*:\s*\d|\s+(?:de\b|\d))|maxim[oa](?:\s+(?:diari[oa]|semanal|mensal|por\s+dia|ao\s+dia|por\s+semana|na\s+semana|por\s+aplicac\w*|permitid[oa]|recomendad[oa]|aceitavel))?(?:\s*:\s*\d|\s+(?:de\b|\d))|max\.?(?:\s+(?:diari[oa]|semanal|mensal))?(?:\s*:\s*\d|\s+(?:de\b|\d))|ate\s*:?\s*\d+(?:[.,]\d+)?\s*(?:mg|mcg|ug|g|ui|iu|ml|unidades?|unid|u|caps|capsulas?|comprimidos?|cps|gotas?|scoops?|medidas?|doses?)\b)/;
+const IMP_NEG_PHRASE=/(?:^|[\s,;:(\-\u2013/])(?:(?:nao|nunca|jamais)\s+(?:(?:deve|deva|deveria|pode|possa|precisa|tente|tentar|volte\s+a|voltar\s+a|e\s+(?:para|pra|necessario|preciso|recomendado|indicado)|vai|va|convem)\s+)?(?:ser\s+)?(?:tomar|tome|tomad[oa]s?|usar|use|usad[oa]s?|aplicar|aplique|aplicad[oa]s?|injetar|injete|injetad[oa]s?|utilizar|utilizad[oa]s?|consumir|consumid[oa]s?|ingerir|ingerid[oa]s?|misturar|misturad[oa]s?|combinar|combinad[oa]s?|fazer\s+uso|reutilizar|reutilizad[oa]s?|administrar|administrad[oa]s?|ultrapassar|ultrapasse|ultrapassad[oa]s?|exceder|exceda|excedid[oa]s?|passar\s+de|passe\s+de|ir\s+alem(?:\s+de)?|va\s+alem(?:\s+de)?|chegar\s+a|voltar(?:\s+(?:a|para|pra))?|volte(?:\s+(?:a|para|pra))?|retornar(?:\s+(?:a|para|pra))?|retorne(?:\s+(?:a|para|pra))?|regressar(?:\s+(?:a|para|pra))?|regresse(?:\s+(?:a|para|pra))?|regredir(?:\s+(?:a|para|pra))?|retroceder(?:\s+(?:a|para|pra))?|retroceda(?:\s+(?:a|para|pra))?|baixar(?:\s+(?:a|para|pra))?|baixe(?:\s+(?:a|para|pra))?|repetir|repita|repetid[oa]s?|dobrar|dobre|dobrad[oa]s?|aumentar|aumente|subir|suba|reduzir|reduza|diminuir|diminua|iniciar|inicie|comecar|comece|continuar|continue)\b|(?:nao|nunca|jamais)\s+(?:e\s+(?:para|pra|necessario|preciso|recomendado|indicado)|precisa(?:\s+de)?)\s*(?::\s*)?(?:(?:a|o)\s+)?(?:\d+(?:[.,]\d+)?\s*(?:mg|mcg|ug|g|ui|iu|ml|unidades?|unid|u|caps|capsulas?|comprimidos?|cps|gotas?|scoops?|medidas?|doses?)|dose\b|aplicac\w*\b)|(?:nunca|jamais)\s*:?\s*\d+(?:[.,]\d+)?\s*(?:mg|mcg|ug|g|ui|iu|ml|unidades?|unid|u|caps|capsulas?|comprimidos?|cps|gotas?|scoops?|medidas?|doses?)\b|(?:nao|nunca|jamais)\s+mais\s+(?:que|de)\b|(?:suspender|suspenda|interromper|interrompa|descontinuar|descontinue|cancelar|cancele)\b|(?:parar|pare|pausar|pause)\s+(?:de\s+(?:tomar|usar|aplicar|injetar|utilizar|consumir)|(?:ao|se|quando|caso|assim\s+que|apos|depois(?:\s+de)?)\s+(?:(?:[a-z]+\s+){0,4})?(?:passar|passe|chegar|chegue|atingir|atinja|ultrapassar|ultrapasse|exceder|exceda|completar|complete|alcancar|alcance|bater|bata|terminar|termine|finalizar|finalize)\b|(?:apos|depois\s+de|a\s+partir\s+de|acima\s+de|alem\s+de)\s+(?:(?:a|o)\s+)?(?:\d|(?:dose|aplicac\w*)\b)|(?:em|aos?|nos?|nas?)\s+(?:\d|(?:(?:a|o)\s+)?(?:dose|aplicac\w*)\b)|(?:a|o|com\s+(?:a|o)?)\s+(?:dose|aplicac\w*)\b|com\b|\d)|(?:fazer\s+)?pausa\s+(?:(?:em|aos?|nos?|nas?|apos|depois\s+de|a\s+partir\s+de|acima\s+de)\s+(?:(?:a|o)\s+)?(?:\d+(?:[.,]\d+)?\s*(?:mg|mcg|ug|g|ui|iu|ml|unidades?|unid|u|caps|capsulas?|comprimidos?|cps|gotas?|scoops?|medidas?|doses?)\b|(?:dose|aplicac\w*)\b)|de\s+(?:(?:a|o)\s+)?\d+(?:[.,]\d+)?\s*(?:mg|mcg|ug|g|ui|iu|ml|unidades?|unid|u|caps|capsulas?|comprimidos?|cps|gotas?|scoops?|medidas?|doses?)\b)|sem\s+(?:tomar|usar|aplicar|injetar|utilizar|consumir|passar(?:\s+de)?|ultrapassar|exceder|ir\s+alem(?:\s+de)?|chegar(?:\s+(?:a|em|nos?|nas?))?|atingir)\b|evit(?:ar|e)\b|proibid[oa]s?\b|contraindicad[oa]s?\b|contra[- ]?indicac\w*\b|(?:ate\s+)?no\s+maxim[oa]\b|(?:dose|limite|quantidade|total|consumo)\s+maxim[oa]\b|(?:limite|teto)(?:\s+(?:maxim[oa]|diari[oa]|semanal|mensal|por\s+dia|ao\s+dia|por\s+semana|na\s+semana))?(?:\s*:\s*\d|\s+(?:de\b|\d))|maxim[oa](?:\s+(?:diari[oa]|semanal|mensal|por\s+dia|ao\s+dia|por\s+semana|na\s+semana|por\s+aplicac\w*|permitid[oa]|recomendad[oa]|aceitavel))?(?:\s*:\s*\d|\s+(?:de\b|\d))|max\.?(?:\s+(?:diari[oa]|semanal|mensal))?(?:\s*:\s*\d|\s+(?:de\b|\d))|ate\s*:?\s*\d+(?:[.,]\d+)?\s*(?:mg|mcg|ug|g|ui|iu|ml|unidades?|unid|u|caps|capsulas?|comprimidos?|cps|gotas?|scoops?|medidas?|doses?)\b)/;
+const IMP_STOP_LINE=/^\s*(?:[-•*\u2013]\s*|\d+[.)\-]\s*)*(?:(?:atencao|aviso|obs|observacao|importante|cuidado|alerta)\s*:\s*)?(?:parar|pare|pausar|pause|fazer\s+pausa|pausa|suspender|suspenda|interromper|interrompa|descontinuar|descontinue)\b/;
 const IMP_NEG_FLAG='Uma orientação de proibição ou limite foi ignorada na leitura automática: confira a dose no protocolo original';
 const IMP_OTHER_SUB=/\b(outr[ao]s?\s+substancias?|outro\s+medicamento|outro\s+item|outro\s+suplemento)\b/;
 const IMP_STRAY_DAY=/^(dom(ingo)?|seg(unda)?|ter(ca)?|qua(rta)?|qui(nta)?|sex(ta)?|sab(ado)?)(\s*-?\s*feira)?\.?$/;
@@ -7246,14 +7477,24 @@ function impParse(text){
         if(beforeNeg.length&&!beforeIsNegated){
           dm0=beforeNeg;negIgnored=true;
         }else if(keepDoses.length){
+          if(!found.length&&lastTarget&&lastTarget.amount&&negSpanDoses.some(ng=>sameDose(lastTarget.amount,ng.s))){
+            lastTarget.amount=keepDoses[0].s;
+            lastTarget.src=lastTarget.src+'\n'+line;
+            if(hasSuspDec(lastTarget.amount))lastTarget.decWarn=1;
+            addNegFlag(lastTarget);
+            prevCont=false;
+            return;
+          }
           dm0=keepDoses;negIgnored=true;
         }else if(!found.length){
-          if(lastTarget&&dm0.length)addNegFlag(lastTarget);
+          if(lastTarget&&dm0.length&&(!IMP_STOP_LINE.test(nLine)||prevCont))addNegFlag(lastTarget);
+          prevCont=false;lastTarget=null;
           return;
         }else{
           if(found.length===1&&dm0.length){
             for(let ri=raw.length-1;ri>=0;ri--){if(nrm(raw[ri].name)===nrm(found[0].name)){addNegFlag(raw[ri]);break}}
           }
+          prevCont=false;lastTarget=null;
           return;
         }
       }
@@ -9519,7 +9760,7 @@ ${ACC&&!DEMO?'':`<button class="setr" id="rzRow"><span class="tic" style="color:
 ${DEMO?'':`<button class="setr" id="demoP"><span class="tic">${ic('play',18)}</span><span class="setr-t"><b>Ver o app com dados de exemplo</b><span class="sub">Não mexe nos seus registros</span></span>${ic('chev',16)}</button>`}
 <button class="setr" id="replan"><span class="tic">${ic('list',18)}</span><span class="setr-t"><b>Refazer o cadastro inicial</b><span class="sub">Atualiza objetivos e preferências; seu histórico não é apagado</span></span>${ic('chev',16)}</button>
 </section>
-<p class="demo">O Vyta apoia o acompanhamento e não substitui a orientação de profissionais de saúde.<br><span style="opacity:.72;font-size:12px">Versão vyta-v57</span></p>`;
+<p class="demo">O Vyta apoia o acompanhamento e não substitui a orientação de profissionais de saúde.<br><span style="opacity:.72;font-size:12px">Versão vyta-v58</span></p>`;
 };
 /* Perfil enxuto (21/12, refino): notificações e privacidade abrem em janelas, no estilo de Ajustes do iPhone. */
 function notifSheet(){
@@ -9625,7 +9866,7 @@ function bodySheet(){const o=O();
       const ob=o.birth;o.birth=bd;if(!(age()>=18&&age()<110)){o.birth=ob;toast('Confira a data de nascimento');return}
       o.sex=sx;o.hcm=hc;const novo=o.kg!==kg;o.kg=kg;o.act=act;
       if(novo&&!S.weights.some(w=>w.date===tday()))S.weights.push({date:tday(),kg});
-      S.plan=makePlan();save();close();route();toast('Metas calculadas')}})}
+      const prevW=G().water;S.plan=makePlan();freezeWaterGoals(prevW,G().water);save();close();route();toast('Metas calculadas')}})}
 function goalSheet(){
   const o=O();
   sheet(`<h2 style="font-size:20px">Objetivo principal</h2><div class="sub">As sugestões de hábitos e as respostas da Vyta AI começam por ele. Seus registros continuam todos.</div><div class="list" style="gap:8px;display:flex;flex-direction:column">${GOALS.map(g=>`<button class="opt ${o.main===g[0]?'on':''}" data-g="${g[0]}"><span class="oi">${ic(g[2],20)}</span><span>${g[1]}</span><span class="dot">${o.main===g[0]?ic('check',14):''}</span></button>`).join('')}</div><div id="gsug"></div><button class="btn b3" data-close style="flex:none">Fechar</button>`,(el,close)=>{
@@ -9665,7 +9906,7 @@ function waterGoalSheet(){
     el.querySelector('#wgok').addEventListener('click',()=>{
       const ml=curValMl();
       if(!(ml>=500&&ml<=10000)){toast('Informe uma meta entre 500 mL (0,5 L) e 10.000 mL (10 L).');return}
-      o.waterGoal=ml;S.plan=makePlan();S.plan.water=ml;save();close();route();toast('Meta de água atualizada para '+br(ml/1000,2)+' L');
+      const prevW=G().water;o.waterGoal=ml;S.plan=makePlan();S.plan.water=ml;freezeWaterGoals(prevW,ml);save();close();route();toast('Meta de água atualizada para '+br(ml/1000,2)+' L');
     });
   });
 }
@@ -9706,12 +9947,19 @@ function periodStats(nDays=7){
   const A=activeDays();
   const list=Array.from({length:nDays},(_,i)=>ymd(addDays(today(),i-(nDays-1))));
   const active=list.filter(d=>A.has(d)).length;
+  const curSupIds=new Set((S.sups||[]).map(x=>x&&x.id).filter(Boolean));
+  const curHabIds=new Set((S.habits||[]).map(x=>x&&x.id).filter(Boolean));
   let itDue=0,itDone=0,habDue=0,habDone=0;
   list.forEach(dk=>{
     routine(dk).forEach(it=>{
       if(it.k==='sup'||it.k==='dose'){itDue++;if(it.done)itDone++}
       else if(it.k==='hab'){habDue++;if(it.done)habDone++}
     });
+    const orphanSup=(S.supLog&&Array.isArray(S.supLog[dk])?S.supLog[dk]:[]).filter(mid=>mid&&!curSupIds.has(String(mid).split('@')[0]));
+    const orphanHab=(S.habLog&&Array.isArray(S.habLog[dk])?S.habLog[dk]:[]).filter(hid=>hid&&!curHabIds.has(hid));
+    const orphanRx=!S.rx&&(S.apps||[]).some(a=>a&&a.date===dk)?1:0;
+    itDue+=orphanSup.length+orphanRx;itDone+=orphanSup.length+orphanRx;
+    habDue+=orphanHab.length;habDone+=orphanHab.length;
   });
   const itPct=itDue?Math.round(itDone/itDue*100):0;
   const habPct=habDue?Math.round(habDone/habDue*100):0;
@@ -9732,20 +9980,22 @@ function reportText(sel){
       L.push('Hábitos marcados um por um (últimos 7 dias): '+S.habits.map(x=>{const [a,b]=habAdhR(x,7);return `${x.name}: ${a} de ${b} ${b===1?'dia':'dias'}`}).join('; '))}
     L.push('Conta só o que foi marcado no app; não mede o uso do tratamento.');
     const dr=dayRespTxt(7);if(dr)L.push(dr);
-    const isAppSup=x=>!!x&&(injOf(x)||isPep(x)||(x.kind==='rx'&&viaOf(x)!=='oral'&&viaOf(x)!=='pele'));
     const supApps=[],seenAppEv=new Set();
-    const addSupApp=(dk,mid,fromSite)=>{
+    const addSupApp=(dk,mid,fromSite,meta)=>{
       const ek=dk+'|'+mid;
       if(seenAppEv.has(ek))return;
       const x=supOf(mid);
-      if(!fromSite&&!isAppSup(x))return;
+      if(!fromSite&&!meta&&!isAppSup(x))return;
       seenAppEv.add(ek);
       const baseId=String(mid).split('@')[0],timePart=String(mid).split('@')[1]||'';
+      const snDay=(S.siteNames&&S.siteNames[dk+'|'+mid])||'';
       const sn=(S.siteNames&&(S.siteNames[mid]||S.siteNames[baseId]))||'';
-      supApps.push({date:dk,t:timePart,med:x?x.name:(sn||'Aplicação'),doseTxt:x?amtOf(x):'',late:0,onDay:x?itemOn(x,dk):true,fromRx:false});
+      const medNm=snDay||(meta&&meta.name)||(x?x.name:(sn||'Aplicação'));
+      supApps.push({date:dk,t:timePart,med:medNm,doseTxt:(meta&&meta.doseTxt)||(x?amtOf(x):''),late:0,onDay:x?itemOn(x,dk):(meta&&meta.onDay!=null?!!meta.onDay:true),fromRx:false});
     };
-    Object.entries(S.supLog||{}).forEach(([dk,ids])=>{(Array.isArray(ids)?ids:[]).forEach(mid=>addSupApp(dk,mid,false))});
-    Object.entries(S.siteLog||{}).forEach(([dk,o])=>{Object.keys(o||{}).forEach(mid=>addSupApp(dk,mid,true))});
+    Object.entries(S.supLog||{}).forEach(([dk,ids])=>{(Array.isArray(ids)?ids:[]).forEach(mid=>addSupApp(dk,mid,false,null))});
+    Object.entries(S.siteLog||{}).forEach(([dk,o])=>{Object.keys(o||{}).forEach(mid=>addSupApp(dk,mid,true,null))});
+    Object.entries(S.dayLog||{}).forEach(([dk,ev])=>{if(ev&&Array.isArray(ev.sa))ev.sa.forEach(m=>{if(m&&m.mid)addSupApp(dk,m.mid,false,m)})});
     const allApps=[
       ...apps.map(a=>({date:a.date,t:'',med:a.med||(S.rx?S.rx.med:''),doseTxt:a.dose?br(a.dose)+' mg':'',late:a.late||0,onDay:appOnExpectedDay(a),fromRx:true})),
       ...supApps
@@ -10310,35 +10560,46 @@ function restorePick(){if(DEMO){toast('Saia da demonstração para restaurar uma
         const btn=el.querySelector('#rsok');
         btn.onclick=async()=>{
           const gen0=AUTH_GEN,accId0=ACC&&ACC.id?ACC.id:'',key0=KEY;
-          const sessOk=()=>AUTH_GEN===gen0&&!!KEY&&KEY===key0&&(DEMO||(!!ACC&&ACC.id===accId0));
+          const sessOk=()=>!AU.leaving&&AUTH_GEN===gen0&&!!KEY&&KEY===key0&&(DEMO||(!!ACC&&ACC.id===accId0));
           if(!sessOk()){close();toast('Sua sessão foi encerrada. Entre novamente para restaurar a cópia.');return}
           btn.disabled=true;btn.textContent='Restaurando…';
           const scopeId=accId0||'local';
           const oldKeys=!DEMO?idbUsedKeys(S):new Set();
+          const cleanupOnAbort=async()=>{
+            if(DEMO||!accId0)return;
+            const ended=!ACC||ACC.id!==accId0||!!AU.leaving||AUTH_GEN!==gen0;
+            try{
+              if(ended)await idbClearAcc(scopeId);
+              else await idbPruneAcc(scopeId,oldKeys);
+            }catch(e2){}
+          };
           try{
             const clean=JSON.parse(JSON.stringify(d.S,function(k,v){return typeof v==='string'&&v.slice(0,4)==='idb:'?undefined:v}));
             const rev=Date.now();
             clean.restoreRev=rev;
             let js='';
-            try{js=DEMO?JSON.stringify(clean):await dehydrateMedia(clean)}
+            try{js=DEMO?JSON.stringify(clean):await dehydrateMedia(clean,{gen:gen0,accId:accId0,key:key0,sessOk})}
             catch(err){
-              if(!DEMO&&accId0){try{await idbPruneAcc(scopeId,oldKeys)}catch(e2){}}
+              await cleanupOnAbort();
+              if((err&&err.code==='SESSION_ABORTED')||!sessOk()){btn.disabled=false;btn.textContent='Restaurar';close();return}
               btn.disabled=false;btn.textContent='Restaurar';toast('Não foi possível salvar as fotos da cópia neste aparelho. Seus dados anteriores foram mantidos.');return
             }
             if(!sessOk()){
-              if(!DEMO&&accId0){try{await idbPruneAcc(scopeId,oldKeys)}catch(e2){}}
+              await cleanupOnAbort();
               btn.disabled=false;btn.textContent='Restaurar';close();return;
             }
             try{STORE.setItem(KEY,js)}
             catch(err){
-              if(!DEMO&&accId0){try{await idbPruneAcc(scopeId,oldKeys)}catch(e2){}}
+              await cleanupOnAbort();
+              if(!sessOk()){btn.disabled=false;btn.textContent='Restaurar';close();return}
               btn.disabled=false;btn.textContent='Restaurar';toast('Não deu para restaurar: falta espaço no aparelho. Seus dados anteriores foram mantidos.');return
             }
-            if(!sessOk()){close();return}
+            if(!sessOk()){await cleanupOnAbort();close();return}
             LAST_JS=js;STATE_RECOVERED=false;
             if(!DEMO){
               try{const newKeys=idbUsedKeys(JSON.parse(js));await idbPruneAcc(scopeId,newKeys)}catch(e2){}
             }
+            if(!sessOk()){await cleanupOnAbort();close();return}
             if(ACC&&!DEMO&&sessOk()){
               const m=syncMeta();
               m.dirty=1;m.mod=rev;m.at=null;m.pulled=1;m.h='';m.restoreRev=rev;
@@ -10346,7 +10607,7 @@ function restorePick(){if(DEMO){toast('Saia da demonstração para restaurar uma
               syncPut();
             }
             location.hash='inicio';location.reload();
-          }catch(e){btn.disabled=false;btn.textContent='Restaurar';toast('Não deu para restaurar: falta espaço no aparelho.')}
+          }catch(e){await cleanupOnAbort();btn.disabled=false;btn.textContent='Restaurar';if(sessOk())toast('Não deu para restaurar: falta espaço no aparelho.');else close()}
         };
       })};r.readAsText(f)};
     inp.click();
@@ -10577,6 +10838,7 @@ function mergeStates(remote,local,preferLocal){
   base.lessons=Object.assign({},other.lessons||{},base.lessons||{});
   base.alOk=Object.assign({},other.alOk||{},base.alOk||{});
   base.siteNames=Object.assign({},other.siteNames||{},base.siteNames||{});
+  base.waterGoals=Object.assign({},other.waterGoals||{},base.waterGoals||{});
   const remS=new Set([...(base.removedSups||[]),...(other.removedSups||[])]),remH=new Set([...(base.removedHabs||[]),...(other.removedHabs||[])]);
   base.removedSups=[...remS];base.removedHabs=[...remH];
   const mergeBy=(k,idFn,skipFn,tsFn)=>{
@@ -10735,7 +10997,7 @@ async function syncPull(){
       let js='';
       try{
         const staged=st;
-        js=DEMO?JSON.stringify(staged):await dehydrateMedia(staged);
+        js=DEMO?JSON.stringify(staged):await dehydrateMedia(staged,{gen,accId,key,sessOk:()=>syncAlive(gen,accId,key)});
         if(!syncAlive(gen,accId,key))return '';
         STORE.setItem(KEY,js);LAST_JS=js;
         S=staged;STATE_RECOVERED=false;prepS();try{sanitizeState(S)}catch(e){}applyTheme();hydrateMedia(S);
@@ -10781,7 +11043,7 @@ async function syncPull(){
     const prevOk=applyDeletedExamsToPrev(S.deletedExams);
     if(!prevOk){m.prevPending=1;m.ok=0;SYNC.err='Falha ao limpar cópia anterior local'}
     else delete m.prevPending;
-    try{const js=DEMO?JSON.stringify(S):await dehydrateMedia(S);if(!syncAlive(gen,accId,key))return '';STORE.setItem(KEY,js);LAST_JS=js}catch(e){}
+    try{const js=DEMO?JSON.stringify(S):await dehydrateMedia(S,{gen,accId,key,sessOk:()=>syncAlive(gen,accId,key)});if(!syncAlive(gen,accId,key))return '';STORE.setItem(KEY,js);LAST_JS=js}catch(e){}
     if(!syncAlive(gen,accId,key))return '';
     m.at=row.updated_at;m.dirty=1;m.mod=Date.now();m.h='';
     syncPut();syncBadge();if(hasMediaPending(m)||m.prevPending)scheduleMediaRetry();
@@ -10817,10 +11079,16 @@ async function syncFlush(){if(!ACC||DEMO)return true;clearTimeout(SYNC.t);const 
 function syncPill(){const m=syncMeta(),pend=!!(m.prevPending||(Array.isArray(m.mediaPending)&&m.mediaPending.length)),stale=!!(STORAGE_STALE||SYNC.late),st=SYNC.authErr?'auth':stale?'stale':SYNC.busy?'busy':(m.dirty||pend)?(SYNC.err||!navigator.onLine||pend?'off':'busy'):m.at||m.ok?'ok':'off';
   return `<span class="acc-sync${st==='ok'?'':' wait'}" id="accSync" role="status"><i aria-hidden="true"></i>${st==='ok'?'Sincronizado na nuvem':st==='auth'?'Sessão expirada':st==='stale'?'Atualização pendente':st==='busy'?'Sincronizando…':'Salvo neste aparelho'}</span>`}
 function clearSessionInTab(msg){
+  const prevId=!DEMO&&ACC&&ACC.id?ACC.id:'';
   AUTH_GEN++;clearTimeout(SYNC.t);clearTimeout(SYNC.mt);
+  const genAfter=AUTH_GEN;
   S=fresh();KEY='';SYNC_K='';ACC=null;SYNC_META=null;LAST_JS='';APP_ON=0;SYNC.late=0;STORAGE_STALE=0;
   Object.keys(MEDIA_MEM).forEach(k=>delete MEDIA_MEM[k]);
   IDB_PERSISTED.clear();
+  if(prevId){
+    const waitOps=IDB_OPS.size?Promise.allSettled([...IDB_OPS]):Promise.resolve();
+    waitOps.then(()=>{if(AUTH_GEN===genAfter&&(!ACC||ACC.id!==prevId))return idbClearAcc(prevId)}).catch(()=>{});
+  }
   document.querySelectorAll('.sheet-bg,.mrec-bg,#vyIntro,#tour,#syncNew,.toast').forEach(n=>n.remove());
   V.className='';V.innerHTML='';renderTabs('');
   try{history.replaceState(null,'',location.pathname)}catch(e){}
@@ -10979,6 +11247,7 @@ function accOutSheet(kind){if(!ACC)return;const swap=kind==='trocar',ph=(S.photo
         msg.innerHTML=`<div class="au-msg err" role="alert">${esc((res&&res.err)||'Não foi possível concluir a saída com segurança agora. Tente novamente.')}</div>`;
       }}})}
 async function accSignOut(swap){const id=ACC&&ACC.id,legacy=!!(SYNC_META&&SYNC_META.legacy);AUTH_GEN++;AU.leaving=1;clearTimeout(SYNC.t);clearTimeout(SYNC.mt);
+  if(IDB_OPS.size){try{await Promise.allSettled([...IDB_OPS])}catch(e){}}
   if(sb){
     try{
       const r=await sb.auth.signOut({scope:'local'});
@@ -10986,6 +11255,7 @@ async function accSignOut(swap){const id=ACC&&ACC.id,legacy=!!(SYNC_META&&SYNC_M
     }catch(e){AU.leaving=0;console.warn('Vyta: erro ao encerrar sessão no logout',e);return {ok:false,err:'Não foi possível encerrar sua sessão com segurança agora. Tente novamente.'}}
   }
   if(id&&!DEMO){
+    if(IDB_OPS.size){try{await Promise.allSettled([...IDB_OPS])}catch(e){}}
     try{await idbClearAcc(id)}
     catch(e){AU.leaving=0;console.warn('Vyta: falha ao limpar arquivos locais no logout',e);return {ok:false,err:'Não foi possível apagar os arquivos locais deste aparelho com segurança. Tente novamente ou limpe os dados do navegador.'}}
   }
