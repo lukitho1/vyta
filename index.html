@@ -1590,7 +1590,7 @@ const ic=(n,s=22)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="${
 
 function fresh(){return {v:2,sdMig:1,soundOff:false,stage:'welcome',step:0,name:'',
   ob:{goals:[],devs:[],sups:[],phase:'',med:'',form:'',conc:'',dose:null,day:null,hour:20,diff:'',sex:'',birth:'',hcm:null,kg:null,start:'',startKg:null,goal:null,pace:0.5,act:'',why:[],notif:false,units:'m',main:'',sleepIssue:[],bed:23,wake:7,enerWhen:'',enerCause:[],ativDays:3,ativKind:[],marks:[],habits:[]},
-  plan:null,sub:null,rx:null,apps:[],weights:[],water:{},waterGoals:{},meals:{},workouts:{},symptoms:[],lessons:{},measures:[],photos:[],plateau:{},consent:{terms:false,health:false,news:false,date:''},sups:[],supLog:{},habits:[],habLog:{},habHist:{},habNames:{},siteNames:{},deletedExams:{},syncLog:{hab:{},sup:{},water:{},dayReset:{}},reports:[],ch:[],follow:[],saved:[],liked:[],hidden:[],blocked:[],myPosts:[],role:'user',verif:null,ref:null,bio:{sono:{},fc:{},passos:{},hrv:{}},chat:[],log:[],questions:[],aiContext:{text:'',updatedAt:''},day1:null,meu:{titulo:'',objetivo:'',desde:''},exams:[],pros:[],theme:'auto'}}
+  plan:null,sub:null,rx:null,apps:[],appHist:{},weights:[],water:{},waterGoals:{},meals:{},workouts:{},symptoms:[],lessons:{},measures:[],photos:[],plateau:{},consent:{terms:false,health:false,news:false,date:''},sups:[],supLog:{},habits:[],habLog:{},habHist:{},habNames:{},siteNames:{},deletedExams:{},syncLog:{hab:{},sup:{},water:{},dayReset:{}},reports:[],ch:[],follow:[],saved:[],liked:[],hidden:[],blocked:[],myPosts:[],role:'user',verif:null,ref:null,bio:{sono:{},fc:{},passos:{},hrv:{}},chat:[],log:[],questions:[],aiContext:{text:'',updatedAt:''},day1:null,meu:{titulo:'',objetivo:'',desde:''},exams:[],pros:[],theme:'auto'}}
 function validateBackupState(st){
   const isObj=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
   if(!isObj(st))return false;
@@ -1632,7 +1632,7 @@ function validateBackupState(st){
     if(ex.items!=null&&(!Array.isArray(ex.items)||!ex.items.every(isObj)))return false;
     if(ex.attachments!=null&&(!Array.isArray(ex.attachments)||!ex.attachments.every(isObj)))return false;
   }
-  const optObj=['ob','water','waterGoals','meals','workouts','supLog','habLog','habHist','habNames','siteLog','dayLog','checkin','meu','consent','syncLog','deletedExams','com','aiContext','day1'];
+  const optObj=['ob','water','waterGoals','meals','workouts','supLog','habLog','habHist','habNames','siteLog','dayLog','appHist','checkin','meu','consent','syncLog','deletedExams','com','aiContext','day1'];
   for(const k of optObj){if(st[k]!=null&&!isObj(st[k]))return false}
   if(st.rx!=null&&!isObj(st.rx))return false;
   if(st.ob){
@@ -1696,7 +1696,7 @@ S.measures=Array.isArray(S.measures)?S.measures:[];S.photos=Array.isArray(S.phot
 /* Histórico da Vyta AI: tudo o que a pessoa conta fica guardado para o resumo da consulta (não é apagado com "Limpar conversa"). */
 S.log=Array.isArray(S.log)?S.log:[];S.questions=Array.isArray(S.questions)?S.questions:[];S.aiContext=S.aiContext&&typeof S.aiContext==='object'?{text:String(S.aiContext.text||''),updatedAt:String(S.aiContext.updatedAt||'')}:{text:'',updatedAt:''};
 S.day1=S.day1&&typeof S.day1==='object'&&S.day1.d?{d:String(S.day1.d),choice:String(S.day1.choice||'')}:null;
-S.meu=S.meu&&typeof S.meu==='object'&&!Array.isArray(S.meu)?S.meu:{titulo:'',objetivo:'',desde:''};S.exams=Array.isArray(S.exams)?S.exams:[];S.habits=Array.isArray(S.habits)?S.habits:[];S.habLog=S.habLog&&typeof S.habLog==='object'&&!Array.isArray(S.habLog)?S.habLog:{};S.habHist=S.habHist&&typeof S.habHist==='object'&&!Array.isArray(S.habHist)?S.habHist:{};S.habNames=S.habNames&&typeof S.habNames==='object'&&!Array.isArray(S.habNames)?S.habNames:{};S.siteNames=S.siteNames||{};S.deletedExams=S.deletedExams&&typeof S.deletedExams==='object'?S.deletedExams:{};S.syncLog=S.syncLog&&typeof S.syncLog==='object'?{hab:S.syncLog.hab&&typeof S.syncLog.hab==='object'?S.syncLog.hab:{},sup:S.syncLog.sup&&typeof S.syncLog.sup==='object'?S.syncLog.sup:{},water:S.syncLog.water&&typeof S.syncLog.water==='object'?S.syncLog.water:{},dayReset:S.syncLog.dayReset&&typeof S.syncLog.dayReset==='object'?S.syncLog.dayReset:{}}:{hab:{},sup:{},water:{},dayReset:{}};S.removedSups=Array.isArray(S.removedSups)?S.removedSups:[];S.removedHabs=Array.isArray(S.removedHabs)?S.removedHabs:[];S.reports=Array.isArray(S.reports)?S.reports:[];S.ch=S.ch||[];S.follow=S.follow||[];S.saved=S.saved||[];S.liked=S.liked||[];S.hidden=S.hidden||[];S.blocked=S.blocked||[];S.myPosts=S.myPosts||[];S.role=S.role||'user';S.clubs=S.clubs||[];S.myClub=S.myClub||{on:0,price:5.9,sim:100};S.inv=S.inv||{friends:[],founder:true};S.inv.friends=S.inv.friends||[];S.duo=S.duo||{};S.dayLog=S.dayLog||{};S.track=S.track||'itens';
+S.meu=S.meu&&typeof S.meu==='object'&&!Array.isArray(S.meu)?S.meu:{titulo:'',objetivo:'',desde:''};S.exams=Array.isArray(S.exams)?S.exams:[];S.habits=Array.isArray(S.habits)?S.habits:[];S.habLog=S.habLog&&typeof S.habLog==='object'&&!Array.isArray(S.habLog)?S.habLog:{};S.habHist=S.habHist&&typeof S.habHist==='object'&&!Array.isArray(S.habHist)?S.habHist:{};S.habNames=S.habNames&&typeof S.habNames==='object'&&!Array.isArray(S.habNames)?S.habNames:{};S.siteNames=S.siteNames||{};S.appHist=S.appHist&&typeof S.appHist==='object'&&!Array.isArray(S.appHist)?S.appHist:{};S.deletedExams=S.deletedExams&&typeof S.deletedExams==='object'?S.deletedExams:{};S.syncLog=S.syncLog&&typeof S.syncLog==='object'?{hab:S.syncLog.hab&&typeof S.syncLog.hab==='object'?S.syncLog.hab:{},sup:S.syncLog.sup&&typeof S.syncLog.sup==='object'?S.syncLog.sup:{},water:S.syncLog.water&&typeof S.syncLog.water==='object'?S.syncLog.water:{},dayReset:S.syncLog.dayReset&&typeof S.syncLog.dayReset==='object'?S.syncLog.dayReset:{}}:{hab:{},sup:{},water:{},dayReset:{}};S.removedSups=Array.isArray(S.removedSups)?S.removedSups:[];S.removedHabs=Array.isArray(S.removedHabs)?S.removedHabs:[];S.reports=Array.isArray(S.reports)?S.reports:[];S.ch=S.ch||[];S.follow=S.follow||[];S.saved=S.saved||[];S.liked=S.liked||[];S.hidden=S.hidden||[];S.blocked=S.blocked||[];S.myPosts=S.myPosts||[];S.role=S.role||'user';S.clubs=S.clubs||[];S.myClub=S.myClub||{on:0,price:5.9,sim:100};S.inv=S.inv||{friends:[],founder:true};S.inv.friends=S.inv.friends||[];S.duo=S.duo||{};S.dayLog=S.dayLog||{};S.track=S.track||'itens';
 S.siteLog=S.siteLog||{};S.checkin=S.checkin||{};S.tone=S.tone==='leve'?'leve':'firme';
 {const c=S.com&&typeof S.com==='object'&&!Array.isArray(S.com)?S.com:{};S.com={likes:Array.isArray(c.likes)?c.likes:[],votes:c.votes&&typeof c.votes==='object'&&!Array.isArray(c.votes)?c.votes:{},mine:Array.isArray(c.mine)?c.mine.filter(m=>m&&typeof m==='object'):[],dec:c.dec&&typeof c.dec==='object'&&!Array.isArray(c.dec)?c.dec:{},reps:Array.isArray(c.reps)?c.reps:[],blk:Array.isArray(c.blk)?c.blk:[],hid:Array.isArray(c.hid)?c.hid:[],removed:Array.isArray(c.removed)?c.removed:[]}}
 S.com.mine.forEach(m=>{if(m.st==='analise')m.st='ok'});S.snooze=Object.fromEntries(Object.entries(S.snooze||{}).filter(([k,v])=>v&&v.d>=ymd(new Date())));
@@ -3344,8 +3344,39 @@ function auClose(){const el=document.getElementById('auth');if(el)el.remove();do
   ['app','tabs'].forEach(i=>{const n=document.getElementById(i);if(n){n.inert=false;n.removeAttribute('aria-hidden')}});AU.show=0;AU.restart=0;AU.tab='inicio'}
 function resetRoutine(){const dk=tday(),o=O();
   S.siteNames=S.siteNames||{};S.habHist=S.habHist||{};S.habNames=S.habNames||{};
-  if(S.rx&&S.rx.med)(S.apps||[]).forEach(a=>{if(a&&!a.med)a.med=S.rx.med});
-  (S.sups||[]).forEach(x=>{if(x&&x.id&&x.name)S.siteNames[x.id]=x.name});
+  if(S.rx){
+    (S.apps||[]).forEach(a=>{if(!a)return;if(!a.med&&S.rx.med)a.med=S.rx.med;if(S.rx.day!=null&&a.expectedDay==null&&(!a.med||sameItem(a.med,S.rx.med)))a.expectedDay=S.rx.day});
+    Object.entries(S.dayLog||{}).forEach(([dkLog,ev])=>{
+      if(dkLog>=dk||!ev||ev.a!=='tudo'||ev.rx||ev.rxCleared)return;
+      if(S.rx.day==null||parse(dkLog).getDay()!==S.rx.day||(S.rx.start&&dkLog<S.rx.start))return;
+      if((S.apps||[]).some(a=>a&&a.date===dkLog))return;
+      S.apps.push({date:dkLog,dose:S.rx.dose||0,site:'',late:0,med:S.rx.med,fromDay:1,expectedDay:S.rx.day});
+      ev.rx=1;
+    });
+  }
+  (S.sups||[]).forEach(x=>{
+    if(!x||!x.id||!x.name)return;
+    S.siteNames[x.id]=x.name;
+    const isApp=isAppSup(x);
+    Object.entries(S.supLog||{}).forEach(([dkLog,ids])=>{
+      if(dkLog>=dk)return;
+      (Array.isArray(ids)?ids:[]).forEach(mid=>{
+        if(mid===x.id||String(mid).startsWith(x.id+'@')){
+          if(!S.siteNames[dkLog+'|'+mid])S.siteNames[dkLog+'|'+mid]=x.name;
+          if(isApp){
+            const ev=S.dayLog&&S.dayLog[dkLog];
+            if(ev&&ev.a==='tudo'){
+              ev.sa=Array.isArray(ev.sa)?ev.sa:[];
+              if(!ev.sa.some(m=>m&&m.mid===mid))ev.sa.push({mid,name:S.siteNames[dkLog+'|'+mid]||x.name,doseTxt:amtOf(x),onDay:itemOn(x,dkLog)});
+            }else if(!(S.siteLog&&S.siteLog[dkLog]&&S.siteLog[dkLog][mid])){
+              S.appHist=S.appHist||{};
+              S.appHist[dkLog+'|'+mid]={dk:dkLog,mid,name:S.siteNames[dkLog+'|'+mid]||x.name,doseTxt:amtOf(x),onDay:itemOn(x,dkLog)};
+            }
+          }
+        }
+      });
+    });
+  });
   Object.values(S.siteLog||{}).forEach(dayMap=>Object.keys(dayMap||{}).forEach(mid=>{const it=supOf(mid);if(it&&it.name){S.siteNames[mid]=it.name;S.siteNames[String(mid).split('@')[0]]=it.name}}));
   (S.habits||[]).forEach(h=>{if(!h)return;if(h.id&&h.name)S.habNames[h.id]={n:h.name,hid:h.hid||'',cat:HAB_CAT[h.hid]||'',time:h.time||null};if(!h.hid)return;const prev=S.habHist[h.hid],sc=h.since||h.start_date||dk;S.habHist[h.hid]={id:(prev&&prev.id)||h.id,since:prev&&prev.since&&prev.since<sc?prev.since:sc,n:h.name||(prev&&prev.n)||'',cat:HAB_CAT[h.hid]||'',time:h.time||(prev&&prev.time)||null}});
   const rev=Date.now();
@@ -3430,7 +3461,7 @@ function doRoutine(b,silent){
   const a=b.dataset.act;
   if(a==='supg'){const dk=tday(),[tu,at,gk]=String(b.dataset.id).split('|'),ids=S.sups.filter(x=>x.time===tu&&(!at||supAt(x)===at)&&grpItem(x)&&!!x.skin===(gk==='k')).map(x=>x.id),L=S.supLog[dk]=S.supLog[dk]||[],all=ids.every(i=>L.includes(i)),nowT=Date.now();S.supLog[dk]=all?L.filter(i=>!ids.includes(i)):[...new Set(L.concat(ids))];ids.forEach(id=>markSupTs(dk,id,!all,nowT));save();route();if(!all&&!silent)toast(ids.length+' itens marcados');return !all}
   if(a==='sup'){const dk=tday(),L=S.supLog[dk]=S.supLog[dk]||[],i=L.indexOf(b.dataset.id),q=supOf(b.dataset.id);if(i<0&&q&&injOf(q)){pepAppSheet(b.dataset.id);return false}
-    i<0?L.push(b.dataset.id):L.splice(i,1);markSupTs(dk,b.dataset.id,i<0);if(i<0&&q&&isAppSup(q)){S.siteNames=S.siteNames||{};S.siteNames[dk+'|'+b.dataset.id]=q.name;S.siteNames[b.dataset.id]=q.name;S.siteNames[String(b.dataset.id).split('@')[0]]=q.name}if(i>=0){syncVialPreIdsOnRemove(dk,b.dataset.id);if(S.siteLog&&S.siteLog[dk])delete S.siteLog[dk][b.dataset.id]}save();route();return i<0}
+    i<0?L.push(b.dataset.id):L.splice(i,1);markSupTs(dk,b.dataset.id,i<0);if(i<0&&q&&isAppSup(q)){S.siteNames=S.siteNames||{};S.siteNames[dk+'|'+b.dataset.id]=q.name;S.siteNames[b.dataset.id]=q.name;S.siteNames[String(b.dataset.id).split('@')[0]]=q.name}if(i>=0){syncVialPreIdsOnRemove(dk,b.dataset.id);if(S.siteLog&&S.siteLog[dk])delete S.siteLog[dk][b.dataset.id];if(S.dayLog&&S.dayLog[dk]){const dl=S.dayLog[dk];if(Array.isArray(dl.s))dl.s=dl.s.filter(k=>k!==b.dataset.id);if(Array.isArray(dl.sa)){dl.sa=dl.sa.filter(m=>m&&m.mid!==b.dataset.id);if(!dl.sa.length)delete dl.sa}}if(S.appHist)delete S.appHist[dk+'|'+b.dataset.id]}save();route();return i<0}
   if(a==='hab'){const dk=tday(),L=S.habLog[dk]=S.habLog[dk]||[],i=L.indexOf(b.dataset.id),hb=(S.habits||[]).find(h=>h.id===b.dataset.id);
     i<0?L.push(b.dataset.id):L.splice(i,1);markHabTs(dk,b.dataset.id,i<0);
     if(hb&&hb.id&&hb.name){S.habNames=S.habNames||{};S.habNames[hb.id]={n:hb.name,hid:hb.hid||'',cat:HAB_CAT[hb.hid]||'',time:hb.time||null}}
@@ -4736,6 +4767,8 @@ function pepSiteEditSheet(h,onDone){if(!h||!h.d||!h.mid)return;let site=h.s||nex
     el.querySelector('#pedel').onclick=()=>sheet(`<h2 style="font-size:20px">Apagar a aplicação de ${fmtD(h.d)}?</h2><div class="sub">${esc(h.n)} em ${esc(siteInline(h.s))} sai do histórico de rodízio${h.d===tday()?' e volta a ficar pendente em Hoje':''}. Não dá para desfazer.</div><button class="btn b1" id="pedk" style="flex:none;background:var(--red);color:#0B1F1B">Apagar registro</button><button class="btn b3" data-close style="flex:none">Cancelar</button>`,(e2,c2)=>{
       e2.querySelector('#pedk').onclick=()=>{if(S.siteLog&&S.siteLog[h.d]){delete S.siteLog[h.d][h.mid];if(!Object.keys(S.siteLog[h.d]).length)delete S.siteLog[h.d]}
         if(S.supLog&&Array.isArray(S.supLog[h.d])){S.supLog[h.d]=S.supLog[h.d].filter(k=>k!==h.mid);markSupTs(h.d,h.mid,false);syncVialPreIdsOnRemove(h.d,h.mid)}
+        if(S.dayLog&&S.dayLog[h.d]){const dl=S.dayLog[h.d];if(Array.isArray(dl.s))dl.s=dl.s.filter(k=>k!==h.mid);if(Array.isArray(dl.sa)){dl.sa=dl.sa.filter(m=>m&&m.mid!==h.mid);if(!dl.sa.length)delete dl.sa}}
+        if(S.appHist)delete S.appHist[h.d+'|'+h.mid];
         save();c2();close();if(onDone)onDone();route();toast('Registro de aplicação apagado')}});
   });
 }
@@ -4847,6 +4880,13 @@ function rxRemoveSheet(onAfter){
           if(!a.med&&S.rx.med)a.med=S.rx.med;
           if(S.rx.day!=null&&a.expectedDay==null&&(!a.med||sameItem(a.med,S.rx.med)))a.expectedDay=S.rx.day;
         });
+        Object.entries(S.dayLog||{}).forEach(([dkLog,ev])=>{
+          if(!ev||ev.a!=='tudo'||ev.rx||ev.rxCleared)return;
+          if(S.rx.day==null||parse(dkLog).getDay()!==S.rx.day||(S.rx.start&&dkLog<S.rx.start))return;
+          if((S.apps||[]).some(a=>a&&a.date===dkLog))return;
+          S.apps.push({date:dkLog,dose:S.rx.dose||0,site:'',late:0,med:S.rx.med,fromDay:1,expectedDay:S.rx.day});
+          ev.rx=1;
+        });
       }
       S.rx=null;S.rxRev=rev;
       if(S.snooze)delete S.snooze.rx;
@@ -4911,7 +4951,7 @@ function appEditSheet(i,onDone){const a=S.apps[i];if(!a)return;let site=a.site;
 <button class="btn b1" id="aok" style="flex:none">Salvar correção</button><button class="btn b3" id="adel" style="flex:none;color:var(--red)">Apagar este registro</button><button class="btn b3" data-close style="flex:none">Cancelar</button>`,(el,close)=>{
     el.querySelector('#as').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;site=b.dataset.s;el.querySelectorAll('#as .site').forEach(x=>x.classList.toggle('on',x===b))});
     el.querySelector('#aok').onclick=()=>{a.date=el.querySelector('#ad').value||a.date;a.site=site;if(S.rx&&S.rx.day!=null&&(!a.med||sameItem(a.med,S.rx.med))&&a.expectedDay==null)a.expectedDay=S.rx.day;save();close();if(onDone)onDone();route();toast('Aplicação corrigida')};
-    el.querySelector('#adel').onclick=()=>sheet(`<h2 style="font-size:20px">Apagar a aplicação de ${fmtD(a.date)}?</h2><div class="sub">Ela sai do histórico${a.vialId?' e o saldo do frasco é recalculado':''}. Não dá para desfazer.</div><button class="btn b1" id="adk" style="flex:none;background:var(--red);color:#0B1F1B">Apagar registro</button><button class="btn b3" data-close style="flex:none">Cancelar</button>`,(e2,c2)=>{e2.querySelector('#adk').onclick=()=>{S.apps.splice(i,1);save();c2();close();if(onDone)onDone();route();toast('Registro apagado')}});
+    el.querySelector('#adel').onclick=()=>sheet(`<h2 style="font-size:20px">Apagar a aplicação de ${fmtD(a.date)}?</h2><div class="sub">Ela sai do histórico${a.vialId?' e o saldo do frasco é recalculado':''}. Não dá para desfazer.</div><button class="btn b1" id="adk" style="flex:none;background:var(--red);color:#0B1F1B">Apagar registro</button><button class="btn b3" data-close style="flex:none">Cancelar</button>`,(e2,c2)=>{e2.querySelector('#adk').onclick=()=>{const rmApp=S.apps[i];S.apps.splice(i,1);if(rmApp&&rmApp.date&&S.dayLog&&S.dayLog[rmApp.date]&&!S.apps.some(k=>k&&k.date===rmApp.date)){delete S.dayLog[rmApp.date].rx;S.dayLog[rmApp.date].rxCleared=1}save();c2();close();if(onDone)onDone();route();toast('Registro apagado')}});
   });
 }
 M.protocolo=()=>{V.querySelectorAll('[data-appi]').forEach(b=>b.addEventListener('click',()=>appEditSheet(+b.dataset.appi)));on('reg2',registerApp);on('vialEdit',()=>vialSheet());on('vialNew',()=>vialSheet({fresh:1}));V.querySelectorAll('[data-rres]').forEach(b=>b.addEventListener('click',()=>{S.rx.stock=Math.max(0,Math.min(99,(S.rx.stock||0)+ +b.dataset.rres));S.rx.updatedAt=Date.now();save();const k=V.querySelector('#rresn');if(k)k.textContent=S.rx.stock}));on('upd',updateDoseSheet);on('rxn',rxSheet);on('rxe',rxSheet);on('rxdel',()=>rxRemoveSheet())};
@@ -5739,6 +5779,16 @@ ${rx?'':`<label class="row" style="gap:10px;align-items:center;min-height:44px">
               const nowT=Date.now();markSupTs(dk,ok,false,nowT);markSupTs(dk,nk,true,nowT);
               if(S.siteLog&&S.siteLog[dk]&&S.siteLog[dk][ok]){S.siteLog[dk][nk]=S.siteLog[dk][ok];delete S.siteLog[dk][ok]}
               if(S.siteNames&&S.siteNames[dk+'|'+ok]){S.siteNames[dk+'|'+nk]=S.siteNames[dk+'|'+ok];delete S.siteNames[dk+'|'+ok]}
+              if(S.dayLog&&S.dayLog[dk]){
+                const dl=S.dayLog[dk];
+                if(Array.isArray(dl.s)){const di=dl.s.indexOf(ok);if(di>=0){dl.s.splice(di,1);if(!dl.s.includes(nk))dl.s.push(nk)}}
+                if(Array.isArray(dl.sa)){
+                  dl.sa.forEach(m=>{if(m&&m.mid===ok)m.mid=nk});
+                  const seenSa=new Set();
+                  dl.sa=dl.sa.filter(m=>{if(!m||!m.mid||seenSa.has(m.mid))return false;seenSa.add(m.mid);return true});
+                }
+              }
+              if(S.appHist&&S.appHist[dk+'|'+ok]){S.appHist[dk+'|'+nk]=Object.assign({},S.appHist[dk+'|'+ok],{mid:nk});delete S.appHist[dk+'|'+ok]}
               if(S.snooze&&S.snooze[ok]){S.snooze[nk]=S.snooze[ok];delete S.snooze[ok]}
               if(x.vial){
                 const v=x.vial,ohk=dk+'|'+ok,nhk=dk+'|'+nk;
@@ -5774,7 +5824,22 @@ ${rx?'':`<label class="row" style="gap:10px;align-items:center;min-height:44px">
           if(x&&x.id&&x.name){
             S.siteNames=S.siteNames||{};
             S.siteNames[x.id]=x.name;
-            Object.entries(S.supLog||{}).forEach(([dkLog,ids])=>{(Array.isArray(ids)?ids:[]).forEach(mid=>{if(mid===x.id||String(mid).startsWith(x.id+'@')){if(!S.siteNames[dkLog+'|'+mid])S.siteNames[dkLog+'|'+mid]=x.name}})});
+            const isApp=isAppSup(x);
+            Object.entries(S.supLog||{}).forEach(([dkLog,ids])=>{(Array.isArray(ids)?ids:[]).forEach(mid=>{
+              if(mid===x.id||String(mid).startsWith(x.id+'@')){
+                if(!S.siteNames[dkLog+'|'+mid])S.siteNames[dkLog+'|'+mid]=x.name;
+                if(isApp){
+                  const ev=S.dayLog&&S.dayLog[dkLog];
+                  if(ev&&ev.a==='tudo'){
+                    ev.sa=Array.isArray(ev.sa)?ev.sa:[];
+                    if(!ev.sa.some(m=>m&&m.mid===mid))ev.sa.push({mid,name:S.siteNames[dkLog+'|'+mid]||x.name,doseTxt:amtOf(x),onDay:itemOn(x,dkLog)});
+                  }else if(!(S.siteLog&&S.siteLog[dkLog]&&S.siteLog[dkLog][mid])){
+                    S.appHist=S.appHist||{};
+                    S.appHist[dkLog+'|'+mid]={dk:dkLog,mid,name:S.siteNames[dkLog+'|'+mid]||x.name,doseTxt:amtOf(x),onDay:itemOn(x,dkLog)};
+                  }
+                }
+              }
+            })});
             Object.entries(S.siteLog||{}).forEach(([dkLog,dayMap])=>{Object.keys(dayMap||{}).forEach(mid=>{if(mid===x.id||String(mid).startsWith(x.id+'@')){if(!S.siteNames[dkLog+'|'+mid])S.siteNames[dkLog+'|'+mid]=x.name}})});
           }
           S.sups=S.sups.filter(i=>i.id!==id);
@@ -7451,6 +7516,7 @@ function impParse(text){
     let dm0=[...line.matchAll(IMP_DOSE)].map(m=>({s:fmtDoseSp(m[0].replace(/\s+/g,' ')),i:m.index}));
     let negIgnored=false;
     const addNegFlag=target=>{if(!target)return;if(!target.amount)target.flags=target.flags.filter(f=>!/Dose não encontrada no texto/i.test(f));if(!target.flags.includes(IMP_NEG_FLAG))target.flags.push(IMP_NEG_FLAG)};
+    const doseUnit=s=>nrm(String(s||'')).replace(/[\d.,\s]/g,'').replace(/µ/g,'u');
     if(!IMP_POS_REM.test(nLine)){
       const negM=IMP_NEG_PHRASE.exec(nLine);
       if(negM){
@@ -7473,15 +7539,27 @@ function impParse(text){
           }
           dm0=keepDoses;negIgnored=true;
         }else if(!found.length){
-          if(lastTarget&&dm0.length&&(!IMP_STOP_LINE.test(nLine)||prevCont))addNegFlag(lastTarget);
-          prevCont=false;lastTarget=null;
-          return;
-        }else{
-          if(found.length===1&&dm0.length){
-            for(let ri=raw.length-1;ri>=0;ri--){if(nrm(raw[ri].name)===nrm(found[0].name)){addNegFlag(raw[ri]);break}}
+          const sameUnit=!!(lastTarget&&lastTarget.amount&&dm0.some(m=>doseUnit(m.s)===doseUnit(lastTarget.amount)));
+          const canAttach=!!(lastTarget&&dm0.length&&(!IMP_STOP_LINE.test(nLine)||prevCont||!lastTarget.amount||!!lastTarget._isVialOnly||sameUnit));
+          if(canAttach){
+            addNegFlag(lastTarget);
+            return;
           }
           prevCont=false;lastTarget=null;
           return;
+        }else{
+          let attachedExisting=false;
+          if(found.length===1&&dm0.length){
+            for(let ri=raw.length-1;ri>=0;ri--){if(nrm(raw[ri].name)===nrm(found[0].name)){addNegFlag(raw[ri]);attachedExisting=true;break}}
+          }
+          if(attachedExisting){prevCont=false;lastTarget=null;return}
+          if(found.length===1&&found[0].pos<negIdx){
+            dm0=[];negIgnored=true;
+          }else{
+            if(dm0.length)unk.push(line);
+            prevCont=false;lastTarget=null;
+            return;
+          }
         }
       }
     }
@@ -7572,7 +7650,11 @@ function impParse(text){
       if(am[i].multi)flags.push('Mais de uma dose para este item: confira');
       if(am[i].shared)flags.push('A mesma dose vale para os itens da linha: confira');
       if(negIgnored)flags.push(IMP_NEG_FLAG);
-      if(!am[i].s)flags.push(cl.vial.has(i)?'O texto fala do tamanho do frasco, não da dose: confirme a dose que você usa':cl.mlOnly&&cl.mlOnly.has(i)?'O texto informa apenas o volume em mL: confirme a dose (ex.: mg, mcg ou UI) que você usa':'Dose não encontrada no texto');
+      if(!am[i].s){
+        if(cl.vial.has(i))flags.push('O texto fala do tamanho do frasco, não da dose: confirme a dose que você usa');
+        else if(cl.mlOnly&&cl.mlOnly.has(i))flags.push('O texto informa apenas o volume em mL: confirme a dose (ex.: mg, mcg ou UI) que você usa');
+        else if(!negIgnored)flags.push('Dose não encontrada no texto');
+      }
       else if(cl.chk&&cl.chk.has(i))flags.push('Dose preenchida para conferência: confirme valor e unidade');
       let tt=times?(hasTurns&&info.timesApp?[...new Set(turns.map(turnAt))].sort():times):[defTime];
       let ex=!!(times&&!(info.timesApp||(!info.times&&ctx.timesApp)));
@@ -9746,7 +9828,7 @@ ${ACC&&!DEMO?'':`<button class="setr" id="rzRow"><span class="tic" style="color:
 ${DEMO?'':`<button class="setr" id="demoP"><span class="tic">${ic('play',18)}</span><span class="setr-t"><b>Ver o app com dados de exemplo</b><span class="sub">Não mexe nos seus registros</span></span>${ic('chev',16)}</button>`}
 <button class="setr" id="replan"><span class="tic">${ic('list',18)}</span><span class="setr-t"><b>Refazer o cadastro inicial</b><span class="sub">Atualiza objetivos e preferências; seu histórico não é apagado</span></span>${ic('chev',16)}</button>
 </section>
-<p class="demo">O Vyta apoia o acompanhamento e não substitui a orientação de profissionais de saúde.<br><span style="opacity:.72;font-size:12px">Versão vyta-v58</span></p>`;
+<p class="demo">O Vyta apoia o acompanhamento e não substitui a orientação de profissionais de saúde.<br><span style="opacity:.72;font-size:12px">Versão vyta-v59</span></p>`;
 };
 /* Perfil enxuto (21/12, refino): notificações e privacidade abrem em janelas, no estilo de Ajustes do iPhone. */
 function notifSheet(){
@@ -9981,9 +10063,29 @@ function reportText(sel){
     };
     Object.entries(S.supLog||{}).forEach(([dk,ids])=>{(Array.isArray(ids)?ids:[]).forEach(mid=>addSupApp(dk,mid,false,null))});
     Object.entries(S.siteLog||{}).forEach(([dk,o])=>{Object.keys(o||{}).forEach(mid=>addSupApp(dk,mid,true,null))});
-    Object.entries(S.dayLog||{}).forEach(([dk,ev])=>{if(ev&&Array.isArray(ev.sa))ev.sa.forEach(m=>{if(m&&m.mid)addSupApp(dk,m.mid,false,m)})});
+    Object.entries(S.dayLog||{}).forEach(([dk,ev])=>{
+      if(ev&&Array.isArray(ev.sa)){
+        const supD=Array.isArray(S.supLog&&S.supLog[dk])?S.supLog[dk]:[];
+        ev.sa.forEach(m=>{if(m&&m.mid&&supD.includes(m.mid))addSupApp(dk,m.mid,false,m)});
+      }
+    });
+    Object.entries(S.appHist||{}).forEach(([,m])=>{
+      if(!m||!m.dk||!m.mid)return;
+      const supD=Array.isArray(S.supLog&&S.supLog[m.dk])?S.supLog[m.dk]:[];
+      if(supD.includes(m.mid))addSupApp(m.dk,m.mid,false,m);
+    });
+    const legacyRxApps=[];
+    if(S.rx&&S.rx.day!=null){
+      Object.entries(S.dayLog||{}).forEach(([dk,ev])=>{
+        if(!ev||ev.a!=='tudo'||ev.rx||ev.rxCleared)return;
+        if(parse(dk).getDay()!==S.rx.day||(S.rx.start&&dk<S.rx.start))return;
+        if(apps.some(a=>a&&a.date===dk))return;
+        legacyRxApps.push({date:dk,t:'',med:S.rx.med||'',doseTxt:S.rx.dose?br(S.rx.dose)+' mg':'',late:0,onDay:true,fromRx:true});
+      });
+    }
     const allApps=[
       ...apps.map(a=>({date:a.date,t:'',med:a.med||(S.rx?S.rx.med:''),doseTxt:a.dose?br(a.dose)+' mg':'',late:a.late||0,onDay:appOnExpectedDay(a),fromRx:true})),
+      ...legacyRxApps,
       ...supApps
     ].sort((a,b)=>(a.date+a.t)<(b.date+b.t)?-1:(a.date+a.t)>(b.date+b.t)?1:0);
     const hasAppTreat=!!S.rx||allApps.length>0||(S.sups||[]).some(isAppSup);
@@ -10825,6 +10927,7 @@ function mergeStates(remote,local,preferLocal){
   base.lessons=Object.assign({},other.lessons||{},base.lessons||{});
   base.alOk=Object.assign({},other.alOk||{},base.alOk||{});
   base.siteNames=Object.assign({},other.siteNames||{},base.siteNames||{});
+  base.appHist=Object.assign({},other.appHist||{},base.appHist||{});
   base.waterGoals=Object.assign({},other.waterGoals||{},base.waterGoals||{});
   const remS=new Set([...(base.removedSups||[]),...(other.removedSups||[])]),remH=new Set([...(base.removedHabs||[]),...(other.removedHabs||[])]);
   base.removedSups=[...remS];base.removedHabs=[...remH];
