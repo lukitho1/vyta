@@ -1615,6 +1615,7 @@ function validateBackupState(st){
     if(s.days!=null&&(!Array.isArray(s.days)||!s.days.every(n=>typeof n==='number'&&Number.isFinite(n))))return false;
     if(s.times!=null&&(!Array.isArray(s.times)||!s.times.every(t=>typeof t==='string')))return false;
     if(s.vial!=null&&!isObj(s.vial))return false;
+    if(s.slotHist!=null&&(!Array.isArray(s.slotHist)||!s.slotHist.every(h=>isObj(h)&&typeof h.until==='string'&&typeof h.n==='number'&&Number.isFinite(h.n))))return false;
   }
   if(st.items!=null){
     for(const it of st.items){
@@ -1622,6 +1623,7 @@ function validateBackupState(st){
       if(it.days!=null&&(!Array.isArray(it.days)||!it.days.every(n=>typeof n==='number'&&Number.isFinite(n))))return false;
       if(it.times!=null&&(!Array.isArray(it.times)||!it.times.every(t=>typeof t==='string')))return false;
       if(it.vial!=null&&!isObj(it.vial))return false;
+      if(it.slotHist!=null&&(!Array.isArray(it.slotHist)||!it.slotHist.every(h=>isObj(h)&&typeof h.until==='string'&&typeof h.n==='number'&&Number.isFinite(h.n))))return false;
     }
   }
   for(const h of st.habits){
@@ -1632,8 +1634,9 @@ function validateBackupState(st){
     if(ex.items!=null&&(!Array.isArray(ex.items)||!ex.items.every(isObj)))return false;
     if(ex.attachments!=null&&(!Array.isArray(ex.attachments)||!ex.attachments.every(isObj)))return false;
   }
-  const optObj=['ob','water','waterGoals','meals','workouts','supLog','habLog','habHist','habNames','siteLog','dayLog','appHist','checkin','meu','consent','syncLog','deletedExams','com','aiContext','day1'];
+  const optObj=['ob','water','waterGoals','meals','workouts','supLog','habLog','habHist','habNames','siteNames','siteLog','dayLog','appHist','checkin','meu','consent','syncLog','deletedExams','com','aiContext','day1'];
   for(const k of optObj){if(st[k]!=null&&!isObj(st[k]))return false}
+  if(st.appHist&&!Object.values(st.appHist).every(v=>isObj(v)&&optStr(v,['dk','mid','name','doseTxt'])))return false;
   if(st.rx!=null&&!isObj(st.rx))return false;
   if(st.ob){
     for(const ak of ['goals','devs','sups','why','objs','uses']){if(st.ob[ak]!=null&&!Array.isArray(st.ob[ak]))return false}
@@ -1696,7 +1699,7 @@ S.measures=Array.isArray(S.measures)?S.measures:[];S.photos=Array.isArray(S.phot
 /* Histórico da Vyta AI: tudo o que a pessoa conta fica guardado para o resumo da consulta (não é apagado com "Limpar conversa"). */
 S.log=Array.isArray(S.log)?S.log:[];S.questions=Array.isArray(S.questions)?S.questions:[];S.aiContext=S.aiContext&&typeof S.aiContext==='object'?{text:String(S.aiContext.text||''),updatedAt:String(S.aiContext.updatedAt||'')}:{text:'',updatedAt:''};
 S.day1=S.day1&&typeof S.day1==='object'&&S.day1.d?{d:String(S.day1.d),choice:String(S.day1.choice||'')}:null;
-S.meu=S.meu&&typeof S.meu==='object'&&!Array.isArray(S.meu)?S.meu:{titulo:'',objetivo:'',desde:''};S.exams=Array.isArray(S.exams)?S.exams:[];S.habits=Array.isArray(S.habits)?S.habits:[];S.habLog=S.habLog&&typeof S.habLog==='object'&&!Array.isArray(S.habLog)?S.habLog:{};S.habHist=S.habHist&&typeof S.habHist==='object'&&!Array.isArray(S.habHist)?S.habHist:{};S.habNames=S.habNames&&typeof S.habNames==='object'&&!Array.isArray(S.habNames)?S.habNames:{};S.siteNames=S.siteNames||{};S.appHist=S.appHist&&typeof S.appHist==='object'&&!Array.isArray(S.appHist)?S.appHist:{};S.deletedExams=S.deletedExams&&typeof S.deletedExams==='object'?S.deletedExams:{};S.syncLog=S.syncLog&&typeof S.syncLog==='object'?{hab:S.syncLog.hab&&typeof S.syncLog.hab==='object'?S.syncLog.hab:{},sup:S.syncLog.sup&&typeof S.syncLog.sup==='object'?S.syncLog.sup:{},water:S.syncLog.water&&typeof S.syncLog.water==='object'?S.syncLog.water:{},dayReset:S.syncLog.dayReset&&typeof S.syncLog.dayReset==='object'?S.syncLog.dayReset:{}}:{hab:{},sup:{},water:{},dayReset:{}};S.removedSups=Array.isArray(S.removedSups)?S.removedSups:[];S.removedHabs=Array.isArray(S.removedHabs)?S.removedHabs:[];S.reports=Array.isArray(S.reports)?S.reports:[];S.ch=S.ch||[];S.follow=S.follow||[];S.saved=S.saved||[];S.liked=S.liked||[];S.hidden=S.hidden||[];S.blocked=S.blocked||[];S.myPosts=S.myPosts||[];S.role=S.role||'user';S.clubs=S.clubs||[];S.myClub=S.myClub||{on:0,price:5.9,sim:100};S.inv=S.inv||{friends:[],founder:true};S.inv.friends=S.inv.friends||[];S.duo=S.duo||{};S.dayLog=S.dayLog||{};S.track=S.track||'itens';
+S.meu=S.meu&&typeof S.meu==='object'&&!Array.isArray(S.meu)?S.meu:{titulo:'',objetivo:'',desde:''};S.exams=Array.isArray(S.exams)?S.exams:[];S.habits=Array.isArray(S.habits)?S.habits:[];S.habLog=S.habLog&&typeof S.habLog==='object'&&!Array.isArray(S.habLog)?S.habLog:{};S.habHist=S.habHist&&typeof S.habHist==='object'&&!Array.isArray(S.habHist)?S.habHist:{};S.habNames=S.habNames&&typeof S.habNames==='object'&&!Array.isArray(S.habNames)?S.habNames:{};S.siteNames=S.siteNames&&typeof S.siteNames==='object'&&!Array.isArray(S.siteNames)?S.siteNames:{};S.appHist=S.appHist&&typeof S.appHist==='object'&&!Array.isArray(S.appHist)?S.appHist:{};S.deletedExams=S.deletedExams&&typeof S.deletedExams==='object'?S.deletedExams:{};S.syncLog=S.syncLog&&typeof S.syncLog==='object'?{hab:S.syncLog.hab&&typeof S.syncLog.hab==='object'?S.syncLog.hab:{},sup:S.syncLog.sup&&typeof S.syncLog.sup==='object'?S.syncLog.sup:{},water:S.syncLog.water&&typeof S.syncLog.water==='object'?S.syncLog.water:{},dayReset:S.syncLog.dayReset&&typeof S.syncLog.dayReset==='object'?S.syncLog.dayReset:{}}:{hab:{},sup:{},water:{},dayReset:{}};S.removedSups=Array.isArray(S.removedSups)?S.removedSups:[];S.removedHabs=Array.isArray(S.removedHabs)?S.removedHabs:[];S.reports=Array.isArray(S.reports)?S.reports:[];S.ch=S.ch||[];S.follow=S.follow||[];S.saved=S.saved||[];S.liked=S.liked||[];S.hidden=S.hidden||[];S.blocked=S.blocked||[];S.myPosts=S.myPosts||[];S.role=S.role||'user';S.clubs=S.clubs||[];S.myClub=S.myClub||{on:0,price:5.9,sim:100};S.inv=S.inv||{friends:[],founder:true};S.inv.friends=S.inv.friends||[];S.duo=S.duo||{};S.dayLog=S.dayLog||{};S.track=S.track||'itens';
 S.siteLog=S.siteLog||{};S.checkin=S.checkin||{};S.tone=S.tone==='leve'?'leve':'firme';
 {const c=S.com&&typeof S.com==='object'&&!Array.isArray(S.com)?S.com:{};S.com={likes:Array.isArray(c.likes)?c.likes:[],votes:c.votes&&typeof c.votes==='object'&&!Array.isArray(c.votes)?c.votes:{},mine:Array.isArray(c.mine)?c.mine.filter(m=>m&&typeof m==='object'):[],dec:c.dec&&typeof c.dec==='object'&&!Array.isArray(c.dec)?c.dec:{},reps:Array.isArray(c.reps)?c.reps:[],blk:Array.isArray(c.blk)?c.blk:[],hid:Array.isArray(c.hid)?c.hid:[],removed:Array.isArray(c.removed)?c.removed:[]}}
 S.com.mine.forEach(m=>{if(m.st==='analise')m.st='ok'});S.snooze=Object.fromEntries(Object.entries(S.snooze||{}).filter(([k,v])=>v&&v.d>=ymd(new Date())));
@@ -2282,7 +2285,7 @@ function toast(t,act){
   d.textContent=t;document.body.appendChild(d);
   TOAST_TM=setTimeout(()=>d.remove(),Math.max(2400,t.length*55));
 }
-const undoSnap=()=>JSON.stringify({habLog:S.habLog,supLog:S.supLog,workouts:S.workouts,apps:S.apps,siteLog:S.siteLog,dayLog:S.dayLog,day1:S.day1,wDk:tday(),wBefore:+(S.water[tday()]||0)});
+const undoSnap=()=>JSON.stringify({habLog:S.habLog,supLog:S.supLog,workouts:S.workouts,apps:S.apps,siteLog:S.siteLog,dayLog:S.dayLog,appHist:S.appHist,day1:S.day1,wDk:tday(),wBefore:+(S.water[tday()]||0)});
 const undoWaterDelta=raw=>{try{const p=JSON.parse(raw),dk=p.wDk||tday();return (+(S.water[dk]||0))-(+(p.wBefore||0))}catch(e){return 0}};
 function syncVialPreIdsOnRemove(dk,id){
   const hk=dk+'|'+id;
@@ -2317,6 +2320,7 @@ function undoRestore(raw,wDelta=0){
       new Set([...a,...b]).forEach(id=>{if(a.has(id)!==b.has(id)){markSupTs(dk,id,b.has(id),nowT);if(!b.has(id))syncVialPreIdsOnRemove(dk,id)}});
     });
     ['habLog','supLog','workouts','apps','siteLog','dayLog','day1'].forEach(k=>{S[k]=prev[k]});
+    if(prev.appHist&&typeof prev.appHist==='object'&&!Array.isArray(prev.appHist))S.appHist=prev.appHist;
     if(wDelta){
       const dk=prev.wDk||tday();
       setWater(dk,(+(S.water[dk]||0))-wDelta);
@@ -3389,6 +3393,7 @@ function resetRoutine(){const dk=tday(),o=O();
   sl.dayReset[dk]=rev;
   S.sups=[];S.habits=[];S.rx=null;S.pendRot=null;S.snooze={};S.notified=null;S.removedSups=[];S.removedHabs=[];S.routineRev=rev;S.habitsRev=rev;S.rxRev=rev;
   [S.supLog,S.habLog,S.dayLog,S.siteLog,S.checkin].forEach(L=>{if(L&&typeof L==='object')delete L[dk]});
+  if(S.appHist&&typeof S.appHist==='object'){Object.keys(S.appHist).forEach(k=>{if(k.startsWith(dk+'|'))delete S.appHist[k]})}
   Object.assign(o,{main:'',goals:[],obj:'',objs:[],objMore:0,uses:[],imp:0,impPep:0,impRx:0,usoLater:0,supQ:[],supX:[],supNone:false,dif:'',habOff:[],kgT:0,goalT:0,goalX:null,pepQ:'',pepAll:0,refOpen:0,sups:[],supT:{},supAt:{},peps:[],pepOther:'',pepCfg:{},habSel:null,habG:'',habAll:0,marks:[],med:'',phase:'',form:'',conc:'',dose:null,day:null,freq:'',days:[]});
   S.meu=Object.assign(S.meu||{},{titulo:'',objetivo:'',desde:''});save()}
 function restartSheet(){sheet(`<h2 style="font-size:20px">Rotina zerada</h2><div class="sub">Quer escolher de novo por onde começar? Leva menos de um minuto.</div><button class="btn b1" id="rsGo" style="flex:none">Escolher meu foco</button><button class="btn b3" data-close style="flex:none">Agora não</button>`,(el,close)=>{
@@ -3459,11 +3464,12 @@ function routine(dk){
 const rPct=it=>it.length?Math.round(it.filter(x=>x.done).length/it.length*100):0;
 function doRoutine(b,silent){
   const a=b.dataset.act;
-  if(a==='supg'){const dk=tday(),[tu,at,gk]=String(b.dataset.id).split('|'),ids=S.sups.filter(x=>x.time===tu&&(!at||supAt(x)===at)&&grpItem(x)&&!!x.skin===(gk==='k')).map(x=>x.id),L=S.supLog[dk]=S.supLog[dk]||[],all=ids.every(i=>L.includes(i)),nowT=Date.now();S.supLog[dk]=all?L.filter(i=>!ids.includes(i)):[...new Set(L.concat(ids))];ids.forEach(id=>markSupTs(dk,id,!all,nowT));save();route();if(!all&&!silent)toast(ids.length+' itens marcados');return !all}
+  if(a==='supg'){const dk=tday(),[tu,at,gk]=String(b.dataset.id).split('|'),ids=S.sups.filter(x=>x.time===tu&&(!at||supAt(x)===at)&&grpItem(x)&&!!x.skin===(gk==='k')).map(x=>x.id),L=S.supLog[dk]=S.supLog[dk]||[],all=ids.every(i=>L.includes(i)),nowT=Date.now();S.supLog[dk]=all?L.filter(i=>!ids.includes(i)):[...new Set(L.concat(ids))];ids.forEach(id=>{markSupTs(dk,id,!all,nowT);if(all){syncVialPreIdsOnRemove(dk,id);if(S.siteLog&&S.siteLog[dk])delete S.siteLog[dk][id];if(S.dayLog&&S.dayLog[dk]){const dl=S.dayLog[dk];if(Array.isArray(dl.s))dl.s=dl.s.filter(k=>k!==id);if(Array.isArray(dl.sa)){dl.sa=dl.sa.filter(m=>m&&m.mid!==id);if(!dl.sa.length)delete dl.sa}}if(S.appHist)delete S.appHist[dk+'|'+id]}});if(all)reconcileDayLog(dk);save();route();if(!all&&!silent)toast(ids.length+' itens marcados');return !all}
   if(a==='sup'){const dk=tday(),L=S.supLog[dk]=S.supLog[dk]||[],i=L.indexOf(b.dataset.id),q=supOf(b.dataset.id);if(i<0&&q&&injOf(q)){pepAppSheet(b.dataset.id);return false}
-    i<0?L.push(b.dataset.id):L.splice(i,1);markSupTs(dk,b.dataset.id,i<0);if(i<0&&q&&isAppSup(q)){S.siteNames=S.siteNames||{};S.siteNames[dk+'|'+b.dataset.id]=q.name;S.siteNames[b.dataset.id]=q.name;S.siteNames[String(b.dataset.id).split('@')[0]]=q.name}if(i>=0){syncVialPreIdsOnRemove(dk,b.dataset.id);if(S.siteLog&&S.siteLog[dk])delete S.siteLog[dk][b.dataset.id];if(S.dayLog&&S.dayLog[dk]){const dl=S.dayLog[dk];if(Array.isArray(dl.s))dl.s=dl.s.filter(k=>k!==b.dataset.id);if(Array.isArray(dl.sa)){dl.sa=dl.sa.filter(m=>m&&m.mid!==b.dataset.id);if(!dl.sa.length)delete dl.sa}}if(S.appHist)delete S.appHist[dk+'|'+b.dataset.id]}save();route();return i<0}
+    i<0?L.push(b.dataset.id):L.splice(i,1);markSupTs(dk,b.dataset.id,i<0);if(i<0&&q&&isAppSup(q)){S.siteNames=S.siteNames||{};S.siteNames[dk+'|'+b.dataset.id]=q.name;S.siteNames[b.dataset.id]=q.name;S.siteNames[String(b.dataset.id).split('@')[0]]=q.name}if(i>=0){syncVialPreIdsOnRemove(dk,b.dataset.id);if(S.siteLog&&S.siteLog[dk])delete S.siteLog[dk][b.dataset.id];if(S.dayLog&&S.dayLog[dk]){const dl=S.dayLog[dk];if(Array.isArray(dl.s))dl.s=dl.s.filter(k=>k!==b.dataset.id);if(Array.isArray(dl.sa)){dl.sa=dl.sa.filter(m=>m&&m.mid!==b.dataset.id);if(!dl.sa.length)delete dl.sa}}if(S.appHist)delete S.appHist[dk+'|'+b.dataset.id];reconcileDayLog(dk)}save();route();return i<0}
   if(a==='hab'){const dk=tday(),L=S.habLog[dk]=S.habLog[dk]||[],i=L.indexOf(b.dataset.id),hb=(S.habits||[]).find(h=>h.id===b.dataset.id);
     i<0?L.push(b.dataset.id):L.splice(i,1);markHabTs(dk,b.dataset.id,i<0);
+    if(i>=0){if(S.dayLog&&S.dayLog[dk]&&Array.isArray(S.dayLog[dk].h))S.dayLog[dk].h=S.dayLog[dk].h.filter(k=>k!==b.dataset.id);reconcileDayLog(dk)}
     if(hb&&hb.id&&hb.name){S.habNames=S.habNames||{};S.habNames[hb.id]={n:hb.name,hid:hb.hid||'',cat:HAB_CAT[hb.hid]||'',time:hb.time||null}}
     if(hb&&hb.hid==='e_agua'){setWater(dk,(S.water[dk]||0)+(i<0?250:-250))}
     save();route();return i<0}
@@ -4238,7 +4244,7 @@ function d2Sheet(){
 function supgSheet(turno){
   const [tu,at,gk]=String(turno).split('|'),sk=gk==='k',xs=S.sups.filter(x=>x.time===tu&&(!at||supAt(x)===at)&&grpItem(x)&&!!x.skin===sk).sort((a,b)=>sk?(a.skord||9)-(b.skord||9):0);
   const draw=el=>{const L=S.supLog[tday()]||[],dn=xs.filter(x=>L.includes(x.id)).length;el.innerHTML=`<h2 style="font-size:20px">${sk?'Skincare':'Suplementos'} da ${tu}${xs.length?` <span class="part-b">${dn}/${xs.length}</span>`:''}</h2><div class="sub">${sk?'Na ordem de aplicar. Um toque no círculo de Hoje marca todos; aqui você marca um por um.':'Um toque no círculo de Hoje marca todos. Aqui você marca um por um, se tomou só alguns.'}</div><div class="list">${xs.map(x=>`<div class="between" style="padding:8px 0;gap:12px"><div style="flex:1;min-width:0"><b style="font-size:15px">${escCode(x.name)}</b>${amtOf(x)?`<div class="sub">${esc(amtOf(x))}</div>`:''}</div><button class="ck ${L.includes(x.id)?'on':''}" data-one="${x.id}" aria-pressed="${L.includes(x.id)}" aria-label="${esc(x.name)}">${L.includes(x.id)?ic('check',16):''}</button></div>`).join('')}</div><button class="btn b3" data-close style="flex:none">Pronto</button>`;
-    el.querySelectorAll('[data-one]').forEach(b=>b.addEventListener('click',e=>{const gSnap=vySnap(),dk=tday(),M=S.supLog[dk]=S.supLog[dk]||[],i=M.indexOf(b.dataset.one);i<0?M.push(b.dataset.one):M.splice(i,1);markSupTs(dk,b.dataset.one,i<0);save();draw(el);route();vyAfterAction(e,gSnap)}))};
+    el.querySelectorAll('[data-one]').forEach(b=>b.addEventListener('click',e=>{const gSnap=vySnap(),dk=tday(),M=S.supLog[dk]=S.supLog[dk]||[],i=M.indexOf(b.dataset.one);i<0?M.push(b.dataset.one):M.splice(i,1);markSupTs(dk,b.dataset.one,i<0);if(i>=0){syncVialPreIdsOnRemove(dk,b.dataset.one);if(S.siteLog&&S.siteLog[dk])delete S.siteLog[dk][b.dataset.one];if(S.dayLog&&S.dayLog[dk]){const dl=S.dayLog[dk];if(Array.isArray(dl.s))dl.s=dl.s.filter(k=>k!==b.dataset.one);if(Array.isArray(dl.sa)){dl.sa=dl.sa.filter(m=>m&&m.mid!==b.dataset.one);if(!dl.sa.length)delete dl.sa}}if(S.appHist)delete S.appHist[dk+'|'+b.dataset.one];reconcileDayLog(dk)}save();draw(el);route();vyAfterAction(e,gSnap)}))};
   sheet('<div id="sgb" style="display:flex;flex-direction:column;gap:12px"></div>',(el,close)=>{const b=el.querySelector('#sgb');draw(b);el.parentNode.addEventListener('click',e=>{if(e.target===el.parentNode||e.target.closest('[data-close]'))route()})});
 }
 M.inicio=()=>{bindFs();V.querySelectorAll('[data-hv]').forEach(b=>b.addEventListener('click',()=>{const v=b.dataset.hv==='abs'?'abs':'hora';if(S.hojeView===v)return;S.hojeView=v;save();route()}));
@@ -4331,12 +4337,27 @@ const DAY_A=[['tudo','Fiz tudo'],['parte','Fiz parte'],['nao','Não deu']];const
 function dayClear(dk){
   const prev=S.dayLog[dk];if(!prev)return;const nowT=Date.now();
   if(prev.h){S.habLog[dk]=(S.habLog[dk]||[]).filter(i=>!prev.h.includes(i));prev.h.forEach(i=>markHabTs(dk,i,false,nowT))}
-  if(prev.s){S.supLog[dk]=(S.supLog[dk]||[]).filter(i=>!prev.s.includes(i));prev.s.forEach(i=>{markSupTs(dk,i,false,nowT);syncVialPreIdsOnRemove(dk,i)})}
+  if(prev.s){S.supLog[dk]=(S.supLog[dk]||[]).filter(i=>!prev.s.includes(i));prev.s.forEach(i=>{markSupTs(dk,i,false,nowT);syncVialPreIdsOnRemove(dk,i);if(S.appHist)delete S.appHist[dk+'|'+i]})}
   if(prev.rx&&Array.isArray(S.apps)){
     const idx=S.apps.findIndex(a=>a&&a.date===dk&&a.fromDay);
     if(idx>=0)S.apps.splice(idx,1);
   }
   delete S.dayLog[dk];
+}
+function reconcileDayLog(dk){
+  const dl=S.dayLog&&S.dayLog[dk];
+  if(!dl||(dl.a!=='tudo'&&!dl.fromTudo))return;
+  const it=routine(dk);
+  const curSupIds=new Set((S.sups||[]).map(x=>x&&x.id).filter(Boolean));
+  const curHabIds=new Set((S.habits||[]).map(x=>x&&x.id).filter(Boolean));
+  const orphanSup=(S.supLog&&Array.isArray(S.supLog[dk])?S.supLog[dk]:[]).filter(mid=>mid&&!curSupIds.has(String(mid).split('@')[0]));
+  const orphanHab=(S.habLog&&Array.isArray(S.habLog[dk])?S.habLog[dk]:[]).filter(hid=>hid&&!curHabIds.has(hid));
+  const orphanRx=!S.rx&&(S.apps||[]).some(a=>a&&a.date===dk)?1:0;
+  const extra=orphanSup.length+orphanHab.length+orphanRx;
+  const core=it.filter(x=>x.k==='hab'||x.k==='sup'||x.k==='dose');
+  const coreDone=core.filter(x=>x.done).length+extra,coreTot=core.length+extra;
+  if(coreDone<=0){delete S.dayLog[dk];return}
+  if(coreDone<coreTot){dl.a='parte';dl.fromTudo=1}
 }
 function dayAnswer(dk,a){
   dayClear(dk);const e={a},nowT=Date.now();
@@ -4364,7 +4385,6 @@ function dayAnswer(dk,a){
 }
 const dayPct=dk=>{
   const d=S.dayLog&&S.dayLog[dk];
-  if(d&&d.a==='tudo')return 100;
   const it=routine(dk);
   let done=it.filter(x=>x.done).length,tot=it.length;
   const curSupIds=new Set((S.sups||[]).map(x=>x&&x.id).filter(Boolean));
@@ -4374,6 +4394,12 @@ const dayPct=dk=>{
   const orphanRx=!S.rx&&(S.apps||[]).some(a=>a&&a.date===dk)?1:0;
   const extra=orphanSup.length+orphanHab.length+orphanRx;
   done+=extra;tot+=extra;
+  if(d&&d.a==='tudo'){
+    const core=it.filter(x=>x.k==='hab'||x.k==='sup'||x.k==='dose');
+    const coreDone=core.filter(x=>x.done).length+extra,coreTot=core.length+extra;
+    if(!coreTot)return d.rxCleared?0:100;
+    return Math.round(coreDone/coreTot*100);
+  }
   return tot?Math.round(done/tot*100):0;
 };
 const dayBtns=(dk,noPri)=>`<div class="row" style="gap:8px;flex-wrap:wrap">${DAY_A.map(([k,l])=>`<button class="btn ${k==='tudo'&&!noPri?'b1':'b2'}" data-dka="${k}" data-dk="${dk}" style="flex:1;min-width:90px;min-height:44px;font-size:14px">${l}</button>`).join('')}</div>`;
@@ -4769,6 +4795,7 @@ function pepSiteEditSheet(h,onDone){if(!h||!h.d||!h.mid)return;let site=h.s||nex
         if(S.supLog&&Array.isArray(S.supLog[h.d])){S.supLog[h.d]=S.supLog[h.d].filter(k=>k!==h.mid);markSupTs(h.d,h.mid,false);syncVialPreIdsOnRemove(h.d,h.mid)}
         if(S.dayLog&&S.dayLog[h.d]){const dl=S.dayLog[h.d];if(Array.isArray(dl.s))dl.s=dl.s.filter(k=>k!==h.mid);if(Array.isArray(dl.sa)){dl.sa=dl.sa.filter(m=>m&&m.mid!==h.mid);if(!dl.sa.length)delete dl.sa}}
         if(S.appHist)delete S.appHist[h.d+'|'+h.mid];
+        reconcileDayLog(h.d);
         save();c2();close();if(onDone)onDone();route();toast('Registro de aplicação apagado')}});
   });
 }
@@ -4951,7 +4978,7 @@ function appEditSheet(i,onDone){const a=S.apps[i];if(!a)return;let site=a.site;
 <button class="btn b1" id="aok" style="flex:none">Salvar correção</button><button class="btn b3" id="adel" style="flex:none;color:var(--red)">Apagar este registro</button><button class="btn b3" data-close style="flex:none">Cancelar</button>`,(el,close)=>{
     el.querySelector('#as').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;site=b.dataset.s;el.querySelectorAll('#as .site').forEach(x=>x.classList.toggle('on',x===b))});
     el.querySelector('#aok').onclick=()=>{a.date=el.querySelector('#ad').value||a.date;a.site=site;if(S.rx&&S.rx.day!=null&&(!a.med||sameItem(a.med,S.rx.med))&&a.expectedDay==null)a.expectedDay=S.rx.day;save();close();if(onDone)onDone();route();toast('Aplicação corrigida')};
-    el.querySelector('#adel').onclick=()=>sheet(`<h2 style="font-size:20px">Apagar a aplicação de ${fmtD(a.date)}?</h2><div class="sub">Ela sai do histórico${a.vialId?' e o saldo do frasco é recalculado':''}. Não dá para desfazer.</div><button class="btn b1" id="adk" style="flex:none;background:var(--red);color:#0B1F1B">Apagar registro</button><button class="btn b3" data-close style="flex:none">Cancelar</button>`,(e2,c2)=>{e2.querySelector('#adk').onclick=()=>{const rmApp=S.apps[i];S.apps.splice(i,1);if(rmApp&&rmApp.date&&S.dayLog&&S.dayLog[rmApp.date]&&!S.apps.some(k=>k&&k.date===rmApp.date)){delete S.dayLog[rmApp.date].rx;S.dayLog[rmApp.date].rxCleared=1}save();c2();close();if(onDone)onDone();route();toast('Registro apagado')}});
+    el.querySelector('#adel').onclick=()=>sheet(`<h2 style="font-size:20px">Apagar a aplicação de ${fmtD(a.date)}?</h2><div class="sub">Ela sai do histórico${a.vialId?' e o saldo do frasco é recalculado':''}. Não dá para desfazer.</div><button class="btn b1" id="adk" style="flex:none;background:var(--red);color:#0B1F1B">Apagar registro</button><button class="btn b3" data-close style="flex:none">Cancelar</button>`,(e2,c2)=>{e2.querySelector('#adk').onclick=()=>{const rmApp=S.apps[i];S.apps.splice(i,1);if(rmApp&&rmApp.date&&S.dayLog&&S.dayLog[rmApp.date]&&!S.apps.some(k=>k&&k.date===rmApp.date)){delete S.dayLog[rmApp.date].rx;S.dayLog[rmApp.date].rxCleared=1;reconcileDayLog(rmApp.date)}save();c2();close();if(onDone)onDone();route();toast('Registro apagado')}});
   });
 }
 M.protocolo=()=>{V.querySelectorAll('[data-appi]').forEach(b=>b.addEventListener('click',()=>appEditSheet(+b.dataset.appi)));on('reg2',registerApp);on('vialEdit',()=>vialSheet());on('vialNew',()=>vialSheet({fresh:1}));V.querySelectorAll('[data-rres]').forEach(b=>b.addEventListener('click',()=>{S.rx.stock=Math.max(0,Math.min(99,(S.rx.stock||0)+ +b.dataset.rres));S.rx.updatedAt=Date.now();save();const k=V.querySelector('#rresn');if(k)k.textContent=S.rx.stock}));on('upd',updateDoseSheet);on('rxn',rxSheet);on('rxe',rxSheet);on('rxdel',()=>rxRemoveSheet())};
@@ -5694,7 +5721,7 @@ ${rx?'':`<label class="row" style="gap:10px;align-items:center;min-height:44px">
       if(!blendOn()&&!x.skin){
         const rawAmt=v('#iamt');
         if(!rawAmt){
-          if(!emptyDoseOk){emptyDoseOk=true;toast('A dose está em branco. Informe a dose ou toque em Salvar novamente para continuar sem dose.');if(iamtEl)iamtEl.focus();return}
+          if(!emptyDoseOk){emptyDoseOk=true;toast(`A dose está em branco. Informe a dose ou toque em ${id?'Salvar':'Adicionar à rotina'} novamente para continuar sem dose.`);if(iamtEl)iamtEl.focus();return}
         }else{
           if(/(?:^|[^\w])-\s*\d/.test(rawAmt)){toast('A dose não pode ser negativa. Informe um valor maior que zero.');if(iamtEl)iamtEl.focus();return}
           const numM=rawAmt.match(/\d+(?:[.,]\d+)?/);
@@ -7545,6 +7572,7 @@ function impParse(text){
             addNegFlag(lastTarget);
             return;
           }
+          if(dm0.length)unk.push(line);
           prevCont=false;lastTarget=null;
           return;
         }else{
@@ -7763,7 +7791,7 @@ ${ds.map((d,i)=>{const needDay=!!(d.freqUnset||!d.days||!d.days.length);return `
 <div style="font-size:13px">Dose: <b>${d.amount?esc(d.amount):'A definir'}</b></div>${d.decWarn?`<div class="imp-dec" role="status">${ic('bell',14)}<span><b>Confira o número:</b> “${esc(d.amount)}” tem decimal .0 (comum em erro de leitura de foto). Confirme se não era outro valor antes de salvar.</span></div>`:''}<div style="font-size:13px">Frequência: ${esc(needDay?'Semanal (escolha o dia abaixo)':daysTxt(d.days))} ${esc(impWhen(d)).replace(/^(\S+)/,'<span class="nobr">·&nbsp;$1</span>')}</div>${needDay&&d.on?`<div style="display:flex;flex-direction:column;gap:4px;margin-top:2px"><span class="sub" style="font-size:11.5px;color:#F5D499">Escolha o dia da semana:</span><div class="chips" style="gap:4px">${WDs.map((l,wd)=>`<button type="button" class="chip" data-iwd="${i}|${wd}" style="min-height:34px;padding:0 8px;font-size:12px" aria-label="Escolher ${WD[wd]} para ${esc(d.name)}">${l}</button>`).join('')}</div></div>`:''}${d.note?`<div class="sub" style="font-size:12px">${esc(d.note).replace(/ · (\S+)/g,' <span class="nobr">·&nbsp;$1</span>')}</div>`:''}
 ${d.famHit&&d.on&&!(d.famHit.exId&&mode==='rep')?`<div class="imp-fam" role="status"><span><b>Mesma família (${esc(d.famHit.fam.l)}):</b> ${d.famHit.exId?'você já tem':'este protocolo já tem'} <b>${esc(d.famHit.exName)}</b> (${esc(d.famHit.exAt)}).</span><div class="imp-fam-acts"><button type="button" class="${d.famAct==='keep'?'on':''}" data-ifam="${i}|keep">Manter os dois</button><button type="button" class="${d.famAct==='rep'?'on':''}" data-ifam="${i}|rep">Substituir ${esc(d.famHit.exName)}</button></div></div>`:''}
 ${(d.dup&&mode==='add'?[impDupMsg(d)]:[]).concat(d.flags).map(f=>`<div class="imp-f">${ic('bell',12)} ${esc(f)}</div>`).join('')}<button class="link" data-ied="${i}" style="font-size:13px;align-self:flex-start;min-width:44px;padding:0 4px">Editar</button></div></div>`}).join('')}
-${r.unk.length?`<div class="lbl" style="color:var(--mut)">Linhas que o app não reconheceu</div>${r.unk.map((u,j)=>`<div class="imp-r"><div class="imp-o">${esc(u)}</div><div class="imp-a"><button class="btn b3" data-iun="${j}" style="flex:none;min-height:36px;font-size:13px">Adicionar como item</button></div></div>`).join('')}`:''}
+${r.unk.length?`<div class="lbl" style="color:var(--mut)">Linhas que o app não reconheceu</div>${r.unk.map((u,j)=>{const isNegU=!IMP_POS_REM.test(nrm(u))&&IMP_NEG_PHRASE.test(nrm(u));return `<div class="imp-r"><div class="imp-o">${esc(u)}</div><div class="imp-a">${isNegU?`<div class="imp-f">${ic('bell',12)} ${esc(IMP_NEG_FLAG)}</div>`:''}<button class="btn b3" data-iun="${j}" style="flex:none;min-height:36px;font-size:13px">Adicionar como item</button></div></div>`}).join('')}`:''}
 <details><summary class="sub" style="cursor:pointer">Ver o texto completo lido</summary><pre style="white-space:pre-wrap;font-size:12px;max-height:240px;overflow:auto;background:var(--soft);padding:10px;border-radius:12px">${esc(txt)}</pre></details>
 <label class="row" style="gap:10px;align-items:flex-start;min-height:44px"><input type="checkbox" id="ichk" ${checked?'checked':''} style="width:24px;height:24px;accent-color:var(--pri);flex:none"><span style="font-size:14px"><b>Conferi item por item</b> com o protocolo original (doses, unidades, horários e dias).</span></label>
 ${missDay.length?`<div class="warn" role="status" style="font-size:13px">Escolha o dia da semana para <b>${esc(missDay.map(d=>d.name).join(', '))}</b> antes de salvar.</div>`:''}
@@ -7773,7 +7801,7 @@ ${missDay.length?`<div class="warn" role="status" style="font-size:13px">Escolha
       box.querySelectorAll('[data-iwd]').forEach(b=>b.onclick=()=>{const [idx,wd]=b.dataset.iwd.split('|').map(Number);const item=ds[idx];if(!item)return;item.days=[wd];item.freqUnset=false;item.flags=item.flags.filter(f=>!/Frequência semanal sem dia definido|Frequência não encontrada no texto|confirme o dia/i.test(f));draw()});
       box.querySelectorAll('[data-ifam]').forEach(b=>b.onclick=()=>{const [idx,act]=b.dataset.ifam.split('|');const item=ds[+idx];item.famAct=act;if(item.famHit&&item.famHit.batchItem)item.famHit.batchItem.on=(act!=='rep');draw()});
       box.querySelectorAll('[data-ied]').forEach(b=>b.onclick=()=>impEdit(ds[+b.dataset.ied],draw));
-      box.querySelectorAll('[data-iun]').forEach(b=>b.onclick=()=>{const u=r.unk.splice(+b.dataset.iun,1)[0],dm=impClass(u,[{pos:0,kind:'sup'}],[...u.matchAll(IMP_DOSE)].map(m=>({s:fmtDoseSp(m[0].replace(/\s+/g,' ')),i:m.index}))).dm;const nm=u.split(IMP_DOSE)[0].replace(/[:\-\u2013•*]+$/,'').trim().slice(0,40)||'Item';const d={on:true,src:u,ctx:'',name:nm,kind:'sup',amount:dm[0]?dm[0].s:'',times:[supDefaultAt('manhã',nm)],exact:false,days:[0,1,2,3,4,5,6],note:'',flags:['Item não reconhecido: confira nome e tipo'],decWarn:hasSuspDec(dm[0]&&dm[0].s)?1:0};ds.push(d);impEdit(d,draw)});
+      box.querySelectorAll('[data-iun]').forEach(b=>b.onclick=()=>{const u=r.unk.splice(+b.dataset.iun,1)[0],isNegU=!IMP_POS_REM.test(nrm(u))&&IMP_NEG_PHRASE.test(nrm(u)),dm=isNegU?[]:impClass(u,[{pos:0,kind:'sup'}],[...u.matchAll(IMP_DOSE)].map(m=>({s:fmtDoseSp(m[0].replace(/\s+/g,' ')),i:m.index}))).dm;const nm=u.split(IMP_DOSE)[0].replace(/[:\-\u2013•*]+$/,'').trim().slice(0,40)||'Item';const d={on:true,src:u,ctx:'',name:nm,kind:'sup',amount:dm[0]?dm[0].s:'',times:[supDefaultAt('manhã',nm)],exact:false,days:[0,1,2,3,4,5,6],note:'',flags:isNegU?[IMP_NEG_FLAG,'Item não reconhecido: confira nome e tipo']:['Item não reconhecido: confira nome e tipo'],decWarn:hasSuspDec(dm[0]&&dm[0].s)?1:0};ds.push(d);impEdit(d,draw)});
       box.querySelector('#ichk').onchange=e=>{checked=e.target.checked;draw()};
       const applyImport=()=>{
         const prev=alKeys(),on=ds.filter(d=>d.on);
@@ -9778,7 +9806,7 @@ function bugSheet(kind){const idea=kind==='ideia',now=new Date(),hr=pad(now.getH
   sheet(`<h2 style="font-size:20px">${idea?'Sugerir uma melhoria':'Relatar um erro'}</h2><div class="sub">${idea?'Conte o que deixaria o Vyta mais útil na sua rotina.':'Conte o que aconteceu para ajudarmos a corrigir.'}</div>
 <label class="f">${idea?'Sobre qual parte?':'Onde aconteceu?'}<select class="in" id="bgW">${BUG_WHERE.map(w=>`<option>${w}</option>`).join('')}</select></label>
 <label class="f">${idea?'Sua ideia':'O que aconteceu?'}<textarea class="in" id="bgT" rows="5" maxlength="1000" style="min-height:120px;padding-top:12px" placeholder="${idea?'Ex.: a meta de água subir nos dias de treino.':'Ex.: toquei em Adicionar e o item não apareceu em Hoje.'}"></textarea></label>
-<div class="sub">O app ainda não envia sozinho. Copie e mande para a nossa equipe.</div>
+<div class="sub">O app ainda não envia sozinho. Copie e mande para a nossa equipe em contatovyta@gmail.com.</div>
 <button class="btn b1" id="bgCp" style="flex:none" disabled>${ic('doc',16)}${idea?'Copiar sugestão':'Copiar relato'}</button><button class="btn b3" data-close style="flex:none">Cancelar</button>`,(el,close)=>{
     const t=el.querySelector('#bgT'),w=el.querySelector('#bgW'),cp=el.querySelector('#bgCp');w.value=bugWhere(PREVR);
     const txt=()=>`${idea?'Sugestão':'Relato de erro'} · Vyta\nTela: ${w.value}\nData: ${fmtD(tday())}, ${hr}\n\n${t.value.trim()}`;
@@ -9828,7 +9856,7 @@ ${ACC&&!DEMO?'':`<button class="setr" id="rzRow"><span class="tic" style="color:
 ${DEMO?'':`<button class="setr" id="demoP"><span class="tic">${ic('play',18)}</span><span class="setr-t"><b>Ver o app com dados de exemplo</b><span class="sub">Não mexe nos seus registros</span></span>${ic('chev',16)}</button>`}
 <button class="setr" id="replan"><span class="tic">${ic('list',18)}</span><span class="setr-t"><b>Refazer o cadastro inicial</b><span class="sub">Atualiza objetivos e preferências; seu histórico não é apagado</span></span>${ic('chev',16)}</button>
 </section>
-<p class="demo">O Vyta apoia o acompanhamento e não substitui a orientação de profissionais de saúde.<br><span style="opacity:.72;font-size:12px">Versão vyta-v59</span></p>`;
+<p class="demo">O Vyta apoia o acompanhamento e não substitui a orientação de profissionais de saúde.<br><span style="opacity:.72;font-size:12px">Versão vyta-v60</span></p>`;
 };
 /* Perfil enxuto (21/12, refino): notificações e privacidade abrem em janelas, no estilo de Ajustes do iPhone. */
 function notifSheet(){
@@ -10922,12 +10950,12 @@ function mergeStates(remote,local,preferLocal){
   }
   {const a=base.checkin||{},b=other.checkin||{},out={};new Set([...Object.keys(a),...Object.keys(b)]).forEach(d=>{const rA=+(drA[d])||0,rB=+(drB[d])||0;const v=rA>rB?(a[d]||null):rB>rA?(b[d]||null):Object.assign({},b[d]||{},a[d]||{});if(v&&Object.keys(v).length)out[d]=v});base.checkin=out}
   {const a=base.siteLog||{},b=other.siteLog||{},out={};new Set([...Object.keys(a),...Object.keys(b)]).forEach(d=>{const rA=+(drA[d])||0,rB=+(drB[d])||0;const v=rA>rB?(a[d]||null):rB>rA?(b[d]||null):Object.assign({},b[d]||{},a[d]||{});if(v&&Object.keys(v).length)out[d]=v});base.siteLog=out}
-  {const a=base.dayLog||{},b=other.dayLog||{},out={};new Set([...Object.keys(a),...Object.keys(b)]).forEach(d=>{const rA=+(drA[d])||0,rB=+(drB[d])||0;const v=rA>rB?a[d]:rB>rA?b[d]:(a[d]||b[d]);if(v)out[d]=v});base.dayLog=out}
+  {const a=base.dayLog||{},b=other.dayLog||{},out={};new Set([...Object.keys(a),...Object.keys(b)]).forEach(d=>{const rA=+(drA[d])||0,rB=+(drB[d])||0;const v=rA>rB?a[d]:rB>rA?b[d]:(a[d]||b[d]);if(v){const cv=JSON.parse(JSON.stringify(v));const supD=Array.isArray(base.supLog&&base.supLog[d])?base.supLog[d]:[];const sTs=(bSL.sup&&bSL.sup[d])||{};if(Array.isArray(cv.sa)){cv.sa=cv.sa.filter(m=>{if(!m||!m.mid)return false;if(supD.includes(m.mid))return true;const ts=sTs[m.mid];return !((ts&&!ts.v)||dayResetM[d]>0)});if(!cv.sa.length)delete cv.sa}out[d]=cv}});base.dayLog=out}
   base.feel=Object.assign({},other.feel||{},base.feel||{});
   base.lessons=Object.assign({},other.lessons||{},base.lessons||{});
   base.alOk=Object.assign({},other.alOk||{},base.alOk||{});
   base.siteNames=Object.assign({},other.siteNames||{},base.siteNames||{});
-  base.appHist=Object.assign({},other.appHist||{},base.appHist||{});
+  {const mergedAH=Object.assign({},other.appHist||{},base.appHist||{}),cleanAH={};Object.entries(mergedAH).forEach(([k,m])=>{if(!m||typeof m!=='object'||!m.dk||!m.mid)return;const supD=Array.isArray(base.supLog&&base.supLog[m.dk])?base.supLog[m.dk]:[];const sTs=(bSL.sup&&bSL.sup[m.dk])||{};const unmk=!supD.includes(m.mid)&&((sTs[m.mid]&&!sTs[m.mid].v)||dayResetM[m.dk]>0);if(!unmk)cleanAH[k]=m});base.appHist=cleanAH}
   base.waterGoals=Object.assign({},other.waterGoals||{},base.waterGoals||{});
   const remS=new Set([...(base.removedSups||[]),...(other.removedSups||[])]),remH=new Set([...(base.removedHabs||[]),...(other.removedHabs||[])]);
   base.removedSups=[...remS];base.removedHabs=[...remH];
